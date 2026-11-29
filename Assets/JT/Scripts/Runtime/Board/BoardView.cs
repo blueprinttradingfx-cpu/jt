@@ -14,7 +14,7 @@ namespace JT.Runtime.Board
     public sealed class BoardView : MonoBehaviour
     {
         [Header("Cell presentation")]
-        [SerializeField] private Image cellPrefab;
+        [SerializeField] private RectTransform cellContainer;\n        [SerializeField] private Image cellPrefab;
         [SerializeField] private Sprite fallbackCellSprite;
         [SerializeField] private float cellSize = 88f;
         [SerializeField] private float cellSpacing = 8f;
@@ -129,7 +129,7 @@ namespace JT.Runtime.Board
             else
             {
                 var child = new GameObject($"TargetCell_{cell.X}_{cell.Y}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                child.transform.SetParent(_rectTransform, false);
+                child.transform.SetParent(cellContainer, false);
                 image = child.GetComponent<Image>();
                 image.sprite = fallbackCellSprite;
                 image.type = Image.Type.Simple;
