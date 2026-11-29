@@ -30,7 +30,7 @@ Phase 1 — domain foundation, board/piece interaction source, procedural sessio
 - [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.
 - [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.
 - [x] Added `PieceTrayLayout` to arrange piece views in a centered responsive row.
-- [x] Added `PieceDragController` using uGUI EventSystem drag interfaces for shared mouse/touch routing, pointer-to-anchor offset preservation, non-mutating preview, domain-validated commit, and invalid-drop return.
+- [x] Added `PieceDragController` using uGUI EventSystem drag interfaces for shared mouse/touch routing, pointer-to-anchor offset preservation, board-matched cell scaling during drag, non-mutating preview, domain-validated commit, and invalid-drop return.
 - [x] Added valid/invalid target-cell preview colors and preserved occupied-cell styling when previews clear.
 - [x] Separated board target-cell visuals into a dedicated `TargetCells` container so placed piece views are not destroyed when target cells rebuild.
 - [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.
