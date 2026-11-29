@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using JT.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,6 +33,7 @@ namespace JT.Runtime.Flow
         private PuzzleGenerator _generator;
         private PuzzleGenerationSettings _settings;
         private PuzzleSession _session;
+        private IReadOnlyList<PiecePlacement> _witness;
         private int _currentSeed;
         private int _currentLevelNumber;
 
@@ -58,6 +60,22 @@ namespace JT.Runtime.Flow
         {
             _currentLevelNumber = Mathf.Max(1, startingLevelNumber);
             GenerateAndPresent(startingSeed, false);
+        }
+
+        public bool TryShowHint()
+        {
+            if (_session == null || _witness == null || presenter == null || _session.IsComplete)
+                return false;
+
+            for (int i = 0; i < _witness.Count; i++)
+            {
+                PiecePlacement placement = _witness[i];
+                if (_session.IsPiecePlaced(placement.PieceId)) continue;
+                presenter.ShowHint(placement);
+                return true;
+            }
+
+            return false;
         }
 
         public void RestartLevel()
@@ -104,6 +122,7 @@ namespace JT.Runtime.Flow
             _currentSeed = seed;
             if (advanceLevel) _currentLevelNumber++;
             _session = new PuzzleSession(result.Level);
+            _witness = result.Witness;
             presenter.Present(_session);
             UpdateLevelLabel();
             SetStatus(string.Empty);
