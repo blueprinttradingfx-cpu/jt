@@ -137,6 +137,8 @@ namespace JT.Runtime.Flow
             if (gameFlow != null && gameFlow.CurrentSession != null &&
                 gameFlow.CurrentSession.IsComplete)
                 OpenModal(ModalScreen.LevelComplete);
+            else if (gameFlow != null)
+                gameFlow.SetPaused(false);
         }
 
         public void ShowDaily() => NavigateTo(PrimaryScreen.Daily);
@@ -193,6 +195,9 @@ namespace JT.Runtime.Flow
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
         }
+
+        /// <summary>Reserved for a future mode that defines a real terminal failure condition.</summary>
+        public void ShowGameOver() => OpenModal(ModalScreen.GameOver);
 
         public void OpenHardDialog() => OpenModal(ModalScreen.HardDialog);
         public void OpenRemoveAds() => OpenModal(ModalScreen.RemoveAds);
