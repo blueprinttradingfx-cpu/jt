@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase 1 — domain foundation and runtime integration contract are committed; Unity project bootstrap remains pending.
+Phase 1 — domain foundation committed; Unity project bootstrap placeholders created, but Editor-generated project configuration remains pending.
 
 ## Completed
 - [x] Created canonical repository `blueprinttradingfx-cpu/jt`.
@@ -18,11 +18,13 @@ Phase 1 — domain foundation and runtime integration contract are committed; Un
 - [x] Added `PuzzleSession` as the authoritative play-session state owner for placements, occupancy, and exact completion.
 - [x] Added EditMode coverage for valid/invalid placement, duplicate placement rejection, overlap rejection, and completion.
 - [x] Added `PuzzleSession.Reset()` to clear placements and occupancy for same-level replay; added reset/idempotency/replay coverage.
-- [x] Hardened `GenerationResult` factories: success now requires solver-confirmed status and a complete, non-overlapping witness with one known placement per piece; failure requires a reason and cannot carry solved validation.
+- [x] Hardened `GenerationResult` factories: success requires solver-confirmed status and a complete, non-overlapping witness with one known placement per piece; failure requires a reason and cannot carry solved validation.
 - [x] Added EditMode coverage for invalid and valid generation witnesses.
+- [x] Created `Packages/`, `ProjectSettings/`, and `Assets/JT/Scripts/Runtime/` placeholders with README files so the intended folder structure exists in Git.
 
 ## Pending
-- [ ] Create the Unity project using the approved baseline and push generated `ProjectSettings/` and `Packages/manifest.json`.
+- [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
+- [ ] Replace `ProjectSettings/README.md` with Unity Editor-generated settings.
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
@@ -30,17 +32,16 @@ Phase 1 — domain foundation and runtime integration contract are committed; Un
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
-- The repository root currently has no `ProjectSettings/` and no `Packages/manifest.json`; it is not yet a complete Unity project.
+- `Packages/` and `ProjectSettings/` currently contain documentation placeholders, not Unity-generated configuration; the repository is not yet a valid Unity project.
 - Domain source and tests are committed, but Unity import, compilation, and tests have not been run.
 - Android minimum/target API levels remain TBD.
 - No scenes, prefabs, runtime presentation components, or input adapters exist yet.
 
 ## Next actions
-1. Create a clean Unity 2D Core project with the approved settings in Unity Hub.
-2. Merge generated `Assets`, `Packages`, and `ProjectSettings` into this repository, preserving existing `Assets/JT` source files; let Unity generate all `.meta` files.
-3. Commit and push the baseline.
-4. Inspect the actual manifest/settings, open the project in Unity, run EditMode tests, and fix any import/compiler/test failures.
-5. Implement runtime components in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` as the authoritative play-state API.
+1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
+2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
+3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
+4. Implement runtime components in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` as the authoritative play-state API.
 
 ## Verification status
-Repository documentation and plain-C# domain implementation are committed. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
+Repository documentation and plain-C# domain implementation are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
