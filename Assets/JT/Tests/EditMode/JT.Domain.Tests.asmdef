@@ -1,0 +1,20 @@
+{
+  "name": "JT.Domain.Tests",
+  "rootNamespace": "JT.Domain.Tests",
+  "references": [
+    "JT.Domain"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
