@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using JT.Domain;
 using JT.Runtime.Board;
@@ -34,6 +35,8 @@ namespace JT.Runtime.Flow
         private readonly List<PieceView> _activePieces = new List<PieceView>();
         private PuzzleSession _session;
 
+        public event Action LevelCompleted;
+
         public void Present(PuzzleSession session)
         {
             if (session == null) throw new System.ArgumentNullException(nameof(session));
@@ -58,6 +61,7 @@ namespace JT.Runtime.Flow
                 PieceDragController drag = view.GetComponent<PieceDragController>();
                 if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
                 drag.Configure(_session, boardView, coordinateAdapter, trayRoot, canvas);
+                drag.PlacementCommitted += HandlePlacementCommitted;
 
                 _activePieces.Add(view);
                 trayPieces.Add(view);
@@ -65,6 +69,12 @@ namespace JT.Runtime.Flow
 
             trayLayout.Arrange(trayPieces);
             boardView.RefreshOccupiedCells(session.OccupiedCells);
+        }
+
+        private void HandlePlacementCommitted()
+        {
+            if (_session != null && _session.IsComplete)
+                LevelCompleted?.Invoke();
         }
 
         public void RefreshBoardState()
