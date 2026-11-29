@@ -1,0 +1,337 @@
+using UnityEngine;
+
+namespace JT.Runtime.Flow
+{
+    /// <summary>
+    /// Centralized primary-screen and modal navigation. Screens remain in one
+    /// persistent Canvas; CanvasGroups control visibility and input ownership.
+    /// PuzzleGameFlow remains the sole owner of puzzle/session state.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ScreenFlowController : MonoBehaviour
+    {
+        public enum PrimaryScreen
+        {
+            Home,
+            Gameplay,
+            Daily,
+            Ranks,
+            Shop,
+            Settings
+        }
+
+        public enum ModalScreen
+        {
+            None,
+            Pause,
+            LevelComplete,
+            GameOver,
+            HardDialog,
+            RemoveAds
+        }
+
+        [Header("Flow")]
+        [SerializeField] private PuzzleGameFlow gameFlow;
+        [SerializeField] private PrimaryScreen initialScreen = PrimaryScreen.Home;
+
+        [Header("Primary screen CanvasGroups")]
+        [SerializeField] private CanvasGroup homeScreen;
+        [SerializeField] private CanvasGroup gameplayScreen;
+        [SerializeField] private CanvasGroup dailyScreen;
+        [SerializeField] private CanvasGroup ranksScreen;
+        [SerializeField] private CanvasGroup shopScreen;
+        [SerializeField] private CanvasGroup settingsScreen;
+
+        [Header("Modal CanvasGroups")]
+        [SerializeField] private CanvasGroup pauseModal;
+        [SerializeField] private CanvasGroup completeModal;
+        [SerializeField] private CanvasGroup gameOverModal;
+        [SerializeField] private CanvasGroup hardDialogModal;
+        [SerializeField] private CanvasGroup removeAdsModal;
+
+        private PrimaryScreen _currentScreen;
+        private ModalScreen _currentModal;
+        private bool _initialized;
+        private bool _transitioning;
+
+        public PrimaryScreen CurrentScreen => _currentScreen;
+        public ModalScreen CurrentModal => _currentModal;
+        public bool IsTransitioning => _transitioning;
+
+        private void Awake()
+        {
+            if (gameFlow == null)
+                gameFlow = FindObjectOfType<PuzzleGameFlow>();
+
+            if (gameFlow != null)
+                gameFlow.LevelCompleted += HandleLevelCompleted;
+        }
+
+        private void Start()
+        {
+            Initialize(initialScreen);
+        }
+
+        private void OnDestroy()
+        {
+            if (gameFlow != null)
+                gameFlow.LevelCompleted -= HandleLevelCompleted;
+        }
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                HandleBackNavigation();
+        }
+#endif
+
+        /// <summary>May be called by a platform-specific input adapter for Android Back.</summary>
+        public void HandleBackNavigation()
+        {
+            if (_transitioning)
+                return;
+
+            if (_currentModal != ModalScreen.None)
+            {
+                CloseModal();
+                return;
+            }
+
+            if (_currentScreen == PrimaryScreen.Gameplay)
+            {
+                if (gameFlow != null && gameFlow.CurrentSession != null &&
+                    gameFlow.CurrentSession.IsComplete)
+                    return;
+
+                OpenModal(ModalScreen.Pause);
+                return;
+            }
+
+            if (_currentScreen != PrimaryScreen.Home)
+                ShowHome();
+            // Home is the navigation root; Back does not quit implicitly.
+        }
+
+        public void ShowHome()
+        {
+            if (_transitioning) return;
+            CloseModalInternal();
+            SetPrimaryScreen(PrimaryScreen.Home);
+        }
+
+        public void ShowGameplay()
+        {
+            if (_transitioning) return;
+            CloseModalInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+
+            if (gameFlow != null && gameFlow.CurrentSession != null &&
+                gameFlow.CurrentSession.IsComplete)
+                OpenModal(ModalScreen.LevelComplete);
+        }
+
+        public void ShowDaily() => NavigateTo(PrimaryScreen.Daily);
+        public void ShowRanks() => NavigateTo(PrimaryScreen.Ranks);
+        public void ShowShop() => NavigateTo(PrimaryScreen.Shop);
+        public void ShowSettings() => NavigateTo(PrimaryScreen.Settings);
+
+        public void OpenPause()
+        {
+            if (_currentScreen == PrimaryScreen.Gameplay &&
+                (gameFlow == null || gameFlow.CurrentSession == null ||
+                 !gameFlow.CurrentSession.IsComplete))
+                OpenModal(ModalScreen.Pause);
+        }
+
+        public void ResumeGameplay()
+        {
+            if (_currentModal != ModalScreen.Pause) return;
+            CloseModalInternal();
+            if (gameFlow != null) gameFlow.SetPaused(false);
+        }
+
+        public void RestartLevel()
+        {
+            if (gameFlow == null) return;
+            gameFlow.RestartLevel();
+            CloseModalInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+            gameFlow.SetPaused(false);
+        }
+
+        public void NextLevel()
+        {
+            if (gameFlow == null || _currentModal != ModalScreen.LevelComplete)
+                return;
+
+            int previousLevel = gameFlow.CurrentLevelNumber;
+            gameFlow.GenerateNextLevel();
+            if (gameFlow.CurrentLevelNumber <= previousLevel)
+                return; // Generation failed; keep the completion state visible.
+
+            CloseModalInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+            gameFlow.SetPaused(false);
+        }
+
+        public void RetryAfterGameOver()
+        {
+            if (gameFlow == null || _currentModal != ModalScreen.GameOver)
+                return;
+
+            gameFlow.RetryCurrentSeed();
+            CloseModalInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+            gameFlow.SetPaused(false);
+        }
+
+        public void OpenHardDialog() => OpenModal(ModalScreen.HardDialog);
+        public void OpenRemoveAds() => OpenModal(ModalScreen.RemoveAds);
+
+        public void CloseModal()
+        {
+            if (_transitioning || _currentModal == ModalScreen.None)
+                return;
+
+            ModalScreen closing = _currentModal;
+            CloseModalInternal();
+
+            if (closing == ModalScreen.Pause && gameFlow != null &&
+                _currentScreen == PrimaryScreen.Gameplay &&
+                (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
+                gameFlow.SetPaused(false);
+        }
+
+        private void Initialize(PrimaryScreen screen)
+        {
+            if (_initialized) return;
+            _initialized = true;
+
+            SetGroup(homeScreen, false);
+            SetGroup(gameplayScreen, false);
+            SetGroup(dailyScreen, false);
+            SetGroup(ranksScreen, false);
+            SetGroup(shopScreen, false);
+            SetGroup(settingsScreen, false);
+            CloseModalInternal();
+
+            _currentScreen = screen;
+            SetGroup(GetPrimaryGroup(screen), true);
+            if (gameFlow != null)
+                gameFlow.SetPaused(screen != PrimaryScreen.Gameplay);
+
+            if (screen == PrimaryScreen.Gameplay && gameFlow != null &&
+                gameFlow.CurrentSession != null && gameFlow.CurrentSession.IsComplete)
+                OpenModal(ModalScreen.LevelComplete);
+        }
+
+        private void NavigateTo(PrimaryScreen screen)
+        {
+            if (_transitioning) return;
+            CloseModalInternal();
+            SetPrimaryScreen(screen);
+        }
+
+        private void SetPrimaryScreen(PrimaryScreen screen)
+        {
+            if (!_initialized)
+            {
+                Initialize(screen);
+                return;
+            }
+
+            if (_currentScreen == screen)
+                return;
+
+            _transitioning = true;
+            if (_currentScreen == PrimaryScreen.Gameplay && gameFlow != null)
+                gameFlow.SetPaused(true);
+
+            SetGroup(homeScreen, false);
+            SetGroup(gameplayScreen, false);
+            SetGroup(dailyScreen, false);
+            SetGroup(ranksScreen, false);
+            SetGroup(shopScreen, false);
+            SetGroup(settingsScreen, false);
+
+            _currentScreen = screen;
+            SetGroup(GetPrimaryGroup(screen), true);
+
+            if (screen == PrimaryScreen.Gameplay && gameFlow != null &&
+                (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
+                gameFlow.SetPaused(false);
+
+            _transitioning = false;
+        }
+
+        private void OpenModal(ModalScreen modal)
+        {
+            if (_transitioning || modal == ModalScreen.None)
+                return;
+
+            if (_currentModal == modal)
+                return;
+
+            CloseModalInternal();
+            _currentModal = modal;
+            SetGroup(GetModalGroup(modal), true);
+
+            if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
+                 modal == ModalScreen.GameOver) && gameFlow != null)
+                gameFlow.SetPaused(true);
+        }
+
+        private void CloseModalInternal()
+        {
+            SetGroup(pauseModal, false);
+            SetGroup(completeModal, false);
+            SetGroup(gameOverModal, false);
+            SetGroup(hardDialogModal, false);
+            SetGroup(removeAdsModal, false);
+            _currentModal = ModalScreen.None;
+        }
+
+        private void HandleLevelCompleted()
+        {
+            if (_currentScreen != PrimaryScreen.Gameplay)
+                return;
+            OpenModal(ModalScreen.LevelComplete);
+        }
+
+        private CanvasGroup GetPrimaryGroup(PrimaryScreen screen)
+        {
+            switch (screen)
+            {
+                case PrimaryScreen.Home: return homeScreen;
+                case PrimaryScreen.Gameplay: return gameplayScreen;
+                case PrimaryScreen.Daily: return dailyScreen;
+                case PrimaryScreen.Ranks: return ranksScreen;
+                case PrimaryScreen.Shop: return shopScreen;
+                case PrimaryScreen.Settings: return settingsScreen;
+                default: return null;
+            }
+        }
+
+        private CanvasGroup GetModalGroup(ModalScreen modal)
+        {
+            switch (modal)
+            {
+                case ModalScreen.Pause: return pauseModal;
+                case ModalScreen.LevelComplete: return completeModal;
+                case ModalScreen.GameOver: return gameOverModal;
+                case ModalScreen.HardDialog: return hardDialogModal;
+                case ModalScreen.RemoveAds: return removeAdsModal;
+                default: return null;
+            }
+        }
+
+        private static void SetGroup(CanvasGroup group, bool visible)
+        {
+            if (group == null) return;
+            group.alpha = visible ? 1f : 0f;
+            group.interactable = visible;
+            group.blocksRaycasts = visible;
+        }
+    }
+}
