@@ -70,6 +70,10 @@ Build the scene from `ai/mockup-hud-wiring.md`. Keep the supplied Level 11 mocku
 - [ ] PausePanel is authored inactive.
 - [ ] GameRoot references `PuzzleGameFlow`, `PuzzleLevelPresenter`, `ScreenFlowController`, and the HUD controller.
 - [ ] ScreenFlowController references the Home, Gameplay, Daily, Ranks, Shop, and Settings CanvasGroups.
+- [ ] Home CanvasGroup has a full-screen RectTransform and the runtime HomeScreenLayout builds once without duplicate child hierarchies.
+- [ ] Home layout fits 390 × 844 reference proportions at narrow and tall portrait ratios.
+- [ ] Currency chip, Daily card, Play button, Ranks, Shop, and Settings controls receive taps without child graphics blocking their button targets.
+- [ ] Play opens Gameplay; Daily/Ranks/Shop/Settings open their corresponding primary screens; Back returns Home.
 - [ ] ScreenFlowController references Pause, Complete, GameOver, HardDialog, and RemoveAds modal CanvasGroups.
 - [ ] MockupHudController references the same ScreenFlowController so pause/resume/restart/next-level actions use one navigation owner.
 - [ ] Home, Gameplay, and modal panels start with the correct initial CanvasGroup visibility and input state.
