@@ -41,11 +41,11 @@ This file is the project-specific entry point for Codex, Claude, Gemini, Cursor,
 
 ## Project configuration (confirm before implementation)
 - Unity Editor: `6000.5.f1` (user-reported; same installation used for Railey’s Block Pals)
-- Project template: TBD
-- Render pipeline: TBD
-- UI framework: TBD
-- Input package: TBD
-- Orientation and target aspect ratios: TBD
+- Project template: 2D Core (approved baseline; actual project not yet created)
+- Render pipeline: Built-in (approved baseline; actual project not yet created)
+- UI framework: uGUI / Unity UI (approved baseline; actual project not yet created)
+- Input package: Input System (approved baseline; package installation not yet verified)
+- Orientation and target aspect ratios: Portrait; validate tall and 16:9 layouts (approved baseline)
 - Android minimum/target API: TBD
 - Build and test commands: TBD
 
