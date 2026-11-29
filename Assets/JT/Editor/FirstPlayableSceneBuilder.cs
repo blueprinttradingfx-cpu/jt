@@ -382,8 +382,7 @@ namespace JT.EditorTools
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = gameRoot;
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
-            Debug.Log("JigaBlox first-playable scene created. Configure Input System Back and run the Editor verification checklist.");
-            ValidateFirstPlayableScene();
+            Debug.Log("JigaBlox first-playable scene created. Add PlayerInput, configure its Back action and relay event, then run Tools/JigaBlox/Validate First Playable Scene.");
         }
 
         private static GameObject CreatePiecePrefab()
