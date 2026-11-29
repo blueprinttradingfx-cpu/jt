@@ -1,0 +1,132 @@
+using JT.Domain;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace JT.Runtime.Flow
+{
+    /// <summary>
+    /// Owns the active generated level/session lifecycle. The presenter only
+    /// renders the supplied session; generation remains bounded and domain-owned.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PuzzleGameFlow : MonoBehaviour
+    {
+        [Header("Presentation")]
+        [SerializeField] private PuzzleLevelPresenter presenter;
+        [SerializeField] private Text levelLabel;
+        [SerializeField] private Text statusLabel;
+
+        [Header("Procedural generation")]
+        [SerializeField] private int startingLevelNumber = 11;
+        [SerializeField] private int startingSeed = 11011;
+        [SerializeField, Min(1)] private int minimumPieces = 3;
+        [SerializeField, Min(1)] private int maximumPieces = 5;
+        [SerializeField, Min(1)] private int minimumCellsPerPiece = 2;
+        [SerializeField, Min(1)] private int maximumCellsPerPiece = 4;
+        [SerializeField, Min(4)] private int boardWidth = 8;
+        [SerializeField, Min(4)] private int boardHeight = 8;
+        [SerializeField, Min(1)] private int generationAttemptBudget = 40;
+        [SerializeField, Min(1)] private int solverNodeBudget = 100000;
+
+        private PuzzleGenerator _generator;
+        private PuzzleGenerationSettings _settings;
+        private PuzzleSession _session;
+        private int _currentSeed;
+        private int _currentLevelNumber;
+
+        public PuzzleSession CurrentSession => _session;
+        public int CurrentSeed => _currentSeed;
+        public int CurrentLevelNumber => _currentLevelNumber;
+
+        private void Awake()
+        {
+            _generator = new PuzzleGenerator();
+            _settings = new PuzzleGenerationSettings(
+                minimumPieces, maximumPieces,
+                minimumCellsPerPiece, maximumCellsPerPiece,
+                boardWidth, boardHeight,
+                generationAttemptBudget, solverNodeBudget);
+
+            if (presenter != null)
+                presenter.LevelCompleted += HandleLevelCompleted;
+        }
+
+        private void Start()
+        {
+            _currentLevelNumber = Mathf.Max(1, startingLevelNumber);
+            GenerateAndPresent(startingSeed, false);
+        }
+
+        public void RestartLevel()
+        {
+            if (_session == null) return;
+            _session.Reset();
+            presenter.Present(_session);
+            SetStatus("LEVEL RESTARTED");
+        }
+
+        public void GenerateNextLevel()
+        {
+            int nextSeed = unchecked(_currentSeed + 1);
+            GenerateAndPresent(nextSeed, true);
+        }
+
+        public void RetryCurrentSeed()
+        {
+            if (_session == null)
+            {
+                GenerateAndPresent(startingSeed, false);
+                return;
+            }
+
+            GenerateAndPresent(_currentSeed, false);
+        }
+
+        private void GenerateAndPresent(int seed, bool advanceLevel)
+        {
+            if (presenter == null)
+            {
+                SetStatus("LEVEL VIEW IS NOT CONFIGURED");
+                return;
+            }
+
+            GenerationResult result = _generator.Generate(seed, _settings);
+            if (!result.Success)
+            {
+                SetStatus("LEVEL GENERATION FAILED — RETRY");
+                Debug.LogWarning($"Puzzle generation failed for seed {seed}: {result.FailureReason}", this);
+                return;
+            }
+
+            _currentSeed = seed;
+            if (advanceLevel) _currentLevelNumber++;
+            _session = new PuzzleSession(result.Level);
+            presenter.Present(_session);
+            UpdateLevelLabel();
+            SetStatus(string.Empty);
+        }
+
+        private void HandleLevelCompleted()
+        {
+            SetStatus("LEVEL COMPLETE!");
+        }
+
+        private void UpdateLevelLabel()
+        {
+            if (levelLabel != null)
+                levelLabel.text = "LEVEL " + _currentLevelNumber;
+        }
+
+        private void SetStatus(string message)
+        {
+            if (statusLabel != null)
+                statusLabel.text = message;
+        }
+
+        private void OnDestroy()
+        {
+            if (presenter != null)
+                presenter.LevelCompleted -= HandleLevelCompleted;
+        }
+    }
+}
