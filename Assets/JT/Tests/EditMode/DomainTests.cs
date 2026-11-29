@@ -185,6 +185,43 @@ namespace JT.Domain.Tests
             Assert.IsFalse(session.IsPiecePlaced("missing"));
         }
 
+
+        [Test]
+        public void PuzzleSession_PreviewPlacementNeverMutatesCommittedState()
+        {
+            var first = new PieceDefinition("first", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var second = new PieceDefinition("second", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(41, 1, new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0),
+                new CellCoord(0, 1), new CellCoord(1, 1)
+            }, new[] { first, second });
+            var session = new PuzzleSession(level);
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.PreviewPlacement("first", new CellCoord(0, 0)));
+            Assert.AreEqual(PlacementValidity.UnknownPiece,
+                session.PreviewPlacement("missing", new CellCoord(0, 0)));
+            Assert.AreEqual(0, session.PlacedPieceCount);
+            Assert.AreEqual(0, session.OccupiedCells.Count);
+            Assert.AreEqual(0, session.Placements.Count);
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("first", new CellCoord(0, 0)));
+            Assert.AreEqual(PlacementValidity.Overlap,
+                session.PreviewPlacement("second", new CellCoord(0, 0)));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.PreviewPlacement("second", new CellCoord(0, 1)));
+            Assert.AreEqual(1, session.PlacedPieceCount);
+            Assert.AreEqual(2, session.OccupiedCells.Count);
+        }
+
         [Test]
         public void PuzzleSession_ResetClearsPlacementsAndAllowsReplay()
         {
