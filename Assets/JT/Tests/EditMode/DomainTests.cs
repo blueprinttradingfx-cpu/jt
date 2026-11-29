@@ -283,6 +283,51 @@ namespace JT.Domain.Tests
             Assert.IsNull(result.FailureReason);
         }
 
+
+        [Test]
+        public void BoardGridLayout_MapsCellCentersAndRoundTrips()
+        {
+            var layout = new BoardGridLayout(10d, -5d, 20d, 2d);
+
+            BoardPoint center = layout.GetCellCenter(new CellCoord(2, -1));
+
+            Assert.AreEqual(54d, center.X, 0.000001d);
+            Assert.AreEqual(-27d, center.Y, 0.000001d);
+            Assert.IsTrue(layout.TryLocalToCell(center.X, center.Y, out CellCoord mapped));
+            Assert.AreEqual(new CellCoord(2, -1), mapped);
+        }
+
+        [Test]
+        public void BoardGridLayout_HalfCellTiesRoundTowardPositiveInfinity()
+        {
+            var layout = new BoardGridLayout(0d, 0d, 1d, 0d);
+
+            Assert.IsTrue(layout.TryLocalToCell(0.5d, -0.5d, out CellCoord mapped));
+
+            Assert.AreEqual(new CellCoord(1, 0), mapped);
+        }
+
+        [Test]
+        public void BoardGridLayout_RejectsNonFiniteAndOutOfRangeCoordinates()
+        {
+            var layout = new BoardGridLayout(0d, 0d, 1d, 0d);
+
+            Assert.IsFalse(layout.TryLocalToCell(double.NaN, 0d, out _));
+            Assert.IsFalse(layout.TryLocalToCell(0d, double.PositiveInfinity, out _));
+            Assert.IsFalse(layout.TryLocalToCell((double)int.MaxValue + 2d, 0d, out _));
+        }
+
+        [Test]
+        public void BoardGridLayout_RejectsInvalidDimensions()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new BoardGridLayout(0d, 0d, 0d, 0d));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new BoardGridLayout(0d, 0d, 1d, -0.1d));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new BoardGridLayout(double.NaN, 0d, 1d, 0d));
+        }
+
         [Test]
         public void Solver_ReportsBudgetExhaustionSeparately()
         {
