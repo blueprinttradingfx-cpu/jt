@@ -12,12 +12,15 @@ Keep `JT.Domain` free of UnityEngine references. The separate `JT.Runtime` assem
 
 Initial source components:
 - `Board/BoardView`: renders target cells from `PuzzleLevel` and refreshes occupied-cell tint from session snapshots.
+- `Board/BoardViewportFitter`: scales the generated board to fit its responsive viewport without changing domain coordinates.
 - `Board/BoardCoordinateAdapter`: converts screen points to board-local positions and delegates snapping to `BoardGridLayout`.
 - `Pieces/PieceView`: renders immutable piece offsets and optional character-face sprite overlays.
 - `Pieces/PieceTrayLayout`: arranges tray views horizontally within available width.
 - `Pieces/PieceDragController`: shared uGUI EventSystem mouse/touch drag adapter.
 - `Flow/PuzzleLevelPresenter`: constructs board and piece views for a generated `PuzzleSession`, then reports completion.
-- `Flow/PuzzleGameFlow`: owns bounded generation, active session, restart, retry, and next-level seed progression.
+- `Flow/PuzzleGameFlow`: owns bounded generation, active session, restart, retry, next-level seed progression, and witness-based hints.
+- `Flow/MockupHudController`: binds the official mockup's HUD buttons, labels, progress strip, and reserved banner region.
+- `Presentation/SafeAreaFitter` and `Presentation/RoundedCellSpriteFactory`: safe-area adaptation and procedural rounded-cell fallback visuals.
 
 These components are presentation/adaptation only. They do not duplicate placement rules. Every committed placement must pass through the domain `PuzzleSession`, which delegates validation to `PlacementValidator` and owns occupancy/completion state.
 
