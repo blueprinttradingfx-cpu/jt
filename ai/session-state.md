@@ -44,6 +44,7 @@ Phase 1 — domain foundation, board/piece interaction source, procedural sessio
 - [x] Added `BoardViewportFitter` and integrated it into level presentation so the generated board scales into its portrait viewport without changing domain coordinates.
 - [x] Wired pause/resume to a gameplay interaction gate: active drag controllers are disabled while paused, and hints are blocked until resume.
 - [x] Removed minimum-scale clamps from board/tray fitting that could force overflow on narrow portrait screens.
+- [x] Board fitting now refreshes after Canvas layout resolution and refits when viewport or screen dimensions change.
 - [x] Added `ai/mockup-hud-wiring.md` with scene hierarchy, portrait layout bands, visual mapping, runtime hookups, and acceptance checks.
 
 ## Pending
