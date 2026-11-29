@@ -75,7 +75,7 @@ namespace JT.Runtime.Flow
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             FitContent();
 
-            Panel("PausePanel", _content, 28f, 248f, 334f, 350f,
+            Panel("PausePanel", _content, 28f, 230f, 334f, 440f,
                 PanelFace, PanelShadow, 30f);
 
             Label("Eyebrow", _content, "RAILEY'S JIGSAW BLOCKS", 35f, 276f, 320f, 26f,
