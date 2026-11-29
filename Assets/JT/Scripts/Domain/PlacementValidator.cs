@@ -7,6 +7,7 @@ namespace JT.Domain
     {
         Valid,
         UnknownPiece,
+        AlreadyPlaced,
         OutOfTarget,
         Overlap
     }
