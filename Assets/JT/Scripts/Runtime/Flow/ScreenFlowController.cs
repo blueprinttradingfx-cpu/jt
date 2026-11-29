@@ -99,7 +99,7 @@ namespace JT.Runtime.Flow
             BindSecondaryScreen(_dailyLayout);
             BindSecondaryScreen(_ranksLayout);
             BindSecondaryScreen(_shopLayout);
-            BindSecondaryScreen(_settingsLayout);
+            BindSecondaryScreen(_settingsLayout, true);
             if (homeScreen != null)
             {
                 _homeLayout = homeScreen.GetComponent<HomeScreenLayout>();
@@ -172,7 +172,7 @@ namespace JT.Runtime.Flow
             UnbindSecondaryScreen(_dailyLayout);
             UnbindSecondaryScreen(_ranksLayout);
             UnbindSecondaryScreen(_shopLayout);
-            UnbindSecondaryScreen(_settingsLayout);
+            UnbindSecondaryScreen(_settingsLayout, true);
             if (_removeAdsLayout != null)
                 _removeAdsLayout.ClosePressed -= CloseModal;
 
@@ -486,17 +486,19 @@ namespace JT.Runtime.Flow
             return layout;
         }
 
-        private void BindSecondaryScreen(SecondaryScreenLayout layout)
+        private void BindSecondaryScreen(SecondaryScreenLayout layout, bool closeModalOnBack = false)
         {
             if (layout == null) return;
-            layout.BackPressed += ShowHome;
+            if (closeModalOnBack) layout.BackPressed += CloseModal;
+            else layout.BackPressed += ShowHome;
             layout.RemoveAdsPressed += OpenRemoveAds;
         }
 
-        private void UnbindSecondaryScreen(SecondaryScreenLayout layout)
+        private void UnbindSecondaryScreen(SecondaryScreenLayout layout, bool closeModalOnBack = false)
         {
             if (layout == null) return;
-            layout.BackPressed -= ShowHome;
+            if (closeModalOnBack) layout.BackPressed -= CloseModal;
+            else layout.BackPressed -= ShowHome;
             layout.RemoveAdsPressed -= OpenRemoveAds;
         }
 
