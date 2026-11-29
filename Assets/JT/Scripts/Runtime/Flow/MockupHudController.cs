@@ -14,6 +14,7 @@ namespace JT.Runtime.Flow
     {
         [Header("Game flow")]
         [SerializeField] private PuzzleGameFlow gameFlow;
+        [SerializeField] private ScreenFlowController screenFlow;
 
         [Header("Header")]
         [SerializeField] private Text levelLabel;
@@ -131,12 +132,24 @@ namespace JT.Runtime.Flow
 
         private void ShowPause()
         {
+            if (screenFlow != null)
+            {
+                screenFlow.OpenPause();
+                return;
+            }
+
             if (pausePanel != null) pausePanel.SetActive(true);
             if (gameFlow != null) gameFlow.SetPaused(true);
         }
 
         private void HidePause()
         {
+            if (screenFlow != null)
+            {
+                screenFlow.ResumeGameplay();
+                return;
+            }
+
             if (pausePanel != null) pausePanel.SetActive(false);
             if (gameFlow != null) gameFlow.SetPaused(false);
         }
@@ -157,12 +170,24 @@ namespace JT.Runtime.Flow
 
         private void HandleRestart()
         {
+            if (screenFlow != null)
+            {
+                screenFlow.RestartLevel();
+                return;
+            }
+
             if (gameFlow != null) gameFlow.RestartLevel();
             HidePause();
         }
 
         private void HandleNextLevel()
         {
+            if (screenFlow != null)
+            {
+                screenFlow.NextLevel();
+                return;
+            }
+
             if (gameFlow != null) gameFlow.GenerateNextLevel();
             HidePause();
         }
