@@ -19,9 +19,10 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
    - `Assets/JT/Scenes/JT_FirstPlayable.unity`
    - `Assets/JT/Prefabs/PieceView.prefab`
 6. Open the generated scene and inspect the hierarchy and serialized references.
-7. Run **Tools → JigaBlox → Validate First Playable Scene**; the validator treats a missing Input System module or a legacy StandaloneInputModule as an error.
-8. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
-9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
+7. Add a `PlayerInput` component to `GameRoot`, assign an Input Action Asset containing an action named `Back`, and set Behavior to **Invoke Unity Events**.
+8. Connect the Back action's **Performed** event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
+9. Run **Tools → JigaBlox → Validate First Playable Scene**. The validator checks for the Input System UI module, rejects the legacy StandaloneInputModule, and checks that PlayerInput exposes a Back action. It reminds you to confirm the UnityEvent connection manually.
+10. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
 
