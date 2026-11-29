@@ -1,3 +1,4 @@
+using System;
 using JT.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +34,8 @@ namespace JT.Runtime.Flow
         private PuzzleSession _session;
         private int _currentSeed;
         private int _currentLevelNumber;
+
+        public event Action<int> LevelChanged;
 
         public PuzzleSession CurrentSession => _session;
         public int CurrentSeed => _currentSeed;
