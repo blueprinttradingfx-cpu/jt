@@ -103,8 +103,6 @@ namespace JT.Runtime.Flow
         {
             if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString();
             RefreshHintCount();
-            if (pausePanel != null) pausePanel.SetActive(false);
-            if (gameFlow != null) gameFlow.SetPaused(false);
         }
 
         private void RefreshLevel(int level)
