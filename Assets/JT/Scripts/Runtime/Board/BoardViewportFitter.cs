@@ -13,7 +13,6 @@ namespace JT.Runtime.Board
         [SerializeField] private RectTransform viewport;
         [SerializeField] private BoardView boardView;
         [SerializeField] private Vector2 padding = new Vector2(20f, 20f);
-        [SerializeField, Range(0.25f, 1f)] private float minimumScale = 0.55f;
         [SerializeField, Range(0.25f, 2f)] private float maximumScale = 1f;
 
         public void Configure(RectTransform targetViewport, BoardView targetBoard)
@@ -34,7 +33,7 @@ namespace JT.Runtime.Board
             float boardHeight = Mathf.Max(1f, boardRect.rect.height);
 
             float fitScale = Mathf.Min(availableWidth / boardWidth, availableHeight / boardHeight);
-            float scale = Mathf.Clamp(fitScale, minimumScale, maximumScale);
+            float scale = Mathf.Max(0.01f, Mathf.Min(fitScale, maximumScale));
 
             boardRect.anchorMin = new Vector2(0.5f, 0.5f);
             boardRect.anchorMax = new Vector2(0.5f, 0.5f);
