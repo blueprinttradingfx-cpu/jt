@@ -24,7 +24,7 @@ GameRoot
     │   │   ├── LevelNode_3
     │   │   └── RewardChestButton
     │   ├── NoAdsButton
-    │   ├── BoardViewport
+    │   ├── BoardViewport [BoardViewportFitter]
     │   │   └── BoardRoot [BoardView]
     │   ├── PieceTray [PieceTrayLayout]
     │   ├── HintButton
@@ -37,7 +37,7 @@ GameRoot
         └── InputSystemUIInputModule (confirm package version in generated project)
 ```
 
-PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt.
+PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt.
 
 ## Portrait layout proportions
 
@@ -62,7 +62,7 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - Background: deep navy/indigo with subtle tonal variation.
 - Header text: white, bold, rounded display type; currency and current progress use warm yellow.
 - Current progress node: warm-yellow fill with a soft outer ring. Upcoming nodes: dark fill, blue-violet outline, pale text.
-- Board target cells: dark inset rounded squares with a subtle top edge/shadow. The target silhouette is generated level data; do not hardcode the Level 11 1-3-5-3-1 shape.
+- Board target cells: dark inset rounded squares with a subtle top edge/shadow. The runtime fallback sprite is procedurally generated; replace it with approved original art when available. The target silhouette is generated level data; do not hardcode the Level 11 1-3-5-3-1 shape.
 - Pieces: orange, blue, green, pink; rounded dimensional cells with lighter upper highlights and darker lower shadows. A procedural rounded-cell sprite is the source-authored fallback; replace it with final original art when approved sprites are available. Character faces are optional sprite overlays on the anchor cell.
 - Hint: yellow bulb icon on a circular blue-violet control; red count badge overlaps upper-right edge.
 - Banner: dashed rounded outline and centered reserved-slot label.
