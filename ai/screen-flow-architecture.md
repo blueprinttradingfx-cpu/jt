@@ -108,4 +108,6 @@ The first source-only implementation slice is now committed:
 - `MockupHudController` can delegate pause/resume/restart/next-level actions to the central screen controller. Its previous direct wiring remains as a compatibility fallback until the Unity scene is wired.
 - Level Complete and Game Over overlays are intentionally non-dismissible through Back or the generic close method. The player must use their explicit result-screen actions.
 
+The public `HandleBackNavigation()` entry point is ready for a platform input adapter. Legacy Escape polling is compiled only when the legacy Input Manager is enabled; wire the Android Back action through the configured Input System after Unity generates the package manifest. This avoids introducing an unverified Input System assembly dependency now.
+
 This is source-authored only. The repository still has no Unity-generated scene/prefab wiring, and no Unity compilation or EditMode/PlayMode test has been run. Do not mark the screen flow as Editor-verified until the project is imported in Unity 6000.5.1f1 and the acceptance checklist is completed.
