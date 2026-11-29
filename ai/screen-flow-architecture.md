@@ -181,3 +181,11 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 ## Android Back action adapter
 
 `AndroidBackNavigationRelay` is a small Unity-facing receiver with no compile-time dependency on the Input System package. Place it on the persistent GameRoot, assign the ScreenFlowController (or allow singleton resolution), and connect the Input System PlayerInput Back action's performed UnityEvent to `OnBackPerformed()`. The exact physical Android Back binding must be validated against the Input System package version and on-device behavior; the source does not hardcode an unverified control path.
+
+### Home screen visual pass (Railey avatar and pals)
+
+- `HomeScreenLayout` now uses the real Railey avatar (`Presentation/RaileyAvatarView.cs`): the blank-face figure picture `Assets/JT/Resources/Branding/railey_blank.png` plus a drawn face (eyes, brows, cheeks, mouth, sparkles). It breathes, blinks, and hops when tapped. If the picture is missing, a plain head is drawn and a warning is logged.
+- `Presentation/FaceSprites.cs` bakes the small procedural sprites (eyes, arcs, mouths, stars, glow, rounded boxes) at runtime, so no extra art files are needed.
+- The block-character pals have faces, arms and feet; the nav buttons and crown are drawn from sprites instead of font glyphs.
+- Title reads "Railey's / Jigsaw Blocks / P U Z Z L E". Layout matches `ai/design/level-mode-screens/Home.dc.html` at 390 × 844.
+- Source-authored only: not compiled, not run in Unity, not checked on device. Unity will create the `.meta` files for the new script and PNG on import; commit them afterwards. If the PNG imports with a non-default texture type, `Resources.Load<Texture2D>` still works.

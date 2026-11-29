@@ -28,6 +28,7 @@ namespace JT.Runtime.Flow
         public event Action ShopPressed;
         public event Action SettingsPressed;
 
+        private RaileyAvatarView _avatar;
         private bool _built;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
@@ -110,20 +111,49 @@ namespace JT.Runtime.Flow
         {
             RectTransform chip = Panel("CurrencyChip", root, 250f, 24f, 120f, 40f,
                 Hex("1A2259"), Hex("10163F"), 20f);
-            Text crown = Label("Crown", chip, "★", 10f, 0f, 26f, 40f, 21,
-                Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Text amount = Label("Amount", chip, currency.ToString("N0"), 40f, 0f, 74f, 40f,
+
+            // A small crown drawn from rounded boxes (no glyph dependency on the font)
+            RectTransform crown = CreateRect("Crown", chip);
+            Place(crown, 12f, 11f, 20f, 18f);
+            Sprite peak = FaceSprites.Box(5f, 11f, 2.5f, Gold);
+            AddSprite(crown, "PeakL", 1f, 2f, 5f, 11f, peak);
+            AddSprite(crown, "PeakM", 7.5f, 0f, 5f, 11f, peak);
+            AddSprite(crown, "PeakR", 14f, 2f, 5f, 11f, peak);
+            AddSprite(crown, "Base", 0f, 7f, 20f, 9f, FaceSprites.Box(20f, 9f, 3f, Gold));
+
+            Label("Amount", chip, currency.ToString("N0"), 40f, 0f, 74f, 40f,
                 17, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 
         private void BuildLogo(RectTransform root)
         {
-            Label("Brand", root, "RAILEY'S", 20f, 46f, 350f, 28f, 22,
+            Text brand = Label("Brand", root, "Railey's", 20f, 46f, 350f, 28f, 22,
                 Hex("8ED4FF"), FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Title", root, "Jigsaw Blocks", 12f, 72f, 366f, 58f, 43,
+            AddShadow(brand, new Color(0f, 0f, 0f, 0.35f), 2f);
+            Text title = Label("Title", root, "<color=#FFFFFF>Jigsaw </color><color=#FFD43B>Blocks</color>",
+                12f, 72f, 366f, 58f, 43, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            AddShadow(title, Hex("2A3A9E"), 4f);
+            Text subtitle = Label("Subtitle", root, "P U Z Z L E", 20f, 128f, 350f, 22f, 14,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Subtitle", root, "P U Z Z L E", 20f, 128f, 350f, 22f, 14,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            AddShadow(subtitle, new Color(0f, 0f, 0f, 0.35f), 2f);
+        }
+
+        private static void AddShadow(Text text, Color color, float distance)
+        {
+            Shadow shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = color;
+            shadow.effectDistance = new Vector2(0f, -distance);
+        }
+
+        private static Image AddSprite(RectTransform parent, string name, float x, float y,
+            float width, float height, Sprite sprite)
+        {
+            RectTransform rt = CreateRect(name, parent);
+            Place(rt, x, y, width, height);
+            Image image = rt.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            return image;
         }
 
         private void BuildCharacterStage(RectTransform root)
@@ -131,43 +161,74 @@ namespace JT.Runtime.Flow
             RectTransform stage = CreateRect("CharacterStage", root);
             Place(stage, 20f, 144f, 350f, 330f);
 
-            Image halo = MakeImage("Halo", stage, new Color(0.45f, 0.57f, 1f, 0.14f),
-                new Vector2(20f, 18f), new Vector2(310f, 290f), false);
-            halo.rectTransform.sizeDelta = new Vector2(310f, 290f);
+            AddSprite(stage, "Glow", 20f, 20f, 310f, 310f,
+                FaceSprites.Glow(310f, new Color(120f / 255f, 150f / 255f, 1f), 0.28f));
+            AddSprite(stage, "SparkleGold", 150f, 6f, 20f, 20f, FaceSprites.Star(20f, Gold));
+            AddSprite(stage, "SparkleWhite", 8f, 60f, 14f, 14f, FaceSprites.Star(14f, Color.white));
+            AddSprite(stage, "SparkleBlue", 326f, 40f, 16f, 16f, FaceSprites.Star(16f, Hex("8ED4FF")));
 
-            // Original temporary block characters. Replace with approved Board/Mascot sprites
-            // when the art assets are imported; their placement follows the design package.
-            CreateCharacter(stage, "MainMascot", 115f, 64f, 120f, 150f, Hex("FFD43B"), "Railey");
-            CreateCharacter(stage, "CyanPal", 36f, 46f, 58f, 62f, Hex("4DC8FF"), "");
-            CreateCharacter(stage, "PinkPal", 258f, 46f, 58f, 62f, Hex("FF79B8"), "");
-            CreateCharacter(stage, "BluePal", 4f, 142f, 54f, 76f, Hex("4F7BFF"), "");
-            CreateCharacter(stage, "RedPal", 22f, 234f, 62f, 64f, Hex("FF5A5F"), "");
-            CreateCharacter(stage, "GreenPal", 270f, 212f, 64f, 72f, Hex("37D67A"), "");
-            CreateCharacter(stage, "YellowPal", 132f, 240f, 82f, 44f, Hex("FFD43B"), "");
+            // Railey stands behind the platform, so its lower edge is cut by the platform front
+            RectTransform avatarRt = CreateRect("Railey", stage);
+            Place(avatarRt, 75f, 80f, 200f, 200f);
+            _avatar = avatarRt.gameObject.AddComponent<RaileyAvatarView>();
+            _avatar.Build(200f, RaileyMood.Cheer);
 
-            Panel("Platform", stage, 0f, 260f, 350f, 70f,
-                Hex("3A49B0"), Hex("232E86"), 28f);
+            Panel("Platform", stage, 0f, 260f, 350f, 70f, Hex("3A49B0"), Hex("232E86"), 28f);
+
+            // Block-character pals from the design; positions are stage design px
+            CreatePal(stage, "CyanPal", 55f, 62f, 36f, Hex("4DC8FF"), true, new Vector2Int(0, 0));
+            CreatePal(stage, "PinkPal", 237f, 62f, 36f, Hex("FF79B8"), false, new Vector2Int(0, 0));
+            CreatePal(stage, "BluePal", 2f, 118f, 34f, Hex("4F7BFF"), true, new Vector2Int(0, 0), new Vector2Int(0, 1));
+            CreatePal(stage, "RedPal", 20f, 214f, 40f, Hex("FF5A5F"), false, new Vector2Int(0, 0));
+            CreatePal(stage, "GreenPal", 262f, 188f, 32f, Hex("37D67A"), false, new Vector2Int(1, 0),
+                new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1));
+            CreatePal(stage, "YellowPal", 130f, 224f, 30f, Hex("FFD43B"), false, new Vector2Int(0, 0),
+                new Vector2Int(0, 0), new Vector2Int(1, 0));
         }
 
-        private void CreateCharacter(RectTransform parent, string name, float x, float y,
-            float width, float height, Color color, string label)
+        // A block character: rounded cells, one face, two little arms and feet. Decorative only.
+        private void CreatePal(RectTransform parent, string name, float x, float y, float cell,
+            Color color, bool excited, Vector2Int faceCell, params Vector2Int[] cells)
         {
-            RectTransform root = CreateRect(name, parent);
-            Place(root, x, y, width, height);
-            Image body = MakeImage("Body", root, color, Vector2.zero,
-                new Vector2(width, height), false);
-            body.sprite = RoundedCellSpriteFactory.GetSprite();
-            body.type = Image.Type.Sliced;
+            if (cells == null || cells.Length == 0) cells = new[] { Vector2Int.zero };
+            int maxX = 0, maxY = 0;
+            foreach (Vector2Int c in cells) { maxX = Mathf.Max(maxX, c.x); maxY = Mathf.Max(maxY, c.y); }
 
-            float eyeY = height * 0.58f;
-            float eyeX = width * 0.32f;
-            MakeImage("EyeLeft", root, Hex("20254D"), new Vector2(eyeX, eyeY),
-                new Vector2(Mathf.Max(5f, width * 0.10f), Mathf.Max(7f, height * 0.13f)), false);
-            MakeImage("EyeRight", root, Hex("20254D"), new Vector2(width - eyeX - 5f, eyeY),
-                new Vector2(Mathf.Max(5f, width * 0.10f), Mathf.Max(7f, height * 0.13f)), false);
-            if (!string.IsNullOrEmpty(label))
-                Label("Name", root, label, 0f, height - 24f, width, 20f, 12,
-                    Hex("20254D"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform root = CreateRect(name, parent);
+            Place(root, x, y, (maxX + 1) * cell, (maxY + 1) * cell);
+            Color dark = Color.Lerp(color, Hex("14141C"), 0.28f);
+
+            // Limbs sit behind the body so only their tips show
+            float limbW = cell * 0.22f, limbH = cell * 0.34f;
+            AddSprite(root, "ArmL", -limbW * 0.6f, faceCell.y * cell + cell * 0.45f, limbW, limbH,
+                FaceSprites.Box(limbW, limbH, limbW / 2f, dark));
+            AddSprite(root, "ArmR", (maxX + 1) * cell - limbW * 0.4f, faceCell.y * cell + cell * 0.45f, limbW, limbH,
+                FaceSprites.Box(limbW, limbH, limbW / 2f, dark));
+            float footW = cell * 0.26f, footH = cell * 0.22f;
+            AddSprite(root, "FootL", cell * 0.22f, (maxY + 1) * cell - footH * 0.2f, footW, footH,
+                FaceSprites.Box(footW, footH, footH / 2f, dark));
+            AddSprite(root, "FootR", cell * 0.52f, (maxY + 1) * cell - footH * 0.2f, footW, footH,
+                FaceSprites.Box(footW, footH, footH / 2f, dark));
+
+            foreach (Vector2Int c in cells)
+            {
+                Image body = AddSprite(root, "Cell", c.x * cell, c.y * cell, cell, cell, null);
+                body.sprite = RoundedCellSpriteFactory.GetSprite();
+                body.type = Image.Type.Sliced;
+                body.color = color;
+            }
+
+            // Face on one cell: two eyes with a highlight, and a smile (open if excited)
+            float fx = faceCell.x * cell, fy = faceCell.y * cell;
+            float ew = cell * 0.2f, eh = cell * 0.26f;
+            Sprite eye = FaceSprites.Eye(ew, eh, Hex("14141C"));
+            AddSprite(root, "EyeL", fx + cell * 0.28f, fy + cell * 0.26f, ew, eh, eye);
+            AddSprite(root, "EyeR", fx + cell * 0.52f, fy + cell * 0.26f, ew, eh, eye);
+            float mw = cell * (excited ? 0.34f : 0.4f), mh = cell * (excited ? 0.22f : 0.14f);
+            Sprite mouth = excited
+                ? FaceSprites.Mouth(mw, mh, Hex("7A1F2B"), Hex("14141C"), Hex("FF7A98"), true)
+                : FaceSprites.Smile(mw, mh, Mathf.Max(2f, cell * 0.06f), Hex("14141C"));
+            AddSprite(root, "Mouth", fx + (cell - mw) / 2f, fy + cell * 0.6f, mw, mh, mouth);
         }
 
         private void BuildDailyCard(RectTransform root)
@@ -212,26 +273,58 @@ namespace JT.Runtime.Flow
 
         private void BuildNavigation(RectTransform root)
         {
-            BuildNavItem(root, "Ranks", 20f, Hex("4F7BFF"), Hex("2A45B0"), "III",
+            BuildNavItem(root, "Ranks", 20f, Hex("4F7BFF"), Hex("2A45B0"), DrawRanksIcon,
                 () => RanksPressed?.Invoke());
-            BuildNavItem(root, "Shop", 137f, Hex("37D67A"), Hex("1B8C4B"), "$",
+            BuildNavItem(root, "Shop", 137f, Hex("37D67A"), Hex("1B8C4B"), DrawShopIcon,
                 () => ShopPressed?.Invoke());
-            BuildNavItem(root, "Settings", 254f, Hex("A56BFF"), Hex("6A36BD"), "⚙",
+            BuildNavItem(root, "Settings", 254f, Hex("A56BFF"), Hex("6A36BD"), DrawSettingsIcon,
                 () => SettingsPressed?.Invoke());
         }
 
         private void BuildNavItem(RectTransform root, string title, float x,
-            Color face, Color shadow, string glyph, Action clicked)
+            Color face, Color shadow, Action<RectTransform, Color> drawIcon, Action clicked)
         {
             RectTransform tile = Panel(title + "Tile", root, x, 720f, 76f, 76f,
                 face, shadow, 24f);
-            Label("Icon", tile, glyph, 0f, 0f, 76f, 76f, 30,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform icon = CreateRect("Icon", tile);
+            Place(icon, 18f, 18f, 40f, 40f);
+            drawIcon(icon, Color.white);
             Label(title + "Label", root, title, x - 8f, 798f, 92f, 24f, 14,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = tile.gameObject.AddComponent<Button>();
             button.targetGraphic = tile.GetComponent<Image>();
             button.onClick.AddListener(clicked);
+        }
+
+        // Three podium bars, in a 40 x 40 box
+        private static void DrawRanksIcon(RectTransform icon, Color color)
+        {
+            AddSprite(icon, "Bar1", 4f, 18f, 9f, 18f, FaceSprites.Box(9f, 18f, 3f, color));
+            AddSprite(icon, "Bar2", 15.5f, 6f, 9f, 30f, FaceSprites.Box(9f, 30f, 3f, color));
+            AddSprite(icon, "Bar3", 27f, 24f, 9f, 12f, FaceSprites.Box(9f, 12f, 3f, color));
+        }
+
+        // A shopping bag: body with an arched handle
+        private static void DrawShopIcon(RectTransform icon, Color color)
+        {
+            AddSprite(icon, "Handle", 12f, 3f, 16f, 14f, FaceSprites.Arch(16f, 14f, 3.5f, color));
+            AddSprite(icon, "Body", 6f, 14f, 28f, 23f, FaceSprites.Box(28f, 23f, 6f, color));
+        }
+
+        // A gear: ring of teeth around a disc with a hole
+        private static void DrawSettingsIcon(RectTransform icon, Color color)
+        {
+            Sprite tooth = FaceSprites.Box(8f, 40f, 3f, color);
+            for (int i = 0; i < 4; i++)
+            {
+                Image t = AddSprite(icon, "Tooth" + i, 16f, 0f, 8f, 40f, tooth);
+                // Rotate about the icon centre, not the top-left corner Place() uses
+                t.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                t.rectTransform.anchoredPosition = new Vector2(20f, -20f);
+                t.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
+            }
+            AddSprite(icon, "Disc", 6f, 6f, 28f, 28f, FaceSprites.Ellipse(28f, 28f, color));
+            AddSprite(icon, "Hole", 14f, 14f, 12f, 12f, FaceSprites.Ellipse(12f, 12f, Hex("A56BFF")));
         }
 
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
@@ -275,6 +368,7 @@ namespace JT.Runtime.Flow
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.supportRichText = true;
             text.raycastTarget = false;
             return text;
         }
