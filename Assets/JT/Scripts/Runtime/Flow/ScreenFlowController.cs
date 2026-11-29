@@ -131,7 +131,7 @@ namespace JT.Runtime.Flow
         public void ShowGameplay()
         {
             if (_transitioning) return;
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
 
             if (gameFlow != null && gameFlow.CurrentSession != null &&
@@ -301,6 +301,7 @@ namespace JT.Runtime.Flow
             _modalStack.Push(modal);
             _currentModal = modal;
             SetGroup(GetModalGroup(modal), true);
+            BringToFront(GetModalGroup(modal));
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
                  modal == ModalScreen.GameOver) && gameFlow != null)
@@ -320,7 +321,10 @@ namespace JT.Runtime.Flow
             _currentModal = _modalStack.Count > 0 ? _modalStack.Peek() : ModalScreen.None;
 
             if (_currentModal != ModalScreen.None)
+            {
                 SetGroup(GetModalGroup(_currentModal), true);
+                BringToFront(GetModalGroup(_currentModal));
+            }
         }
 
         private void CloseAllModalsInternal()
@@ -366,6 +370,12 @@ namespace JT.Runtime.Flow
                 case ModalScreen.RemoveAds: return removeAdsModal;
                 default: return null;
             }
+        }
+
+        private static void BringToFront(CanvasGroup group)
+        {
+            if (group != null)
+                group.transform.SetAsLastSibling();
         }
 
         private static void SetGroup(CanvasGroup group, bool visible)
