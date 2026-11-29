@@ -186,6 +186,45 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleSession_ResetClearsPlacementsAndAllowsReplay()
+        {
+            var first = new PieceDefinition("first", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var second = new PieceDefinition("second", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(77, 1, new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0),
+                new CellCoord(0, 1), new CellCoord(1, 1)
+            }, new[] { first, second });
+            var session = new PuzzleSession(level);
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("first", new CellCoord(0, 0)));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("second", new CellCoord(0, 1)));
+            Assert.IsTrue(session.IsComplete);
+
+            session.Reset();
+
+            Assert.AreSame(level, session.Level);
+            Assert.AreEqual(0, session.PlacedPieceCount);
+            Assert.AreEqual(0, session.OccupiedCells.Count);
+            Assert.AreEqual(0, session.Placements.Count);
+            Assert.IsFalse(session.IsComplete);
+            Assert.IsFalse(session.IsPiecePlaced("first"));
+
+            // Reset is idempotent and the same pieces can be played again.
+            session.Reset();
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("first", new CellCoord(0, 0)));
+        }
+
+        [Test]
         public void Solver_ReportsBudgetExhaustionSeparately()
         {
             var piece = new PieceDefinition("p1", new PolyominoShape(new[]
