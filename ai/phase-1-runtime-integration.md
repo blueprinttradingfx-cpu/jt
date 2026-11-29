@@ -16,7 +16,8 @@ Initial source components:
 - `Pieces/PieceView`: renders immutable piece offsets and optional character-face sprite overlays.
 - `Pieces/PieceTrayLayout`: arranges tray views horizontally within available width.
 - `Pieces/PieceDragController`: shared uGUI EventSystem mouse/touch drag adapter.
-- `Flow/PuzzleLevelPresenter`: constructs board and piece views for a generated `PuzzleSession`.
+- `Flow/PuzzleLevelPresenter`: constructs board and piece views for a generated `PuzzleSession`, then reports completion.
+- `Flow/PuzzleGameFlow`: owns bounded generation, active session, restart, retry, and next-level seed progression.
 
 These components are presentation/adaptation only. They do not duplicate placement rules. Every committed placement must pass through the domain `PuzzleSession`, which delegates validation to `PlacementValidator` and owns occupancy/completion state.
 
