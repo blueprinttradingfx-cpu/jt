@@ -121,7 +121,7 @@ namespace JT.Domain.Tests
                 new CellCoord(0, 0), new CellCoord(1, 0)
             }));
             var level = new PuzzleLevel(2, 1,
-                new[] { new CellCoord(0, 0), new CellCoord(1, 0) },
+                new[] { new CellCoord(0, 0), new CellCoord(1, 1) },
                 new[] { piece });
 
             SolverResult result = new PuzzleSolver().Solve(level, 1);
