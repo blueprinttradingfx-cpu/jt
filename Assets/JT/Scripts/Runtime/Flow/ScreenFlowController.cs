@@ -67,6 +67,7 @@ namespace JT.Runtime.Flow
         private SecondaryScreenLayout _ranksLayout;
         private SecondaryScreenLayout _shopLayout;
         private SecondaryScreenLayout _settingsLayout;
+        private RemoveAdsLayout _removeAdsLayout;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -88,6 +89,9 @@ namespace JT.Runtime.Flow
             }
 
             _instance = this;
+            _removeAdsLayout = AttachRemoveAdsLayout(removeAdsModal);
+            if (_removeAdsLayout != null)
+                _removeAdsLayout.ClosePressed += CloseModal;
             _dailyLayout = AttachSecondaryScreen(dailyScreen, SecondaryScreenLayout.ScreenKind.Daily);
             _ranksLayout = AttachSecondaryScreen(ranksScreen, SecondaryScreenLayout.ScreenKind.Ranks);
             _shopLayout = AttachSecondaryScreen(shopScreen, SecondaryScreenLayout.ScreenKind.Shop);
@@ -169,6 +173,8 @@ namespace JT.Runtime.Flow
             UnbindSecondaryScreen(_ranksLayout);
             UnbindSecondaryScreen(_shopLayout);
             UnbindSecondaryScreen(_settingsLayout);
+            if (_removeAdsLayout != null)
+                _removeAdsLayout.ClosePressed -= CloseModal;
 
             if (_pauseLayout != null)
             {
@@ -457,6 +463,17 @@ namespace JT.Runtime.Flow
             OpenModal(ModalScreen.LevelComplete);
         }
 
+
+
+        private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
+        {
+            if (group == null) return null;
+            RemoveAdsLayout layout = group.GetComponent<RemoveAdsLayout>();
+            if (layout == null) layout = group.GetComponentInChildren<RemoveAdsLayout>(true);
+            if (layout == null && group.GetComponent<RectTransform>() != null)
+                layout = group.gameObject.AddComponent<RemoveAdsLayout>();
+            return layout;
+        }
 
         private SecondaryScreenLayout AttachSecondaryScreen(CanvasGroup group, SecondaryScreenLayout.ScreenKind kind)
         {
