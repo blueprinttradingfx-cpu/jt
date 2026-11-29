@@ -18,6 +18,8 @@ Phase 1 — domain foundation and runtime integration contract are committed; Un
 - [x] Added `PuzzleSession` as the authoritative play-session state owner for placements, occupancy, and exact completion.
 - [x] Added EditMode coverage for valid/invalid placement, duplicate placement rejection, overlap rejection, and completion.
 - [x] Added `PuzzleSession.Reset()` to clear placements and occupancy for same-level replay; added reset/idempotency/replay coverage.
+- [x] Hardened `GenerationResult` factories: success now requires solver-confirmed status and a complete, non-overlapping witness with one known placement per piece; failure requires a reason and cannot carry solved validation.
+- [x] Added EditMode coverage for invalid and valid generation witnesses.
 
 ## Pending
 - [ ] Create the Unity project using the approved baseline and push generated `ProjectSettings/` and `Packages/manifest.json`.
