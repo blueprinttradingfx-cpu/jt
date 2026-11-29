@@ -19,6 +19,36 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void CellCoord_TryTranslateRejectsIntegerOverflow()
+        {
+            var coordinate = new CellCoord(int.MaxValue, int.MinValue);
+
+            Assert.IsFalse(coordinate.TryTranslate(1, 0, out _));
+            Assert.IsFalse(coordinate.TryTranslate(0, -1, out _));
+            Assert.IsTrue(coordinate.TryTranslate(-1, 1, out CellCoord translated));
+            Assert.AreEqual(new CellCoord(int.MaxValue - 1, int.MinValue + 1), translated);
+        }
+
+        [Test]
+        public void PlacementValidator_RejectsCoordinateOverflowInsteadOfWrapping()
+        {
+            var piece = new PieceDefinition("edge-piece", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(8, 1, new[]
+            {
+                new CellCoord(int.MaxValue, 0),
+                new CellCoord(int.MinValue, 0)
+            }, new[] { piece });
+
+            PlacementValidity result = PlacementValidator.Validate(
+                level, piece, new CellCoord(int.MaxValue, 0), new HashSet<CellCoord>());
+
+            Assert.AreEqual(PlacementValidity.OutOfTarget, result);
+        }
+
+        [Test]
         public void Shape_NormalizeTranslatesWithoutRotating()
         {
             var shape = new PolyominoShape(new[]
