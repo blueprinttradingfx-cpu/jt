@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using JT.Domain;
+using JT.Runtime.Board;
+using JT.Runtime.Pieces;
+using UnityEngine;
+
+namespace JT.Runtime.Flow
+{
+    /// <summary>
+    /// Creates the board and tray views for an already-generated level session.
+    /// Generation and session state remain outside the presentation layer.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PuzzleLevelPresenter : MonoBehaviour
+    {
+        [Header("Required scene references")]
+        [SerializeField] private BoardView boardView;
+        [SerializeField] private BoardCoordinateAdapter coordinateAdapter;
+        [SerializeField] private PieceTrayLayout trayLayout;
+        [SerializeField] private RectTransform trayRoot;
+        [SerializeField] private PieceView piecePrefab;
+        [SerializeField] private Canvas canvas;
+
+        [Header("Original piece palette")]
+        [SerializeField] private Color[] pieceColors =
+        {
+            new Color(1f, 0.48f, 0.16f, 1f),
+            new Color(0.28f, 0.57f, 0.96f, 1f),
+            new Color(0.24f, 0.82f, 0.52f, 1f),
+            new Color(0.96f, 0.38f, 0.68f, 1f)
+        };
+        [SerializeField] private Sprite[] characterFaces;
+
+        private readonly List<PieceView> _activePieces = new List<PieceView>();
+        private PuzzleSession _session;
+
+        public void Present(PuzzleSession session)
+        {
+            if (session == null) throw new System.ArgumentNullException(nameof(session));
+            ValidateReferences();
+
+            ClearPreviousPieces();
+            _session = session;
+            boardView.Build(session.Level);
+            coordinateAdapter.SetBoard(boardView);
+
+            var trayPieces = new List<PieceView>(session.Level.Pieces.Count);
+            for (int i = 0; i < session.Level.Pieces.Count; i++)
+            {
+                PieceDefinition definition = session.Level.Pieces[i];
+                PieceView view = Instantiate(piecePrefab, trayRoot, false);
+                view.name = $"Piece_{definition.Id}";
+                view.Build(definition, ColorFor(i));
+
+                if (characterFaces != null && characterFaces.Length > 0)
+                    view.SetCharacterFace(characterFaces[i % characterFaces.Length]);
+
+                PieceDragController drag = view.GetComponent<PieceDragController>();
+                if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
+                drag.Configure(_session, boardView, coordinateAdapter, trayRoot, canvas);
+
+                _activePieces.Add(view);
+                trayPieces.Add(view);
+            }
+
+            trayLayout.Arrange(trayPieces);
+            boardView.RefreshOccupiedCells(session.OccupiedCells);
+        }
+
+        public void RefreshBoardState()
+        {
+            if (_session != null)
+                boardView.RefreshOccupiedCells(_session.OccupiedCells);
+        }
+
+        private Color ColorFor(int index)
+        {
+            if (pieceColors == null || pieceColors.Length == 0) return Color.white;
+            return pieceColors[index % pieceColors.Length];
+        }
+
+        private void ValidateReferences()
+        {
+            if (boardView == null) throw new System.InvalidOperationException("BoardView is required.");
+            if (coordinateAdapter == null) throw new System.InvalidOperationException("BoardCoordinateAdapter is required.");
+            if (trayLayout == null) throw new System.InvalidOperationException("PieceTrayLayout is required.");
+            if (trayRoot == null) throw new System.InvalidOperationException("Piece tray RectTransform is required.");
+            if (piecePrefab == null) throw new System.InvalidOperationException("PieceView prefab is required.");
+            if (canvas == null) throw new System.InvalidOperationException("Canvas is required.");
+        }
+
+        private void ClearPreviousPieces()
+        {
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                if (_activePieces[i] == null) continue;
+                if (Application.isPlaying) Destroy(_activePieces[i].gameObject);
+                else DestroyImmediate(_activePieces[i].gameObject);
+            }
+            _activePieces.Clear();
+
+            if (boardView != null)
+            {
+                RectTransform boardRect = boardView.RectTransform;
+                if (boardRect != null)
+                {
+                    for (int i = boardRect.childCount - 1; i >= 0; i--)
+                    {
+                        Transform child = boardRect.GetChild(i);
+                        if (child.name == "TargetCells") continue;
+                        if (Application.isPlaying) Destroy(child.gameObject);
+                        else DestroyImmediate(child.gameObject);
+                    }
+                }
+            }
+        }
+    }
+}
