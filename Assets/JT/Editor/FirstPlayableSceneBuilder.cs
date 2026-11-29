@@ -56,6 +56,14 @@ namespace JT.EditorTools
                     RequireReference(presenter, "trayRoot", errors);
                     RequireReference(presenter, "piecePrefab", errors);
                     RequireReference(presenter, "canvas", errors);
+                    BoardCoordinateAdapter adapter = GetReference<BoardCoordinateAdapter>(presenter, "coordinateAdapter");
+                    if (adapter != null) RequireReference(adapter, "boardView", errors);
+                    BoardViewportFitter fitter = GetReference<BoardViewportFitter>(presenter, "boardViewportFitter");
+                    if (fitter != null)
+                    {
+                        RequireReference(fitter, "viewport", errors);
+                        RequireReference(fitter, "boardView", errors);
+                    }
                 }
 
                 if (flow != null) RequireReference(flow, "presenter", errors);
@@ -145,6 +153,12 @@ namespace JT.EditorTools
             SerializedProperty property = new SerializedObject(target).FindProperty(propertyName);
             if (property == null || property.objectReferenceValue == null)
                 errors.Add(target.GetType().Name + "." + propertyName + " is not assigned.");
+        }
+
+        private static T GetReference<T>(UnityEngine.Object target, string propertyName) where T : UnityEngine.Object
+        {
+            SerializedProperty property = new SerializedObject(target).FindProperty(propertyName);
+            return property != null ? property.objectReferenceValue as T : null;
         }
 
         [MenuItem("Tools/JigaBlox/Create First Playable Scene")]
