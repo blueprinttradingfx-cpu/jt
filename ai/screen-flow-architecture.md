@@ -174,3 +174,8 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - Confirm no leaderboard names/scores, inventory, purchases, daily streaks, or audio preferences are persisted or represented as live data.
 - Verify layout at 390 × 844 and narrow/short portrait dimensions.
 - These are source-level acceptance checks only; Unity import, compilation, and runtime tests remain pending.
+
+
+## Android Back action adapter
+
+`AndroidBackNavigationRelay` is a small Unity-facing receiver with no compile-time dependency on the Input System package. Place it on the persistent GameRoot, assign the ScreenFlowController (or allow singleton resolution), and connect the Input System PlayerInput Back action's performed UnityEvent to `OnBackPerformed()`. The exact physical Android Back binding must be validated against the Input System package version and on-device behavior; the source does not hardcode an unverified control path.
