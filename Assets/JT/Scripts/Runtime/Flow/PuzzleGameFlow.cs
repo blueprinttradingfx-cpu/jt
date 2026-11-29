@@ -125,6 +125,7 @@ namespace JT.Runtime.Flow
             _witness = result.Witness;
             presenter.Present(_session);
             UpdateLevelLabel();
+            LevelChanged?.Invoke(_currentLevelNumber);
             SetStatus(string.Empty);
         }
 
