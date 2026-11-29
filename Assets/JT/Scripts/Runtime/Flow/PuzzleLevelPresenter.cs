@@ -49,6 +49,7 @@ namespace JT.Runtime.Flow
             ClearPreviousPieces();
             _session = session;
             boardView.Build(session.Level);
+            Canvas.ForceUpdateCanvases();
             if (boardViewportFitter != null) boardViewportFitter.Fit();
             coordinateAdapter.SetBoard(boardView);
 
