@@ -14,7 +14,11 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 
 ## Unity Editor tasks
 
-- [ ] Create the first playable scene in Unity 6000.5.1f1.
+- [ ] Open the project in Unity 6000.5.1f1 and wait for script compilation.
+- [ ] Run **Tools → JigaBlox → Create First Playable Scene**; inspect the generated `JT_FirstPlayable.unity` and `PieceView.prefab`.
+- [ ] Confirm the Input System package is installed; replace the logged StandaloneInputModule fallback with InputSystemUIInputModule if necessary.
+- [ ] Create/assign PlayerInput Back action and connect the relay as documented.
+- [ ] Create the first playable scene in Unity 6000.5.1f1 only if the builder cannot run, following the manual hierarchy.
 - [ ] Create persistent GameRoot and add PuzzleGameFlow, PuzzleLevelPresenter, ScreenFlowController, MockupHudController, and AndroidBackNavigationRelay.
 - [ ] Create root Canvas and full-screen CanvasGroup siblings for all primary screens and modal screens.
 - [ ] Set Canvas Scaler reference to 390 × 844; add SafeAreaFitter to GameplayScreen/SafeAreaRoot.
