@@ -63,13 +63,13 @@ namespace JT.Runtime.Flow
             Label("Smile", mascot, "⌣", 40f, 60f, 42f, 28f, 25, Hex("20254D"), TextAnchor.MiddleCenter);
 
             Label("Title", panel, "LEVEL COMPLETE!", 12f, 74f, 306f, 42f,
-                28, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
+                28, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             Label("Stars", panel, "★   ★   ★", 30f, 118f, 270f, 60f,
-                48, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
+                48, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             Label("Reward", panel, "●   +25", 80f, 178f, 170f, 42f,
-                25, Gold, FontStyle.Bold, TextAnchor.MiddleCenter);
+                25, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
 
             RectTransform next = RectObject("NextLevelButton", panel);
             Place(next, 55f, 258f, 220f, 54f);
@@ -81,7 +81,7 @@ namespace JT.Runtime.Flow
             button.targetGraphic = nextImage;
             button.onClick.AddListener(() => NextLevelPressed?.Invoke());
             Label("NextLevelText", next, "Next level", 0f, 0f, 220f, 54f,
-                20, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+                20, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         private Text Label(string name, RectTransform parent, string value, float x, float y,
