@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase 1 — domain foundation and first Unity-facing board/piece presentation slice committed; Unity project bootstrap placeholders remain until Editor-generated configuration is available.
+Phase 1 — domain foundation, board/piece interaction source, procedural session flow, and official mockup HUD scaffolding committed; Unity project bootstrap placeholders remain until Editor-generated configuration is available.
 
 ## Completed
 - [x] Created canonical repository `blueprinttradingfx-cpu/jt`.
