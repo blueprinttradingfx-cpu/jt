@@ -60,6 +60,7 @@ namespace JT.Runtime.Flow
         private readonly Stack<ModalScreen> _modalStack = new Stack<ModalScreen>();
         private bool _initialized;
         private bool _transitioning;
+        private HomeScreenLayout _homeLayout;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -81,6 +82,22 @@ namespace JT.Runtime.Flow
             }
 
             _instance = this;
+            if (homeScreen != null)
+            {
+                _homeLayout = homeScreen.GetComponent<HomeScreenLayout>();
+                if (_homeLayout == null)
+                    _homeLayout = homeScreen.GetComponentInChildren<HomeScreenLayout>(true);
+            }
+
+            if (_homeLayout != null)
+            {
+                _homeLayout.PlayPressed += ShowGameplay;
+                _homeLayout.DailyPressed += ShowDaily;
+                _homeLayout.RanksPressed += ShowRanks;
+                _homeLayout.ShopPressed += ShowShop;
+                _homeLayout.SettingsPressed += ShowSettings;
+            }
+
             if (gameFlow == null)
                 gameFlow = FindObjectOfType<PuzzleGameFlow>();
 
@@ -101,6 +118,15 @@ namespace JT.Runtime.Flow
 
             if (gameFlow != null)
                 gameFlow.LevelCompleted -= HandleLevelCompleted;
+
+            if (_homeLayout != null)
+            {
+                _homeLayout.PlayPressed -= ShowGameplay;
+                _homeLayout.DailyPressed -= ShowDaily;
+                _homeLayout.RanksPressed -= ShowRanks;
+                _homeLayout.ShopPressed -= ShowShop;
+                _homeLayout.SettingsPressed -= ShowSettings;
+            }
         }
 
 #if ENABLE_LEGACY_INPUT_MANAGER
