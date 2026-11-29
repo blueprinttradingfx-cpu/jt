@@ -13,7 +13,6 @@ namespace JT.Runtime.Pieces
     {
         [SerializeField] private float horizontalGap = 22f;
         [SerializeField] private float horizontalPadding = 12f;
-        [SerializeField, Range(0.5f, 1f)] private float minimumScale = 0.72f;
 
         private RectTransform _rectTransform;
 
@@ -32,7 +31,7 @@ namespace JT.Runtime.Pieces
             contentWidth += horizontalGap * Mathf.Max(0, pieces.Count - 1);
             float availableWidth = Mathf.Max(1f, _rectTransform.rect.width - (horizontalPadding * 2f));
             float scale = contentWidth > availableWidth ? availableWidth / contentWidth : 1f;
-            scale = Mathf.Clamp(scale, minimumScale, 1f);
+            scale = Mathf.Max(0.01f, Mathf.Min(scale, 1f));
 
             float scaledWidth = contentWidth * scale;
             float cursorX = -scaledWidth * 0.5f;
