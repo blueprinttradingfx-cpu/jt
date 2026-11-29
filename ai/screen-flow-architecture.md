@@ -98,3 +98,14 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 - Next Level increments only after successful generation; Restart does not.
 - Game Over cannot be reached from the current untimed procedural mode.
 - All secondary screens can be opened and closed without altering the active puzzle session.
+
+
+## Source implementation status
+
+The first source-only implementation slice is now committed:
+- `Assets/JT/Scripts/Runtime/Flow/ScreenFlowController.cs` implements the primary screen enum, CanvasGroup visibility, modal overlay ownership, Home/Gameplay/secondary navigation, Back priority, and pause/restart/next-level routing.
+- `PuzzleGameFlow` now publishes one `LevelCompleted` event per completed session. Restart and successful generation reset the one-shot completion guard.
+- `MockupHudController` can delegate pause/resume/restart/next-level actions to the central screen controller. Its previous direct wiring remains as a compatibility fallback until the Unity scene is wired.
+- Level Complete and Game Over overlays are intentionally non-dismissible through Back or the generic close method. The player must use their explicit result-screen actions.
+
+This is source-authored only. The repository still has no Unity-generated scene/prefab wiring, and no Unity compilation or EditMode/PlayMode test has been run. Do not mark the screen flow as Editor-verified until the project is imported in Unity 6000.5.1f1 and the acceptance checklist is completed.
