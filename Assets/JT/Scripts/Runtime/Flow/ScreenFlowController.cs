@@ -87,6 +87,8 @@ namespace JT.Runtime.Flow
                 _homeLayout = homeScreen.GetComponent<HomeScreenLayout>();
                 if (_homeLayout == null)
                     _homeLayout = homeScreen.GetComponentInChildren<HomeScreenLayout>(true);
+                if (_homeLayout == null && homeScreen.GetComponent<RectTransform>() != null)
+                    _homeLayout = homeScreen.gameObject.AddComponent<HomeScreenLayout>();
             }
 
             if (_homeLayout != null)
