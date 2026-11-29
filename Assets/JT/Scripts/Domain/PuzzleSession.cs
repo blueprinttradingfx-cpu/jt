@@ -45,6 +45,16 @@ namespace JT.Domain
             _occupiedCells = new HashSet<CellCoord>();
         }
 
+        /// <summary>
+        /// Clears committed placements while retaining the same level definition.
+        /// Safe to call on an already-empty session.
+        /// </summary>
+        public void Reset()
+        {
+            _placements.Clear();
+            _occupiedCells.Clear();
+        }
+
         public bool IsPiecePlaced(string pieceId)
         {
             if (pieceId == null) return false;
