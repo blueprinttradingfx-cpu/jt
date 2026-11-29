@@ -106,6 +106,12 @@ namespace JT.Runtime.Pieces
             if (_faceCell != null) AddFaceOverlay(_faceCell);
         }
 
+        public void SetRaycastEnabled(bool enabled)
+        {
+            for (int i = 0; i < _cellImages.Count; i++)
+                if (_cellImages[i] != null) _cellImages[i].raycastTarget = enabled;
+        }
+
         public void SetCellTint(Color tint)
         {
             for (int i = 0; i < _cellImages.Count; i++)
