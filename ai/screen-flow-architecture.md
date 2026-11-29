@@ -65,8 +65,9 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 1. Exactly one primary screen is active at a time. A modal overlay may be layered over its owning screen.
 2. Use CanvasGroup state consistently: visible screens have alpha 1, interactable true, blocksRaycasts true; hidden screens have alpha 0, interactable false, blocksRaycasts false. If a panel must stop expensive updates, separately manage its active state without destroying persistent session owners.
 3. Centralize transitions and guard against overlapping transitions. Do not let individual buttons directly manipulate multiple screen CanvasGroups.
-4. Android Back closes the topmost modal first. If no modal is open, Gameplay opens Pause; secondary screens return Home; Home remains the navigation root and does not quit implicitly.
-5. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
+4. Android Back closes the topmost dismissible modal first. If no modal is open, Gameplay opens Pause; secondary screens return Home; Home remains the navigation root and does not quit implicitly.
+5. Blocking modals opened over Gameplay (Pause, Complete, GameOver, HardDialog, Settings, and RemoveAds) pause piece interaction and hint use. Closing a nested modal must not resume gameplay while another modal remains on the stack; resume only after the final blocking modal closes and the session is not complete.
+6. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
 6. Navigating away from Gameplay preserves the current session unless the player explicitly chooses Restart, Home/new run, or another documented action.
 7. Completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. It must not be inferred from a piece count or visual animation.
 8. The completion overlay is shown once per session completion. Repeated completion notifications must not stack overlays or award duplicate rewards.
