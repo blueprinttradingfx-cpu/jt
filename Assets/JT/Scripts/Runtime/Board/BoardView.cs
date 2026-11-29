@@ -124,7 +124,7 @@ namespace JT.Runtime.Board
             Image image;
             if (cellPrefab != null)
             {
-                image = Instantiate(cellPrefab, _rectTransform, false);
+                image = Instantiate(cellPrefab, cellContainer, false);
                 image.name = $"TargetCell_{cell.X}_{cell.Y}";
             }
             else
@@ -142,6 +142,20 @@ namespace JT.Runtime.Board
         private void EnsureInitialized()
         {
             if (_rectTransform == null) _rectTransform = (RectTransform)transform;
+            if (cellContainer == null)
+            {
+                Transform existing = _rectTransform.Find("TargetCells");
+                if (existing != null) cellContainer = existing as RectTransform;
+                else
+                {
+                    var container = new GameObject("TargetCells", typeof(RectTransform));
+                    container.transform.SetParent(_rectTransform, false);
+                    cellContainer = container.GetComponent<RectTransform>();
+                    cellContainer.anchorMin = new Vector2(0.5f, 0.5f);
+                    cellContainer.anchorMax = new Vector2(0.5f, 0.5f);
+                    cellContainer.pivot = new Vector2(0.5f, 0.5f);
+                }
+            }
             if (cellSize <= 0f) cellSize = 1f;
             if (cellSpacing < 0f) cellSpacing = 0f;
         }
@@ -151,9 +165,10 @@ namespace JT.Runtime.Board
             _cells.Clear();
             _previewCells.Clear();
             _occupiedCells.Clear();
-            for (int i = _rectTransform.childCount - 1; i >= 0; i--)
+            if (cellContainer == null) return;
+            for (int i = cellContainer.childCount - 1; i >= 0; i--)
             {
-                Transform child = _rectTransform.GetChild(i);
+                Transform child = cellContainer.GetChild(i);
                 if (Application.isPlaying) Destroy(child.gameObject);
                 else DestroyImmediate(child.gameObject);
             }
