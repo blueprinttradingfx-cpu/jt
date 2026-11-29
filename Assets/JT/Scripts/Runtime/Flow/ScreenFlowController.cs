@@ -17,8 +17,7 @@ namespace JT.Runtime.Flow
             Gameplay,
             Daily,
             Ranks,
-            Shop,
-            Settings
+            Shop
         }
 
         public enum ModalScreen
@@ -28,6 +27,7 @@ namespace JT.Runtime.Flow
             LevelComplete,
             GameOver,
             HardDialog,
+            Settings,
             RemoveAds
         }
 
@@ -41,13 +41,13 @@ namespace JT.Runtime.Flow
         [SerializeField] private CanvasGroup dailyScreen;
         [SerializeField] private CanvasGroup ranksScreen;
         [SerializeField] private CanvasGroup shopScreen;
-        [SerializeField] private CanvasGroup settingsScreen;
 
         [Header("Modal CanvasGroups")]
         [SerializeField] private CanvasGroup pauseModal;
         [SerializeField] private CanvasGroup completeModal;
         [SerializeField] private CanvasGroup gameOverModal;
         [SerializeField] private CanvasGroup hardDialogModal;
+        [SerializeField] private CanvasGroup settingsModal;
         [SerializeField] private CanvasGroup removeAdsModal;
 
         private static ScreenFlowController _instance;
@@ -95,7 +95,7 @@ namespace JT.Runtime.Flow
             _dailyLayout = AttachSecondaryScreen(dailyScreen, SecondaryScreenLayout.ScreenKind.Daily);
             _ranksLayout = AttachSecondaryScreen(ranksScreen, SecondaryScreenLayout.ScreenKind.Ranks);
             _shopLayout = AttachSecondaryScreen(shopScreen, SecondaryScreenLayout.ScreenKind.Shop);
-            _settingsLayout = AttachSecondaryScreen(settingsScreen, SecondaryScreenLayout.ScreenKind.Settings);
+            _settingsLayout = AttachSecondaryScreen(settingsModal, SecondaryScreenLayout.ScreenKind.Settings);
             BindSecondaryScreen(_dailyLayout);
             BindSecondaryScreen(_ranksLayout);
             BindSecondaryScreen(_shopLayout);
@@ -257,7 +257,7 @@ namespace JT.Runtime.Flow
         public void ShowDaily() => NavigateTo(PrimaryScreen.Daily);
         public void ShowRanks() => NavigateTo(PrimaryScreen.Ranks);
         public void ShowShop() => NavigateTo(PrimaryScreen.Shop);
-        public void ShowSettings() => NavigateTo(PrimaryScreen.Settings);
+        public void ShowSettings() => OpenModal(ModalScreen.Settings);
 
         public void OpenPause()
         {
@@ -325,7 +325,7 @@ namespace JT.Runtime.Flow
             ModalScreen closing = _currentModal;
             CloseTopModalInternal();
 
-            if (closing == ModalScreen.Pause && gameFlow != null &&
+            if ((closing == ModalScreen.Pause || closing == ModalScreen.Settings) && gameFlow != null &&
                 _currentScreen == PrimaryScreen.Gameplay &&
                 (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
                 gameFlow.SetPaused(false);
@@ -341,7 +341,6 @@ namespace JT.Runtime.Flow
             SetGroup(dailyScreen, false);
             SetGroup(ranksScreen, false);
             SetGroup(shopScreen, false);
-            SetGroup(settingsScreen, false);
             CloseAllModalsInternal();
 
             _currentScreen = screen;
@@ -422,7 +421,7 @@ namespace JT.Runtime.Flow
             BringToFront(GetModalGroup(modal));
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
-                 modal == ModalScreen.GameOver) && gameFlow != null)
+                 modal == ModalScreen.GameOver || modal == ModalScreen.Settings) && gameFlow != null)
                 gameFlow.SetPaused(true);
         }
 
@@ -451,6 +450,7 @@ namespace JT.Runtime.Flow
             SetGroup(completeModal, false);
             SetGroup(gameOverModal, false);
             SetGroup(hardDialogModal, false);
+            SetGroup(settingsModal, false);
             SetGroup(removeAdsModal, false);
             _modalStack.Clear();
             _currentModal = ModalScreen.None;
@@ -509,7 +509,6 @@ namespace JT.Runtime.Flow
                 case PrimaryScreen.Daily: return dailyScreen;
                 case PrimaryScreen.Ranks: return ranksScreen;
                 case PrimaryScreen.Shop: return shopScreen;
-                case PrimaryScreen.Settings: return settingsScreen;
                 default: return null;
             }
         }
@@ -522,6 +521,7 @@ namespace JT.Runtime.Flow
                 case ModalScreen.LevelComplete: return completeModal;
                 case ModalScreen.GameOver: return gameOverModal;
                 case ModalScreen.HardDialog: return hardDialogModal;
+                case ModalScreen.Settings: return settingsModal;
                 case ModalScreen.RemoveAds: return removeAdsModal;
                 default: return null;
             }
