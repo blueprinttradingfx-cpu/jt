@@ -47,7 +47,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Daily | Home Daily action | Start daily challenge, Back | Daily gameplay or Home |
 | Ranks | Home Ranks action | Back | Home |
 | Shop | Home Shop action | Back | Home |
-| Settings | Home Settings action | Settings controls, Back | Home |
+
 
 ## Modal overlays
 
@@ -57,7 +57,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Level Complete | Gameplay | Next level, Home | Gameplay or Home |
 | Game Over | Mode-specific gameplay | Retry, Home | Gameplay or Home |
 | Hard dialog | Mode selection | Confirm / Cancel | Hard gameplay or prior screen |
-| Remove Ads | Current screen | Purchase flow placeholder / Close | Previous screen |
+| Settings | Home Settings action / settings action | Sound, Music, Vibration controls, Back | Previous screen |\n| Remove Ads | Shop or current screen | Purchase flow placeholder / Close | Previous screen |
 
 ## Navigation and lifecycle rules
 
@@ -83,7 +83,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 5. Add Home and Gameplay navigation plus Pause and Complete overlays.
 6. Connect `PuzzleGameFlow` completion to the Complete overlay; make the transition idempotent.
 7. Connect Home Play, Pause Resume/Restart/Home, Complete Next/Home.
-8. Add placeholder navigation for Daily, Ranks, Shop, Settings, and Remove Ads without claiming unavailable functionality.
+8. Add placeholder navigation for Daily, Ranks, and Shop; present Settings and Remove Ads as modal overlays without claiming unavailable functionality.
 9. Add tests for legal/illegal transitions, modal back priority, transition lock, session preservation, and duplicate completion handling where possible.
 10. Wire actual scene objects only after Unity Editor creates the project, scene, and prefab assets.
 
@@ -158,7 +158,7 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 
 ## Secondary screen source implementation
 
-- `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, Shop, and Settings CanvasGroups and builds responsive 390 × 844 presentation scaffolds.
+- `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, and Shop primary-screen CanvasGroups, plus the Settings modal CanvasGroup, and builds responsive 390 × 844 presentation scaffolds.
 - Daily shows the current calendar month, but does not claim that daily puzzle generation, shared daily seeds, or streak persistence are implemented. Its Play action is deliberately shown as unavailable.
 - Ranks does not display fabricated sample users or scores. It clearly indicates that online leaderboard data is not connected.
 - Shop shows the planned Swap, Bomb, and Hints categories as non-purchasable placeholders. Remove Ads opens its own modal.
@@ -169,7 +169,7 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 ### Secondary screen verification
 
 - Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas.
-- Open each destination from Home; verify Back returns Home without regenerating or clearing the current puzzle session.
+- Open Daily, Ranks, and Shop from Home; verify Back returns Home without regenerating or clearing the current puzzle session. Open Settings from Home and verify Close/Back returns to the previous owner screen.
 - From Shop, open Remove Ads and verify the modal blocks Shop input; Close returns to Shop.
 - Confirm no leaderboard names/scores, inventory, purchases, daily streaks, or audio preferences are persisted or represented as live data.
 - Verify layout at 390 × 844 and narrow/short portrait dimensions.
