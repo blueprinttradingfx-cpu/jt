@@ -39,6 +39,9 @@ namespace JT.Runtime.Flow
         private bool _isPaused;
 
         public event Action<int> LevelChanged;
+        public event Action LevelCompleted;
+
+        private bool _completionRaised;
 
         public PuzzleSession CurrentSession => _session;
         public int CurrentSeed => _currentSeed;
@@ -109,6 +112,7 @@ namespace JT.Runtime.Flow
         public void RestartLevel()
         {
             if (_session == null) return;
+            _completionRaised = false;
             _session.Reset();
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
@@ -148,6 +152,7 @@ namespace JT.Runtime.Flow
                 return;
             }
 
+            _completionRaised = false;
             _currentSeed = seed;
             if (advanceLevel) _currentLevelNumber++;
             _session = new PuzzleSession(result.Level);
@@ -161,7 +166,13 @@ namespace JT.Runtime.Flow
 
         private void HandleLevelCompleted()
         {
+            if (_completionRaised || _session == null || !_session.IsComplete)
+                return;
+
+            _completionRaised = true;
+            SetPaused(true);
             SetStatus("LEVEL COMPLETE!");
+            LevelCompleted?.Invoke();
         }
 
         private void UpdateLevelLabel()
