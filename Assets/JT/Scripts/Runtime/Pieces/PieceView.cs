@@ -26,6 +26,10 @@ namespace JT.Runtime.Pieces
         private Image _faceOverlay;
 
         public string PieceId { get; private set; }
+        public PolyominoShape Shape { get; private set; }
+        public Vector2 AnchorLocalPosition { get; private set; }
+        public float CellPitch => cellSize + cellSpacing
+
 
         public void Build(PieceDefinition definition, Color pieceColor)
         {
@@ -38,6 +42,7 @@ namespace JT.Runtime.Pieces
 
             PieceId = definition.Id;
             PolyominoShape shape = definition.Shape;
+            Shape = shape;
             int minX = shape.Cells[0].X;
             int maxX = minX;
             int minY = shape.Cells[0].Y;
@@ -55,6 +60,7 @@ namespace JT.Runtime.Pieces
             float pitch = cellSize + cellSpacing;
             float centerX = (minX + maxX) * 0.5f;
             float centerY = (minY + maxY) * 0.5f;
+            AnchorLocalPosition = new Vector2(-centerX * pitch, -centerY * pitch);
             _rectTransform.sizeDelta = new Vector2(
                 ((maxX - minX) * pitch) + cellSize,
                 ((maxY - minY) * pitch) + cellSize);
