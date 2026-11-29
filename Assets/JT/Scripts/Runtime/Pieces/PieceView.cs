@@ -1,0 +1,133 @@
+using JT.Domain;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace JT.Runtime.Pieces
+{
+    /// <summary>
+    /// Builds a visual polyomino from immutable domain offsets. Optional face art
+    /// is a child overlay on the first sorted cell and never changes shape geometry.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(RectTransform))]
+    public sealed class PieceView : MonoBehaviour
+    {
+        [SerializeField] private Image cellPrefab;
+        [SerializeField] private Sprite cellSprite;
+        [SerializeField] private Sprite characterFaceSprite;
+        [SerializeField] private float cellSize = 56f;
+        [SerializeField] private float cellSpacing = 4f;
+        [SerializeField] private float faceScale = 0.58f;
+
+        private RectTransform _rectTransform;
+
+        public string PieceId { get; private set; }
+
+        public void Build(PieceDefinition definition, Color pieceColor)
+        {
+            if (definition == null) throw new System.ArgumentNullException(nameof(definition));
+            EnsureInitialized();
+            ClearChildren();
+
+            PieceId = definition.Id;
+            PolyominoShape shape = definition.Shape;
+            int minX = shape.Cells[0].X;
+            int maxX = minX;
+            int minY = shape.Cells[0].Y;
+            int maxY = minY;
+
+            for (int i = 1; i < shape.Count; i++)
+            {
+                CellCoord cell = shape.Cells[i];
+                if (cell.X < minX) minX = cell.X;
+                if (cell.X > maxX) maxX = cell.X;
+                if (cell.Y < minY) minY = cell.Y;
+                if (cell.Y > maxY) maxY = cell.Y;
+            }
+
+            float pitch = cellSize + cellSpacing;
+            float centerX = (minX + maxX) * 0.5f;
+            float centerY = (minY + maxY) * 0.5f;
+            _rectTransform.sizeDelta = new Vector2(
+                ((maxX - minX) * pitch) + cellSize,
+                ((maxY - minY) * pitch) + cellSize);
+
+            for (int i = 0; i < shape.Count; i++)
+            {
+                CellCoord cell = shape.Cells[i];
+                Image image = CreateCell($"PieceCell_{cell.X}_{cell.Y}");
+                RectTransform cellRect = image.rectTransform;
+                cellRect.anchorMin = new Vector2(0.5f, 0.5f);
+                cellRect.anchorMax = new Vector2(0.5f, 0.5f);
+                cellRect.pivot = new Vector2(0.5f, 0.5f);
+                cellRect.anchoredPosition = new Vector2(
+                    (cell.X - centerX) * pitch,
+                    (cell.Y - centerY) * pitch);
+                cellRect.sizeDelta = new Vector2(cellSize, cellSize);
+                image.color = pieceColor;
+                image.raycastTarget = true;
+
+                if (i == 0 && characterFaceSprite != null)
+                    AddFaceOverlay(cellRect);
+            }
+        }
+
+        public void SetCharacterFace(Sprite faceSprite)
+        {
+            characterFaceSprite = faceSprite;
+            if (_rectTransform.childCount > 0 && faceSprite != null)
+                AddFaceOverlay((RectTransform)_rectTransform.GetChild(0));
+        }
+
+        private Image CreateCell(string objectName)
+        {
+            if (cellPrefab != null)
+            {
+                Image instance = Instantiate(cellPrefab, _rectTransform, false);
+                instance.name = objectName;
+                return instance;
+            }
+
+            var child = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            child.transform.SetParent(_rectTransform, false);
+            Image image = child.GetComponent<Image>();
+            image.sprite = cellSprite;
+            image.type = Image.Type.Simple;
+            return image;
+        }
+
+        private void AddFaceOverlay(RectTransform cellRect)
+        {
+            var faceObject = new GameObject("CharacterFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            faceObject.transform.SetParent(cellRect, false);
+            RectTransform faceRect = (RectTransform)faceObject.transform;
+            faceRect.anchorMin = new Vector2(0.5f, 0.5f);
+            faceRect.anchorMax = new Vector2(0.5f, 0.5f);
+            faceRect.pivot = new Vector2(0.5f, 0.5f);
+            faceRect.anchoredPosition = Vector2.zero;
+            faceRect.sizeDelta = new Vector2(cellSize * faceScale, cellSize * faceScale);
+            Image face = faceObject.GetComponent<Image>();
+            face.sprite = characterFaceSprite;
+            face.preserveAspect = true;
+            face.raycastTarget = false;
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_rectTransform == null) _rectTransform = (RectTransform)transform;
+            if (cellSize <= 0f) cellSize = 1f;
+            if (cellSpacing < 0f) cellSpacing = 0f;
+            faceScale = Mathf.Clamp(faceScale, 0.1f, 1f);
+        }
+
+        private void ClearChildren()
+        {
+            for (int i = _rectTransform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = _rectTransform.GetChild(i);
+                if (Application.isPlaying) Destroy(child.gameObject);
+                else DestroyImmediate(child.gameObject);
+            }
+        }
+    }
+}
