@@ -105,7 +105,9 @@ Run in the Editor Game view before building Android.
 - [ ] Back closes the topmost dismissible modal first; nested RemoveAds over Pause restores Pause when closed.
 - [ ] Back cannot dismiss Level Complete or Game Over result overlays.
 - [ ] Back from Gameplay with no modal opens Pause; Back from a secondary screen returns Home; Back on Home does not quit implicitly.
-- [ ] Completion opens one Level Complete modal and repeated completion notifications do not stack overlays.
+- [ ] Completion opens one Level Complete modal matching the official composition; its dimmer blocks all gameplay input.
+- [ ] Next Level button advances only after successful generation; the +25 reward display does not mutate currency until an economy system is implemented.
+- [ ] Repeated completion notifications do not stack overlays.
 - [ ] Next Level from Complete advances only after successful generation; Restart returns to Gameplay without incrementing the level.
 - [ ] Restart clears placements and restores the same seed.
 - [ ] Next Level advances the seed and level number only after successful generation.
