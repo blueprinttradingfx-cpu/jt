@@ -1,61 +1,91 @@
 # Screen Flow Architecture
 
-Status: approved implementation architecture; no Unity scenes or prefabs are authored by this document.
+Status: implementation direction; no Unity scenes or prefabs are authored by this document.
 
-## Design source of truth
+## Reference implementation
 
-Use `ai/design/level-mode-screens/` as the canonical visual reference. The design package contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844.
+Use the existing Tetra Blocks project as the primary architectural reference:
+- Repository: https://github.com/blueprinttradingfx-cpu/tetra-blocks
+- `unity-starter-pack/Assets/_Main/Scripts/ScenesManager.cs`
+- `unity-starter-pack/Assets/_Main/Scripts/UI/Menu.cs`
+- `unity-starter-pack/Assets/_Main/Scripts/UI/PauseScreen.cs`
+- `unity-starter-pack/Assets/_Main/Scripts/UI/HomeScreenLayout.cs`
+- `unity-starter-pack/Assets/_Main/Scripts/UI/GameplayChrome.cs`
+- `unity-starter-pack/Assets/_Main/Scripts/UI/GameOverScreenLayout.cs`
+
+Adopt the proven structural pattern, not a wholesale code copy:
+1. One central `ScreenFlowController` (the JigaBlox equivalent of `ScenesManager`) owns primary screen navigation, visibility, transition locking, and Android Back handling.
+2. Screens are root UI panels managed through `CanvasGroup` visibility/interactivity/raycast state. Use a persistent Canvas and panel hierarchy; do not create one Unity scene per screen.
+3. Screen-specific layout/presenter components build or bind their own UI and expose intent events/callbacks. They do not own puzzle rules.
+4. Modal overlays (Pause, Complete, HardDialog, RemoveAds) are layered over their owning screen and block input beneath them.
+5. Gameplay/domain ownership remains separate. Hiding Gameplay must not destroy or regenerate the active `PuzzleSession`.
+6. Runtime-generated layouts are acceptable where they avoid fragile hand-authored scene YAML, but use the official JigaBlox design package for all visual decisions.
+
+Tetra Blocks' existing implementation is a reference for the navigation lifecycle and UI ownership boundaries. Do not import its Block Blast mechanics, power-up rules, monetization logic, assets, or unrelated systems into JigaBlox.
+
+## JigaBlox design source of truth
+
+Use `ai/design/level-mode-screens/` as the canonical visual reference. It contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844.
 
 Do not treat the HTML mockup viewer runtime (`support.js`, `vendor/`) as Unity runtime dependencies. Rebuild the approved visual design with native Unity uGUI and original project assets.
 
-## Runtime architecture
+## Runtime ownership
 
-Use one persistent scene-level `GameRoot` containing:
+- `ScreenFlowController`: current primary screen, modal stack/ownership, transition lock, back navigation, CanvasGroup visibility, screen routing.
 - `PuzzleGameFlow`: owns generated `PuzzleSession`, seed, level number, restart, next-level, pause state, and completion signal.
 - `PuzzleLevelPresenter`: renders the active session and forwards validated completion.
-- A future `ScreenFlowController`: owns which screen/panel is visible and performs screen transitions.
-- A future `MockupHudController` (or screen-specific presenters): binds gameplay HUD controls and values.
+- Screen-specific presenters (Home, Gameplay HUD, Complete, Settings, etc.): build/bind visuals and emit user intent.
 
 Keep domain logic independent of UI. Screens request actions from flow/services; they do not instantiate sessions, mutate placements, or generate levels themselves.
 
-## Screen states and routes
+## Primary screens and routes
 
-| State | Entry | Primary actions | Exit |
+| Screen | Entry | Primary actions | Exit |
 |---|---|---|---|
 | Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
 | Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
-| Pause overlay | Pause button | Resume, Restart, Home | Gameplay or Home |
-| Level Complete overlay | Session exact-coverage completion | Next level, Home | Gameplay or Home |
-| Game Over overlay | Explicit mode-specific terminal failure only | Retry, Home | Gameplay or Home |
 | Daily | Home Daily action | Start daily challenge, Back | Daily gameplay or Home |
 | Ranks | Home Ranks action | Back | Home |
 | Shop | Home Shop action | Back | Home |
 | Settings | Home Settings action | Settings controls, Back | Home |
-| Hard dialog | Hard-mode selection | Confirm / Cancel | Hard gameplay or prior screen |
-| Remove Ads dialog | Remove Ads action | Purchase flow placeholder / Close | Previous screen |
 
-## Transition invariants
+## Modal overlays
 
-1. Exactly one primary screen is active at a time. Modal overlays (Pause, Complete, GameOver, HardDialog, RemoveAds) are layered over their owning screen and block underlying interaction.
-2. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
-3. Completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. It must not be inferred from a piece count or visual animation.
-4. The completion overlay is shown once per session completion. Repeated completion notifications must not stack overlays or award duplicate rewards.
-5. Next Level is available from the completion state. It generates a new deterministic seed and increments the displayed level only after successful generation/presentation.
-6. Restart resets the current session/seed and does not increment the level.
-7. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
-8. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
-9. Daily, Ranks, Shop, Settings, Remove Ads, and Hard mode may initially be navigation/UI placeholders. Do not simulate persistence, leaderboards, purchases, or daily fairness before their backing services exist.
+| Overlay | Owner | Actions | Exit |
+|---|---|---|---|
+| Pause | Gameplay | Resume, Restart, Home | Gameplay or Home |
+| Level Complete | Gameplay | Next level, Home | Gameplay or Home |
+| Game Over | Mode-specific gameplay | Retry, Home | Gameplay or Home |
+| Hard dialog | Mode selection | Confirm / Cancel | Hard gameplay or prior screen |
+| Remove Ads | Current screen | Purchase flow placeholder / Close | Previous screen |
+
+## Navigation and lifecycle rules
+
+1. Exactly one primary screen is active at a time. A modal overlay may be layered over its owning screen.
+2. Use CanvasGroup state consistently: visible screens have alpha 1, interactable true, blocksRaycasts true; hidden screens have alpha 0, interactable false, blocksRaycasts false. If a panel must stop expensive updates, separately manage its active state without destroying persistent session owners.
+3. Centralize transitions and guard against overlapping transitions. Do not let individual buttons directly manipulate multiple screen CanvasGroups.
+4. Android Back closes the topmost modal first. If no modal is open, Gameplay opens Pause; secondary screens return Home; Home remains the navigation root and does not quit implicitly.
+5. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
+6. Navigating away from Gameplay preserves the current session unless the player explicitly chooses Restart, Home/new run, or another documented action.
+7. Completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. It must not be inferred from a piece count or visual animation.
+8. The completion overlay is shown once per session completion. Repeated completion notifications must not stack overlays or award duplicate rewards.
+9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
+10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
+11. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
+12. Daily, Ranks, Shop, Settings, Remove Ads, and Hard mode may initially be navigation/UI placeholders. Do not simulate persistence, leaderboards, purchases, or daily fairness before their backing services exist.
 
 ## First implementation slice
 
-Implement the flow in this order:
-1. Add a screen-state enum and a single screen-flow controller with serialized references to root panels.
-2. Add explicit entry/exit methods for Home and Gameplay, and modal methods for Pause and Complete.
-3. Connect `PuzzleGameFlow` completion to the Complete overlay; make the transition idempotent.
-4. Connect Home Play, Pause Resume/Restart/Home, Complete Next/Home.
-5. Add placeholder navigation for Daily, Ranks, Shop, Settings, and Remove Ads without claiming unavailable functionality.
-6. Add tests for legal/illegal transitions and duplicate completion handling where possible.
-7. Wire actual scene objects only after Unity Editor creates the project, scene, and prefab assets.
+1. Inspect the Tetra Blocks `ScenesManager` lifecycle in full before coding, then implement a smaller JigaBlox-specific `ScreenFlowController`; do not port unrelated dependencies.
+2. Define the primary-screen enum and serialized CanvasGroup references. Add a single method for switching primary screens and a separate modal open/close API.
+3. Add transition locking and deterministic visibility/interactivity/raycast updates.
+4. Implement Android Back priority: close modal, pause Gameplay, otherwise return secondary screen to Home; Home stays open.
+5. Add Home and Gameplay navigation plus Pause and Complete overlays.
+6. Connect `PuzzleGameFlow` completion to the Complete overlay; make the transition idempotent.
+7. Connect Home Play, Pause Resume/Restart/Home, Complete Next/Home.
+8. Add placeholder navigation for Daily, Ranks, Shop, Settings, and Remove Ads without claiming unavailable functionality.
+9. Add tests for legal/illegal transitions, modal back priority, transition lock, session preservation, and duplicate completion handling where possible.
+10. Wire actual scene objects only after Unity Editor creates the project, scene, and prefab assets.
 
 ## Acceptance checks
 
@@ -63,7 +93,8 @@ Implement the flow in this order:
 - Gameplay visual layout matches `Main.dc.html` at 390 × 844 and scales without overlap.
 - Pause blocks board and hint interaction; Resume restores them.
 - Exact completion opens one Complete overlay and blocks further board interaction.
+- Android Back closes a modal before navigating away from its owning screen.
+- Returning from a secondary screen does not create duplicate flow controllers or regenerate the active puzzle.
 - Next Level increments only after successful generation; Restart does not.
-- Home navigation resets visibility without creating duplicate GameRoot controllers or sessions.
 - Game Over cannot be reached from the current untimed procedural mode.
 - All secondary screens can be opened and closed without altering the active puzzle session.
