@@ -143,11 +143,10 @@ namespace JT.Runtime.Flow
         private void HandleHint()
         {
             if (remainingHints <= 0) return;
-            if (gameFlow != null && gameFlow.TryShowHint())
-            {
-                remainingHints--;
-                RefreshHintCount();
-            }
+            if (gameFlow == null || !gameFlow.TryShowHint()) return;
+
+            remainingHints--;
+            RefreshHintCount();
             HintRequested?.Invoke();
         }
 
