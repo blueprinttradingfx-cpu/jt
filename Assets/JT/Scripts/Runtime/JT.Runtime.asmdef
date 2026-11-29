@@ -1,0 +1,17 @@
+{
+  "name": "JT.Runtime",
+  "rootNamespace": "JT.Runtime",
+  "references": [
+    "JT.Domain",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
