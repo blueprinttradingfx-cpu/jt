@@ -380,7 +380,6 @@ namespace JT.Runtime.Flow
             SetGroup(dailyScreen, false);
             SetGroup(ranksScreen, false);
             SetGroup(shopScreen, false);
-            SetGroup(settingsScreen, false);
 
             _currentScreen = screen;
             SetGroup(GetPrimaryGroup(screen), true);
