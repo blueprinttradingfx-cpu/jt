@@ -1,0 +1,89 @@
+# Official Mockup — Unity Scene Wiring
+
+This is the scene-authoring checklist for the official Level 11 mockup. The screenshot is the visual authority; this document maps its regions to Unity objects and runtime components. Do not use the screenshot as a stretched full-screen background.
+
+## Scene hierarchy
+
+```text
+GameRoot
+├── PuzzleGameFlow
+├── PuzzleLevelPresenter
+├── MockupHudController
+└── Canvas (Screen Space - Overlay)
+    ├── SafeAreaRoot [SafeAreaFitter]
+    │   ├── Header
+    │   │   ├── ProfileButton
+    │   │   ├── PauseButton
+    │   │   ├── LevelLabel
+    │   │   └── CurrencyPill
+    │   ├── ProgressStrip
+    │   │   ├── ProgressTrack
+    │   │   ├── LevelNode_0
+    │   │   ├── LevelNode_1
+    │   │   ├── LevelNode_2
+    │   │   ├── LevelNode_3
+    │   │   └── RewardChestButton
+    │   ├── NoAdsButton
+    │   ├── BoardViewport
+    │   │   └── BoardRoot [BoardView]
+    │   ├── PieceTray [PieceTrayLayout]
+    │   ├── HintButton
+    │   ├── BannerReservation
+    │   └── PausePanel
+    │       ├── ResumeButton
+    │       ├── RestartButton
+    │       └── NextLevelButton
+    └── EventSystem
+        └── InputSystemUIInputModule (confirm package version in generated project)
+```
+
+PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt.
+
+## Portrait layout proportions
+
+Use a Canvas Scaler in **Scale With Screen Size** mode, with a portrait reference resolution based on the supplied 780 × 1688 mockup. Use SafeAreaFitter on SafeAreaRoot.
+
+The following are starting normalized regions, not replacements for screenshot comparison. Tune exact offsets against the supplied image in the Unity Editor:
+
+| Region | Approximate vertical band | Layout intent |
+|---|---:|---|
+| Header | 2–10% | Avatar and pause at left, level centered, currency at right |
+| Progress strip | 12–18% | Four circular nodes on a horizontal track, chest at end |
+| No-ads | 21–29% | Right edge, clear of board interaction |
+| Board viewport | 23–56% | Centered silhouette board, preserve negative space |
+| Piece tray | 60–70% | One centered horizontal row, four pieces in the reference |
+| Hint | 77–84% | Centered circular control and overlapping count badge |
+| Banner reservation | 91–99% | Full-width inset dashed rounded rectangle |
+
+The bands intentionally leave vertical breathing room. Use anchors and layout groups rather than absolute pixel placement. On shorter portrait screens, reduce board/tray cell scale and surrounding gaps before allowing controls to overlap.
+
+## Visual hierarchy and styling
+
+- Background: deep navy/indigo with subtle tonal variation.
+- Header text: white, bold, rounded display type; currency and current progress use warm yellow.
+- Current progress node: warm-yellow fill with a soft outer ring. Upcoming nodes: dark fill, blue-violet outline, pale text.
+- Board target cells: dark inset rounded squares with a subtle top edge/shadow. The target silhouette is generated level data; do not hardcode the Level 11 1-3-5-3-1 shape.
+- Pieces: orange, blue, green, pink; rounded dimensional cells with lighter upper highlights and darker lower shadows. Character faces are optional sprite overlays on the anchor cell.
+- Hint: yellow bulb icon on a circular blue-violet control; red count badge overlaps upper-right edge.
+- Banner: dashed rounded outline and centered reserved-slot label.
+- No-ads: floating right-side button, kept outside the board's pointer interaction area.
+
+## Runtime hookup
+
+- PuzzleGameFlow generates and owns the session. Do not create a second session in the HUD.
+- PuzzleLevelPresenter renders the generated session and connects pieces to the board.
+- MockupHudController updates the level label/progress nodes, toggles the pause panel, restarts the current session, requests the next deterministic level, and consumes a hint only when a witness hint is successfully shown.
+- Hint action uses the generator's validated witness to highlight the next unplaced piece and its target cells. It does not auto-place the piece.
+- NoAdsRequested, ProfileRequested, and RewardChestRequested are UI events only. No purchase, account, or reward backend is included.
+- BannerReservation is a layout reservation only. SetBannerReservationVisible(false) is available for a future no-ads entitlement integration.
+- EventSystem must use the Input System UI module matching the package actually installed by Unity. The drag controller uses uGUI EventSystem interfaces for a shared pointer path.
+
+## Acceptance checks
+
+- Compare a 780 × 1688 screenshot against the official mockup.
+- Check at least one shorter portrait ratio and one narrow portrait ratio.
+- Verify safe-area offsets with a notched device/simulator.
+- Confirm board, tray, hint, and banner never overlap.
+- Confirm four piece colors, fixed orientations, decorative faces, and target silhouette remain distinct.
+- Confirm hint highlights a correct remaining piece and target placement without mutating the session.
+- Confirm pause/resume, restart, and next-level controls work; no-ads/profile/chest remain non-purchasing placeholders.
