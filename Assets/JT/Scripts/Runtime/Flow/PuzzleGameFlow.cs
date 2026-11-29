@@ -36,12 +36,14 @@ namespace JT.Runtime.Flow
         private IReadOnlyList<PiecePlacement> _witness;
         private int _currentSeed;
         private int _currentLevelNumber;
+        private bool _isPaused;
 
         public event Action<int> LevelChanged;
 
         public PuzzleSession CurrentSession => _session;
         public int CurrentSeed => _currentSeed;
         public int CurrentLevelNumber => _currentLevelNumber;
+        public bool IsPaused => _isPaused;
 
         private void Awake()
         {
@@ -64,7 +66,7 @@ namespace JT.Runtime.Flow
 
         public bool TryShowHint()
         {
-            if (_session == null || _witness == null || presenter == null || _session.IsComplete)
+            if (_isPaused || _session == null || _witness == null || presenter == null || _session.IsComplete)
                 return false;
 
             for (int i = 0; i < _witness.Count; i++)
@@ -80,11 +82,18 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        public void SetPaused(bool paused)
+        {
+            _isPaused = paused;
+            if (presenter != null) presenter.SetInteractionEnabled(!paused);
+        }
+
         public void RestartLevel()
         {
             if (_session == null) return;
             _session.Reset();
             presenter.Present(_session);
+            presenter.SetInteractionEnabled(!_isPaused);
             SetStatus("LEVEL RESTARTED");
         }
 
@@ -126,6 +135,7 @@ namespace JT.Runtime.Flow
             _session = new PuzzleSession(result.Level);
             _witness = result.Witness;
             presenter.Present(_session);
+            presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
             LevelChanged?.Invoke(_currentLevelNumber);
             SetStatus(string.Empty);
