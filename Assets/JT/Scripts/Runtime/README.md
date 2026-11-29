@@ -17,7 +17,9 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.
 - `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, matches board cell scale during drag, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
 - `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers and reports exact completion.
-- `Flow/PuzzleGameFlow`: runs bounded procedural generation, creates the active `PuzzleSession`, exposes restart/next-level/retry, publishes level changes, and reveals witness-based hints.
+- `Flow/PuzzleGameFlow`: runs bounded procedural generation, creates the active `PuzzleSession`, exposes restart/next-level/retry, publishes level changes and one idempotent completion event per completed session, and reveals witness-based hints.
+- `Flow/ScreenFlowController`: centralizes primary-screen navigation and modal overlays using CanvasGroups in one persistent Canvas. It handles Back priority, preserves the active puzzle session when changing screens, and routes pause/restart/next-level actions through `PuzzleGameFlow`.
+- `Flow/MockupHudController`: optionally delegates pause, resume, restart, and next-level actions to `ScreenFlowController`; its legacy direct wiring remains available until the scene is configured.
 - `Flow/MockupHudController`: wires header, progress, pause, hint, no-ads, reward chest, restart/next-level, and banner-reservation controls. Purchase/profile/reward actions are events only.
 - `Presentation/SafeAreaFitter`: constrains the full-screen HUD root to the current device safe area.
 - `Presentation/RoundedCellSpriteFactory`: creates a cached, original rounded-square sprite with a soft highlight/shadow gradient when no custom cell art is assigned.
