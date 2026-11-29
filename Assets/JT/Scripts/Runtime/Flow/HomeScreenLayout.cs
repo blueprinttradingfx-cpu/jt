@@ -31,6 +31,7 @@ namespace JT.Runtime.Flow
         private bool _built;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
+        private Vector2 _lastHostSize;
 
         private static readonly Color Navy = Hex("0B0F30");
         private static readonly Color Indigo = Hex("26338F");
@@ -46,9 +47,16 @@ namespace JT.Runtime.Flow
         private void Update()
         {
             if (_content == null) return;
+            Rect hostRect = ((RectTransform)transform).rect;
             Vector2Int size = new Vector2Int(Screen.width, Screen.height);
-            if (size != _lastScreenSize)
+            if (size != _lastScreenSize || hostRect.size != _lastHostSize)
                 FitContent();
+        }
+
+        private void Start()
+        {
+            Canvas.ForceUpdateCanvases();
+            FitContent();
         }
 
         public void SetCurrency(int amount)
@@ -228,6 +236,14 @@ namespace JT.Runtime.Flow
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
             float width, float height, Color face, Color shadow, float radius)
         {
+            RectTransform shadowRt = CreateRect(name + "Shadow", parent);
+            Place(shadowRt, x, y + 5f, width, height);
+            Image shadowImage = shadowRt.gameObject.AddComponent<Image>();
+            shadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
+            shadowImage.type = Image.Type.Sliced;
+            shadowImage.color = shadow;
+            shadowImage.raycastTarget = false;
+
             RectTransform rt = CreateRect(name, parent);
             Place(rt, x, y, width, height);
             Image image = rt.gameObject.AddComponent<Image>();
@@ -298,6 +314,7 @@ namespace JT.Runtime.Flow
             _content.localScale = Vector3.one * Mathf.Max(0.01f, scale);
             _content.anchoredPosition = Vector2.zero;
             _lastScreenSize = new Vector2Int(Screen.width, Screen.height);
+            _lastHostSize = host.rect.size;
         }
 
         private static void Stretch(RectTransform rt)
