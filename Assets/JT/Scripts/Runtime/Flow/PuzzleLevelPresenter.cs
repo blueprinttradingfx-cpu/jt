@@ -44,6 +44,7 @@ namespace JT.Runtime.Flow
             if (session == null) throw new System.ArgumentNullException(nameof(session));
             ValidateReferences();
 
+            ClearHint();
             ClearPreviousPieces();
             _session = session;
             boardView.Build(session.Level);
@@ -73,8 +74,38 @@ namespace JT.Runtime.Flow
             boardView.RefreshOccupiedCells(session.OccupiedCells);
         }
 
+        public void ShowHint(PiecePlacement placement)
+        {
+            ClearHint();
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                PieceView piece = _activePieces[i];
+                if (piece == null || piece.PieceId != placement.PieceId) continue;
+                _hintedPiece = piece;
+                _hintedPiece.SetCellTint(hintPieceColor);
+
+                var cells = new List<CellCoord>(piece.Shape.Count);
+                for (int cellIndex = 0; cellIndex < piece.Shape.Count; cellIndex++)
+                    cells.Add(piece.Shape.Cells[cellIndex] + placement.Translation);
+                boardView.ShowHint(cells);
+                return;
+            }
+        }
+
+        public void ClearHint()
+        {
+            if (_hintedPiece != null)
+            {
+                int index = _activePieces.IndexOf(_hintedPiece);
+                if (index >= 0) _hintedPiece.SetCellTint(ColorFor(index));
+                _hintedPiece = null;
+            }
+            if (boardView != null) boardView.ClearPreview();
+        }
+
         private void HandlePlacementCommitted()
         {
+            ClearHint();
             if (_session != null && _session.IsComplete)
                 LevelCompleted?.Invoke();
         }
