@@ -35,8 +35,9 @@ Create scene objects and serialized references through the Unity Editor. Do not 
 ## Coordinate contract
 
 - Domain coordinates are integer `CellCoord(X, Y)`; X increases rightward and Y increases upward.
-- Screen coordinates are converted to board-local coordinates by one board coordinate adapter.
-- Grid snapping rounds to the nearest cell center using a documented, consistent tie-breaking rule.
+- Screen coordinates are converted to board-local coordinates by one Unity-facing board coordinate adapter.
+- `JT.Domain.BoardGridLayout` owns the platform-neutral local-coordinate-to-cell mapping. Its origin is the center of cell `(0, 0)`, positive axes follow domain coordinates, and half-cell ties round toward positive infinity (`floor(value + 0.5)`).
+- The Unity-facing adapter is responsible only for converting screen/world positions into the board-local coordinate space before calling `BoardGridLayout`.
 - A piece view has one logical anchor corresponding to the normalized shape origin.
 - For a drag, preserve the pointer-to-anchor offset so the piece does not jump when grabbed away from its origin.
 - Drag previews may be shown before commit, but preview state must never mutate domain occupancy.
