@@ -241,7 +241,8 @@ namespace JT.EditorTools
             BoardView boardView = boardRoot.gameObject.AddComponent<BoardView>();
 
             BoardViewportFitter boardFitter = boardViewport.gameObject.AddComponent<BoardViewportFitter>();
-            boardFitter.Configure(boardViewport, boardView);
+            SetReference(boardFitter, "viewport", boardViewport);
+            SetReference(boardFitter, "boardView", boardView);
 
             RectTransform trayRoot = CreateRect("PieceTray", safeArea.transform);
             SetRect(trayRoot, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.25f),
@@ -270,7 +271,7 @@ namespace JT.EditorTools
             bannerReservation.SetActive(false);
 
             BoardCoordinateAdapter coordinateAdapter = gameRoot.AddComponent<BoardCoordinateAdapter>();
-            coordinateAdapter.SetBoard(boardView);
+            SetReference(coordinateAdapter, "boardView", boardView);
 
             SetReference(presenter, "boardView", boardView);
             SetReference(presenter, "coordinateAdapter", coordinateAdapter);
