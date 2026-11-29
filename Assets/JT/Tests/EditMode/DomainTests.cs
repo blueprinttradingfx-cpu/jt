@@ -69,7 +69,7 @@ namespace JT.Domain.Tests
                 PlacementValidator.Validate(level, piece, new CellCoord(0, 0),
                     new HashSet<CellCoord> { new CellCoord(0, 0) }));
             Assert.AreEqual(PlacementValidity.OutOfTarget,
-                PlacementValidator.Validate(level, piece, new CellCoord(0, 1),
+                PlacementValidator.Validate(level, piece, new CellCoord(0, 2),
                     new HashSet<CellCoord>()));
         }
 
