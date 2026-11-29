@@ -325,7 +325,9 @@ namespace JT.Runtime.Flow
             ModalScreen closing = _currentModal;
             CloseTopModalInternal();
 
-            if ((closing == ModalScreen.Pause || closing == ModalScreen.Settings) && gameFlow != null &&
+            // Keep gameplay paused while a nested modal remains on the stack.
+            // Resume only after the final blocking modal has closed.
+            if (_currentModal == ModalScreen.None && gameFlow != null &&
                 _currentScreen == PrimaryScreen.Gameplay &&
                 (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
                 gameFlow.SetPaused(false);
@@ -420,7 +422,8 @@ namespace JT.Runtime.Flow
             BringToFront(GetModalGroup(modal));
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
-                 modal == ModalScreen.GameOver || modal == ModalScreen.Settings) && gameFlow != null)
+                 modal == ModalScreen.GameOver || modal == ModalScreen.HardDialog ||
+                 modal == ModalScreen.Settings || modal == ModalScreen.RemoveAds) && gameFlow != null)
                 gameFlow.SetPaused(true);
         }
 
