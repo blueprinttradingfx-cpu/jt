@@ -109,12 +109,16 @@ namespace JT.Runtime.Flow
         {
             if (levelLabel != null) levelLabel.text = "LEVEL " + level;
 
-            for (int i = 0; i < progressLevelLabels.Length; i++)
+            int labelCount = progressLevelLabels != null ? progressLevelLabels.Length : 0;
+            int nodeCount = progressNodeImages != null ? progressNodeImages.Length : 0;
+            int slotCount = Mathf.Max(labelCount, nodeCount);
+
+            for (int i = 0; i < slotCount; i++)
             {
                 int displayedLevel = level + i;
-                if (progressLevelLabels[i] != null)
+                if (i < labelCount && progressLevelLabels[i] != null)
                     progressLevelLabels[i].text = displayedLevel.ToString();
-                if (i < progressNodeImages.Length && progressNodeImages[i] != null)
+                if (i < nodeCount && progressNodeImages[i] != null)
                     progressNodeImages[i].color = i == 0 ? currentLevelColor : upcomingLevelColor;
             }
         }
