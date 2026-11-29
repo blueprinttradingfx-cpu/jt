@@ -19,11 +19,11 @@ namespace JT.Runtime.Board
         [SerializeField] private float cellSize = 88f;
         [SerializeField] private float cellSpacing = 8f;
         [SerializeField] private Color targetCellColor = new Color(0.13f, 0.17f, 0.39f, 1f);
-        [SerializeField] private Color occupiedCellColor = new Color(0.96f, 0.68f, 0.22f, 1f);
+        [SerializeField] private Color occupiedCellColor = new Color(0.96f, 0.68f, 0.22f, 1f);\n        [SerializeField] private Color validPreviewColor = new Color(0.25f, 0.85f, 0.55f, 0.9f);\n        [SerializeField] private Color invalidPreviewColor = new Color(0.95f, 0.28f, 0.35f, 0.9f);
 
         private readonly Dictionary<CellCoord, Image> _cells = new Dictionary<CellCoord, Image>();
         private RectTransform _rectTransform;
-        private BoardGridLayout _gridLayout;
+        private BoardGridLayout _gridLayout;\n        private readonly HashSet<CellCoord> _previewCells = new HashSet<CellCoord>();
 
         public BoardGridLayout GridLayout => _gridLayout;
         public RectTransform RectTransform => _rectTransform;
@@ -80,7 +80,7 @@ namespace JT.Runtime.Board
             }
         }
 
-        public void RefreshOccupiedCells(IEnumerable<CellCoord> occupiedCells)
+        public void ShowPreview(IEnumerable<CellCoord> previewCells, bool isValid)\n        {\n            ClearPreview();\n            if (previewCells == null) return;\n            Color previewColor = isValid ? validPreviewColor : invalidPreviewColor;\n            foreach (CellCoord cell in previewCells)\n            {\n                if (_cells.TryGetValue(cell, out Image image))\n                {\n                    image.color = previewColor;\n                    _previewCells.Add(cell);\n                }\n            }\n        }\n\n        public void ClearPreview()\n        {\n            foreach (CellCoord cell in _previewCells)\n                if (_cells.TryGetValue(cell, out Image image)) image.color = targetCellColor;\n            _previewCells.Clear();\n        }\n\n        public void RefreshOccupiedCells(IEnumerable<CellCoord> occupiedCells)
         {
             foreach (KeyValuePair<CellCoord, Image> pair in _cells)
                 pair.Value.color = targetCellColor;
