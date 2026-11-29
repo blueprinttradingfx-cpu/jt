@@ -9,8 +9,10 @@ GameRoot
 ├── PuzzleGameFlow
 ├── PuzzleLevelPresenter
 ├── MockupHudController
+├── ScreenFlowController
+├── AndroidBackNavigationRelay
 └── Canvas (Screen Space - Overlay)
-    ├── SafeAreaRoot [SafeAreaFitter]
+    ├── HomeScreen [CanvasGroup]\n    ├── GameplayScreen [CanvasGroup]\n    │   └── SafeAreaRoot [SafeAreaFitter]
     │   ├── Header
     │   │   ├── ProfileButton
     │   │   ├── PauseButton
@@ -41,7 +43,7 @@ PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, op
 
 ## Portrait layout proportions
 
-Use a Canvas Scaler in **Scale With Screen Size** mode, with a portrait reference resolution based on the supplied 780 × 1688 mockup. Use SafeAreaFitter on SafeAreaRoot.
+Use a Canvas Scaler in **Scale With Screen Size** mode with a **390 × 844** reference resolution, matching the official design package. Use SafeAreaFitter on SafeAreaRoot.
 
 The following are starting normalized regions, not replacements for screenshot comparison. Tune exact offsets against the supplied image in the Unity Editor:
 
@@ -105,3 +107,14 @@ The current official design package is committed under `ai/design/level-mode-scr
 Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, deep navy/indigo gradient, blue raised HUD panels, Railey mascot, and expressive colored block characters. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces.
 
 The design canvases are 390 × 844. Use a matching 390 × 844 Canvas Scaler reference resolution for first-pass layout, then validate responsive scaling and safe areas in Unity. The previous 780 × 1688 screenshot dimensions represent approximately the same portrait aspect ratio, but the checked-in design files are the more complete screen-by-screen reference.
+
+
+## Central navigation and Input System Back
+
+Add `ScreenFlowController` and `AndroidBackNavigationRelay` to GameRoot. Assign the Home, Gameplay, Daily, Ranks, Shop, Pause, Complete, GameOver, Hard Dialog, Settings, and Remove Ads CanvasGroups in the controller Inspector. These groups must be full-screen siblings under the persistent Canvas. Settings and Remove Ads are modal siblings, not nested inside Shop or Gameplay.
+
+Assign Game Flow and Screen Flow on MockupHudController. Do not wire pause/resume/restart/next-level buttons to duplicate Inspector callbacks; the controller binds them at runtime. The legacy `PausePanel` in older hierarchy notes is superseded by the dedicated `PauseModal` CanvasGroup and runtime `PauseScreenLayout`.
+
+Create a Button action named `Back` in the generated Input System actions asset. Configure PlayerInput to Invoke Unity Events and bind the Back action's performed event to `AndroidBackNavigationRelay.OnBackPerformed()`. Confirm the physical Android Back binding against the installed Input System version on-device. The relay avoids adding a guessed package/assembly reference to the runtime asmdef.
+
+For the complete component assignment table and scene setup sequence, see [`unity-scene-integration.md`](unity-scene-integration.md).
