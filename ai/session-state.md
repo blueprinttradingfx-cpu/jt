@@ -23,7 +23,17 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Created `Packages/`, `ProjectSettings/`, and `Assets/JT/Scripts/Runtime/` placeholders with README files so the intended folder structure exists in Git.
 - [x] Added Unity-independent `BoardGridLayout` coordinate math: cell-center mapping, nearest-cell snapping, explicit half-cell tie-breaking, finite/range checks, and configurable origin/cell size/spacing.
 - [x] Added `PuzzleSession.PreviewPlacement()` so drag previews use authoritative placement rules without mutating occupancy or committed placements; commit revalidates through the same API.
-- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.\n- [x] Confirmed the supplied Level 11 mockup is the official UI/UX specification; updated the reference document and runtime contract accordingly.\n- [x] Added `JT.Runtime.asmdef` referencing `JT.Domain` and `Unity.ugui`.\n- [x] Added `BoardView` to render generated target cells and refresh occupied-cell presentation.\n- [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.\n- [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.\n- [x] Added `PieceTrayLayout` to arrange piece views in a centered responsive row.
+- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.
+- [x] Confirmed the supplied Level 11 mockup is the official UI/UX specification; updated the reference document and runtime contract accordingly.
+- [x] Added `JT.Runtime.asmdef` referencing `JT.Domain` and `Unity.ugui`.
+- [x] Added `BoardView` to render generated target cells and refresh occupied-cell presentation.
+- [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.
+- [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.
+- [x] Added `PieceTrayLayout` to arrange piece views in a centered responsive row.
+- [x] Added `PieceDragController` using uGUI EventSystem drag interfaces for shared mouse/touch routing, pointer-to-anchor offset preservation, non-mutating preview, domain-validated commit, and invalid-drop return.
+- [x] Added valid/invalid target-cell preview colors and preserved occupied-cell styling when previews clear.
+- [x] Separated board target-cell visuals into a dedicated `TargetCells` container so placed piece views are not destroyed when target cells rebuild.
+- [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -31,20 +41,20 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Add shared mouse/touch drag adapter using `PuzzleSession.PreviewPlacement()`, preserving the piece anchor/grab offset and returning invalid drops to the tray.
+- [ ] Add scene-level generation/session lifecycle, restart/regenerate, and completion feedback.
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
 - `Packages/` and `ProjectSettings/` currently contain documentation placeholders, not Unity-generated configuration; the repository is not yet a valid Unity project.
-- Domain source and tests are committed, but Unity import, compilation, and tests have not been run. Drag-preview validation now has a non-mutating session API, but it is not yet connected to Unity pointer input. The board-coordinate math is platform-neutral; it has not yet been integrated with Unity transforms or screen input.
+- Domain source and initial Unity-facing runtime source are committed, but Unity import, compilation, and tests have not been run. The drag controller is source-authored but has not been verified in an EventSystem scene or on a device.
 - Android minimum/target API levels remain TBD.
-- No scenes, prefabs, runtime presentation components, or input adapters exist yet.
+- No scenes or prefabs exist yet. The runtime components are not wired into a Unity scene.
 
 ## Next actions
 1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
 2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
 3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
-4. Generate the project baseline, import/compile the current runtime slice, then add tray layout and shared pointer drag handling in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` as the authoritative play-state API.
+4. Generate the project baseline, import/compile the current runtime slice, then wire `PuzzleLevelPresenter` and test drag/drop in a real EventSystem scene. Add scene-level generation/session lifecycle and HUD next.
 
 ## Verification status
 Repository documentation, plain-C# domain implementation, and initial Unity-facing runtime source are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
