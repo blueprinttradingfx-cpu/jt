@@ -30,7 +30,7 @@ namespace JT.Runtime.Flow
 
             RectTransform host = (RectTransform)transform;
             if (displayFont == null)
-                displayFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                displayFont = UiFont.Get();
 
             Image dim = ImageObject("Dim", host, new Color(5f / 255f, 8f / 255f, 30f / 255f, 0.72f));
             Stretch(dim.rectTransform);

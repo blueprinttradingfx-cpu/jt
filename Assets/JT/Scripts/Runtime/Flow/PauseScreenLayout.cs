@@ -64,7 +64,7 @@ namespace JT.Runtime.Flow
 
             RectTransform host = (RectTransform)transform;
             if (displayFont == null)
-                displayFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                displayFont = UiFont.Get();
 
             Image dimmer = MakeImage("Dimmer", host, new Color(0.025f, 0.035f, 0.12f, 0.78f), false);
             Stretch(dimmer.rectTransform);

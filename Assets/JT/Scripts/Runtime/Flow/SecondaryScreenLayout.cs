@@ -69,7 +69,7 @@ namespace JT.Runtime.Flow
 
             RectTransform host = (RectTransform)transform;
             if (displayFont == null)
-                displayFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                displayFont = UiFont.Get();
 
             Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.02f, 0.03f, 0.12f, 0.76f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);

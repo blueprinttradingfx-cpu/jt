@@ -495,7 +495,7 @@ namespace JT.EditorTools
             rect.sizeDelta = size;
 
             Text text = textObject.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = UiFont.Get();
             text.fontSize = fontSize;
             text.text = value;
             text.color = Color.white;

@@ -80,7 +80,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            if (displayFont == null) displayFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            if (displayFont == null) displayFont = UiFont.Get();
 
             Image background = MakeImage("Background", host, Hex("121847"), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
