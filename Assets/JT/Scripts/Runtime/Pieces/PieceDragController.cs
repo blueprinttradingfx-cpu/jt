@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using JT.Domain;
 using JT.Runtime.Board;
@@ -32,6 +33,8 @@ namespace JT.Runtime.Pieces
         private Vector2 _pointerToAnchorScreenOffset;
         private bool _dragging;
         private bool _committed;
+
+        public event Action PlacementCommitted;
 
         public void Configure(PuzzleSession session, BoardView board, BoardCoordinateAdapter adapter,
             RectTransform pieceTray, Canvas targetCanvas)
@@ -92,6 +95,7 @@ namespace JT.Runtime.Pieces
                 CommitToBoard(translation);
                 _committed = true;
                 boardView.RefreshOccupiedCells(_session.OccupiedCells);
+                PlacementCommitted?.Invoke();
             }
             else
             {
