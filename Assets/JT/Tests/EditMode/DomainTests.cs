@@ -225,6 +225,65 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void GenerationResult_RejectsInvalidSuccessWitness()
+        {
+            var piece = new PieceDefinition("piece-1", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(5, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) },
+                new[] { piece });
+            var solved = new SolverResult(SolverStatus.Solved, 1,
+                new List<PiecePlacement>());
+
+            Assert.Throws<ArgumentException>(() => GenerationResult.Succeeded(
+                level, new List<PiecePlacement>(), solved));
+            Assert.Throws<ArgumentException>(() => GenerationResult.Succeeded(
+                level, new List<PiecePlacement>
+                {
+                    new PiecePlacement("piece-1", new CellCoord(1, 0))
+                }, solved));
+            Assert.Throws<ArgumentException>(() => GenerationResult.Succeeded(
+                level, new List<PiecePlacement>
+                {
+                    new PiecePlacement("unknown", new CellCoord(0, 0))
+                }, solved));
+        }
+
+        [Test]
+        public void GenerationResult_AcceptsOnlyCompleteValidWitness()
+        {
+            var first = new PieceDefinition("first", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var second = new PieceDefinition("second", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(6, 1,
+                new[]
+                {
+                    new CellCoord(0, 0), new CellCoord(1, 0),
+                    new CellCoord(0, 1), new CellCoord(1, 1)
+                }, new[] { first, second });
+            var witness = new List<PiecePlacement>
+            {
+                new PiecePlacement("first", new CellCoord(0, 0)),
+                new PiecePlacement("second", new CellCoord(0, 1))
+            };
+            var solved = new SolverResult(SolverStatus.Solved, 2, witness);
+
+            GenerationResult result = GenerationResult.Succeeded(level, witness, solved);
+
+            Assert.IsTrue(result.Success);
+            Assert.AreSame(level, result.Level);
+            Assert.AreEqual(2, result.Witness.Count);
+            Assert.IsNull(result.FailureReason);
+        }
+
+        [Test]
         public void Solver_ReportsBudgetExhaustionSeparately()
         {
             var piece = new PieceDefinition("p1", new PolyominoShape(new[]
