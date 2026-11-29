@@ -14,7 +14,8 @@ namespace JT.Runtime.Board
     public sealed class BoardView : MonoBehaviour
     {
         [Header("Cell presentation")]
-        [SerializeField] private RectTransform cellContainer;\n        [SerializeField] private Image cellPrefab;
+        [SerializeField] private RectTransform cellContainer;
+        [SerializeField] private Image cellPrefab;
         [SerializeField] private Sprite fallbackCellSprite;
         [SerializeField] private float cellSize = 88f;
         [SerializeField] private float cellSpacing = 8f;
