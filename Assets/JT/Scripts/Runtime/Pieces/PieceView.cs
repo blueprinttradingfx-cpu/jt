@@ -28,7 +28,7 @@ namespace JT.Runtime.Pieces
         public string PieceId { get; private set; }
         public PolyominoShape Shape { get; private set; }
         public Vector2 AnchorLocalPosition { get; private set; }
-        public float CellPitch => cellSize + cellSpacing
+        public float CellPitch => cellSize + cellSpacing;
 
 
         public void Build(PieceDefinition definition, Color pieceColor)
