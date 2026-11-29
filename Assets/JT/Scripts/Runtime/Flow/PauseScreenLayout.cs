@@ -57,15 +57,6 @@ namespace JT.Runtime.Flow
                 FitContent();
         }
 
-        private void Update()
-        {
-            if (_content == null) return;
-            Rect hostRect = ((RectTransform)transform).rect;
-            Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
-            if (screenSize != _lastScreenSize || hostRect.size != _lastHostSize)
-                FitContent();
-        }
-
         public void Build()
         {
             if (_built) return;
