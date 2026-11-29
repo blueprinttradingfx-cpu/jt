@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using JT.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,9 @@ namespace JT.Runtime.Pieces
         [SerializeField] private float faceScale = 0.58f;
 
         private RectTransform _rectTransform;
+        private readonly List<Image> _cellImages = new List<Image>();
+        private RectTransform _faceCell;
+        private Image _faceOverlay;
 
         public string PieceId { get; private set; }
 
@@ -28,6 +32,9 @@ namespace JT.Runtime.Pieces
             if (definition == null) throw new System.ArgumentNullException(nameof(definition));
             EnsureInitialized();
             ClearChildren();
+            _cellImages.Clear();
+            _faceCell = null;
+            _faceOverlay = null;
 
             PieceId = definition.Id;
             PolyominoShape shape = definition.Shape;
@@ -66,17 +73,37 @@ namespace JT.Runtime.Pieces
                 cellRect.sizeDelta = new Vector2(cellSize, cellSize);
                 image.color = pieceColor;
                 image.raycastTarget = true;
+                _cellImages.Add(image);
 
-                if (i == 0 && characterFaceSprite != null)
-                    AddFaceOverlay(cellRect);
+                if (i == 0)
+                {
+                    _faceCell = cellRect;
+                    if (characterFaceSprite != null) AddFaceOverlay(cellRect);
+                }
             }
         }
 
         public void SetCharacterFace(Sprite faceSprite)
         {
             characterFaceSprite = faceSprite;
-            if (_rectTransform.childCount > 0 && faceSprite != null)
-                AddFaceOverlay((RectTransform)_rectTransform.GetChild(0));
+            if (faceSprite == null)
+            {
+                if (_faceOverlay != null)
+                {
+                    if (Application.isPlaying) Destroy(_faceOverlay.gameObject);
+                    else DestroyImmediate(_faceOverlay.gameObject);
+                    _faceOverlay = null;
+                }
+                return;
+            }
+
+            if (_faceCell != null) AddFaceOverlay(_faceCell);
+        }
+
+        public void SetCellTint(Color tint)
+        {
+            for (int i = 0; i < _cellImages.Count; i++)
+                if (_cellImages[i] != null) _cellImages[i].color = tint;
         }
 
         private Image CreateCell(string objectName)
@@ -98,6 +125,12 @@ namespace JT.Runtime.Pieces
 
         private void AddFaceOverlay(RectTransform cellRect)
         {
+            if (_faceOverlay != null)
+            {
+                _faceOverlay.sprite = characterFaceSprite;
+                return;
+            }
+
             var faceObject = new GameObject("CharacterFace", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             faceObject.transform.SetParent(cellRect, false);
             RectTransform faceRect = (RectTransform)faceObject.transform;
@@ -107,6 +140,7 @@ namespace JT.Runtime.Pieces
             faceRect.anchoredPosition = Vector2.zero;
             faceRect.sizeDelta = new Vector2(cellSize * faceScale, cellSize * faceScale);
             Image face = faceObject.GetComponent<Image>();
+            _faceOverlay = face;
             face.sprite = characterFaceSprite;
             face.preserveAspect = true;
             face.raycastTarget = false;
