@@ -157,7 +157,11 @@ namespace JT.Runtime.Flow
         }
 
         private void HandleProfile() => ProfileRequested?.Invoke();
-        private void HandleNoAds() => NoAdsRequested?.Invoke();
+        private void HandleNoAds()
+        {
+            if (screenFlow != null) screenFlow.OpenRemoveAds();
+            NoAdsRequested?.Invoke();
+        }
         private void HandleRewardChest() => RewardChestRequested?.Invoke();
 
         private void HandleHint()
