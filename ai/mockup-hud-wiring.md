@@ -37,7 +37,7 @@ GameRoot
         └── InputSystemUIInputModule (confirm package version in generated project)
 ```
 
-PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt.
+PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt. Set PausePanel inactive in the authored scene; MockupHudController does not force its visibility during OnEnable, so re-enabling the HUD cannot silently resume a paused session.
 
 ## Portrait layout proportions
 
