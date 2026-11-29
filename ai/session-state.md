@@ -41,6 +41,7 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added `MockupHudController` for header, currency placeholder, progress nodes, pause/resume, hint, no-ads/reward/profile events, restart/next-level, and banner reservation visibility.
 - [x] Added `SafeAreaFitter` for device cutouts and safe-area insets.
 - [x] Added `RoundedCellSpriteFactory` as an original procedural rounded-square visual fallback with upper highlight and lower shadow; BoardView and PieceView use it when no custom cell sprite is assigned.
+- [x] Added `BoardViewportFitter` and integrated it into level presentation so the generated board scales into its portrait viewport without changing domain coordinates.
 - [x] Added `ai/mockup-hud-wiring.md` with scene hierarchy, portrait layout bands, visual mapping, runtime hookups, and acceptance checks.
 
 ## Pending
