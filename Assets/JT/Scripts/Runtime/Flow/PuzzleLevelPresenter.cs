@@ -99,20 +99,7 @@ namespace JT.Runtime.Flow
             }
             _activePieces.Clear();
 
-            if (boardView != null)
-            {
-                RectTransform boardRect = boardView.RectTransform;
-                if (boardRect != null)
-                {
-                    for (int i = boardRect.childCount - 1; i >= 0; i--)
-                    {
-                        Transform child = boardRect.GetChild(i);
-                        if (child.name == "TargetCells") continue;
-                        if (Application.isPlaying) Destroy(child.gameObject);
-                        else DestroyImmediate(child.gameObject);
-                    }
-                }
-            }
+
         }
     }
 }
