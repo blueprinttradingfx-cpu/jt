@@ -1,36 +1,41 @@
 # Session state
 
 ## Current milestone
-Phase 0 — repository and Unity project bootstrap.
+Phase 1 — domain foundation committed; Unity project bootstrap is still pending.
 
 ## Completed
 - [x] Created canonical repository `blueprinttradingfx-cpu/jt`.
-- [x] Added README and project-specific AI entry-point instructions.
+- [x] Added project-specific AI instructions, brief, decisions, rules, and definition of done.
 - [x] Adapted the provider-neutral Unity AI Kit guidance.
-- [x] Added project brief, session state, Phase 0 plan, definition of done, and engineering rules.
-- [x] Recorded fixed piece orientation, procedural generation, and original visual direction as accepted decisions.
+- [x] Recorded fixed piece orientation, procedural generation, and original visual direction.
 - [x] Added Unity-oriented `.gitignore`.
+- [x] Recorded user-reported Unity Editor version `6000.5.f1`.
+- [x] Approved baseline: 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait, 60 FPS.
+- [x] Added plain-C# domain types, placement validation, bounded solver, deterministic PRNG, and constructive procedural generator.
+- [x] Added initial EditMode test assembly and domain tests.
+- [x] Added first playable scope, invariants, generation pipeline, tests, and acceptance criteria.
+- [x] Added runtime integration contract covering scene composition, coordinates, drag/drop state flow, input, rendering, failure handling, and implementation order.
 
-## Not yet completed
-- [x] Record the user's Unity Editor version as reported: `6000.5.f1`, the same Editor installation used for Railey’s Block Pals.
-- [x] Agree on baseline: 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait, 60 FPS.
-- [ ] Create the Unity project and verify the actual package/settings state.
-- [ ] Create the Unity project and record actual project settings.
-- [x] Add domain EditMode test assembly and initial test cases.
-- [ ] Run compile and tests in the installed Unity Editor.
-- [x] Add the first playable phase plan and acceptance criteria.
+## Pending
+- [ ] Create the Unity project using the approved baseline and push generated `ProjectSettings/` and `Packages/manifest.json`.
+- [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
+- [ ] Open the repository in Unity and resolve import/compiler issues.
+- [ ] Run EditMode tests in the installed Unity Editor.
+- [ ] Implement runtime board/tray presentation and pointer/touch drag adapters.
+- [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
-- Project template, render pipeline, UI framework, input package, orientation, Android API levels, and frame target are not yet selected.
-- No Unity project settings, scenes, or runtime presentation code exist yet.
-- Plain-C# domain model, placement validation, bounded solver, constructive procedural generator, and EditMode tests have been added under `Assets/JT`; Unity import/compile/test verification is pending.
+- The repository root currently has no `ProjectSettings/` and no `Packages/manifest.json`; it is not yet a complete Unity project.
+- Domain source and tests are committed, but Unity import, compilation, and tests have not been run.
+- Android minimum/target API levels remain TBD.
+- No scenes, prefabs, runtime presentation components, or input adapters exist yet.
 
 ## Next actions
-1. Create the Unity project with the approved 2D Core/Built-in/uGUI/Input System/portrait baseline and commit the clean baseline.
-2. Verify the actual Input System package, Android API levels, orientation, and frame target in Project Settings.
-3. Open the repository in the installed Editor, resolve import/compiler issues, and run the EditMode suite.
-4. Fix domain/test issues based on actual Unity output.
-5. Implement board/tray presentation and pointer/touch drag adapters using the shared domain validator.
+1. Create a clean Unity 2D Core project with the approved settings in Unity Hub.
+2. Merge the generated `Assets`, `Packages`, and `ProjectSettings` into this repository, preserving existing `Assets/JT` source files; let Unity generate all `.meta` files.
+3. Commit and push the baseline.
+4. Inspect the actual manifest/settings, open the project in Unity, run EditMode tests, and fix any import/compiler/test failures.
+5. Implement the runtime in the order specified by `ai/phase-1-runtime-integration.md`.
 
 ## Verification status
-Repository documentation plus initial plain-C# domain implementation. The Unity project has not yet been created/imported in the Editor. No Unity compile, tests, Android build, or device verification has been performed.
+The repository documentation and plain-C# domain implementation are committed. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
