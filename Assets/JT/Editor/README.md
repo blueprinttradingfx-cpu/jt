@@ -11,7 +11,8 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 
 ## Generate
 
-1. Complete [Unity Project Initialization](../../../ai/unity-project-initialization.md) if this repository has not yet been opened as a Unity project.\n2. Open the project in Unity and wait for script compilation to finish.
+1. Complete [Unity Project Initialization](../../../ai/unity-project-initialization.md) if this repository has not yet been opened as a Unity project.
+2. Open the project in Unity and wait for script compilation to finish.
 3. Select **Tools → JigaBlox → Create First Playable Scene**.
 4. Confirm the replacement prompt.
 5. The builder creates:
