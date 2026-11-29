@@ -131,11 +131,18 @@ namespace JT.Domain.Tests
             Assert.AreEqual(first.Level.TargetCellCount, second.Level.TargetCellCount);
             CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
             Assert.AreEqual(first.Witness.Count, second.Witness.Count);
+            var occupied = new HashSet<CellCoord>();
             for (int i = 0; i < first.Witness.Count; i++)
             {
                 Assert.AreEqual(first.Witness[i].PieceId, second.Witness[i].PieceId);
                 Assert.AreEqual(first.Witness[i].Translation, second.Witness[i].Translation);
+
+                PieceDefinition piece = first.Level.Pieces[i];
+                Assert.AreEqual(piece.Id, first.Witness[i].PieceId);
+                Assert.IsTrue(PlacementValidator.TryApply(first.Level, piece,
+                    first.Witness[i].Translation, occupied));
             }
+            Assert.IsTrue(PlacementValidator.IsComplete(first.Level, occupied));
         }
 
         [Test]
