@@ -69,7 +69,7 @@ namespace JT.Runtime.Flow
 
             Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.02f, 0.03f, 0.12f, 0.76f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
-            Image glow = MakeImage("TopGlow", host, new Color(0.16f, 0.22f, 0.62f, 0.85f), false);
+            Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.16f, 0.22f, 0.62f, 0.85f), false);
             glow.rectTransform.anchorMin = new Vector2(0f, 0.55f);
             glow.rectTransform.anchorMax = Vector2.one;
             glow.rectTransform.offsetMin = Vector2.zero;
