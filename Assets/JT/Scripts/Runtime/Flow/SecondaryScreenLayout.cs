@@ -141,20 +141,20 @@ namespace JT.Runtime.Flow
 
         private void BuildRanks(RectTransform root)
         {
-            RectTransform tabs = Panel("RankTabs", root, 60f, 102f, 270f, 44f,
+            RectTransform tabs = Panel("RankTabs", root, 60f, 150f, 270f, 44f,
                 Hex("161C5C"), Hex("0B103F"));
             Label("Today", tabs, "TODAY", 0f, 0f, 135f, 44f, 14, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("AllTime", tabs, "ALL TIME", 135f, 0f, 135f, 44f, 14, Muted,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
 
-            Panel("EmptyState", root, 24f, 190f, 342f, 300f, Card, Hex("151D5A"));
-            Label("Trophy", root, "★", 40f, 230f, 310f, 76f, 58, Gold,
+            Panel("EmptyState", root, 24f, 220f, 342f, 300f, Card, Hex("151D5A"));
+            Label("Trophy", root, "★", 40f, 260f, 310f, 76f, 58, Gold,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Heading", root, "Leaderboards coming soon", 42f, 316f, 306f, 42f,
+            Label("Heading", root, "Leaderboards coming soon", 42f, 346f, 306f, 42f,
                 21, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", root, "Rankings will appear when online scores and player identities are connected.",
-                52f, 365f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+                52f, 395f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             Label("NoFakeScores", root, "No sample or fabricated player scores are shown.", 30f,
                 530f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
