@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using JT.Runtime.Board;
 using JT.Runtime.Flow;
 using JT.Runtime.Pieces;
@@ -21,6 +22,130 @@ namespace JT.EditorTools
     {
         private const string ScenePath = "Assets/JT/Scenes/JT_FirstPlayable.unity";
         private const string PiecePrefabPath = "Assets/JT/Prefabs/PieceView.prefab";
+
+        [MenuItem("Tools/JigaBlox/Validate First Playable Scene")]
+        public static void ValidateFirstPlayableScene()
+        {
+            var errors = new List<string>();
+            var warnings = new List<string>();
+            GameObject root = GameObject.Find("GameRoot");
+            if (root == null)
+            {
+                errors.Add("GameRoot was not found in the active scene.");
+            }
+            else
+            {
+                PuzzleLevelPresenter presenter = root.GetComponent<PuzzleLevelPresenter>();
+                PuzzleGameFlow flow = root.GetComponent<PuzzleGameFlow>();
+                ScreenFlowController screenFlow = root.GetComponent<ScreenFlowController>();
+                MockupHudController hud = root.GetComponent<MockupHudController>();
+                AndroidBackNavigationRelay back = root.GetComponent<AndroidBackNavigationRelay>();
+
+                RequireComponent(presenter, "PuzzleLevelPresenter", errors);
+                RequireComponent(flow, "PuzzleGameFlow", errors);
+                RequireComponent(screenFlow, "ScreenFlowController", errors);
+                RequireComponent(hud, "MockupHudController", errors);
+                RequireComponent(back, "AndroidBackNavigationRelay", errors);
+
+                if (presenter != null)
+                {
+                    RequireReference(presenter, "boardView", errors);
+                    RequireReference(presenter, "coordinateAdapter", errors);
+                    RequireReference(presenter, "boardViewportFitter", errors);
+                    RequireReference(presenter, "trayLayout", errors);
+                    RequireReference(presenter, "trayRoot", errors);
+                    RequireReference(presenter, "piecePrefab", errors);
+                    RequireReference(presenter, "canvas", errors);
+                }
+
+                if (flow != null) RequireReference(flow, "presenter", errors);
+
+                if (screenFlow != null)
+                {
+                    string[] requiredGroups =
+                    {
+                        "homeScreen", "gameplayScreen", "dailyScreen", "ranksScreen", "shopScreen",
+                        "pauseModal", "completeModal", "gameOverModal", "hardDialogModal",
+                        "settingsModal", "removeAdsModal"
+                    };
+                    foreach (string field in requiredGroups)
+                        RequireReference(screenFlow, field, errors);
+                }
+
+                if (hud != null)
+                {
+                    RequireReference(hud, "gameFlow", errors);
+                    RequireReference(hud, "screenFlow", errors);
+                    RequireReference(hud, "pauseButton", errors);
+                    RequireReference(hud, "hintButton", errors);
+                    RequireReference(hud, "noAdsButton", errors);
+                }
+            }
+
+            GameObject piecePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PiecePrefabPath);
+            if (piecePrefab == null || piecePrefab.GetComponent<PieceView>() == null)
+                errors.Add("PieceView prefab is missing or does not contain PieceView.");
+
+            Canvas canvas = UnityEngine.Object.FindObjectOfType<Canvas>();
+            if (canvas == null)
+                errors.Add("Canvas was not found.");
+            else
+            {
+                CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+                if (scaler == null)
+                    errors.Add("CanvasScaler is missing.");
+                else if (scaler.referenceResolution != new Vector2(390f, 844f))
+                    warnings.Add("CanvasScaler reference resolution is not 390 × 844.");
+                if (canvas.GetComponent<GraphicRaycaster>() == null)
+                    errors.Add("GraphicRaycaster is missing from Canvas.");
+            }
+
+            EventSystem eventSystem = UnityEngine.Object.FindObjectOfType<EventSystem>();
+            if (eventSystem == null)
+                errors.Add("EventSystem is missing.");
+            else
+            {
+                Type inputModuleType = Type.GetType(
+                    "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+                if (inputModuleType != null && eventSystem.GetComponent(inputModuleType) == null)
+                    warnings.Add("InputSystemUIInputModule is not installed on EventSystem.");
+                if (eventSystem.GetComponent<StandaloneInputModule>() != null)
+                    warnings.Add("StandaloneInputModule fallback is active; replace it with InputSystemUIInputModule for the selected input baseline.");
+            }
+
+            string report = "JigaBlox scene validation: " + errors.Count + " error(s), " +
+                warnings.Count + " warning(s).";
+            if (errors.Count > 0)
+            {
+                Debug.LogError(report + "\\n- " + string.Join("\\n- ", errors));
+            }
+            else
+            {
+                Debug.Log(report);
+            }
+
+            if (warnings.Count > 0)
+                Debug.LogWarning("JigaBlox scene validation warnings:\\n- " + string.Join("\\n- ", warnings));
+
+            if (errors.Count == 0)
+                EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
+                    (warnings.Count > 0 ? "\\nSee Console for warnings." : ""), "OK");
+            else
+                EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
+                    "\\nSee Console for details.", "OK");
+        }
+
+        private static void RequireComponent(Component component, string label, List<string> errors)
+        {
+            if (component == null) errors.Add(label + " is missing from GameRoot.");
+        }
+
+        private static void RequireReference(UnityEngine.Object target, string propertyName, List<string> errors)
+        {
+            SerializedProperty property = new SerializedObject(target).FindProperty(propertyName);
+            if (property == null || property.objectReferenceValue == null)
+                errors.Add(target.GetType().Name + "." + propertyName + " is not assigned.");
+        }
 
         [MenuItem("Tools/JigaBlox/Create First Playable Scene")]
         public static void CreateFirstPlayableScene()
