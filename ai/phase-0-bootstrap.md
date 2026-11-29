@@ -7,8 +7,8 @@ Establish a reproducible Unity project and project-specific AI workflow before g
 ### P0.1 — Repository guidance
 - [x] Add project brief and product decisions.
 - [x] Add AI entry-point instructions.
-- [ ] Add concise coding, gameplay/data, UI, testing, mobile, and Git rules.
-- [ ] Add definition of done and Unity configuration reference pointer.
+- [x] Add concise coding, gameplay/data, UI, testing, mobile, and Git rules.
+- [x] Add definition of done and kit integration notes.
 
 ### P0.2 — Unity project creation
 - [ ] Confirm exact Unity 6 Editor patch.
