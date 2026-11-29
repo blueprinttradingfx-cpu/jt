@@ -17,6 +17,7 @@ namespace JT.Runtime.Flow
         [Header("Required scene references")]
         [SerializeField] private BoardView boardView;
         [SerializeField] private BoardCoordinateAdapter coordinateAdapter;
+        [SerializeField] private BoardViewportFitter boardViewportFitter;
         [SerializeField] private PieceTrayLayout trayLayout;
         [SerializeField] private RectTransform trayRoot;
         [SerializeField] private PieceView piecePrefab;
@@ -48,6 +49,7 @@ namespace JT.Runtime.Flow
             ClearPreviousPieces();
             _session = session;
             boardView.Build(session.Level);
+            if (boardViewportFitter != null) boardViewportFitter.Fit();
             coordinateAdapter.SetBoard(boardView);
 
             var trayPieces = new List<PieceView>(session.Level.Pieces.Count);
