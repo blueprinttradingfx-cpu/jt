@@ -23,6 +23,7 @@ namespace JT.Runtime.Board
         [SerializeField] private Color occupiedCellColor = new Color(0.96f, 0.68f, 0.22f, 1f);
         [SerializeField] private Color validPreviewColor = new Color(0.25f, 0.85f, 0.55f, 0.9f);
         [SerializeField] private Color invalidPreviewColor = new Color(0.95f, 0.28f, 0.35f, 0.9f);
+        [SerializeField] private Color hintCellColor = new Color(1f, 0.82f, 0.25f, 0.95f);
 
         private readonly Dictionary<CellCoord, Image> _cells = new Dictionary<CellCoord, Image>();
         private RectTransform _rectTransform;
@@ -95,6 +96,20 @@ namespace JT.Runtime.Board
                 if (_cells.TryGetValue(cell, out Image image))
                 {
                     image.color = previewColor;
+                    _previewCells.Add(cell);
+                }
+            }
+        }
+
+        public void ShowHint(IEnumerable<CellCoord> hintCells)
+        {
+            ClearPreview();
+            if (hintCells == null) return;
+            foreach (CellCoord cell in hintCells)
+            {
+                if (_cells.TryGetValue(cell, out Image image))
+                {
+                    image.color = hintCellColor;
                     _previewCells.Add(cell);
                 }
             }
