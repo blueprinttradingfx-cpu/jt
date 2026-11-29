@@ -62,6 +62,7 @@ namespace JT.Runtime.Flow
         private bool _transitioning;
         private HomeScreenLayout _homeLayout;
         private LevelCompleteLayout _completeLayout;
+        private PauseScreenLayout _pauseLayout;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -90,6 +91,22 @@ namespace JT.Runtime.Flow
                     _homeLayout = homeScreen.GetComponentInChildren<HomeScreenLayout>(true);
                 if (_homeLayout == null && homeScreen.GetComponent<RectTransform>() != null)
                     _homeLayout = homeScreen.gameObject.AddComponent<HomeScreenLayout>();
+            }
+
+            if (pauseModal != null)
+            {
+                _pauseLayout = pauseModal.GetComponent<PauseScreenLayout>();
+                if (_pauseLayout == null)
+                    _pauseLayout = pauseModal.GetComponentInChildren<PauseScreenLayout>(true);
+                if (_pauseLayout == null && pauseModal.GetComponent<RectTransform>() != null)
+                    _pauseLayout = pauseModal.gameObject.AddComponent<PauseScreenLayout>();
+            }
+
+            if (_pauseLayout != null)
+            {
+                _pauseLayout.ResumePressed += ResumeGameplay;
+                _pauseLayout.RestartPressed += RestartLevel;
+                _pauseLayout.HomePressed += ShowHome;
             }
 
             if (completeModal != null)
@@ -136,6 +153,13 @@ namespace JT.Runtime.Flow
 
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
+
+            if (_pauseLayout != null)
+            {
+                _pauseLayout.ResumePressed -= ResumeGameplay;
+                _pauseLayout.RestartPressed -= RestartLevel;
+                _pauseLayout.HomePressed -= ShowHome;
+            }
 
             if (_homeLayout != null)
             {
