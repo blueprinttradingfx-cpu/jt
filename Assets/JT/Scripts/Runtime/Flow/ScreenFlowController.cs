@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace JT.Runtime.Flow
@@ -51,6 +52,7 @@ namespace JT.Runtime.Flow
 
         private PrimaryScreen _currentScreen;
         private ModalScreen _currentModal;
+        private readonly Stack<ModalScreen> _modalStack = new Stack<ModalScreen>();
         private bool _initialized;
         private bool _transitioning;
 
@@ -122,7 +124,7 @@ namespace JT.Runtime.Flow
         public void ShowHome()
         {
             if (_transitioning) return;
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Home);
         }
 
@@ -281,7 +283,22 @@ namespace JT.Runtime.Flow
             if (_currentModal == modal)
                 return;
 
-            CloseModalInternal();
+            // Terminal result states cannot be covered by another modal.
+            if (_currentModal == ModalScreen.LevelComplete ||
+                _currentModal == ModalScreen.GameOver)
+                return;
+
+            if (_currentModal != ModalScreen.None)
+            {
+                CanvasGroup previous = GetModalGroup(_currentModal);
+                if (previous != null)
+                {
+                    previous.interactable = false;
+                    previous.blocksRaycasts = false;
+                }
+            }
+
+            _modalStack.Push(modal);
             _currentModal = modal;
             SetGroup(GetModalGroup(modal), true);
 
@@ -290,13 +307,30 @@ namespace JT.Runtime.Flow
                 gameFlow.SetPaused(true);
         }
 
-        private void CloseModalInternal()
+        private void CloseTopModalInternal()
+        {
+            if (_modalStack.Count == 0)
+            {
+                _currentModal = ModalScreen.None;
+                return;
+            }
+
+            ModalScreen closing = _modalStack.Pop();
+            SetGroup(GetModalGroup(closing), false);
+            _currentModal = _modalStack.Count > 0 ? _modalStack.Peek() : ModalScreen.None;
+
+            if (_currentModal != ModalScreen.None)
+                SetGroup(GetModalGroup(_currentModal), true);
+        }
+
+        private void CloseAllModalsInternal()
         {
             SetGroup(pauseModal, false);
             SetGroup(completeModal, false);
             SetGroup(gameOverModal, false);
             SetGroup(hardDialogModal, false);
             SetGroup(removeAdsModal, false);
+            _modalStack.Clear();
             _currentModal = ModalScreen.None;
         }
 
