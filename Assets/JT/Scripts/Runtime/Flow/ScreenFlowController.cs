@@ -61,6 +61,7 @@ namespace JT.Runtime.Flow
         private bool _initialized;
         private bool _transitioning;
         private HomeScreenLayout _homeLayout;
+        private LevelCompleteLayout _completeLayout;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -91,6 +92,18 @@ namespace JT.Runtime.Flow
                     _homeLayout = homeScreen.gameObject.AddComponent<HomeScreenLayout>();
             }
 
+            if (completeModal != null)
+            {
+                _completeLayout = completeModal.GetComponent<LevelCompleteLayout>();
+                if (_completeLayout == null)
+                    _completeLayout = completeModal.GetComponentInChildren<LevelCompleteLayout>(true);
+                if (_completeLayout == null && completeModal.GetComponent<RectTransform>() != null)
+                    _completeLayout = completeModal.gameObject.AddComponent<LevelCompleteLayout>();
+            }
+
+            if (_completeLayout != null)
+                _completeLayout.NextLevelPressed += NextLevel;
+
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed += ShowGameplay;
@@ -120,6 +133,9 @@ namespace JT.Runtime.Flow
 
             if (gameFlow != null)
                 gameFlow.LevelCompleted -= HandleLevelCompleted;
+
+            if (_completeLayout != null)
+                _completeLayout.NextLevelPressed -= NextLevel;
 
             if (_homeLayout != null)
             {
