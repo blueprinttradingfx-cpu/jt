@@ -37,9 +37,10 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added placement-commit and level-completion events from drag controller through presenter.
 - [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
 - [x] Added focus-loss, app-pause, and component-disable cancellation paths that return an uncommitted dragged piece to its tray origin.
-- [x] Added witness-based hint flow: the next unplaced witness piece and its target cells are highlighted without mutating the session; hint count is consumed only when a hint is displayed.
+- [x] Added witness-based hint flow: the next unplaced witness piece and its target cells are highlighted without mutating the session; hint count is consumed only when the witness placement remains valid for the current board state.
 - [x] Added `MockupHudController` for header, currency placeholder, progress nodes, pause/resume, hint, no-ads/reward/profile events, restart/next-level, and banner reservation visibility.
 - [x] Added `SafeAreaFitter` for device cutouts and safe-area insets.
+- [x] Added `RoundedCellSpriteFactory` as an original procedural rounded-square visual fallback with upper highlight and lower shadow; BoardView and PieceView use it when no custom cell sprite is assigned.
 - [x] Added `ai/mockup-hud-wiring.md` with scene hierarchy, portrait layout bands, visual mapping, runtime hookups, and acceptance checks.
 
 ## Pending
