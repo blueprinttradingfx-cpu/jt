@@ -16,6 +16,7 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 
 - [ ] Open the project in Unity 6000.5.1f1 and wait for script compilation.
 - [ ] Run **Tools → JigaBlox → Create First Playable Scene**; inspect the generated `JT_FirstPlayable.unity` and `PieceView.prefab`.
+- [ ] Run **Tools → JigaBlox → Validate First Playable Scene**; resolve all errors and review warnings.
 - [ ] If the menu command is unavailable or fails, use [Unity Scene Integration](unity-scene-integration.md) as the manual fallback and record the Console error.
 - [ ] Confirm the Input System package is installed; replace the logged StandaloneInputModule fallback with InputSystemUIInputModule if necessary.
 - [ ] Create/assign PlayerInput Back action and connect the relay as documented.
