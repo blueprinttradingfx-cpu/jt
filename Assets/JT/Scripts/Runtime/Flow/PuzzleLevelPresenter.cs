@@ -112,6 +112,16 @@ namespace JT.Runtime.Flow
                 LevelCompleted?.Invoke();
         }
 
+        public void SetInteractionEnabled(bool enabled)
+        {
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                if (_activePieces[i] == null) continue;
+                PieceDragController drag = _activePieces[i].GetComponent<PieceDragController>();
+                if (drag != null) drag.enabled = enabled;
+            }
+        }
+
         public void RefreshBoardState()
         {
             if (_session != null)
