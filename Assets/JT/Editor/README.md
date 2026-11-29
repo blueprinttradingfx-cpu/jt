@@ -19,7 +19,7 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
    - `Assets/JT/Prefabs/PieceView.prefab`
 5. Open the generated scene and inspect the hierarchy and serialized references.
 6. If the builder reported the fallback input module, install/enable the Input System package and replace the StandaloneInputModule with InputSystemUIInputModule.
-7. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../ai/unity-scene-integration.md).
+7. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
 8. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
@@ -40,4 +40,4 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 
 ## Verification after generation
 
-Follow [Phase 1 Scene Integration Checklist](../../ai/phase-1-scene-integration-checklist.md). Record compile results, PlayMode smoke test, screenshots at 390 × 844 and narrow portrait, and physical Android Back behavior.
+Follow [Phase 1 Scene Integration Checklist](../../../ai/phase-1-scene-integration-checklist.md). Record compile results, PlayMode smoke test, screenshots at 390 × 844 and narrow portrait, and physical Android Back behavior.
