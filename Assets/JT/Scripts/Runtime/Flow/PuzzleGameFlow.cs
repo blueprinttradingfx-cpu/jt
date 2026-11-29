@@ -71,6 +71,8 @@ namespace JT.Runtime.Flow
             {
                 PiecePlacement placement = _witness[i];
                 if (_session.IsPiecePlaced(placement.PieceId)) continue;
+                if (_session.PreviewPlacement(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    continue;
                 presenter.ShowHint(placement);
                 return true;
             }
