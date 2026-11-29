@@ -15,7 +15,8 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Pieces/PieceView`: renders immutable piece-cell offsets and optional decorative face sprites.
 - `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.
 - `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
-- `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers.
+- `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers and reports exact completion.
+- `Flow/PuzzleGameFlow`: runs bounded procedural generation, creates the active `PuzzleSession`, and exposes restart, next-level, and retry actions.
 - All committed placements must use `PuzzleSession.PreviewPlacement()` and `PuzzleSession.TryPlace()` rather than duplicating domain validation.
 
 The first runtime slice uses standard UnityEngine and uGUI APIs only. It is source-authored but remains unverified until imported and compiled in the user's Unity 6000.5.f1 Editor.
