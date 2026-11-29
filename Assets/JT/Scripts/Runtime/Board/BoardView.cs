@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using JT.Domain;
 using UnityEngine;
 using UnityEngine.UI;
+using JT.Runtime.Presentation;
 
 namespace JT.Runtime.Board
 {
@@ -147,7 +148,7 @@ namespace JT.Runtime.Board
                 var child = new GameObject($"TargetCell_{cell.X}_{cell.Y}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
                 child.transform.SetParent(cellContainer, false);
                 image = child.GetComponent<Image>();
-                image.sprite = fallbackCellSprite;
+                image.sprite = fallbackCellSprite != null ? fallbackCellSprite : RoundedCellSpriteFactory.GetSprite();
                 image.type = Image.Type.Simple;
             }
 
