@@ -12,7 +12,7 @@ GameRoot
 ├── ScreenFlowController
 └── AndroidBackNavigationRelay
 
-Canvas (Screen Space - Overlay)
+Canvas (Screen Space - Overlay, GraphicRaycaster)
 ├── HomeScreen [CanvasGroup]
 ├── GameplayScreen [CanvasGroup]
 │   └── SafeAreaRoot [SafeAreaFitter]
@@ -42,7 +42,7 @@ Canvas (Screen Space - Overlay)
 PieceViewPrefab (separate prefab asset)
 ```
 
-PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all five runtime controllers on GameRoot, not on visual objects that get rebuilt or hidden. Assign full-screen CanvasGroups to each listed screen/modal root. The central PauseModal replaces the legacy PausePanel in this older guide; do not configure both.
+PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Place BoardViewportFitter on BoardViewport and assign its Viewport to BoardViewport's RectTransform and its Board View to BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all five runtime controllers on GameRoot, not on visual objects that get rebuilt or hidden. Assign full-screen CanvasGroups to each listed screen/modal root. The central PauseModal replaces the legacy PausePanel in this older guide; do not configure both.
 
 ## Portrait layout proportions
 
