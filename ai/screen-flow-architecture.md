@@ -154,3 +154,23 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - Press Android Back while Pause is open; it resumes gameplay rather than navigating Home.
 - Check the overlay at 390 × 844 and at narrow/short portrait aspect ratios. Confirm no action buttons are clipped.
 - This source-only checklist is not evidence of a Unity compile, PlayMode test, or device test.
+
+
+## Secondary screen source implementation
+
+- `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, Shop, and Settings CanvasGroups and builds responsive 390 × 844 presentation scaffolds.
+- Daily shows the current calendar month, but does not claim that daily puzzle generation, shared daily seeds, or streak persistence are implemented. Its Play action is deliberately shown as unavailable.
+- Ranks does not display fabricated sample users or scores. It clearly indicates that online leaderboard data is not connected.
+- Shop shows the planned Swap, Bomb, and Hints categories as non-purchasable placeholders. Remove Ads opens its own modal.
+- Settings identifies Sound, Music, and Vibration as unavailable until their runtime services exist.
+- `RemoveAdsLayout.cs` provides a blocking modal and close action. Purchase and restore are deliberately disabled; no price, transaction, entitlement, or ad-removal effect is claimed.
+- All layouts attach to configured CanvasGroups; they do not create scene/prefab YAML. Secondary layout content refits when the screen or host dimensions change.
+
+### Secondary screen verification
+
+- Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas.
+- Open each destination from Home; verify Back returns Home without regenerating or clearing the current puzzle session.
+- From Shop, open Remove Ads and verify the modal blocks Shop input; Close returns to Shop.
+- Confirm no leaderboard names/scores, inventory, purchases, daily streaks, or audio preferences are persisted or represented as live data.
+- Verify layout at 390 × 844 and narrow/short portrait dimensions.
+- These are source-level acceptance checks only; Unity import, compilation, and runtime tests remain pending.
