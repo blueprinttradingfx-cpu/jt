@@ -102,21 +102,20 @@ namespace JT.Runtime.Board
         public void ClearPreview()
         {
             foreach (CellCoord cell in _previewCells)
-                if (_cells.TryGetValue(cell, out Image image)) image.color = targetCellColor;
+                if (_cells.TryGetValue(cell, out Image image))
+                    image.color = _occupiedCells.Contains(cell) ? occupiedCellColor : targetCellColor;
             _previewCells.Clear();
         }
 
         public void RefreshOccupiedCells(IEnumerable<CellCoord> occupiedCells)
         {
-            foreach (KeyValuePair<CellCoord, Image> pair in _cells)
-                pair.Value.color = targetCellColor;
+            _occupiedCells.Clear();
+            if (occupiedCells != null)
+                foreach (CellCoord cell in occupiedCells) _occupiedCells.Add(cell);
 
-            if (occupiedCells == null) return;
-            foreach (CellCoord cell in occupiedCells)
-            {
-                if (_cells.TryGetValue(cell, out Image image))
-                    image.color = occupiedCellColor;
-            }
+            _previewCells.Clear();
+            foreach (KeyValuePair<CellCoord, Image> pair in _cells)
+                pair.Value.color = _occupiedCells.Contains(pair.Key) ? occupiedCellColor : targetCellColor;
         }
 
         private Image CreateCell(CellCoord cell)
@@ -149,6 +148,8 @@ namespace JT.Runtime.Board
         private void ClearCells()
         {
             _cells.Clear();
+            _previewCells.Clear();
+            _occupiedCells.Clear();
             for (int i = _rectTransform.childCount - 1; i >= 0; i--)
             {
                 Transform child = _rectTransform.GetChild(i);
