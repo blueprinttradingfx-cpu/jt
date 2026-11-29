@@ -5,22 +5,22 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 ## Requirements
 
 - Unity Editor **6000.5.1f1**
-- Open the `jt` repository as a Unity project after the Unity project/package setup is available.
+- Initialize the repository as a Unity project first using [Unity Project Initialization](../../../ai/unity-project-initialization.md). The repository intentionally does not contain hand-authored ProjectSettings or a package manifest.
 - Runtime scripts and assembly definitions must compile before the menu command is available.
 - The Input System package is recommended. If `InputSystemUIInputModule` is not installed, the builder adds a legacy StandaloneInputModule fallback and logs a warning.
 
 ## Generate
 
-1. Open the project in Unity and wait for script compilation to finish.
-2. Select **Tools → JigaBlox → Create First Playable Scene**.
-3. Confirm the replacement prompt.
-4. The builder creates:
+1. Complete [Unity Project Initialization](../../../ai/unity-project-initialization.md) if this repository has not yet been opened as a Unity project.\n2. Open the project in Unity and wait for script compilation to finish.
+3. Select **Tools → JigaBlox → Create First Playable Scene**.
+4. Confirm the replacement prompt.
+5. The builder creates:
    - `Assets/JT/Scenes/JT_FirstPlayable.unity`
    - `Assets/JT/Prefabs/PieceView.prefab`
-5. Open the generated scene and inspect the hierarchy and serialized references.
-6. If the builder reported the fallback input module, install/enable the Input System package and replace the StandaloneInputModule with InputSystemUIInputModule.
-7. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
-8. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
+6. Open the generated scene and inspect the hierarchy and serialized references.
+7. If the builder reported the fallback input module, install/enable the Input System package and replace the StandaloneInputModule with InputSystemUIInputModule.
+8. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
+9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
 
