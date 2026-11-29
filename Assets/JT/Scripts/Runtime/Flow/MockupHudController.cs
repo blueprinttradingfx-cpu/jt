@@ -1,0 +1,171 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace JT.Runtime.Flow
+{
+    /// <summary>
+    /// Wires the official Level 11 mockup's HUD controls to the level lifecycle.
+    /// Purchase, profile, and hint actions are exposed as events; no monetization
+    /// or account SDK is introduced by this presentation component.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class MockupHudController : MonoBehaviour
+    {
+        [Header("Game flow")]
+        [SerializeField] private PuzzleGameFlow gameFlow;
+
+        [Header("Header")]
+        [SerializeField] private Text levelLabel;
+        [SerializeField] private Text currencyLabel;
+        [SerializeField, Min(0)] private int displayedCurrency = 655;
+        [SerializeField] private Button profileButton;
+        [SerializeField] private Button pauseButton;
+
+        [Header("Progress strip")]
+        [SerializeField] private Text[] progressLevelLabels = new Text[4];
+        [SerializeField] private Image[] progressNodeImages = new Image[4];
+        [SerializeField] private Button rewardChestButton;
+        [SerializeField] private Color currentLevelColor = new Color(1f, 0.78f, 0.22f, 1f);
+        [SerializeField] private Color upcomingLevelColor = new Color(0.18f, 0.23f, 0.56f, 1f);
+
+        [Header("Actions")]
+        [SerializeField] private Button noAdsButton;
+        [SerializeField] private Button hintButton;
+        [SerializeField] private Text hintCountLabel;
+        [SerializeField, Min(0)] private int remainingHints = 1;
+        [SerializeField] private Button restartButton;
+        [SerializeField] private Button nextLevelButton;
+
+        [Header("Pause and reserved ad area")]
+        [SerializeField] private GameObject pausePanel;
+        [SerializeField] private Button resumeButton;
+        [SerializeField] private GameObject bannerReservation;
+
+        public event Action ProfileRequested;
+        public event Action NoAdsRequested;
+        public event Action HintRequested;
+        public event Action RewardChestRequested;
+
+        private void OnEnable()
+        {
+            BindButtons();
+            if (gameFlow != null)
+            {
+                gameFlow.LevelChanged += RefreshLevel;
+                RefreshLevel(gameFlow.CurrentLevelNumber);
+            }
+            RefreshStaticHud();
+        }
+
+        private void OnDisable()
+        {
+            UnbindButtons();
+            if (gameFlow != null) gameFlow.LevelChanged -= RefreshLevel;
+        }
+
+        public void SetRemainingHints(int count)
+        {
+            remainingHints = Mathf.Max(0, count);
+            RefreshHintCount();
+        }
+
+        public void SetBannerReservationVisible(bool visible)
+        {
+            if (bannerReservation != null) bannerReservation.SetActive(visible);
+        }
+
+        private void BindButtons()
+        {
+            Add(profileButton, HandleProfile);
+            Add(pauseButton, ShowPause);
+            Add(resumeButton, HidePause);
+            Add(noAdsButton, HandleNoAds);
+            Add(hintButton, HandleHint);
+            Add(rewardChestButton, HandleRewardChest);
+            Add(restartButton, HandleRestart);
+            Add(nextLevelButton, HandleNextLevel);
+        }
+
+        private void UnbindButtons()
+        {
+            Remove(profileButton, HandleProfile);
+            Remove(pauseButton, ShowPause);
+            Remove(resumeButton, HidePause);
+            Remove(noAdsButton, HandleNoAds);
+            Remove(hintButton, HandleHint);
+            Remove(rewardChestButton, HandleRewardChest);
+            Remove(restartButton, HandleRestart);
+            Remove(nextLevelButton, HandleNextLevel);
+        }
+
+        private void RefreshStaticHud()
+        {
+            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString();
+            RefreshHintCount();
+            if (pausePanel != null) pausePanel.SetActive(false);
+        }
+
+        private void RefreshLevel(int level)
+        {
+            if (levelLabel != null) levelLabel.text = "LEVEL " + level;
+
+            for (int i = 0; i < progressLevelLabels.Length; i++)
+            {
+                int displayedLevel = level + i;
+                if (progressLevelLabels[i] != null)
+                    progressLevelLabels[i].text = displayedLevel.ToString();
+                if (i < progressNodeImages.Length && progressNodeImages[i] != null)
+                    progressNodeImages[i].color = i == 0 ? currentLevelColor : upcomingLevelColor;
+            }
+        }
+
+        private void RefreshHintCount()
+        {
+            if (hintCountLabel != null) hintCountLabel.text = remainingHints.ToString();
+            if (hintButton != null) hintButton.interactable = remainingHints > 0;
+        }
+
+        private void ShowPause()
+        {
+            if (pausePanel != null) pausePanel.SetActive(true);
+        }
+
+        private void HidePause()
+        {
+            if (pausePanel != null) pausePanel.SetActive(false);
+        }
+
+        private void HandleProfile() => ProfileRequested?.Invoke();
+        private void HandleNoAds() => NoAdsRequested?.Invoke();
+        private void HandleRewardChest() => RewardChestRequested?.Invoke();
+
+        private void HandleHint()
+        {
+            if (remainingHints <= 0) return;
+            HintRequested?.Invoke();
+        }
+
+        private void HandleRestart()
+        {
+            if (gameFlow != null) gameFlow.RestartLevel();
+            HidePause();
+        }
+
+        private void HandleNextLevel()
+        {
+            if (gameFlow != null) gameFlow.GenerateNextLevel();
+            HidePause();
+        }
+
+        private static void Add(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null) button.onClick.AddListener(action);
+        }
+
+        private static void Remove(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null) button.onClick.RemoveListener(action);
+        }
+    }
+}
