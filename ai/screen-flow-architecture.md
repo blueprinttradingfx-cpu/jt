@@ -57,7 +57,8 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Level Complete | Gameplay | Next level, Home | Gameplay or Home |
 | Game Over | Mode-specific gameplay | Retry, Home | Gameplay or Home |
 | Hard dialog | Mode selection | Confirm / Cancel | Hard gameplay or prior screen |
-| Settings | Home Settings action / settings action | Sound, Music, Vibration controls, Back | Previous screen |\n| Remove Ads | Shop or current screen | Purchase flow placeholder / Close | Previous screen |
+| Settings | Home Settings action / settings action | Sound, Music, Vibration placeholders, Back | Previous screen |
+| Remove Ads | Shop or current screen | Purchase/restore placeholders, Close | Previous screen |
 
 ## Navigation and lifecycle rules
 
