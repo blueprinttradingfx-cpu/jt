@@ -72,16 +72,25 @@ namespace JT.Domain
             return _placements.TryGetValue(pieceId, out placement);
         }
 
-        public PlacementValidity TryPlace(string pieceId, CellCoord translation)
+        /// <summary>
+        /// Validates a prospective placement without changing committed session state.
+        /// Use this for drag previews; TryPlace repeats validation at commit time.
+        /// </summary>
+        public PlacementValidity PreviewPlacement(string pieceId, CellCoord translation)
         {
             PieceDefinition piece = FindPiece(pieceId);
             if (piece == null) return PlacementValidity.UnknownPiece;
             if (_placements.ContainsKey(piece.Id)) return PlacementValidity.AlreadyPlaced;
 
-            PlacementValidity validity = PlacementValidator.Validate(
-                _level, piece, translation, _occupiedCells);
+            return PlacementValidator.Validate(_level, piece, translation, _occupiedCells);
+        }
+
+        public PlacementValidity TryPlace(string pieceId, CellCoord translation)
+        {
+            PlacementValidity validity = PreviewPlacement(pieceId, translation);
             if (validity != PlacementValidity.Valid) return validity;
 
+            PieceDefinition piece = FindPiece(pieceId);
             // Validation completes before either collection is mutated.
             for (int i = 0; i < piece.Shape.Count; i++)
                 _occupiedCells.Add(piece.Shape.Cells[i] + translation);
