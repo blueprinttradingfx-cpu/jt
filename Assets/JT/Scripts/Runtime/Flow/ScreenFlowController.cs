@@ -63,6 +63,10 @@ namespace JT.Runtime.Flow
         private HomeScreenLayout _homeLayout;
         private LevelCompleteLayout _completeLayout;
         private PauseScreenLayout _pauseLayout;
+        private SecondaryScreenLayout _dailyLayout;
+        private SecondaryScreenLayout _ranksLayout;
+        private SecondaryScreenLayout _shopLayout;
+        private SecondaryScreenLayout _settingsLayout;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -84,6 +88,14 @@ namespace JT.Runtime.Flow
             }
 
             _instance = this;
+            _dailyLayout = AttachSecondaryScreen(dailyScreen, SecondaryScreenLayout.ScreenKind.Daily);
+            _ranksLayout = AttachSecondaryScreen(ranksScreen, SecondaryScreenLayout.ScreenKind.Ranks);
+            _shopLayout = AttachSecondaryScreen(shopScreen, SecondaryScreenLayout.ScreenKind.Shop);
+            _settingsLayout = AttachSecondaryScreen(settingsScreen, SecondaryScreenLayout.ScreenKind.Settings);
+            BindSecondaryScreen(_dailyLayout);
+            BindSecondaryScreen(_ranksLayout);
+            BindSecondaryScreen(_shopLayout);
+            BindSecondaryScreen(_settingsLayout);
             if (homeScreen != null)
             {
                 _homeLayout = homeScreen.GetComponent<HomeScreenLayout>();
@@ -153,6 +165,10 @@ namespace JT.Runtime.Flow
 
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
+            UnbindSecondaryScreen(_dailyLayout);
+            UnbindSecondaryScreen(_ranksLayout);
+            UnbindSecondaryScreen(_shopLayout);
+            UnbindSecondaryScreen(_settingsLayout);
 
             if (_pauseLayout != null)
             {
@@ -439,6 +455,32 @@ namespace JT.Runtime.Flow
             if (_currentScreen != PrimaryScreen.Gameplay)
                 return;
             OpenModal(ModalScreen.LevelComplete);
+        }
+
+
+        private SecondaryScreenLayout AttachSecondaryScreen(CanvasGroup group, SecondaryScreenLayout.ScreenKind kind)
+        {
+            if (group == null) return null;
+            SecondaryScreenLayout layout = group.GetComponent<SecondaryScreenLayout>();
+            if (layout == null) layout = group.GetComponentInChildren<SecondaryScreenLayout>(true);
+            if (layout == null && group.GetComponent<RectTransform>() != null)
+                layout = group.gameObject.AddComponent<SecondaryScreenLayout>();
+            if (layout != null) layout.Configure(kind);
+            return layout;
+        }
+
+        private void BindSecondaryScreen(SecondaryScreenLayout layout)
+        {
+            if (layout == null) return;
+            layout.BackPressed += ShowHome;
+            layout.RemoveAdsPressed += OpenRemoveAds;
+        }
+
+        private void UnbindSecondaryScreen(SecondaryScreenLayout layout)
+        {
+            if (layout == null) return;
+            layout.BackPressed -= ShowHome;
+            layout.RemoveAdsPressed -= OpenRemoveAds;
         }
 
         private CanvasGroup GetPrimaryGroup(PrimaryScreen screen)
