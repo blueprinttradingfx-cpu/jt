@@ -12,22 +12,22 @@ Phase 0 — repository and Unity project bootstrap.
 - [x] Added Unity-oriented `.gitignore`.
 
 ## Not yet completed
-- [ ] Confirm exact Unity Editor patch and project template.
+- [x] Record the user's Unity Editor version as reported: `6000.5.f1`, the same Editor installation used for Railey’s Block Pals.
+- [ ] Confirm project template and project configuration.
 - [ ] Create the Unity project and record actual project settings.
 - [ ] Establish baseline compile and test configuration.
-- [ ] Add the first playable phase plan and acceptance criteria.
+- [x] Add the first playable phase plan and acceptance criteria.
 
 ## Current blockers / unknowns
-- Exact Unity Editor version is not yet confirmed.
-- Render pipeline, UI framework, input package, orientation, Android API levels, and frame target are not yet selected.
+- Project template, render pipeline, UI framework, input package, orientation, Android API levels, and frame target are not yet selected.
 - No Unity project, scenes, assets, or gameplay code exist yet.
 
 ## Next actions
-1. Confirm the installed Unity Editor version and intended project template.
-2. Create the Unity project using that Editor version; do not guess packages or rendering configuration.
-3. Capture actual project settings in this file and `AGENTS.md`.
-4. Add test assemblies and baseline checks before implementing gameplay.
-5. Define Phase 1 acceptance criteria for the first playable.
+1. Select a lightweight Unity project template and agree on the render pipeline, UI framework, input handling, orientation, Android API levels, and frame target.
+2. Create the Unity project with the user's installed Editor and commit the untouched baseline.
+3. Capture actual project settings and package versions in this file and `AGENTS.md`.
+4. Add EditMode test assembly and confirm compile/test commands.
+5. Start Phase 1 with the plain-C# puzzle domain, then add generation and independent solver validation before runtime presentation.
 
 ## Verification status
-Repository documentation bootstrap only. No Unity compile, tests, Android build, or device verification has been performed.
+Repository documentation and planning only. No Unity project has been created in this repository. No Unity compile, tests, Android build, or device verification has been performed.
