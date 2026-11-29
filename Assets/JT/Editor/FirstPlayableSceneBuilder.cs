@@ -60,6 +60,8 @@ namespace JT.EditorTools
             CanvasGroup settings = CreateScreen(canvasRect, "SettingsModal");
             CanvasGroup removeAds = CreateScreen(canvasRect, "RemoveAdsModal");
 
+            Image gameplayBackground = CreateImage("GameplayBackground", gameplay.transform, new Color(0.025f, 0.035f, 0.14f, 1f));
+            Stretch((RectTransform)gameplayBackground.transform);
             SafeAreaFitter safeArea = CreateSafeArea(gameplay.transform);
             Text levelLabel = CreateText("LevelLabel", safeArea.transform, "LEVEL 11", 22,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f),
@@ -76,8 +78,29 @@ namespace JT.EditorTools
                 new Vector2(84f, 42f), new Color(0.25f, 0.36f, 0.78f));
 
             RectTransform progressRoot = CreateRect("ProgressStrip", safeArea.transform);
-            SetRect(progressRoot, new Vector2(0.08f, 1f), new Vector2(0.92f, 1f),
+            SetRect(progressRoot, new Vector2(0.12f, 1f), new Vector2(0.88f, 1f),
                 new Vector2(0f, -112f), new Vector2(0f, 42f));
+            Text[] progressLabels = new Text[4];
+            Image[] progressNodes = new Image[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i - 1.5f) * 72f;
+                GameObject nodeObject = new GameObject("ProgressNode_" + i,
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                nodeObject.transform.SetParent(progressRoot, false);
+                RectTransform nodeRect = (RectTransform)nodeObject.transform;
+                nodeRect.anchorMin = nodeRect.anchorMax = new Vector2(0.5f, 0.5f);
+                nodeRect.pivot = new Vector2(0.5f, 0.5f);
+                nodeRect.anchoredPosition = new Vector2(x, 0f);
+                nodeRect.sizeDelta = new Vector2(28f, 28f);
+                Image nodeImage = nodeObject.GetComponent<Image>();
+                nodeImage.color = i == 0 ? new Color(1f, 0.78f, 0.22f) : new Color(0.18f, 0.23f, 0.56f);
+                nodeImage.raycastTarget = false;
+                progressNodes[i] = nodeImage;
+                progressLabels[i] = CreateText("LevelNumber", nodeRect, (11 + i).ToString(), 12,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(34f, 24f), TextAnchor.MiddleCenter);
+            }
 
             RectTransform boardViewport = CreateRect("BoardViewport", safeArea.transform);
             SetRect(boardViewport, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.72f),
@@ -113,15 +136,7 @@ namespace JT.EditorTools
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-4f, -2f),
                 new Vector2(20f, 18f), TextAnchor.MiddleCenter);
 
-            Button restartButton = CreateButton("DebugRestartButton", safeArea.transform, "RESTART",
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(142f, 76f),
-                new Vector2(86f, 32f), new Color(0.20f, 0.26f, 0.56f));
-            Button nextLevelButton = CreateButton("DebugNextLevelButton", safeArea.transform, "NEXT",
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(236f, 76f),
-                new Vector2(72f, 32f), new Color(0.20f, 0.26f, 0.56f));
-            Button rewardButton = CreateButton("RewardChestButton", safeArea.transform, "REWARD",
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-126f, 76f),
-                new Vector2(92f, 32f), new Color(0.20f, 0.26f, 0.56f));
+
             GameObject bannerReservation = new GameObject("BannerReservation", typeof(RectTransform));
             bannerReservation.transform.SetParent(safeArea.transform, false);
             RectTransform bannerRect = (RectTransform)bannerReservation.transform;
@@ -165,9 +180,8 @@ namespace JT.EditorTools
             SetReference(hud, "noAdsButton", noAdsButton);
             SetReference(hud, "hintButton", hintButton);
             SetReference(hud, "hintCountLabel", hintCount);
-            SetReference(hud, "restartButton", restartButton);
-            SetReference(hud, "nextLevelButton", nextLevelButton);
-            SetReference(hud, "rewardChestButton", rewardButton);
+            SetReferenceArray(hud, "progressLevelLabels", progressLabels);
+            SetReferenceArray(hud, "progressNodeImages", progressNodes);
             SetReference(hud, "bannerReservation", bannerReservation);
 
             SetReference(backRelay, "screenFlow", screenFlow);
@@ -302,6 +316,25 @@ namespace JT.EditorTools
             return text;
         }
 
+        private static Image CreateImage(string name, Transform parent, Color color)
+        {
+            GameObject imageObject = new GameObject(name,
+                typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            imageObject.transform.SetParent(parent, false);
+            Image image = imageObject.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
         private static RectTransform CreateRect(string name, Transform parent)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
@@ -326,6 +359,19 @@ namespace JT.EditorTools
             if (property == null)
                 throw new InvalidOperationException(target.GetType().Name + " has no serialized field '" + propertyName + "'.");
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void SetReferenceArray(UnityEngine.Object target, string propertyName, UnityEngine.Object[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null || !property.isArray)
+                throw new InvalidOperationException(target.GetType().Name + " has no serialized array '" + propertyName + "'.");
+            property.arraySize = values != null ? values.Length : 0;
+            for (int i = 0; i < property.arraySize; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(target);
         }
