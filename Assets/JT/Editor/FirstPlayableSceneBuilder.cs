@@ -46,6 +46,7 @@ namespace JT.EditorTools
                 RequireComponent(screenFlow, "ScreenFlowController", errors);
                 RequireComponent(hud, "MockupHudController", errors);
                 RequireComponent(back, "AndroidBackNavigationRelay", errors);
+                if (back != null) RequireReference(back, "screenFlow", errors);
 
                 if (presenter != null)
                 {
@@ -115,10 +116,12 @@ namespace JT.EditorTools
             {
                 Type inputModuleType = Type.GetType(
                     "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
-                if (inputModuleType != null && eventSystem.GetComponent(inputModuleType) == null)
-                    warnings.Add("InputSystemUIInputModule is not installed on EventSystem.");
+                if (inputModuleType == null)
+                    errors.Add("Input System package is missing; install com.unity.inputsystem before validating this scene.");
+                else if (eventSystem.GetComponent(inputModuleType) == null)
+                    errors.Add("InputSystemUIInputModule is missing from EventSystem.");
                 if (eventSystem.GetComponent<StandaloneInputModule>() != null)
-                    warnings.Add("StandaloneInputModule fallback is active; replace it with InputSystemUIInputModule for the selected input baseline.");
+                    errors.Add("StandaloneInputModule is not supported by the selected Input System-only baseline.");
             }
 
             string report = "JigaBlox scene validation: " + errors.Count + " error(s), " +
@@ -164,6 +167,17 @@ namespace JT.EditorTools
         [MenuItem("Tools/JigaBlox/Create First Playable Scene")]
         public static void CreateFirstPlayableScene()
         {
+            Type inputModuleType = Type.GetType(
+                "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+            if (inputModuleType == null)
+            {
+                EditorUtility.DisplayDialog(
+                    "Input System Required",
+                    "Install com.unity.inputsystem and restart Unity before generating the first-playable scene. The project baseline does not use StandaloneInputModule.",
+                    "OK");
+                return;
+            }
+
             if (!EditorUtility.DisplayDialog(
                     "Create JigaBlox First Playable",
                     "This creates or replaces JT_FirstPlayable.unity and PieceView.prefab. Continue?",
@@ -372,15 +386,11 @@ namespace JT.EditorTools
             GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
             Type inputModule = Type.GetType(
                 "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
-            if (inputModule != null)
-            {
-                eventSystemObject.AddComponent(inputModule);
-            }
-            else
-            {
-                eventSystemObject.AddComponent<StandaloneInputModule>();
-                Debug.LogWarning("InputSystemUIInputModule was not found. A StandaloneInputModule fallback was added for initial Editor interaction. Replace it with InputSystemUIInputModule after installing the Input System package.");
-            }
+            if (inputModule == null)
+                throw new InvalidOperationException(
+                    "InputSystemUIInputModule is unavailable. Install com.unity.inputsystem before creating the scene.");
+
+            eventSystemObject.AddComponent(inputModule);
         }
 
         private static CanvasGroup CreateScreen(RectTransform parent, string name)
