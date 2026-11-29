@@ -24,6 +24,7 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 - [ ] Confirm valid/invalid drag, snapping, no rotation, exact completion, and deterministic regeneration.
 - [ ] Confirm pause/resume/restart/Home-preserve/resume behavior.
 - [ ] Confirm secondary screen and nested modal restoration.
+- [ ] Confirm Remove Ads and Hard Dialog pause Gameplay; closing the top nested modal must not resume the session until the final blocking modal closes.
 - [ ] Confirm Back on physical Android device.
 - [ ] Capture reference-size and narrow/short portrait screenshots.
 - [ ] Produce Android build and record result.
