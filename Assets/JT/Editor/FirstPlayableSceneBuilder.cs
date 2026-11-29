@@ -1,0 +1,343 @@
+using System;
+using System.IO;
+using JT.Runtime.Board;
+using JT.Runtime.Flow;
+using JT.Runtime.Pieces;
+using JT.Runtime.Presentation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+
+namespace JT.EditorTools
+{
+    /// <summary>
+    /// Creates a reproducible first-playable scene using Unity's own serializers.
+    /// Run from Tools/JigaBlox/Create First Playable Scene.
+    /// </summary>
+    public static class FirstPlayableSceneBuilder
+    {
+        private const string ScenePath = "Assets/JT/Scenes/JT_FirstPlayable.unity";
+        private const string PiecePrefabPath = "Assets/JT/Prefabs/PieceView.prefab";
+
+        [MenuItem("Tools/JigaBlox/Create First Playable Scene")]
+        public static void CreateFirstPlayableScene()
+        {
+            if (!EditorUtility.DisplayDialog(
+                    "Create JigaBlox First Playable",
+                    "This creates or replaces JT_FirstPlayable.unity and PieceView.prefab. Continue?",
+                    "Create", "Cancel"))
+                return;
+
+            EnsureFolder("Assets/JT/Scenes");
+            EnsureFolder("Assets/JT/Prefabs");
+
+            GameObject piecePrefab = CreatePiecePrefab();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject gameRoot = new GameObject("GameRoot");
+            PuzzleLevelPresenter presenter = gameRoot.AddComponent<PuzzleLevelPresenter>();
+            PuzzleGameFlow gameFlow = gameRoot.AddComponent<PuzzleGameFlow>();
+            ScreenFlowController screenFlow = gameRoot.AddComponent<ScreenFlowController>();
+            MockupHudController hud = gameRoot.AddComponent<MockupHudController>();
+            AndroidBackNavigationRelay backRelay = gameRoot.AddComponent<AndroidBackNavigationRelay>();
+
+            Canvas canvas = CreateCanvas(out RectTransform canvasRect);
+            CreateEventSystem();
+
+            CanvasGroup home = CreateScreen(canvasRect, "HomeScreen");
+            CanvasGroup gameplay = CreateScreen(canvasRect, "GameplayScreen");
+            CanvasGroup daily = CreateScreen(canvasRect, "DailyScreen");
+            CanvasGroup ranks = CreateScreen(canvasRect, "RanksScreen");
+            CanvasGroup shop = CreateScreen(canvasRect, "ShopScreen");
+
+            CanvasGroup pause = CreateScreen(canvasRect, "PauseModal");
+            CanvasGroup complete = CreateScreen(canvasRect, "CompleteModal");
+            CanvasGroup gameOver = CreateScreen(canvasRect, "GameOverModal");
+            CanvasGroup hardDialog = CreateScreen(canvasRect, "HardDialogModal");
+            CanvasGroup settings = CreateScreen(canvasRect, "SettingsModal");
+            CanvasGroup removeAds = CreateScreen(canvasRect, "RemoveAdsModal");
+
+            SafeAreaFitter safeArea = CreateSafeArea(gameplay.transform);
+            Text levelLabel = CreateText("LevelLabel", safeArea.transform, "LEVEL 11", 22,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f),
+                new Vector2(220f, 42f), TextAnchor.MiddleCenter);
+            Text currencyLabel = CreateText("CurrencyLabel", safeArea.transform, "655", 18,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -24f),
+                new Vector2(76f, 40f), TextAnchor.MiddleRight);
+
+            Button profileButton = CreateButton("ProfileButton", safeArea.transform, "PROFILE",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -24f),
+                new Vector2(84f, 42f), new Color(0.18f, 0.24f, 0.55f));
+            Button pauseButton = CreateButton("PauseButton", safeArea.transform, "PAUSE",
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -76f),
+                new Vector2(84f, 42f), new Color(0.25f, 0.36f, 0.78f));
+
+            RectTransform progressRoot = CreateRect("ProgressStrip", safeArea.transform);
+            SetRect(progressRoot, new Vector2(0.08f, 1f), new Vector2(0.92f, 1f),
+                new Vector2(0f, -112f), new Vector2(0f, 42f));
+
+            RectTransform boardViewport = CreateRect("BoardViewport", safeArea.transform);
+            SetRect(boardViewport, new Vector2(0.06f, 0.30f), new Vector2(0.94f, 0.72f),
+                Vector2.zero, Vector2.zero);
+            Image boardViewportImage = boardViewport.gameObject.AddComponent<Image>();
+            boardViewportImage.color = new Color(0.05f, 0.07f, 0.22f, 0.01f);
+            boardViewportImage.raycastTarget = false;
+
+            RectTransform boardRoot = CreateRect("BoardRoot", boardViewport);
+            boardRoot.anchorMin = boardRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            boardRoot.pivot = new Vector2(0.5f, 0.5f);
+            boardRoot.anchoredPosition = Vector2.zero;
+            BoardView boardView = boardRoot.gameObject.AddComponent<BoardView>();
+
+            BoardViewportFitter boardFitter = boardViewport.gameObject.AddComponent<BoardViewportFitter>();
+            boardFitter.Configure(boardViewport, boardView);
+
+            RectTransform trayRoot = CreateRect("PieceTray", safeArea.transform);
+            SetRect(trayRoot, new Vector2(0.05f, 0.08f), new Vector2(0.95f, 0.25f),
+                Vector2.zero, Vector2.zero);
+            Image trayBackground = trayRoot.gameObject.AddComponent<Image>();
+            trayBackground.color = new Color(0.12f, 0.17f, 0.43f, 0.82f);
+            trayBackground.raycastTarget = false;
+            PieceTrayLayout trayLayout = trayRoot.gameObject.AddComponent<PieceTrayLayout>();
+
+            Button noAdsButton = CreateButton("NoAdsButton", safeArea.transform, "REMOVE ADS",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 22f),
+                new Vector2(112f, 42f), new Color(0.31f, 0.24f, 0.66f));
+            Button hintButton = CreateButton("HintButton", safeArea.transform, "HINT",
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 22f),
+                new Vector2(96f, 42f), new Color(0.91f, 0.67f, 0.19f));
+            Text hintCount = CreateText("HintCount", hintButton.transform, "1", 13,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-4f, -2f),
+                new Vector2(20f, 18f), TextAnchor.MiddleCenter);
+
+            Button restartButton = CreateButton("DebugRestartButton", safeArea.transform, "RESTART",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(142f, 76f),
+                new Vector2(86f, 32f), new Color(0.20f, 0.26f, 0.56f));
+            Button nextLevelButton = CreateButton("DebugNextLevelButton", safeArea.transform, "NEXT",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(236f, 76f),
+                new Vector2(72f, 32f), new Color(0.20f, 0.26f, 0.56f));
+            Button rewardButton = CreateButton("RewardChestButton", safeArea.transform, "REWARD",
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-126f, 76f),
+                new Vector2(92f, 32f), new Color(0.20f, 0.26f, 0.56f));
+            GameObject bannerReservation = new GameObject("BannerReservation", typeof(RectTransform));
+            bannerReservation.transform.SetParent(safeArea.transform, false);
+            RectTransform bannerRect = (RectTransform)bannerReservation.transform;
+            SetRect(bannerRect, new Vector2(0.18f, 0f), new Vector2(0.82f, 0f),
+                new Vector2(0f, 0f), new Vector2(0f, 50f));
+            bannerReservation.SetActive(false);
+
+            BoardCoordinateAdapter coordinateAdapter = gameRoot.AddComponent<BoardCoordinateAdapter>();
+            coordinateAdapter.SetBoard(boardView);
+
+            SetReference(presenter, "boardView", boardView);
+            SetReference(presenter, "coordinateAdapter", coordinateAdapter);
+            SetReference(presenter, "boardViewportFitter", boardFitter);
+            SetReference(presenter, "trayLayout", trayLayout);
+            SetReference(presenter, "trayRoot", trayRoot);
+            SetReference(presenter, "piecePrefab", piecePrefab.GetComponent<PieceView>());
+            SetReference(presenter, "canvas", canvas);
+
+            SetReference(gameFlow, "presenter", presenter);
+            SetReference(gameFlow, "levelLabel", levelLabel);
+
+            SetReference(screenFlow, "gameFlow", gameFlow);
+            SetReference(screenFlow, "homeScreen", home);
+            SetReference(screenFlow, "gameplayScreen", gameplay);
+            SetReference(screenFlow, "dailyScreen", daily);
+            SetReference(screenFlow, "ranksScreen", ranks);
+            SetReference(screenFlow, "shopScreen", shop);
+            SetReference(screenFlow, "pauseModal", pause);
+            SetReference(screenFlow, "completeModal", complete);
+            SetReference(screenFlow, "gameOverModal", gameOver);
+            SetReference(screenFlow, "hardDialogModal", hardDialog);
+            SetReference(screenFlow, "settingsModal", settings);
+            SetReference(screenFlow, "removeAdsModal", removeAds);
+
+            SetReference(hud, "gameFlow", gameFlow);
+            SetReference(hud, "screenFlow", screenFlow);
+            SetReference(hud, "levelLabel", levelLabel);
+            SetReference(hud, "currencyLabel", currencyLabel);
+            SetReference(hud, "profileButton", profileButton);
+            SetReference(hud, "pauseButton", pauseButton);
+            SetReference(hud, "noAdsButton", noAdsButton);
+            SetReference(hud, "hintButton", hintButton);
+            SetReference(hud, "hintCountLabel", hintCount);
+            SetReference(hud, "restartButton", restartButton);
+            SetReference(hud, "nextLevelButton", nextLevelButton);
+            SetReference(hud, "rewardChestButton", rewardButton);
+            SetReference(hud, "bannerReservation", bannerReservation);
+
+            SetReference(backRelay, "screenFlow", screenFlow);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Selection.activeGameObject = gameRoot;
+            EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
+            Debug.Log("JigaBlox first-playable scene created. Configure Input System Back and run the Editor verification checklist.");
+        }
+
+        private static GameObject CreatePiecePrefab()
+        {
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(PiecePrefabPath);
+            if (existing != null)
+                AssetDatabase.DeleteAsset(PiecePrefabPath);
+
+            GameObject root = new GameObject("PieceView", typeof(RectTransform));
+            RectTransform rect = (RectTransform)root.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(120f, 120f);
+            root.AddComponent<PieceView>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PiecePrefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static Canvas CreateCanvas(out RectTransform rect)
+        {
+            GameObject canvasObject = new GameObject("Canvas", typeof(RectTransform),
+                typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(390f, 844f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            rect = (RectTransform)canvasObject.transform;
+            return canvas;
+        }
+
+        private static void CreateEventSystem()
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
+            Type inputModule = Type.GetType(
+                "UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+            if (inputModule != null)
+            {
+                eventSystemObject.AddComponent(inputModule);
+            }
+            else
+            {
+                eventSystemObject.AddComponent<StandaloneInputModule>();
+                Debug.LogWarning("InputSystemUIInputModule was not found. A StandaloneInputModule fallback was added for initial Editor interaction. Replace it with InputSystemUIInputModule after installing the Input System package.");
+            }
+        }
+
+        private static CanvasGroup CreateScreen(RectTransform parent, string name)
+        {
+            GameObject screen = new GameObject(name, typeof(RectTransform), typeof(CanvasGroup));
+            screen.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)screen.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            CanvasGroup group = screen.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            return group;
+        }
+
+        private static SafeAreaFitter CreateSafeArea(Transform parent)
+        {
+            GameObject root = new GameObject("SafeAreaRoot", typeof(RectTransform));
+            root.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)root.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return root.AddComponent<SafeAreaFitter>();
+        }
+
+        private static Button CreateButton(string name, Transform parent, string caption,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 size, Color color)
+        {
+            GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)buttonObject.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(anchorMin.x, anchorMin.y);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = color;
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = image;
+
+            Text label = CreateText("Label", buttonObject.transform, caption, 14,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                size, TextAnchor.MiddleCenter);
+            label.fontStyle = FontStyle.Bold;
+            return button;
+        }
+
+        private static Text CreateText(string name, Transform parent, string value, int fontSize,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 size, TextAnchor alignment)
+        {
+            GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)textObject.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+
+            Text text = textObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.text = value;
+            text.color = Color.white;
+            text.alignment = alignment;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static RectTransform CreateRect(string name, Transform parent)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return (RectTransform)go.transform;
+        }
+
+        private static void SetRect(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 anchoredPosition, Vector2 sizeDelta)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = sizeDelta;
+        }
+
+        private static void SetReference(UnityEngine.Object target, string propertyName, UnityEngine.Object value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property == null)
+                throw new InvalidOperationException(target.GetType().Name + " has no serialized field '" + propertyName + "'.");
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(target);
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path).Replace("\\", "/");
+            string folder = Path.GetFileName(path);
+            if (!AssetDatabase.IsValidFolder(parent))
+                EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folder);
+        }
+    }
+}
