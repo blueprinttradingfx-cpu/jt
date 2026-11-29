@@ -16,7 +16,7 @@ Suggested runtime folders:
 - `Flow/`: level lifecycle, generation orchestration, restart/regenerate, completion state.
 - `Presentation/`: feedback, animation, UI labels and buttons.
 
-Do not introduce a second copy of placement rules in MonoBehaviours. Every proposed placement must pass through the domain `PlacementValidator`.
+Do not introduce a second copy of placement rules in MonoBehaviours. Every committed placement must pass through the domain `PuzzleSession`; it delegates validation to `PlacementValidator` and owns occupancy/completion state.
 
 ## Scene composition
 
@@ -50,8 +50,8 @@ Create scene objects and serialized references through the Unity Editor. Do not 
 4. Pointer up:
    - If valid, commit the placement once, mark the piece unavailable in the tray, and refresh occupied cells.
    - If invalid, animate/return the piece to its exact tray origin and leave domain state unchanged.
-5. After a valid commit, evaluate exact completion.
-6. On completion, disable further placement and show the completion state.
+5. After a valid commit, read `PuzzleSession.IsComplete`; the session uses exact set equality.
+6. On completion, disable further placement and show the completion state. Do not allow additional commits after completion in the runtime flow.
 7. Restart reconstructs the same level state from the same seed.
 8. Regenerate requests a new seed from a runtime seed source, then runs the bounded generator and independent solver validation before displaying the new level.
 
