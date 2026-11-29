@@ -111,3 +111,13 @@ The first source-only implementation slice is now committed:
 The public `HandleBackNavigation()` entry point is ready for a platform input adapter. Legacy Escape polling is compiled only when the legacy Input Manager is enabled; wire the Android Back action through the configured Input System after Unity generates the package manifest. This avoids introducing an unverified Input System assembly dependency now.
 
 This is source-authored only. The repository still has no Unity-generated scene/prefab wiring, and no Unity compilation or EditMode/PlayMode test has been run. Do not mark the screen flow as Editor-verified until the project is imported in Unity 6000.5.1f1 and the acceptance checklist is completed.
+
+
+## Home screen implementation slice
+
+- `Assets/JT/Scripts/Runtime/Flow/HomeScreenLayout.cs` builds the first runtime Home screen composition from the official `Home.dc.html` reference using uGUI primitives at a 390 × 844 design coordinate space.
+- The layout includes the title treatment, currency chip, character stage, daily challenge card, Play CTA, and Ranks/Shop/Settings navigation.
+- `ScreenFlowController` attaches the layout to the configured Home CanvasGroup if one is not already present, and binds the layout events to the central navigation methods.
+- Layout fitting responds to host size and screen-size changes. Button child graphics are configured not to intercept the parent button's pointer target.
+
+Visual fidelity is intentionally incomplete: the character stage currently uses procedural placeholder block characters, the built-in Unity UI font fallback, and simplified solid-color panels. The official mascot/block assets, Fredoka font asset, gradients, and final surface treatments still need to be imported and assigned. The scene must provide a Home CanvasGroup under the persistent Canvas and assign it to ScreenFlowController. This source does not create or modify scene/prefab YAML.
