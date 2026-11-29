@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+<sc-for list="{{limbGroups}}" as="lg" hint-placeholder-count="0">
+<div style="{{lg.style}}">
+<sc-for list="{{lg.items}}" as="l" hint-placeholder-count="0">
+<div style="{{l.style}}"></div>
+</sc-for>
+</div>
+</sc-for>
+<div style="{{gridStyle}}">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="64">
+<div style="{{c.style}}"></div>
+</sc-for>
+</div>
+<sc-for list="{{faceGroups}}" as="fg" hint-placeholder-count="0">
+<div style="{{fg.style}}">
+<sc-for list="{{fg.decos}}" as="d" hint-placeholder-count="0">
+<div style="{{d.style}}"></div>
+</sc-for>
+<sc-if value="{{fg.hasFace}}" hint-placeholder-val="{{ false }}">
+<div style="{{fg.f.box}}">
+<sc-if value="{{fg.f.brows}}" hint-placeholder-val="{{ false }}">
+<div style="{{fg.f.browRow}}"><div style="{{fg.f.brow1}}"></div><div style="{{fg.f.brow2}}"></div></div>
+</sc-if>
+<div style="{{fg.f.eyes}}">
+<div style="{{fg.f.eye}}"><div style="{{fg.f.pupil}}"></div></div>
+<sc-if value="{{fg.f.two}}" hint-placeholder-val="{{ true }}">
+<div style="{{fg.f.eye}}"><div style="{{fg.f.pupil}}"></div></div>
+</sc-if>
+</div>
+<div style="{{fg.f.mouth}}">
+<sc-if value="{{fg.f.tongue}}" hint-placeholder-val="{{ false }}">
+<div style="{{fg.f.tongueStyle}}"></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rows":{"editor":"text","default":"RR/R."},"cell":{"editor":"int","default":40},"gap":{"editor":"int","default":0},"bare":{"editor":"boolean","default":false},"limbs":{"editor":"boolean","default":false},"danger":{"editor":"boolean","default":false},"facing":{"editor":"enum","default":"up","options":["up","down","left","right"]},"facings":{"editor":"text","default":""},"mood":{"editor":"enum","default":"neutral","options":["neutral","happy","excited","cool","surprised","worried","sad"]},"$preview":{"width":334,"height":334}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props;
+const rows = String(p.rows ?? 'RR/R.').split('/');
+const cell = Number(p.cell ?? 40);
+const gap = Number(p.gap ?? 0);
+const bare = String(p.bare) === 'true';
+const limbsOn = String(p.limbs) === 'true';
+const danger = String(p.danger) === 'true';
+const mood = p.mood ?? 'neutral';
+const facingAll = p.facing ?? 'up';
+const fmap = {};
+String(p.facings ?? '').split(',').forEach(s => { const kv = s.split(':'); if (kv.length === 2) fmap[kv[0].trim().toUpperCase()] = kv[1].trim(); });
+const R = rows.length;
+const C = Math.max(...rows.map(r => r.length));
+const g = rows.map(r => Array.from({ length: C }, (_, i) => r[i] || '.'));
+const pal = { R: '#FF5A5F', O: '#FF9F43', Y: '#FFD43B', G: '#37D67A', C: '#2FC4F0', B: '#4F7BFF', P: '#A56BFF', K: '#FF6FB7' };
+const dk = { R: '#C93A40', O: '#C4621A', Y: '#C99A00', G: '#1E9E55', C: '#1C8CB0', B: '#2F52CC', P: '#7A44CC', K: '#D6458E' };
+const brow = { G: '#14633A', B: '#1B2C80', K: '#7A1B52' };
+const dark = '#1B1F3B';
+const keyOf = ch => ch.toUpperCase();
+const angleOf = { up: 0, down: 180, left: -90, right: 90 };
+
+const cid = g.map(r => r.map(() => -1));
+const comps = [];
+for (let r = 0; r < R; r++) {
+for (let c = 0; c < C; c++) {
+const ch = g[r][c];
+if (ch === '.' || cid[r][c] !== -1) continue;
+const key = keyOf(ch);
+const id = comps.length;
+const cp = { id, key, cells: [], lower: false };
+const stack = [[r, c]];
+cid[r][c] = id;
+while (stack.length) {
+const [a, b] = stack.pop();
+cp.cells.push([a, b]);
+if (g[a][b] !== g[a][b].toUpperCase()) cp.lower = true;
+[[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]].forEach(([x, y]) => {
+if (x >= 0 && x < R && y >= 0 && y < C && cid[x][y] === -1 && g[x][y] !== '.' && keyOf(g[x][y]) === key) {
+cid[x][y] = id;
+stack.push([x, y]);
+}
+});
+}
+cp.facing = angleOf[fmap[key]] !== undefined ? fmap[key] : (angleOf[facingAll] !== undefined ? facingAll : 'up');
+comps.push(cp);
+}
+}
+
+let padL = 0, padT = 0, padR = 0, padB = 0;
+if (!bare) { padL = padT = padR = padB = 7; }
+else if (limbsOn) {
+const side = { up: 'T', down: 'B', left: 'L', right: 'R' };
+const opp = { up: 'B', down: 'T', left: 'R', right: 'L' };
+const perp = { up: ['L', 'R'], down: ['L', 'R'], left: ['T', 'B'], right: ['T', 'B'] };
+const pad = { L: 0, R: 0, T: 0, B: 0 };
+comps.forEach(cp => {
+if (cp.key === '~' || cp.key === '#') return;
+pad[side[cp.facing]] = Math.max(pad[side[cp.facing]], cell * 0.25);
+pad[opp[cp.facing]] = Math.max(pad[opp[cp.facing]], cell * 0.5);
+perp[cp.facing].forEach(k => { pad[k] = Math.max(pad[k], cell * 0.3); });
+});
+padL = Math.round(pad.L); padR = Math.round(pad.R); padT = Math.round(pad.T); padB = Math.round(pad.B);
+}
+const gw = C * cell + (C - 1) * gap;
+const gh = R * cell + (R - 1) * gap;
+const W = gw + padL + padR;
+const H = gh + padT + padB;
+const px = c => padL + c * (cell + gap);
+const py = r => padT + r * (cell + gap);
+
+const rad = Math.round(cell * 0.24);
+const t = Math.max(2, Math.round(cell * 0.07));
+const b = Math.max(2, Math.round(cell * 0.12));
+const s = Math.max(1, Math.round(cell * 0.05));
+const same = (r, c, id) => r >= 0 && r < R && c >= 0 && c < C && cid[r][c] === id;
+
+const cells = [];
+for (let r = 0; r < R; r++) {
+for (let c = 0; c < C; c++) {
+const ch = g[r][c];
+const base = 'position:relative;box-sizing:border-box;width:' + cell + 'px;height:' + cell + 'px;';
+if (ch === '.') {
+cells.push({ style: base + (bare ? '' : 'background:#1A2257;border:1.5px solid #27327A;border-radius:' + Math.round(cell * 0.3) + 'px;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)') });
+continue;
+}
+const id = cid[r][c];
+const U = same(r - 1, c, id), D = same(r + 1, c, id), L = same(r, c - 1, id), Rt = same(r, c + 1, id);
+const radius = (!U && !L ? rad : 0) + 'px ' + (!U && !Rt ? rad : 0) + 'px ' + (!D && !Rt ? rad : 0) + 'px ' + (!D && !L ? rad : 0) + 'px';
+const key = keyOf(ch);
+let bg, sh = [];
+if (key === '~') {
+bg = 'background:rgba(255,255,255,.22);';
+sh.push('inset 0 0 0 2px rgba(255,255,255,.4)');
+} else if (key === '#') {
+bg = 'background:#FFFFFF;';
+sh.push('0 0 14px 3px rgba(255,255,255,.85)');
+if (!D) sh.push('inset 0 -' + b + 'px 0 rgba(255,214,90,.7)');
+} else {
+const col = pal[key] || '#999';
+const layers = [];
+if (!U && !L) layers.push('radial-gradient(circle at 30% 22%,rgba(255,255,255,.34),rgba(255,255,255,0) 55%)');
+if (key === 'P') layers.push('radial-gradient(circle at 50% 50%,rgba(60,20,120,.28) 0 15%,rgba(60,20,120,0) 17%)');
+bg = 'background-color:' + col + ';' + (layers.length ? 'background-image:' + layers.join(',') + ';' : '');
+if (!U) sh.push('inset 0 ' + t + 'px 0 rgba(255,255,255,.5)');
+if (!D) sh.push('inset 0 -' + b + 'px 0 rgba(0,0,0,.26)');
+if (!L) sh.push('inset ' + t + 'px 0 0 rgba(255,255,255,.2)');
+if (!Rt) sh.push('inset -' + t + 'px 0 0 rgba(0,0,0,.14)');
+if (!D) sh.push('0 ' + s + 'px ' + (s + 1) + 'px rgba(0,0,0,.35)');
+}
+const seams = (U ? 'border-top:1px solid rgba(0,0,0,.16);' : '') + (L ? 'border-left:1px solid rgba(0,0,0,.16);' : '');
+cells.push({ style: base + bg + seams + 'border-radius:' + radius + ';' + (sh.length ? 'box-shadow:' + sh.join(',') : '') });
+}
+}
+
+const faceGroups = [], limbGroups = [];
+comps.forEach(cp => {
+if (cp.key === '~') return;
+const rs = cp.cells.map(x => x[0]);
+const cs = cp.cells.map(x => x[1]);
+const minR = Math.min(...rs), maxR = Math.max(...rs), minC = Math.min(...cs), maxC = Math.max(...cs);
+const Wc = maxC - minC + 1, Hc = maxR - minR + 1;
+const fk = cp.facing;
+const swap = fk === 'left' || fk === 'right';
+const lw = swap ? Hc : Wc, lh = swap ? Wc : Hc;
+const toLocal = (r, c) => {
+const sx = (c + 0.5) - (minC + Wc / 2), sy = (r + 0.5) - (minR + Hc / 2);
+let lx, ly;
+if (fk === 'up') { lx = sx; ly = sy; }
+else if (fk === 'down') { lx = -sx; ly = -sy; }
+else if (fk === 'right') { lx = sy; ly = -sx; }
+else { lx = -sy; ly = sx; }
+return [Math.round(lx + lw / 2 - 0.5), Math.round(ly + lh / 2 - 0.5)];
+};
+const occ = Array.from({ length: lh }, () => []);
+cp.cells.forEach(([r, c]) => { const [x, y] = toLocal(r, c); if (y >= 0 && y < lh) occ[y].push(x); });
+const cxs = (px(minC) + px(maxC) + cell) / 2;
+const cys = (py(minR) + py(maxR) + cell) / 2;
+const frame = 'position:absolute;pointer-events:none;left:' + Math.round(cxs - lw * cell / 2) + 'px;top:' + Math.round(cys - lh * cell / 2) + 'px;width:' + (lw * cell) + 'px;height:' + (lh * cell) + 'px;transform:rotate(' + angleOf[fk] + 'deg)';
+const bodyDark = dk[cp.key] || '#999';
+
+if (limbsOn && cp.key !== '#') {
+const items = [];
+const limb = (x, y, w, hh, rot, radius) => ({ style: 'position:absolute;left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px;width:' + w + 'px;height:' + hh + 'px;background:' + bodyDark + ';border-radius:' + radius + ';transform:rotate(' + rot + 'deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.3)' });
+const aw = Math.round(cell * 0.24), ah = Math.round(cell * 0.5);
+const ya = Math.min(lh - 1, Math.floor(lh * 0.38));
+const arow = occ[ya].length ? occ[ya] : occ[0];
+const xl = Math.min(...arow) * cell, xr = (Math.max(...arow) + 1) * cell;
+const ay = lh * cell * 0.38;
+items.push(limb(xl - aw * 0.75, ay, aw, ah, 16, '99px'));
+items.push(limb(xr - aw * 0.25, ay, aw, ah, -16, '99px'));
+const frow = occ[lh - 1].length ? occ[lh - 1] : occ[0];
+const fMin = Math.min(...frow), fMax = Math.max(...frow);
+const lgw = Math.round(cell * 0.2), lgh = Math.round(cell * 0.4);
+const lx1 = fMin === fMax ? fMin * cell + cell * 0.3 : fMin * cell + cell * 0.5;
+const lx2 = fMin === fMax ? fMin * cell + cell * 0.7 : fMax * cell + cell * 0.5;
+const ly = lh * cell - Math.round(cell * 0.06);
+[lx1, lx2].forEach(lx => {
+items.push(limb(lx - lgw / 2, ly, lgw, lgh, 0, '40%'));
+items.push(limb(lx - cell * 0.17, ly + lgh - Math.round(cell * 0.08), Math.round(cell * 0.34), Math.round(cell * 0.15), 0, '99px'));
+});
+limbGroups.push({ style: frame, items });
+}
+
+const decos = [];
+if (cp.key === 'O' && lh > 1) {
+for (let y = 1; y < lh; y++) {
+const d = Math.round(cell * 0.2);
+decos.push({ style: 'position:absolute;left:' + Math.round(lw * cell / 2 - d / 2) + 'px;top:' + Math.round(y * cell + cell / 2 - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:#B8452A;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)' });
+}
+}
+const headRow = occ[0].length ? occ[0] : [0];
+const hMin = Math.min(...headRow), hMax = Math.max(...headRow);
+const wc = hMax - hMin + 1;
+if (cp.key === 'C' && limbsOn) {
+const bw = Math.round(cell * 0.12);
+const mid = (hMin + hMax + 1) * cell / 2;
+['#FF5A5F', '#FFD43B', '#37D67A'].forEach((col, i) => {
+decos.push({ style: 'position:absolute;left:' + Math.round(mid - bw * 1.7 + i * bw * 1.15) + 'px;top:' + Math.round(-cell * 0.22) + 'px;width:' + bw + 'px;height:' + Math.round(cell * 0.26) + 'px;border-radius:99px;background:' + col });
+});
+}
+
+let f = null;
+if (cp.lower || cp.key === '#') {
+const key = cp.key;
+let e = Math.round(cell * Math.min(0.42, 0.28 + 0.05 * (wc - 1)));
+let eh = e, pup = 0.5, pAlign = 'center';
+let mw = 0.24, mh = 0.1, mFill = false, mRad = '0 0 99px 99px', mSide = 'bottom', mRot = 0, mBorder = 2, tongue = false;
+const m = mood;
+if (m === 'happy') { mw = 0.38; mh = 0.19; mFill = true; tongue = true; }
+if (m === 'excited') { e = Math.round(e * 1.15); eh = e; mw = 0.26; mh = 0.24; mFill = true; mRad = '50%'; tongue = true; }
+if (m === 'cool') { eh = Math.round(e * 0.55); mw = 0.3; mh = 0.1; mRot = -8; pAlign = 'flex-end'; }
+if (m === 'surprised') { e = Math.round(e * 1.1); eh = e; mw = 0.14; mh = 0.14; mFill = true; mRad = '50%'; }
+if (m === 'worried') { pAlign = 'flex-start'; mw = 0.3; mh = 0.1; mSide = 'top'; mRad = '99px 99px 0 0'; }
+if (m === 'sad') { e = Math.round(e * 0.9); eh = e; pAlign = 'flex-end'; mw = 0.32; mh = 0.14; mSide = 'top'; mRad = '99px 99px 0 0'; mBorder = 3; }
+const cyclops = key === 'R';
+if (cyclops) { e = Math.round(e * 1.45); eh = Math.round(eh * 1.45); }
+const glasses = key === 'Y';
+const eg = glasses ? 2 : Math.round(cell * 0.06 * (1 + 0.3 * (wc - 1)));
+const bw = glasses ? 3 : 2;
+const eye = 'width:' + e + 'px;height:' + eh + 'px;border-radius:' + (eh < e ? '50% 50% 45% 45%' : '50%') + ';background:#fff;border:' + bw + 'px solid ' + dark + ';box-sizing:border-box;display:flex;justify-content:center;align-items:' + pAlign + ';overflow:hidden';
+const pupil = 'width:' + Math.round(e * (cyclops ? 0.6 : pup)) + 'px;height:' + Math.round(e * (cyclops ? 0.6 : pup)) + 'px;border-radius:50%;background:' + dark;
+const mScale = 1 + 0.12 * (wc - 1);
+const mouth = 'position:relative;overflow:hidden;width:' + Math.round(cell * mw * mScale) + 'px;height:' + Math.round(cell * mh) + 'px;border-radius:' + mRad + ';transform:rotate(' + mRot + 'deg);' + (mFill ? 'background:' + dark : 'border-' + mSide + ':' + mBorder + 'px solid ' + dark);
+const hasBrows = !!brow[key] && !cyclops;
+const bc = brow[key] || dark;
+let tilt = 0;
+if (m === 'worried' || m === 'sad') tilt = 16;
+if (m === 'excited' || m === 'surprised') tilt = -6;
+const bwid = Math.round(e * (key === 'K' ? 0.8 : 1.15));
+const bhei = key === 'K' ? 2 : Math.max(3, Math.round(cell * 0.09));
+f = {
+box: 'position:absolute;left:' + (hMin * cell) + 'px;top:' + (lh > 1 ? Math.round(cell * 0.04) : 0) + 'px;width:' + (wc * cell) + 'px;height:' + cell + 'px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + Math.max(1, Math.round(cell * 0.05)) + 'px',
+brows: hasBrows,
+browRow: 'display:flex;gap:' + eg + 'px;margin-bottom:-1px',
+brow1: 'width:' + bwid + 'px;height:' + bhei + 'px;border-radius:99px;background:' + bc + ';transform:rotate(' + tilt + 'deg)',
+brow2: 'width:' + bwid + 'px;height:' + bhei + 'px;border-radius:99px;background:' + bc + ';transform:rotate(' + (-tilt) + 'deg)',
+eyes: 'display:flex;gap:' + eg + 'px;align-items:center',
+eye, pupil,
+two: !cyclops,
+mouth,
+tongue,
+tongueStyle: 'position:absolute;left:25%;bottom:0;width:50%;height:48%;background:#FF7A98;border-radius:50% 50% 0 0'
+};
+}
+faceGroups.push({ style: frame, decos, hasFace: !!f, f: f || { box: '', brows: false, browRow: '', brow1: '', brow2: '', eyes: '', eye: '', pupil: '', two: false, mouth: '', tongue: false, tongueStyle: '' } });
+});
+
+let rootStyle = 'position:relative;box-sizing:border-box;width:' + W + 'px;height:' + H + 'px;';
+if (!bare) {
+rootStyle += 'background:#27327A;border-radius:16px;box-shadow:' + (danger ? '0 0 0 3px #FF4D5E,0 0 26px 4px rgba(255,77,94,.65),' : '') + 'inset 0 3px 0 rgba(255,255,255,.12),inset 0 -4px 0 rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.35)';
+}
+const gridStyle = 'position:absolute;left:' + padL + 'px;top:' + padT + 'px;display:grid;grid-template-columns:repeat(' + C + ',' + cell + 'px);gap:' + gap + 'px';
+return { cells, faceGroups, limbGroups, rootStyle, gridStyle };
+}
+}
+</script>
+</body>
+</html>

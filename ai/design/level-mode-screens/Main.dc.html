@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level 11 gameplay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+.cell{box-sizing:border-box;border:2px solid #121847;border-radius:12px;background:#1d2672;box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
+.dot{width:36px;height:36px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%, #26338F 0%, #121847 55%, #0B0F30 100%);color:#fff">
+<!-- railey block pals top hud -->
+<div style="position:absolute;left:17px;top:38px;width:356px;height:70px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 10px 0 98px;border-radius:24px;background:linear-gradient(180deg,#4B6BFF 0%,#3552D8 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #1F2F8F,0 10px 18px rgba(0,0,0,.35)"><div style="position:absolute;left:9px;top:-22px;width:84px;height:84px"><dc-import name="Mascot" mood="thinking" size="84" hint-size="84px,84px"></dc-import></div><div style="flex:1;min-width:0;height:52px;border-radius:18px;background:#16206B;box-shadow:inset 0 3px 5px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-weight:700;font-size:26px;line-height:1;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.35)">LEVEL 11</div><div style="display:flex;align-items:center;gap:4px;margin-top:3px;font-weight:600;font-size:13px;color:#FFD43B"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFD43B"/><circle cx="12" cy="12" r="6" fill="none" stroke="#C58E00" stroke-width="2"/></svg><span>655</span></div></div><div style="width:48px;height:48px;flex:none;border-radius:50%;background:#2E3A93;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 3px 0 #1A2260" role="img" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></div></div>
+<div style="position:absolute;left:52px;right:52px;top:149px;height:6px;border-radius:3px;background:#232c6e"></div>
+<div class="dot" style="position:absolute;left:34px;top:134px;background:linear-gradient(#ffe477,#f5c233);box-shadow:0 0 0 4px rgba(255,216,74,.3);color:#3a2a00">11</div>
+<div class="dot" style="position:absolute;left:104px;top:134px;background:#16206B;border:3px solid #3b49b8;color:#bfd0ff">12</div>
+<div class="dot" style="position:absolute;left:174px;top:134px;background:#16206B;border:3px solid #3b49b8;color:#bfd0ff">13</div>
+<div class="dot" style="position:absolute;left:244px;top:134px;background:#16206B;border:3px solid #3b49b8;color:#bfd0ff">14</div>
+<svg style="position:absolute;left:312px;top:128px" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Reward chest"><rect x="6" y="16" width="36" height="26" rx="6" fill="#9a5fe0"/><rect x="6" y="16" width="36" height="9" rx="5" fill="#b98bff"/><rect x="19" y="14" width="10" height="28" fill="#ffd84a"/><rect x="21" y="25" width="6" height="7" rx="2" fill="#a86a00"/></svg>
+<div style="position:absolute;right:0;top:196px;width:76px;height:64px;border-radius:32px 0 0 32px;background:#2E3A93;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 4px 0 #1A2260;display:flex;align-items:center;justify-content:center" role="img" aria-label="Remove ads"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#ff6b6b" stroke-width="4"/><path d="M9.5 34.5 34.5 9.5" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><text x="22" y="26" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="11" fill="#fff">ADS</text></svg></div>
+<div style="position:absolute;left:85px;top:228px;width:220px;display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px">
+<div></div><div></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div></div><div></div>
+<div></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div></div>
+<div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div>
+<div></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div></div>
+<div></div><div></div><div class="cell" style="display:flex;align-items:center;justify-content:center"></div><div></div><div></div>
+</div>
+<div style="position:absolute;left:17px;top:520px;width:356px;display:flex;gap:8px">
+<div style="width:83px;height:112px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center"><dc-import name="Board" rows="OoO/.O." cell="20" gap="0" bare="true" limbs="true" mood="happy" hint-size="70px,70px"></dc-import></div>
+<div style="width:83px;height:112px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center"><dc-import name="Board" rows="B./bB" cell="20" gap="0" bare="true" limbs="true" mood="cool" hint-size="70px,70px"></dc-import></div>
+<div style="width:83px;height:112px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center"><dc-import name="Board" rows="GgG" cell="20" gap="0" bare="true" limbs="true" mood="happy" hint-size="70px,70px"></dc-import></div>
+<div style="width:83px;height:112px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center"><dc-import name="Board" rows="Kk/K." cell="20" gap="0" bare="true" limbs="true" mood="surprised" hint-size="70px,70px"></dc-import></div>
+</div>
+<div style="position:absolute;left:157px;top:672px;width:76px;height:76px;border-radius:50%;background:#2E3A93;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),0 5px 0 #1A2260;display:flex;align-items:center;justify-content:center" role="img" aria-label="Hint"><svg width="34" height="40" viewBox="0 0 34 40"><path d="M17 3a12 12 0 0 0-7 21.8V30h14v-5.2A12 12 0 0 0 17 3Z" fill="#FFD43B"/><rect x="10" y="32" width="14" height="4" rx="2" fill="#B9C2F2"/></svg></div>
+<div style="position:absolute;left:216px;top:664px;min-width:24px;height:24px;border-radius:99px;background:#FF5A5F;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 6px">1</div>
+<div style="position:absolute;left:35px;top:778px;width:320px;height:50px;border-radius:8px;background:#E9ECF8;color:#5B6490;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:.5px">Banner ad 320 x 50</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
