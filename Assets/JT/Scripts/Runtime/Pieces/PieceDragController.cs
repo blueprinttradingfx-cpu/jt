@@ -50,7 +50,7 @@ namespace JT.Runtime.Pieces
         public void OnBeginDrag(PointerEventData eventData)
         {
             EnsureInitialized();
-            if (_session == null || boardView == null || coordinateAdapter == null ||
+            if (_session == null || boardView == null || boardView.GridLayout == null || coordinateAdapter == null ||
                 string.IsNullOrEmpty(_pieceView.PieceId) || _session.IsPiecePlaced(_pieceView.PieceId) ||
                 eventData.button != PointerEventData.InputButton.Left)
                 return;
@@ -59,6 +59,19 @@ namespace JT.Runtime.Pieces
             _originSiblingIndex = _pieceRect.GetSiblingIndex();
             _originAnchoredPosition = _pieceRect.anchoredPosition;
             _originLocalScale = _pieceRect.localScale;
+
+            // Match the board's on-screen cell pitch while dragging so the piece
+            // does not resize abruptly when it is committed to the board.
+            Vector3 anchorBeforeScale = _pieceRect.TransformPoint(_pieceView.AnchorLocalPosition);
+            float targetWorldPitch = (float)boardView.GridLayout.CellPitch * boardView.RectTransform.lossyScale.x;
+            float currentWorldPitch = _pieceView.CellPitch * _pieceRect.lossyScale.x;
+            if (currentWorldPitch > 0f && targetWorldPitch > 0f)
+            {
+                float scaleFactor = targetWorldPitch / currentWorldPitch;
+                _pieceRect.localScale *= scaleFactor;
+                Vector3 anchorAfterScale = _pieceRect.TransformPoint(_pieceView.AnchorLocalPosition);
+                _pieceRect.position += anchorBeforeScale - anchorAfterScale;
+            }
 
             Vector3 anchorWorld = _pieceRect.TransformPoint(_pieceView.AnchorLocalPosition);
             Vector2 anchorScreen = RectTransformUtility.WorldToScreenPoint(EventCamera(eventData), anchorWorld);
