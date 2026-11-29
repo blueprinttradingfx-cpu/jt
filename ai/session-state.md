@@ -37,6 +37,10 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added placement-commit and level-completion events from drag controller through presenter.
 - [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
 - [x] Added focus-loss, app-pause, and component-disable cancellation paths that return an uncommitted dragged piece to its tray origin.
+- [x] Added witness-based hint flow: the next unplaced witness piece and its target cells are highlighted without mutating the session; hint count is consumed only when a hint is displayed.
+- [x] Added `MockupHudController` for header, currency placeholder, progress nodes, pause/resume, hint, no-ads/reward/profile events, restart/next-level, and banner reservation visibility.
+- [x] Added `SafeAreaFitter` for device cutouts and safe-area insets.
+- [x] Added `ai/mockup-hud-wiring.md` with scene hierarchy, portrait layout bands, visual mapping, runtime hookups, and acceptance checks.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -44,20 +48,20 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Build the official mockup HUD and connect pause, hint, no-ads, currency, progression, and banner-reservation presentation (monetization controls remain layout-only in this milestone).
+- [ ] Create the Unity scene hierarchy, Canvas Scaler, safe-area root, HUD controls, prefabs, and serialized references from `ai/mockup-hud-wiring.md`.
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
 - `Packages/` and `ProjectSettings/` currently contain documentation placeholders, not Unity-generated configuration; the repository is not yet a valid Unity project.
 - Domain source and initial Unity-facing runtime source are committed, but Unity import, compilation, and tests have not been run. The drag controller is source-authored but has not been verified in an EventSystem scene or on a device.
 - Android minimum/target API levels remain TBD.
-- No scenes or prefabs exist yet. The runtime components are source-authored but not wired into a Unity scene; the flow and drag/drop have not been tested in a real EventSystem scene.
+- No scenes or prefabs exist yet. The runtime components are source-authored but not wired into a Unity scene; the HUD, hint flow, and drag/drop have not been tested in a real EventSystem scene.
 
 ## Next actions
 1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
 2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
 3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
-4. Generate the project baseline, import/compile the current runtime slice, wire `PuzzleGameFlow` and `PuzzleLevelPresenter` in a real scene, and test drag/drop. Then build the official mockup HUD and responsive layout.
+4. Generate the project baseline, import/compile the current runtime slice, create the scene and prefabs from `ai/mockup-hud-wiring.md`, wire the flow/HUD/presenter, and test drag/drop and hints.
 
 ## Verification status
 Repository documentation, plain-C# domain implementation, and initial Unity-facing runtime source are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
