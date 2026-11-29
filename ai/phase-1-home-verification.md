@@ -68,7 +68,12 @@ Build the scene from `ai/mockup-hud-wiring.md`. Keep the supplied Level 11 mocku
 - [ ] SafeAreaRoot is fitted by `SafeAreaFitter`.
 - [ ] EventSystem uses the Input System UI input module.
 - [ ] PausePanel is authored inactive.
-- [ ] GameRoot references `PuzzleGameFlow`, `PuzzleLevelPresenter`, and the HUD controller.
+- [ ] GameRoot references `PuzzleGameFlow`, `PuzzleLevelPresenter`, `ScreenFlowController`, and the HUD controller.
+- [ ] ScreenFlowController references the Home, Gameplay, Daily, Ranks, Shop, and Settings CanvasGroups.
+- [ ] ScreenFlowController references Pause, Complete, GameOver, HardDialog, and RemoveAds modal CanvasGroups.
+- [ ] MockupHudController references the same ScreenFlowController so pause/resume/restart/next-level actions use one navigation owner.
+- [ ] Home, Gameplay, and modal panels start with the correct initial CanvasGroup visibility and input state.
+- [ ] Wire Android Back to `ScreenFlowController.HandleBackNavigation()` through the configured Input System; record the Input System package version and binding used.
 - [ ] Presenter references BoardView, coordinate adapter, viewport fitter, tray layout/root, piece prefab, and Canvas.
 - [ ] BoardView has a valid RectTransform and target-cell container.
 - [ ] Piece prefab has a RectTransform and PieceView; PieceDragController may be added by the presenter.
@@ -91,6 +96,13 @@ Run in the Editor Game view before building Android.
 - [ ] Hint highlights an unplaced witness piece and its target cells without committing it.
 - [ ] Hint count decreases only when a hint is successfully shown.
 - [ ] Pause disables piece interaction and hints; resume restores them.
+- [ ] Home → Gameplay → Home navigation preserves the active session and does not create a second GameRoot or controller.
+- [ ] Navigating Home → Daily/Ranks/Shop/Settings and Back returns Home without mutating the current puzzle session.
+- [ ] Back closes the topmost dismissible modal first; nested RemoveAds over Pause restores Pause when closed.
+- [ ] Back cannot dismiss Level Complete or Game Over result overlays.
+- [ ] Back from Gameplay with no modal opens Pause; Back from a secondary screen returns Home; Back on Home does not quit implicitly.
+- [ ] Completion opens one Level Complete modal and repeated completion notifications do not stack overlays.
+- [ ] Next Level from Complete advances only after successful generation; Restart returns to Gameplay without incrementing the level.
 - [ ] Restart clears placements and restores the same seed.
 - [ ] Next Level advances the seed and level number only after successful generation.
 - [ ] Completing the target triggers completion once.
