@@ -10,7 +10,8 @@ namespace JT.Domain
             if (level == null) throw new ArgumentNullException(nameof(level));
             if (nodeBudget <= 0) throw new ArgumentOutOfRangeException(nameof(nodeBudget));
 
-            var target = new HashSet<CellCoord>(level.CopyTargetCells());
+            CellCoord[] targetCells = level.CopyTargetCells();
+            var target = new HashSet<CellCoord>(targetCells);
             var occupied = new HashSet<CellCoord>();
             var placements = new PiecePlacement[level.Pieces.Count];
             int explored = 0;
@@ -24,9 +25,9 @@ namespace JT.Domain
                 PieceDefinition piece = level.Pieces[pieceIndex];
                 var triedTranslations = new HashSet<CellCoord>();
 
-                for (int targetIndex = 0; targetIndex < level.TargetCellCount; targetIndex++)
+                for (int targetIndex = 0; targetIndex < targetCells.Length; targetIndex++)
                 {
-                    CellCoord anchor = level.CopyTargetCells()[targetIndex];
+                    CellCoord anchor = targetCells[targetIndex];
                     for (int shapeIndex = 0; shapeIndex < piece.Shape.Count; shapeIndex++)
                     {
                         CellCoord translation = anchor - piece.Shape.Cells[shapeIndex];
