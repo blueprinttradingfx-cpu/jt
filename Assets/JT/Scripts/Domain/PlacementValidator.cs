@@ -28,7 +28,8 @@ namespace JT.Domain
 
             for (int i = 0; i < piece.Shape.Cells.Count; i++)
             {
-                CellCoord destination = piece.Shape.Cells[i] + translation;
+                if (!piece.Shape.Cells[i].TryTranslate(translation.X, translation.Y, out CellCoord destination))
+                    return PlacementValidity.OutOfTarget;
                 if (!level.IsTargetCell(destination)) return PlacementValidity.OutOfTarget;
                 if (occupied.Contains(destination)) return PlacementValidity.Overlap;
             }
