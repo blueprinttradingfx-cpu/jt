@@ -87,3 +87,21 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - Confirm four piece colors, fixed orientations, decorative faces, and target silhouette remain distinct.
 - Confirm hint highlights a correct remaining piece and target placement without mutating the session.
 - Confirm pause/resume, restart, and next-level controls work; no-ads/profile/chest remain non-purchasing placeholders.
+
+## Canonical design source in the repository
+
+The current official design package is committed under `ai/design/level-mode-screens/`. These files supersede any earlier single-screen mockup when defining the product's current visual direction and broader screen scope.
+
+- `README.md` identifies the files as design references, not production code.
+- `Main.dc.html` is the primary gameplay reference (390 × 844).
+- `Complete.dc.html` and `GameOver.dc.html` define the two gameplay terminal states.
+- `Home.dc.html` defines the entry screen and navigation.
+- `Hard.dc.html`, `HardDialog.dc.html`, and `Progress.dc.html` provide level-mode variants.
+- `Daily.dc.html`, `Ranks.dc.html`, and `Shop.dc.html` define secondary destinations.
+- `RemoveAds.dc.html` and `Settings.dc.html` define their respective dialogs.
+- `Board.dc.html` and `Mascot.dc.html` are shared character/block visual components.
+- `screenshots/` contains the screen previews; use these for visual comparison alongside the source designs.
+
+Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, deep navy/indigo gradient, blue raised HUD panels, Railey mascot, and expressive colored block characters. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces.
+
+The design canvases are 390 × 844. Use a matching 390 × 844 Canvas Scaler reference resolution for first-pass layout, then validate responsive scaling and safe areas in Unity. The previous 780 × 1688 screenshot dimensions represent approximately the same portrait aspect ratio, but the checked-in design files are the more complete screen-by-screen reference.
