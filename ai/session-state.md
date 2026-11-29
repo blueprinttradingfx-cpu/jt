@@ -33,7 +33,7 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added `PieceDragController` using uGUI EventSystem drag interfaces for shared mouse/touch routing, pointer-to-anchor offset preservation, non-mutating preview, domain-validated commit, and invalid-drop return.
 - [x] Added valid/invalid target-cell preview colors and preserved occupied-cell styling when previews clear.
 - [x] Separated board target-cell visuals into a dedicated `TargetCells` container so placed piece views are not destroyed when target cells rebuild.
-- [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.
+- [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.\n- [x] Added placement-commit and level-completion events from drag controller through presenter.\n- [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -41,20 +41,20 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Add scene-level generation/session lifecycle, restart/regenerate, and completion feedback.
+- [ ] Build the official mockup HUD and connect pause, hint, no-ads, currency, progression, and banner-reservation presentation (monetization controls remain layout-only in this milestone).
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
 - `Packages/` and `ProjectSettings/` currently contain documentation placeholders, not Unity-generated configuration; the repository is not yet a valid Unity project.
 - Domain source and initial Unity-facing runtime source are committed, but Unity import, compilation, and tests have not been run. The drag controller is source-authored but has not been verified in an EventSystem scene or on a device.
 - Android minimum/target API levels remain TBD.
-- No scenes or prefabs exist yet. The runtime components are not wired into a Unity scene.
+- No scenes or prefabs exist yet. The runtime components are source-authored but not wired into a Unity scene; the flow and drag/drop have not been tested in a real EventSystem scene.
 
 ## Next actions
 1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
 2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
 3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
-4. Generate the project baseline, import/compile the current runtime slice, then wire `PuzzleLevelPresenter` and test drag/drop in a real EventSystem scene. Add scene-level generation/session lifecycle and HUD next.
+4. Generate the project baseline, import/compile the current runtime slice, wire `PuzzleGameFlow` and `PuzzleLevelPresenter` in a real scene, and test drag/drop. Then build the official mockup HUD and responsive layout.
 
 ## Verification status
 Repository documentation, plain-C# domain implementation, and initial Unity-facing runtime source are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
