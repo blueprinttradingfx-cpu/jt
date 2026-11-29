@@ -21,12 +21,16 @@ namespace JT.Domain
             double cellSize,
             double cellSpacing)
         {
-            if (IsInvalid(originX) || IsInvalid(originY))
+            if (IsInvalid(originX))
                 throw new ArgumentOutOfRangeException(nameof(originX), "Origin must be finite.");
+            if (IsInvalid(originY))
+                throw new ArgumentOutOfRangeException(nameof(originY), "Origin must be finite.");
             if (IsInvalid(cellSize) || cellSize <= 0d)
                 throw new ArgumentOutOfRangeException(nameof(cellSize), "Cell size must be finite and greater than zero.");
             if (IsInvalid(cellSpacing) || cellSpacing < 0d)
                 throw new ArgumentOutOfRangeException(nameof(cellSpacing), "Cell spacing must be finite and non-negative.");
+            if (IsInvalid(cellSize + cellSpacing))
+                throw new ArgumentOutOfRangeException(nameof(cellSpacing), "Cell pitch must be finite.");
 
             OriginX = originX;
             OriginY = originY;
