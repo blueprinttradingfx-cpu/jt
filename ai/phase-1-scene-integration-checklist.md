@@ -16,18 +16,9 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 
 - [ ] Open the project in Unity 6000.5.1f1 and wait for script compilation.
 - [ ] Run **Tools → JigaBlox → Create First Playable Scene**; inspect the generated `JT_FirstPlayable.unity` and `PieceView.prefab`.
+- [ ] If the menu command is unavailable or fails, use [Unity Scene Integration](unity-scene-integration.md) as the manual fallback and record the Console error.
 - [ ] Confirm the Input System package is installed; replace the logged StandaloneInputModule fallback with InputSystemUIInputModule if necessary.
 - [ ] Create/assign PlayerInput Back action and connect the relay as documented.
-- [ ] Create the first playable scene in Unity 6000.5.1f1 only if the builder cannot run, following the manual hierarchy.
-- [ ] Create persistent GameRoot and add PuzzleGameFlow, PuzzleLevelPresenter, ScreenFlowController, MockupHudController, and AndroidBackNavigationRelay.
-- [ ] Create root Canvas and full-screen CanvasGroup siblings for all primary screens and modal screens.
-- [ ] Set Canvas Scaler reference to 390 × 844; add SafeAreaFitter to GameplayScreen/SafeAreaRoot.
-- [ ] Create BoardRoot, BoardViewportFitter, BoardCoordinateAdapter, PieceTrayLayout, and PieceView prefab.
-- [ ] Assign every required reference in PuzzleLevelPresenter.
-- [ ] Assign all CanvasGroups and Game Flow in ScreenFlowController.
-- [ ] Assign Game Flow and Screen Flow in MockupHudController.
-- [ ] Configure EventSystem with InputSystemUIInputModule.
-- [ ] Configure PlayerInput Back action and connect performed event to AndroidBackNavigationRelay.OnBackPerformed.
 - [ ] Confirm Editor import and compilation.
 - [ ] Confirm valid/invalid drag, snapping, no rotation, exact completion, and deterministic regeneration.
 - [ ] Confirm pause/resume/restart/Home-preserve/resume behavior.
@@ -38,4 +29,4 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 
 ## Exit criteria
 
-Do not mark the scene integration complete until all required references are assigned, Unity compiles, the first playable passes the Play Mode smoke tests, and physical Android Back behavior is verified on-device. The repository currently contains source and setup documentation, not a committed Unity scene or prefab.
+Do not mark the scene integration complete until all required references are assigned, Unity compiles, the first playable passes the Play Mode smoke tests, and physical Android Back behavior is verified on-device. The repository contains the Editor scene-builder source, not a generated Unity scene or prefab; those assets must be created by running the menu command in Unity.
