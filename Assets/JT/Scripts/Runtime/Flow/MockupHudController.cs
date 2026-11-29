@@ -50,6 +50,8 @@ namespace JT.Runtime.Flow
 
         private void OnEnable()
         {
+            if (screenFlow == null) screenFlow = ScreenFlowController.Instance;
+            if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
             BindButtons();
             if (gameFlow != null)
             {
