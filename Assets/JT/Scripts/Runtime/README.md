@@ -27,4 +27,4 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Presentation/RoundedCellSpriteFactory`: creates a cached, original rounded-square sprite with a soft highlight/shadow gradient when no custom cell art is assigned.
 - All committed placements must use `PuzzleSession.PreviewPlacement()` and `PuzzleSession.TryPlace()` rather than duplicating domain validation.
 
-The first runtime slice uses standard UnityEngine and uGUI APIs only. It is source-authored but remains unverified until imported and compiled in the user's Unity 6000.5.f1 Editor.
+The first runtime slice uses standard UnityEngine and uGUI APIs only. It is source-authored but remains unverified until imported and compiled in the user's Unity 6000.5.1f1 Editor.
