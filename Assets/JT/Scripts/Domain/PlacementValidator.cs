@@ -22,7 +22,7 @@ namespace JT.Domain
 
             bool found = false;
             for (int i = 0; i < level.Pieces.Count; i++)
-                if (level.Pieces[i].Id == piece.Id) { found = true; break; }
+                if (ReferenceEquals(level.Pieces[i], piece)) { found = true; break; }
             if (!found) return PlacementValidity.UnknownPiece;
 
             for (int i = 0; i < piece.Shape.Cells.Count; i++)
