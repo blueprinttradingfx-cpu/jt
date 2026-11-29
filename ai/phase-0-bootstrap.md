@@ -11,8 +11,9 @@ Establish a reproducible Unity project and project-specific AI workflow before g
 - [x] Add definition of done and kit integration notes.
 
 ### P0.2 — Unity project creation
-- [ ] Confirm exact Unity 6 Editor patch.
-- [ ] Create the project using an agreed template.
+- [x] Record the Unity Editor version reported by the user: `6000.5.f1` (same Editor installation used for Railey’s Block Pals).
+- [ ] Confirm project template and project configuration before creation.
+- [ ] Create the project using the agreed template and confirmed Editor.
 - [ ] Record render pipeline, UI framework, input package, orientation, Android minimum/target API, and target frame rate.
 - [ ] Configure visible meta files and text asset serialization if compatible with the selected project workflow.
 - [ ] Commit the clean Unity project baseline.
