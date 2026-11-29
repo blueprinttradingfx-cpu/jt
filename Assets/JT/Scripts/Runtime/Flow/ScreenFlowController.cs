@@ -493,6 +493,10 @@ namespace JT.Runtime.Flow
             if (closeModalOnBack) layout.BackPressed += CloseModal;
             else layout.BackPressed += ShowHome;
             layout.RemoveAdsPressed += OpenRemoveAds;
+            layout.HomePressed += ShowHome;
+            layout.DailyPressed += ShowDaily;
+            layout.RanksPressed += ShowRanks;
+            layout.ShopPressed += ShowShop;
         }
 
         private void UnbindSecondaryScreen(SecondaryScreenLayout layout, bool closeModalOnBack = false)
@@ -501,6 +505,10 @@ namespace JT.Runtime.Flow
             if (closeModalOnBack) layout.BackPressed -= CloseModal;
             else layout.BackPressed -= ShowHome;
             layout.RemoveAdsPressed -= OpenRemoveAds;
+            layout.HomePressed -= ShowHome;
+            layout.DailyPressed -= ShowDaily;
+            layout.RanksPressed -= ShowRanks;
+            layout.ShopPressed -= ShowShop;
         }
 
         private CanvasGroup GetPrimaryGroup(PrimaryScreen screen)

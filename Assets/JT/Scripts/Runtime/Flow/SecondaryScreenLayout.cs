@@ -24,6 +24,10 @@ namespace JT.Runtime.Flow
 
         public event Action BackPressed;
         public event Action RemoveAdsPressed;
+        public event Action HomePressed;
+        public event Action DailyPressed;
+        public event Action RanksPressed;
+        public event Action ShopPressed;
 
         private bool _built;
         private RectTransform _content;
@@ -88,6 +92,7 @@ namespace JT.Runtime.Flow
                 case ScreenKind.Shop: BuildShop(_content); break;
                 case ScreenKind.Settings: BuildSettings(_content); break;
             }
+            if (screenKind != ScreenKind.Settings) BuildBottomNav(_content);
         }
 
         private void BuildHeader(RectTransform root)
@@ -106,12 +111,44 @@ namespace JT.Runtime.Flow
             Label("Title", root, title, 84f, 27f, 270f, 50f, 29,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
 
-            RectTransform currency = Panel("CurrencyChip", root, 248f, 90f, 122f, 38f,
+            // Balance chip, top right as in the design. No economy exists yet, so no amount is shown.
+            RectTransform currency = Panel("CurrencyChip", root, 248f, 33f, 122f, 38f,
                 Hex("1A2259"), Hex("10163F"));
-            Label("Coin", currency, "●", 8f, 0f, 28f, 38f, 15, Gold,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform coin = CreateRect("Coin", currency);
+            Place(coin, 12f, 10f, 18f, 18f);
+            Image ring = coin.gameObject.AddComponent<Image>();
+            ring.sprite = FaceSprites.Ellipse(18f, 18f, Gold);
+            ring.raycastTarget = false;
             Label("Amount", currency, "—", 38f, 0f, 74f, 38f, 17, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
+        }
+
+        // HOME / DAILY / RANKS / SHOP bar from the design; the current screen is highlighted
+        private void BuildBottomNav(RectTransform root)
+        {
+            Panel("NavBar", root, 0f, 760f, DesignWidth, 84f, Hex("0B0F3A"), Hex("161C5C"));
+            string[] names = { "HOME", "DAILY", "RANKS", "SHOP" };
+            ScreenKind?[] kinds = { null, ScreenKind.Daily, ScreenKind.Ranks, ScreenKind.Shop };
+            Action[] actions =
+            {
+                () => HomePressed?.Invoke(), () => DailyPressed?.Invoke(),
+                () => RanksPressed?.Invoke(), () => ShopPressed?.Invoke(),
+            };
+            float[] centres = { 56f, 146f, 244f, 334f };
+            for (int i = 0; i < names.Length; i++)
+            {
+                bool active = kinds[i].HasValue && kinds[i].Value == screenKind;
+                float w = 74f;
+                RectTransform item = Panel("Nav" + names[i], root, centres[i] - w / 2f, 777f, w, 50f,
+                    active ? Hex("2E3A93") : new Color(0f, 0f, 0f, 0f),
+                    active ? Hex("1A2260") : new Color(0f, 0f, 0f, 0f));
+                Label("Text", item, names[i], 0f, 0f, w, 50f, 13,
+                    active ? Gold : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+                Button button = item.gameObject.AddComponent<Button>();
+                button.targetGraphic = item.GetComponent<Image>();
+                Action click = actions[i];
+                button.onClick.AddListener(() => click());
+            }
         }
 
         private void BuildDaily(RectTransform root)
@@ -132,8 +169,9 @@ namespace JT.Runtime.Flow
                 int index = offset + day - 1;
                 int col = index % 7;
                 int row = index / 7;
-                Color face = day == today.Day ? Gold : day < today.Day ? Hex("2FC46C") : Card;
-                Color ink = day == today.Day || day < today.Day ? Hex("14204A") : Muted;
+                // No daily history exists yet, so earlier days are not shown as completed
+                Color face = day == today.Day ? Gold : Card;
+                Color ink = day == today.Day ? Hex("14204A") : Muted;
                 RectTransform tile = Panel("Day" + day, root, 22f + col * 49f,
                     216f + row * 47f, 44f, 40f, face, day == today.Day ? Hex("A8780A") : Hex("151D5A"));
                 Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 15,
@@ -145,6 +183,10 @@ namespace JT.Runtime.Flow
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("StreakMessage", root, "Daily challenges are not active yet.", 40f, 559f,
                 310f, 42f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
+            // Decorative pals from the design; they do not represent streak progress
+            BlockFaceView.Build(root, "PalOrange", 40f, 584f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalYellow", 76f, 584f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
+            BlockFaceView.Build(root, "PalGreen", 112f, 584f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
             DisabledAction(root, "DailyUnavailable", "COMING SOON", 45f, 650f, 300f, 56f);
             Label("Footnote", root, "A shared daily puzzle requires a date-based challenge service.", 28f,
                 718f, 334f, 44f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
@@ -172,42 +214,39 @@ namespace JT.Runtime.Flow
 
         private void BuildShop(RectTransform root)
         {
-            BuildShopItem(root, "Swap", "Shuffle the tray", "—", 160f, Hex("FF9A4D"), Hex("A94E22"));
-            BuildShopItem(root, "Bomb", "Clear a 3 × 3 area", "—", 278f, Hex("6DA9FF"), Hex("2A56B0"));
-            BuildShopItem(root, "Hints ×5", "Show a good move", "—", 396f, Hex("6FE9A0"), Hex("1B8C4B"));
-
-            RectTransform remove = Panel("RemoveAdsCard", root, 20f, 540f, 350f, 112f,
-                Indigo, Hex("11175A"));
-            Label("RemoveAdsTitle", remove, "Remove ads", 18f, 14f, 210f, 34f, 20,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("RemoveAdsSubtitle", remove, "One-time purchase", 18f, 52f, 210f, 30f, 13,
-                Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            RectTransform action = Panel("OpenRemoveAds", remove, 230f, 26f, 100f, 52f,
-                Hex("7FB4FF"), Hex("2A56B0"));
-            Label("OpenLabel", action, "VIEW", 0f, 0f, 100f, 52f, 16,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Button button = action.gameObject.AddComponent<Button>();
-            button.targetGraphic = action.GetComponent<Image>();
-            button.onClick.AddListener(() => RemoveAdsPressed?.Invoke());
+            BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"), BlockFaceKind.Surprised, null);
+            BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"), BlockFaceKind.Angry, null);
+            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"), BlockFaceKind.Cool, null);
+            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 342f, Hex("FF79B8"), BlockFaceKind.Happy,
+                () => RemoveAdsPressed?.Invoke());
 
             Label("ShopNotice", root, "Items are visual placeholders; no inventory or purchase is connected.",
-                28f, 680f, 334f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+                28f, 590f, 334f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
-        private void BuildShopItem(RectTransform root, string title, string description,
-            string price, float y, Color face, Color shadow)
+        // One 165 x 210 card from the design. Only Remove ads is tappable (it opens its own modal);
+        // the others show an unavailable pill because no inventory or purchase exists.
+        private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
+            Color face, BlockFaceKind kind, Action open)
         {
-            RectTransform card = Panel(title.Replace(" ", "") + "Card", root, 20f, y, 350f, 96f,
-                Card, Hex("151D5A"));
-            RectTransform icon = Panel("Icon", card, 14f, 16f, 62f, 62f, face, shadow);
-            Label("Symbol", icon, title == "Swap" ? "↔" : title == "Bomb" ? "✹" : "?", 0f, 0f,
-                62f, 62f, 28, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Name", card, title, 90f, 12f, 150f, 34f, 19, Color.white,
-                FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("Description", card, description, 90f, 48f, 170f, 26f, 12, Muted,
-                FontStyle.Normal, TextAnchor.MiddleLeft);
-            Label("Price", card, price, 265f, 25f, 70f, 42f, 16, Gold,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
+                Indigo, Hex("11175A"));
+            BlockFaceView.Build(card, "Icon", 50f, 22f, 64f, face, kind);
+            Label("Name", card, title, 0f, 98f, 165f, 30f, 19, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
+                FontStyle.Normal, TextAnchor.MiddleCenter);
+
+            bool tappable = open != null;
+            RectTransform pill = Panel("Action", card, 18f, 158f, 129f, 38f,
+                tappable ? Gold : Hex("38417F"), tappable ? Hex("A8780A") : Hex("20285F"));
+            Label("Text", pill, tappable ? "VIEW" : "—", 0f, 0f, 129f, 38f, 17,
+                tappable ? Hex("2A2200") : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+            if (tappable)
+            {
+                Button button = pill.gameObject.AddComponent<Button>();
+                button.targetGraphic = pill.GetComponent<Image>();
+                button.onClick.AddListener(() => open());
+            }
         }
 
         private void BuildSettings(RectTransform root)

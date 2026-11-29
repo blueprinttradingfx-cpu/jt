@@ -189,3 +189,11 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - The block-character pals have faces, arms and feet; the nav buttons and crown are drawn from sprites instead of font glyphs.
 - Title reads "Railey's / Jigsaw Blocks / P U Z Z L E". Layout matches `ai/design/level-mode-screens/Home.dc.html` at 390 × 844.
 - Source-authored only: not compiled, not run in Unity, not checked on device. Unity will create the `.meta` files for the new script and PNG on import; commit them afterwards. If the PNG imports with a non-default texture type, `Resources.Load<Texture2D>` still works.
+
+### Secondary screens visual pass (Daily, Ranks, Shop)
+
+- `SecondaryScreenLayout` now shows the design's HOME / DAILY / RANKS / SHOP bottom bar on Daily, Ranks and Shop (not on the Settings modal). The bar raises `HomePressed`, `DailyPressed`, `RanksPressed`, `ShopPressed`; `ScreenFlowController` routes them through the existing `ShowHome/ShowDaily/ShowRanks/ShowShop`.
+- Shop is the design's 2 × 2 card grid with faced block icons (`Presentation/BlockFaceView.cs`). Swap, Bomb and Hints show an unavailable "—" pill; only Remove ads is tappable and opens its modal. No prices are shown because no purchase or inventory exists.
+- Daily no longer paints earlier days green, because no daily history exists; only today is highlighted. The streak card's block faces are decorative.
+- The balance chip moved to the top right with a drawn coin and shows "—" until an economy exists.
+- Source-authored only: not compiled, not run in Unity, not checked on device.
