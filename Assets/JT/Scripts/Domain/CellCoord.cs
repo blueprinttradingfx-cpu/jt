@@ -15,6 +15,25 @@ namespace JT.Domain
 
         public CellCoord Translate(int x, int y) => new CellCoord(X + x, Y + y);
 
+        /// <summary>
+        /// Attempts a translation without allowing signed integer overflow to wrap
+        /// a coordinate to the opposite side of the grid.
+        /// </summary>
+        public bool TryTranslate(int x, int y, out CellCoord translated)
+        {
+            long translatedX = (long)X + x;
+            long translatedY = (long)Y + y;
+            if (translatedX < int.MinValue || translatedX > int.MaxValue ||
+                translatedY < int.MinValue || translatedY > int.MaxValue)
+            {
+                translated = default(CellCoord);
+                return false;
+            }
+
+            translated = new CellCoord((int)translatedX, (int)translatedY);
+            return true;
+        }
+
         public bool Equals(CellCoord other) => X == other.X && Y == other.Y;
         public override bool Equals(object obj) => obj is CellCoord other && Equals(other);
         public override int GetHashCode() => unchecked((X * 397) ^ Y);
