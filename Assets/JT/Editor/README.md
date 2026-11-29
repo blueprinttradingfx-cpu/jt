@@ -7,7 +7,7 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 - Unity Editor **6000.5.1f1**
 - Initialize the repository as a Unity project first using [Unity Project Initialization](../../../ai/unity-project-initialization.md). The repository intentionally does not contain hand-authored ProjectSettings or a package manifest.
 - Runtime scripts and assembly definitions must compile before the menu command is available.
-- The Input System package is recommended. If `InputSystemUIInputModule` is not installed, the builder adds a legacy StandaloneInputModule fallback and logs a warning.
+- The Input System package is required for the intended input baseline. If `InputSystemUIInputModule` is not installed, the builder adds a temporary legacy StandaloneInputModule fallback and logs a warning; do not treat input setup as complete until the Input System module is installed.
 
 ## Generate
 
