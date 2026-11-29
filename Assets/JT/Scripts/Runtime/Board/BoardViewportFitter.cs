@@ -15,10 +15,24 @@ namespace JT.Runtime.Board
         [SerializeField] private Vector2 padding = new Vector2(20f, 20f);
         [SerializeField, Range(0.25f, 2f)] private float maximumScale = 1f;
 
+        private Vector2 _lastViewportSize;
+        private Vector2 _lastBoardSize;
+        private Vector2Int _lastScreenSize;
+
         public void Configure(RectTransform targetViewport, BoardView targetBoard)
         {
             viewport = targetViewport;
             boardView = targetBoard;
+        }
+
+        private void LateUpdate()
+        {
+            if (viewport == null || boardView == null || boardView.RectTransform == null) return;
+            Vector2 viewportSize = viewport.rect.size;
+            Vector2 boardSize = boardView.RectTransform.rect.size;
+            Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
+            if (viewportSize != _lastViewportSize || boardSize != _lastBoardSize || screenSize != _lastScreenSize)
+                Fit();
         }
 
         public void Fit()
@@ -40,6 +54,9 @@ namespace JT.Runtime.Board
             boardRect.pivot = new Vector2(0.5f, 0.5f);
             boardRect.anchoredPosition = Vector2.zero;
             boardRect.localScale = Vector3.one * scale;
+            _lastViewportSize = viewport.rect.size;
+            _lastBoardSize = boardRect.rect.size;
+            _lastScreenSize = new Vector2Int(Screen.width, Screen.height);
         }
     }
 }
