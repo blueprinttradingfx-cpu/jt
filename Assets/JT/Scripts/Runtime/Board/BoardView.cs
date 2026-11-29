@@ -23,7 +23,7 @@ namespace JT.Runtime.Board
 
         private readonly Dictionary<CellCoord, Image> _cells = new Dictionary<CellCoord, Image>();
         private RectTransform _rectTransform;
-        private BoardGridLayout _gridLayout;\n        private readonly HashSet<CellCoord> _previewCells = new HashSet<CellCoord>();
+        private BoardGridLayout _gridLayout;\n        private readonly HashSet<CellCoord> _previewCells = new HashSet<CellCoord>();\n        private readonly HashSet<CellCoord> _occupiedCells = new HashSet<CellCoord>();
 
         public BoardGridLayout GridLayout => _gridLayout;
         public RectTransform RectTransform => _rectTransform;
