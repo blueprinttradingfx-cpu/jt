@@ -176,13 +176,26 @@ namespace JT.Runtime.Pieces
             if (canvas == null) canvas = GetComponentInParent<Canvas>();
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) CancelActiveDrag();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) CancelActiveDrag();
+        }
+
         private void OnDisable()
         {
-            if (_dragging && !_committed)
-            {
-                RestoreToTray();
-                if (boardView != null) boardView.ClearPreview();
-            }
+            CancelActiveDrag();
+        }
+
+        private void CancelActiveDrag()
+        {
+            if (!_dragging) return;
+            if (!_committed) RestoreToTray();
+            if (boardView != null) boardView.ClearPreview();
             _dragging = false;
         }
     }
