@@ -121,3 +121,14 @@ This is source-authored only. The repository still has no Unity-generated scene/
 - Layout fitting responds to host size and screen-size changes. Button child graphics are configured not to intercept the parent button's pointer target.
 
 Visual fidelity is intentionally incomplete: the character stage currently uses procedural placeholder block characters, the built-in Unity UI font fallback, and simplified solid-color panels. The official mascot/block assets, Fredoka font asset, gradients, and final surface treatments still need to be imported and assigned. The scene must provide a Home CanvasGroup under the persistent Canvas and assign it to ScreenFlowController. This source does not create or modify scene/prefab YAML.
+
+
+## Level Complete overlay implementation slice
+
+- `Assets/JT/Scripts/Runtime/Flow/LevelCompleteLayout.cs` builds the modal dimmer and result panel from the official `Complete.dc.html` composition.
+- The dimmer intercepts pointer raycasts so the completed board cannot receive input underneath the modal.
+- The Next Level button emits an event to `ScreenFlowController.NextLevel()`; generation success remains the gate for dismissing the result state.
+- The +25 reward and three-star treatment are presentation placeholders only. No currency or progression reward is granted.
+- `ScreenFlowController` attaches the layout to the configured Complete CanvasGroup when needed.
+
+The mascot remains a procedural placeholder, and the final Fredoka font, mascot sprite, gradients, and polished surface details are not yet imported. Game Over remains intentionally unimplemented for the current untimed target-coverage mode.
