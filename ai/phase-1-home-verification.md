@@ -111,3 +111,8 @@ Run in the Editor Game view before building Android.
 ## Verification rule
 
 Do not mark a check complete based only on source inspection. Record actual Editor, Test Runner, build, or device evidence. A source-authored component is not considered verified until the relevant check above has been executed.
+### Tray fit regression check
+
+- Test a generated set containing a tall, narrow polyomino (for example, a four-cell vertical piece) alongside wider pieces.
+- Confirm every piece remains fully inside the tray viewport vertically and horizontally on narrow portrait screens.
+- Begin dragging each piece and confirm its on-board cell pitch matches the target grid without changing its orientation.
