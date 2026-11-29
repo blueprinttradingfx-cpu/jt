@@ -44,7 +44,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 |---|---|---|---|
 | Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
 | Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
-| Daily | Home Daily action | Start daily challenge, Back | Daily gameplay or Home |
+| Daily | Home Daily action | Calendar placeholder, Back | Home |
 | Ranks | Home Ranks action | Back | Home |
 | Shop | Home Shop action | Back | Home |
 
@@ -168,7 +168,7 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 
 ### Secondary screen verification
 
-- Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas.
+- Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas; Settings and Remove Ads are modal overlays.
 - Open Daily, Ranks, and Shop from Home; verify Back returns Home without regenerating or clearing the current puzzle session. Open Settings from Home and verify Close/Back returns to the previous owner screen.
 - From Shop, open Remove Ads and verify the modal blocks Shop input; Close returns to Shop.
 - Confirm no leaderboard names/scores, inventory, purchases, daily streaks, or audio preferences are persisted or represented as live data.
