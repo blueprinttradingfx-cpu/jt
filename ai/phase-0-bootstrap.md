@@ -12,16 +12,17 @@ Establish a reproducible Unity project and project-specific AI workflow before g
 
 ### P0.2 — Unity project creation
 - [x] Record the Unity Editor version reported by the user: `6000.5.f1` (same Editor installation used for Railey’s Block Pals).
-- [ ] Confirm project template and project configuration before creation.
+- [x] Agree on baseline: 2D Core template, Built-in Render Pipeline, uGUI, Input System, portrait orientation, 60 FPS target.
+- [ ] Create the project using the approved template and confirmed Editor.
 - [ ] Create the project using the agreed template and confirmed Editor.
 - [ ] Record render pipeline, UI framework, input package, orientation, Android minimum/target API, and target frame rate.
 - [ ] Configure visible meta files and text asset serialization if compatible with the selected project workflow.
 - [ ] Commit the clean Unity project baseline.
 
 ### P0.3 — Validation baseline
-- [ ] Add EditMode test assembly for pure puzzle-domain logic.
+- [x] Add EditMode test assembly and initial domain tests (execution pending Unity project creation).
 - [ ] Add PlayMode test assembly only where runtime integration requires it.
-- [ ] Confirm compile and test commands against the installed Editor.
+- [ ] Confirm compile and test commands against the installed Editor; run the tests.
 - [ ] Record baseline results; do not enable Unity CI until licensing and trust configuration are understood.
 
 ## Exit criteria
