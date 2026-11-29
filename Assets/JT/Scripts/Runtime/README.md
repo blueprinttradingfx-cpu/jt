@@ -15,7 +15,7 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Board/BoardViewportFitter`: scales the generated board to fit the available viewport without changing domain coordinates.
 - `Pieces/PieceView`: renders immutable piece-cell offsets and optional decorative face sprites.
 - `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.
-- `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
+- `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, matches board cell scale during drag, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
 - `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers and reports exact completion.
 - `Flow/PuzzleGameFlow`: runs bounded procedural generation, creates the active `PuzzleSession`, exposes restart/next-level/retry, publishes level changes, and reveals witness-based hints.
 - `Flow/MockupHudController`: wires header, progress, pause, hint, no-ads, reward chest, restart/next-level, and banner-reservation controls. Purchase/profile/reward actions are events only.
