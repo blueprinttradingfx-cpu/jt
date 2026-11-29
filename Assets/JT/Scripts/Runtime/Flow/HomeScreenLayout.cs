@@ -111,7 +111,7 @@ namespace JT.Runtime.Flow
         private void BuildLogo(RectTransform root)
         {
             Label("Brand", root, "RAILEY'S", 20f, 46f, 350f, 28f, 22,
-                Hex("8ED4FF"), FontStyle.Bold, TextAnchor.MiddleCenter).characterSpacing = 4f;
+                Hex("8ED4FF"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Title", root, "Jigsaw Blocks", 12f, 72f, 366f, 58f, 43,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Subtitle", root, "P U Z Z L E", 20f, 128f, 350f, 22f, 14,
@@ -195,7 +195,7 @@ namespace JT.Runtime.Flow
             RectTransform play = Panel("PlayButton", root, 20f, 614f, 350f, 78f,
                 Hex("FFE45E"), Hex("FFC81F"), 28f);
             Label("Text", play, "PLAY", 0f, 0f, 350f, 78f, 37,
-                Hex("2A2200"), FontStyle.Bold, TextAnchor.MiddleCenter).characterSpacing = 2f;
+                Hex("2A2200"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = play.gameObject.AddComponent<Button>();
             button.targetGraphic = play.GetComponent<Image>();
             button.onClick.AddListener(() => PlayPressed?.Invoke());
