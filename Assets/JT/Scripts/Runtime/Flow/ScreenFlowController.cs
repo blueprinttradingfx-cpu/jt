@@ -63,6 +63,7 @@ namespace JT.Runtime.Flow
         private HomeScreenLayout _homeLayout;
         private LevelCompleteLayout _completeLayout;
         private PauseScreenLayout _pauseLayout;
+        private GameOverLayout _gameOverLayout;
         private SecondaryScreenLayout _dailyLayout;
         private SecondaryScreenLayout _ranksLayout;
         private SecondaryScreenLayout _shopLayout;
@@ -137,6 +138,21 @@ namespace JT.Runtime.Flow
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed += NextLevel;
 
+            if (gameOverModal != null)
+            {
+                _gameOverLayout = gameOverModal.GetComponent<GameOverLayout>();
+                if (_gameOverLayout == null)
+                    _gameOverLayout = gameOverModal.GetComponentInChildren<GameOverLayout>(true);
+                if (_gameOverLayout == null && gameOverModal.GetComponent<RectTransform>() != null)
+                    _gameOverLayout = gameOverModal.gameObject.AddComponent<GameOverLayout>();
+            }
+
+            if (_gameOverLayout != null)
+            {
+                _gameOverLayout.RetryPressed += RetryAfterGameOver;
+                _gameOverLayout.HomePressed += ShowHome;
+            }
+
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed += ShowGameplay;
@@ -169,6 +185,11 @@ namespace JT.Runtime.Flow
 
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
+            if (_gameOverLayout != null)
+            {
+                _gameOverLayout.RetryPressed -= RetryAfterGameOver;
+                _gameOverLayout.HomePressed -= ShowHome;
+            }
             UnbindSecondaryScreen(_dailyLayout);
             UnbindSecondaryScreen(_ranksLayout);
             UnbindSecondaryScreen(_shopLayout);
