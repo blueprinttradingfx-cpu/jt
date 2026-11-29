@@ -45,8 +45,14 @@ namespace JT.Runtime.Flow
         public int CurrentLevelNumber => _currentLevelNumber;
         public bool IsPaused => _isPaused;
 
+        private void OnValidate()
+        {
+            NormalizeGenerationSettings();
+        }
+
         private void Awake()
         {
+            NormalizeGenerationSettings();
             _generator = new PuzzleGenerator();
             _settings = new PuzzleGenerationSettings(
                 minimumPieces, maximumPieces,
@@ -56,6 +62,18 @@ namespace JT.Runtime.Flow
 
             if (presenter != null)
                 presenter.LevelCompleted += HandleLevelCompleted;
+        }
+
+        private void NormalizeGenerationSettings()
+        {
+            minimumPieces = Mathf.Max(1, minimumPieces);
+            maximumPieces = Mathf.Max(minimumPieces, maximumPieces);
+            minimumCellsPerPiece = Mathf.Max(1, minimumCellsPerPiece);
+            maximumCellsPerPiece = Mathf.Max(minimumCellsPerPiece, maximumCellsPerPiece);
+            boardWidth = Mathf.Max(maximumCellsPerPiece, boardWidth);
+            boardHeight = Mathf.Max(maximumCellsPerPiece, boardHeight);
+            generationAttemptBudget = Mathf.Max(1, generationAttemptBudget);
+            solverNodeBudget = Mathf.Max(1, solverNodeBudget);
         }
 
         private void Start()
