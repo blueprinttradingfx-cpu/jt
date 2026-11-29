@@ -155,7 +155,7 @@ namespace JT.Runtime.Flow
         public void ResumeGameplay()
         {
             if (_currentModal != ModalScreen.Pause) return;
-            CloseModalInternal();
+            CloseTopModalInternal();
             if (gameFlow != null) gameFlow.SetPaused(false);
         }
 
@@ -163,7 +163,7 @@ namespace JT.Runtime.Flow
         {
             if (gameFlow == null) return;
             gameFlow.RestartLevel();
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
         }
@@ -178,7 +178,7 @@ namespace JT.Runtime.Flow
             if (gameFlow.CurrentLevelNumber <= previousLevel)
                 return; // Generation failed; keep the completion state visible.
 
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
         }
@@ -189,7 +189,7 @@ namespace JT.Runtime.Flow
                 return;
 
             gameFlow.RetryCurrentSeed();
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
         }
@@ -205,7 +205,7 @@ namespace JT.Runtime.Flow
                 return;
 
             ModalScreen closing = _currentModal;
-            CloseModalInternal();
+            CloseTopModalInternal();
 
             if (closing == ModalScreen.Pause && gameFlow != null &&
                 _currentScreen == PrimaryScreen.Gameplay &&
@@ -224,7 +224,7 @@ namespace JT.Runtime.Flow
             SetGroup(ranksScreen, false);
             SetGroup(shopScreen, false);
             SetGroup(settingsScreen, false);
-            CloseModalInternal();
+            CloseAllModalsInternal();
 
             _currentScreen = screen;
             SetGroup(GetPrimaryGroup(screen), true);
@@ -239,7 +239,7 @@ namespace JT.Runtime.Flow
         private void NavigateTo(PrimaryScreen screen)
         {
             if (_transitioning) return;
-            CloseModalInternal();
+            CloseAllModalsInternal();
             SetPrimaryScreen(screen);
         }
 
