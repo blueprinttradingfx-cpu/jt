@@ -46,6 +46,7 @@ Phase 1 — domain foundation, board/piece interaction source, procedural sessio
 - [x] Removed minimum-scale clamps from board/tray fitting that could force overflow on narrow portrait screens.
 - [x] Board fitting now refreshes after Canvas layout resolution and refits when viewport or screen dimensions change.
 - [x] Added `ai/mockup-hud-wiring.md` with scene hierarchy, portrait layout bands, visual mapping, runtime hookups, and acceptance checks.
+- [x] Added `ai/phase-1-home-verification.md` with ordered bootstrap, EditMode, procedural generation, scene wiring, PlayMode, responsive layout, and Android smoke-test checks.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -63,10 +64,10 @@ Phase 1 — domain foundation, board/piece interaction source, procedural sessio
 - No scenes or prefabs exist yet. The runtime components are source-authored but not wired into a Unity scene; the HUD, hint flow, and drag/drop have not been tested in a real EventSystem scene.
 
 ## Next actions
-1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
-2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
-3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
-4. Generate the project baseline, import/compile the current runtime slice, create the scene and prefabs from `ai/mockup-hud-wiring.md`, wire the flow/HUD/presenter, and test drag/drop and hints.
+1. Open the repository in Unity `6000.5.f1` using the approved baseline and let Unity generate the real `Packages/` and `ProjectSettings/` contents plus all `.meta` files.
+2. Follow `ai/phase-1-home-verification.md` in order: import, EditMode tests, deterministic generation checks, scene wiring, PlayMode interaction, responsive layout, and Android smoke test.
+3. Fix any compiler/test failures before building the scene; do not mark source-only checks as runtime-verified.
+4. Create the scene and prefabs from `ai/mockup-hud-wiring.md`, then wire the flow/HUD/presenter and compare screenshots against the official mockup.
 
 ## Verification status
 Repository documentation, plain-C# domain implementation, and initial Unity-facing runtime source are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
