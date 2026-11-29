@@ -23,7 +23,7 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Created `Packages/`, `ProjectSettings/`, and `Assets/JT/Scripts/Runtime/` placeholders with README files so the intended folder structure exists in Git.
 - [x] Added Unity-independent `BoardGridLayout` coordinate math: cell-center mapping, nearest-cell snapping, explicit half-cell tie-breaking, finite/range checks, and configurable origin/cell size/spacing.
 - [x] Added `PuzzleSession.PreviewPlacement()` so drag previews use authoritative placement rules without mutating occupancy or committed placements; commit revalidates through the same API.
-- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.\n- [x] Confirmed the supplied Level 11 mockup is the official UI/UX specification; updated the reference document and runtime contract accordingly.\n- [x] Added `JT.Runtime.asmdef` referencing `JT.Domain` and `Unity.ugui`.\n- [x] Added `BoardView` to render generated target cells and refresh occupied-cell presentation.\n- [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.\n- [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.
+- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.\n- [x] Confirmed the supplied Level 11 mockup is the official UI/UX specification; updated the reference document and runtime contract accordingly.\n- [x] Added `JT.Runtime.asmdef` referencing `JT.Domain` and `Unity.ugui`.\n- [x] Added `BoardView` to render generated target cells and refresh occupied-cell presentation.\n- [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.\n- [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.\n- [x] Added `PieceTrayLayout` to arrange piece views in a centered responsive row.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -31,7 +31,7 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Add responsive tray layout and shared mouse/touch drag adapter using `PuzzleSession.PreviewPlacement()`.
+- [ ] Add shared mouse/touch drag adapter using `PuzzleSession.PreviewPlacement()`, preserving the piece anchor/grab offset and returning invalid drops to the tray.
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
