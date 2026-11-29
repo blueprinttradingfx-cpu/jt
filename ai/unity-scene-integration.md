@@ -50,7 +50,8 @@ The EventSystem must use the Input System UI module matching the package version
 
 ## 2. Canvas and screen groups
 
-- Canvas: Screen Space - Overlay.
+- Canvas: Screen Space - Overlay, with a `GraphicRaycaster` component.
+- EventSystem: one active EventSystem with `InputSystemUIInputModule`; remove any duplicate legacy StandaloneInputModule.
 - Canvas Scaler: Scale With Screen Size; reference resolution **390 × 844**; Match Width Or Height initially 0.5. Validate on narrow and short portrait devices.
 - Each listed screen/modal group is a full-screen RectTransform with a CanvasGroup. Stretch anchors on all four sides and zero offsets.
 - Keep screen groups as siblings under the Canvas so modal groups can be brought to the front.
@@ -68,13 +69,13 @@ Assign these references:
 |---|---|
 | Board View | GameplayScreen / SafeAreaRoot / BoardViewport / BoardRoot |
 | Coordinate Adapter | BoardCoordinateAdapter component on a stable GameRoot child or BoardViewport |
-| Board Viewport Fitter | BoardViewportFitter component configured with BoardViewport and BoardRoot |
+| Board Viewport Fitter | BoardViewportFitter component on BoardViewport; assign Viewport = BoardViewport RectTransform and Board View = BoardRoot |
 | Tray Layout | PieceTrayLayout on PieceTray |
 | Tray Root | PieceTray RectTransform |
 | Piece Prefab | PieceView prefab asset |
 | Canvas | Root Canvas |
 
-BoardRoot must have a RectTransform and BoardView. Its target-cell container is created automatically if absent. The cell prefab is optional; the procedural rounded-cell fallback is used when none is assigned.
+BoardRoot must have a RectTransform and BoardView. Its target-cell container is created automatically if absent. Add `BoardCoordinateAdapter` to a stable GameRoot child (or another always-active object) and assign it to the presenter; the presenter supplies the generated BoardView at runtime. `BoardViewportFitter` belongs on BoardViewport and must reference BoardViewport plus BoardRoot. The cell prefab is optional; the procedural rounded-cell fallback is used when none is assigned.
 
 PieceTray must have a RectTransform and PieceTrayLayout. The PieceView prefab must contain a RectTransform and the required visual component(s) expected by PieceView; its generated PieceDragController is attached at runtime. Do not manually add a second drag controller to instantiated pieces.
 
