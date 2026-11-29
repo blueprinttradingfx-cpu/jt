@@ -10,36 +10,39 @@ GameRoot
 ├── PuzzleLevelPresenter
 ├── MockupHudController
 ├── ScreenFlowController
-├── AndroidBackNavigationRelay
-└── Canvas (Screen Space - Overlay)
-    ├── HomeScreen [CanvasGroup]\n    ├── GameplayScreen [CanvasGroup]\n    │   └── SafeAreaRoot [SafeAreaFitter]
-    │   ├── Header
-    │   │   ├── ProfileButton
-    │   │   ├── PauseButton
-    │   │   ├── LevelLabel
-    │   │   └── CurrencyPill
-    │   ├── ProgressStrip
-    │   │   ├── ProgressTrack
-    │   │   ├── LevelNode_0
-    │   │   ├── LevelNode_1
-    │   │   ├── LevelNode_2
-    │   │   ├── LevelNode_3
-    │   │   └── RewardChestButton
-    │   ├── NoAdsButton
-    │   ├── BoardViewport [BoardViewportFitter]
-    │   │   └── BoardRoot [BoardView]
-    │   ├── PieceTray [PieceTrayLayout]
-    │   ├── HintButton
-    │   ├── BannerReservation
-    │   └── PausePanel
-    │       ├── ResumeButton
-    │       ├── RestartButton
-    │       └── NextLevelButton
-    └── EventSystem
-        └── InputSystemUIInputModule (confirm package version in generated project)
+└── AndroidBackNavigationRelay
+
+Canvas (Screen Space - Overlay)
+├── HomeScreen [CanvasGroup]
+├── GameplayScreen [CanvasGroup]
+│   └── SafeAreaRoot [SafeAreaFitter]
+│       ├── Header
+│       │   ├── ProfileButton
+│       │   ├── PauseButton
+│       │   ├── LevelLabel
+│       │   └── CurrencyPill
+│       ├── ProgressStrip
+│       ├── NoAdsButton
+│       ├── BoardViewport [BoardViewportFitter]
+│       │   └── BoardRoot [BoardView]
+│       ├── PieceTray [PieceTrayLayout]
+│       ├── HintButton
+│       └── BannerReservation
+├── DailyScreen [CanvasGroup]
+├── RanksScreen [CanvasGroup]
+├── ShopScreen [CanvasGroup]
+├── PauseModal [CanvasGroup]
+├── CompleteModal [CanvasGroup]
+├── GameOverModal [CanvasGroup]
+├── HardDialogModal [CanvasGroup]
+├── SettingsModal [CanvasGroup]
+├── RemoveAdsModal [CanvasGroup]
+└── EventSystem [InputSystemUIInputModule]
+
+PieceViewPrefab (separate prefab asset)
 ```
 
-PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all three runtime controllers on GameRoot or another persistent scene object, not on a visual object that gets rebuilt. Set PausePanel inactive in the authored scene; MockupHudController does not force its visibility during OnEnable, so re-enabling the HUD cannot silently resume a paused session.
+PuzzleLevelPresenter references BoardRoot, BoardView, BoardCoordinateAdapter, optional BoardViewportFitter, PieceTrayLayout, PieceTray, the PieceView prefab, and the Canvas. Configure BoardViewportFitter with BoardViewport and BoardRoot; it scales the generated board to the available viewport while keeping domain coordinates unchanged. PuzzleGameFlow references the presenter and the level/status labels. MockupHudController references the flow and HUD controls. Keep all five runtime controllers on GameRoot, not on visual objects that get rebuilt or hidden. Assign full-screen CanvasGroups to each listed screen/modal root. The central PauseModal replaces the legacy PausePanel in this older guide; do not configure both.
 
 ## Portrait layout proportions
 
@@ -74,7 +77,7 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 
 - PuzzleGameFlow generates and owns the session. Do not create a second session in the HUD.
 - PuzzleLevelPresenter renders the generated session and connects pieces to the board.
-- MockupHudController updates the level label/progress nodes, toggles the pause panel, restarts the current session, requests the next deterministic level, and consumes a hint only when a witness hint is successfully shown.
+- MockupHudController updates the level label/progress nodes, routes pause/restart/next-level through ScreenFlowController, and consumes a hint only when a witness hint is successfully shown.
 - Hint action uses the generator's validated witness to highlight the next unplaced piece and its target cells. It does not auto-place the piece.
 - NoAdsRequested, ProfileRequested, and RewardChestRequested are UI events only. No purchase, account, or reward backend is included.
 - BannerReservation is a layout reservation only. SetBannerReservationVisible(false) is available for a future no-ads entitlement integration.
@@ -82,7 +85,7 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 
 ## Acceptance checks
 
-- Compare a 780 × 1688 screenshot against the official mockup.
+- Compare a 390 × 844 screenshot against the official mockup.
 - Check at least one shorter portrait ratio and one narrow portrait ratio.
 - Verify safe-area offsets with a notched device/simulator.
 - Confirm board, tray, hint, and banner never overlap.
