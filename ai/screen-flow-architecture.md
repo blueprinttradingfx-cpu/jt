@@ -132,3 +132,25 @@ Visual fidelity is intentionally incomplete: the character stage currently uses 
 - `ScreenFlowController` attaches the layout to the configured Complete CanvasGroup when needed.
 
 The mascot remains a procedural placeholder, and the final Fredoka font, mascot sprite, gradients, and polished surface details are not yet imported. Game Over remains intentionally unimplemented for the current untimed target-coverage mode.
+
+
+## Pause overlay implementation slice
+
+- `Assets/JT/Scripts/Runtime/Flow/PauseScreenLayout.cs` builds an original Pause overlay using the project's 390 × 844 layout coordinate system, raised indigo panel treatment, gold primary action, and blue secondary action.
+- The canonical design package does not contain a dedicated Pause screen. This layout is an inferred extension of the approved visual language, not a claim that a Pause mockup was supplied.
+- The full-screen dimmer receives raycasts, preventing board or HUD interaction underneath the modal.
+- Resume delegates to `ScreenFlowController.ResumeGameplay()`; Restart Level delegates to `RestartLevel()`; Home delegates to `ShowHome()`.
+- Home navigation preserves the current `PuzzleSession` and leaves gameplay paused. Returning through Play resumes the existing incomplete session; a completed session reopens its completion overlay.
+- The Pause layout is attached automatically to the configured Pause CanvasGroup. No scene or prefab YAML is generated.
+
+### Pause overlay verification checklist (Unity Editor required)
+
+- Assign a full-screen Pause CanvasGroup under the persistent Canvas to `ScreenFlowController.pauseModal`.
+- Confirm the Pause panel is initially hidden; the controller owns its CanvasGroup visibility.
+- Open Pause from the gameplay HUD and Android Back. Confirm the dimmer blocks board dragging and HUD controls.
+- Resume returns to the same board state and restores piece dragging and hint interaction.
+- Restart Level clears placements and regenerates the current level according to the existing restart contract; the pause modal closes.
+- Home returns to Home without destroying or regenerating the active session. Selecting Play resumes the same incomplete session.
+- Press Android Back while Pause is open; it resumes gameplay rather than navigating Home.
+- Check the overlay at 390 × 844 and at narrow/short portrait aspect ratios. Confirm no action buttons are clipped.
+- This source-only checklist is not evidence of a Unity compile, PlayMode test, or device test.
