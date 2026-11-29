@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+
+namespace JT.Domain.Tests
+{
+    public sealed class DomainTests
+    {
+        [Test]
+        public void CellCoord_HasValueEqualityAndStableHash()
+        {
+            var first = new CellCoord(2, 3);
+            var second = new CellCoord(2, 3);
+
+            Assert.AreEqual(first, second);
+            Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+            Assert.IsTrue(new HashSet<CellCoord> { first }.Contains(second));
+        }
+
+        [Test]
+        public void Shape_NormalizeTranslatesWithoutRotating()
+        {
+            var shape = new PolyominoShape(new[]
+            {
+                new CellCoord(5, 7),
+                new CellCoord(6, 7),
+                new CellCoord(5, 8)
+            });
+
+            PolyominoShape normalized = shape.Normalize();
+
+            CollectionAssert.AreEquivalent(new[]
+            {
+                new CellCoord(0, 0),
+                new CellCoord(1, 0),
+                new CellCoord(0, 1)
+            }, normalized.Cells);
+        }
+
+        [Test]
+        public void Shape_RejectsEmptyAndDuplicateCells()
+        {
+            Assert.Throws<ArgumentException>(() => new PolyominoShape(new CellCoord[0]));
+            Assert.Throws<ArgumentException>(() => new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0),
+                new CellCoord(0, 0)
+            }));
+        }
+
+        [Test]
+        public void Placement_RejectsOverlapAndCellsOutsideTarget()
+        {
+            var piece = new PieceDefinition("p1", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0),
+                new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(7, 1, new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0),
+                new CellCoord(0, 1), new CellCoord(1, 1)
+            }, new[] { piece, new PieceDefinition("p2",
+                new PolyominoShape(new[] { new CellCoord(0, 0), new CellCoord(1, 0) })) });
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                PlacementValidator.Validate(level, piece, new CellCoord(0, 0), new HashSet<CellCoord>()));
+            Assert.AreEqual(PlacementValidity.Overlap,
+                PlacementValidator.Validate(level, piece, new CellCoord(0, 0),
+                    new HashSet<CellCoord> { new CellCoord(0, 0) }));
+            Assert.AreEqual(PlacementValidity.OutOfTarget,
+                PlacementValidator.Validate(level, piece, new CellCoord(0, 1),
+                    new HashSet<CellCoord>()));
+        }
+
+        [Test]
+        public void Completion_RequiresExactCellSet()
+        {
+            var piece = new PieceDefinition("p1", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(1, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) },
+                new[] { piece });
+
+            Assert.IsTrue(PlacementValidator.IsComplete(level,
+                new HashSet<CellCoord> { new CellCoord(0, 0), new CellCoord(1, 0) }));
+            Assert.IsFalse(PlacementValidator.IsComplete(level,
+                new HashSet<CellCoord> { new CellCoord(0, 0), new CellCoord(2, 0) }));
+        }
+
+        [Test]
+        public void Solver_FindsTranslationOnlySolution()
+        {
+            var horizontal = new PieceDefinition("horizontal", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var vertical = new PieceDefinition("vertical", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(0, 1)
+            }));
+            var level = new PuzzleLevel(9, 1, new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0),
+                new CellCoord(0, 1), new CellCoord(1, 1)
+            }, new[] { horizontal, vertical });
+
+            SolverResult result = new PuzzleSolver().Solve(level, 1000);
+
+            Assert.AreEqual(SolverStatus.Solved, result.Status);
+            Assert.AreEqual(2, result.Placements.Count);
+        }
+
+        [Test]
+        public void Solver_ReportsBudgetExhaustionSeparately()
+        {
+            var piece = new PieceDefinition("p1", new PolyominoShape(new[]
+            {
+                new CellCoord(0, 0), new CellCoord(1, 0)
+            }));
+            var level = new PuzzleLevel(2, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) },
+                new[] { piece });
+
+            SolverResult result = new PuzzleSolver().Solve(level, 1);
+
+            Assert.AreEqual(SolverStatus.BudgetExceeded, result.Status);
+        }
+    }
+}
