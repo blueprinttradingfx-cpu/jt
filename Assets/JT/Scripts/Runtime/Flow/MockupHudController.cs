@@ -104,6 +104,7 @@ namespace JT.Runtime.Flow
             if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString();
             RefreshHintCount();
             if (pausePanel != null) pausePanel.SetActive(false);
+            if (gameFlow != null) gameFlow.SetPaused(false);
         }
 
         private void RefreshLevel(int level)
@@ -129,11 +130,13 @@ namespace JT.Runtime.Flow
         private void ShowPause()
         {
             if (pausePanel != null) pausePanel.SetActive(true);
+            if (gameFlow != null) gameFlow.SetPaused(true);
         }
 
         private void HidePause()
         {
             if (pausePanel != null) pausePanel.SetActive(false);
+            if (gameFlow != null) gameFlow.SetPaused(false);
         }
 
         private void HandleProfile() => ProfileRequested?.Invoke();
