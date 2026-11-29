@@ -33,7 +33,9 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added `PieceDragController` using uGUI EventSystem drag interfaces for shared mouse/touch routing, pointer-to-anchor offset preservation, non-mutating preview, domain-validated commit, and invalid-drop return.
 - [x] Added valid/invalid target-cell preview colors and preserved occupied-cell styling when previews clear.
 - [x] Separated board target-cell visuals into a dedicated `TargetCells` container so placed piece views are not destroyed when target cells rebuild.
-- [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.\n- [x] Added placement-commit and level-completion events from drag controller through presenter.\n- [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
+- [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.
+- [x] Added placement-commit and level-completion events from drag controller through presenter.
+- [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
