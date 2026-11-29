@@ -137,6 +137,47 @@ namespace JT.Runtime.Presentation
             });
         }
 
+        /// <summary>Five-point star (rating star).</summary>
+        public static Sprite Star5(float size, Color color)
+        {
+            string key = "star5|" + K(size) + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            var poly = new Vector2[10];
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = (-90f + i * 36f) * Mathf.Deg2Rad;
+                float radius = (i % 2 == 0) ? 11.5f : 4.9f;
+                poly[i] = new Vector2(12f + Mathf.Cos(angle) * radius, 12.8f + Mathf.Sin(angle) * radius);
+            }
+            return Bake(key, size, size, (x, y) =>
+            {
+                float step = 0.25f / Scale;
+                int inside = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    float sx = (x + ((i & 1) == 0 ? -step : step)) / size * 24f;
+                    float sy = (y + ((i & 2) == 0 ? -step : step)) / size * 24f;
+                    if (InPoly(poly, sx, sy)) inside++;
+                }
+                Color c = color;
+                c.a *= inside / 4f;
+                return c;
+            });
+        }
+
+        /// <summary>Ring with the given stroke thickness (design px).</summary>
+        public static Sprite Ring(float size, float thickness, Color color)
+        {
+            string key = "ring|" + K(size) + "|" + K(thickness) + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            return Bake(key, size, size, (x, y) =>
+            {
+                float dist = Vector2.Distance(new Vector2(x, y), new Vector2(size / 2f, size / 2f));
+                float sdf = Mathf.Abs(dist - (size / 2f - thickness / 2f)) - thickness / 2f;
+                Color c = color;
+                c.a *= Cov(sdf);
+                return c;
+            });
+        }
+
         /// <summary>Soft radial glow, brightest in the centre.</summary>
         public static Sprite Glow(float size, Color color, float alpha)
         {

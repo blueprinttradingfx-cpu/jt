@@ -78,6 +78,11 @@ namespace JT.Runtime.Flow
             Panel("PausePanel", _content, 28f, 230f, 334f, 440f,
                 PanelFace, PanelShadow, 30f);
 
+            // Railey peeks over the panel, thinking. Inferred extension: the design has no Pause screen.
+            RectTransform railey = CreateRect("Railey", _content);
+            Place(railey, 135f, 130f, 120f, 120f);
+            railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Thinking);
+
             Label("Eyebrow", _content, "RAILEY'S JIGSAW BLOCKS", 35f, 276f, 320f, 26f,
                 13, Hex("8ED4FF"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Title", _content, "PAUSED", 35f, 309f, 320f, 62f,

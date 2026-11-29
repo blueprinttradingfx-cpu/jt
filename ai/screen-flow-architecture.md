@@ -197,3 +197,11 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - Daily no longer paints earlier days green, because no daily history exists; only today is highlighted. The streak card's block faces are decorative.
 - The balance chip moved to the top right with a drawn coin and shows "—" until an economy exists.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
+
+### Dialog visual pass (Level Complete, Pause, Remove Ads)
+
+- Level Complete: the real Railey (`RaileyAvatarView`, cheer mood) sits on the panel's top edge as in `Complete.dc.html`; the stars and coin are drawn sprites (`FaceSprites.Star5`, `Ellipse`), and Next level is the gold button with dark text and a shadow. The +25 is still visual only; no economy exists.
+- Pause: Railey (thinking) peeks over the panel. The design has no Pause screen, so this stays an inferred extension.
+- Remove Ads: the no-ads icon is drawn (ring, slash, "ADS") instead of a font glyph. Purchase and restore remain disabled.
+- Not done: Hard dialog and Game Over have no layout classes. Hard mode does not exist yet and Game Over is unreachable in the current untimed mode (rules 10-11 above), so adding them now would be dead code. Build them from `HardDialog.dc.html` and `GameOver.dc.html` when those modes exist.
+- Source-authored only: not compiled, not run in Unity, not checked on device.

@@ -65,8 +65,22 @@ namespace JT.Runtime.Flow
             RectTransform panel = Panel("RemoveAdsPanel", _content, 30f, 240f, 330f, 364f);
             Label("Title", panel, "REMOVE ADS", 12f, 22f, 306f, 48f, 28,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("NoAdsIcon", panel, "⊘", 95f, 82f, 140f, 92f, 72,
-                Hex("FF6B6B"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            // "No ads" icon: red ring, slash and the word ADS (drawn, no font glyph)
+            RectTransform icon = CreateRect("NoAdsIcon", panel);
+            Place(icon, 125f, 84f, 80f, 80f);
+            Image ring = icon.gameObject.AddComponent<Image>();
+            ring.sprite = FaceSprites.Ring(80f, 8f, Hex("FF6B6B"));
+            ring.raycastTarget = false;
+            Label("AdsText", icon, "ADS", 0f, 0f, 80f, 80f, 22, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform slash = CreateRect("Slash", icon);
+            slash.anchorMin = slash.anchorMax = new Vector2(0f, 1f);
+            slash.pivot = new Vector2(0.5f, 0.5f);
+            slash.sizeDelta = new Vector2(8f, 92f);
+            slash.anchoredPosition = new Vector2(40f, -40f);
+            slash.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            Image slashImage = slash.gameObject.AddComponent<Image>();
+            slashImage.sprite = FaceSprites.Box(8f, 92f, 4f, Hex("FF6B6B"));
+            slashImage.raycastTarget = false;
             Label("Description", panel, "Play without banners and pop-ups. One-time purchase.",
                 24f, 184f, 282f, 62f, 15, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
 

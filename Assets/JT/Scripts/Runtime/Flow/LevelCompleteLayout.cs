@@ -51,25 +51,41 @@ namespace JT.Runtime.Flow
             panelImage.type = Image.Type.Sliced;
             panelImage.color = Hex("2F3CAA");
 
-            // Placeholder mascot silhouette; replace with the approved Mascot sprite.
-            RectTransform mascot = RectObject("MascotPlaceholder", panel);
-            Place(mascot, 105f, -66f, 120f, 120f);
-            Image mascotBody = mascot.gameObject.AddComponent<Image>();
-            mascotBody.sprite = RoundedCellSpriteFactory.GetSprite();
-            mascotBody.color = Hex("FFD43B");
-            mascotBody.raycastTarget = false;
-            Label("EyeLeft", mascot, "●", 30f, 34f, 22f, 26f, 18, Hex("20254D"), TextAnchor.MiddleCenter);
-            Label("EyeRight", mascot, "●", 68f, 34f, 22f, 26f, 18, Hex("20254D"), TextAnchor.MiddleCenter);
-            Label("Smile", mascot, "⌣", 40f, 60f, 42f, 28f, 25, Hex("20254D"), TextAnchor.MiddleCenter);
+            // Railey sits on the top edge of the panel; his lower body is cut 20 px inside it
+            RectTransform railey = RectObject("Railey", panel);
+            Place(railey, 105f, -100f, 120f, 120f);
+            railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Cheer);
 
             Label("Title", panel, "LEVEL COMPLETE!", 12f, 74f, 306f, 42f,
                 28, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            Label("Stars", panel, "★   ★   ★", 30f, 118f, 270f, 60f,
-                48, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            // Three rating stars, drawn (no font glyph)
+            Sprite star = FaceSprites.Star5(52f, Gold);
+            for (int n = 0; n < 3; n++)
+            {
+                RectTransform s = RectObject("Star" + n, panel);
+                Place(s, 79f + n * 60f, 122f, 52f, 52f);
+                Image si = s.gameObject.AddComponent<Image>();
+                si.sprite = star;
+                si.raycastTarget = false;
+            }
 
-            Label("Reward", panel, "●   +25", 80f, 178f, 170f, 42f,
-                25, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+            // Reward: drawn coin and amount. Visual only until an economy exists.
+            RectTransform coin = RectObject("RewardCoin", panel);
+            Place(coin, 112f, 188f, 28f, 28f);
+            Image coinImage = coin.gameObject.AddComponent<Image>();
+            coinImage.sprite = FaceSprites.Ellipse(28f, 28f, Gold);
+            coinImage.raycastTarget = false;
+            Label("Reward", panel, "+25", 150f, 182f, 100f, 40f,
+                25, Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+
+            RectTransform nextShadow = RectObject("NextLevelShadow", panel);
+            Place(nextShadow, 55f, 263f, 220f, 54f);
+            Image nextShadowImage = nextShadow.gameObject.AddComponent<Image>();
+            nextShadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
+            nextShadowImage.type = Image.Type.Sliced;
+            nextShadowImage.color = Hex("A8780A");
+            nextShadowImage.raycastTarget = false;
 
             RectTransform next = RectObject("NextLevelButton", panel);
             Place(next, 55f, 258f, 220f, 54f);
@@ -81,7 +97,7 @@ namespace JT.Runtime.Flow
             button.targetGraphic = nextImage;
             button.onClick.AddListener(() => NextLevelPressed?.Invoke());
             Label("NextLevelText", next, "Next level", 0f, 0f, 220f, 54f,
-                20, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                20, Hex("2A2200"), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         private Text Label(string name, RectTransform parent, string value, float x, float y,
