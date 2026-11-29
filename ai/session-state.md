@@ -13,6 +13,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap is still pendin
 - [x] Approved baseline: 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait, 60 FPS.
 - [x] Added plain-C# domain types, placement validation, bounded solver, deterministic PRNG, and constructive procedural generator.
 - [x] Added initial EditMode test assembly and domain tests.
+- [x] Added `PuzzleSession` to own committed placements, occupancy snapshots, duplicate-placement rejection, and exact completion state; added a focused EditMode test.
 - [x] Added first playable scope, invariants, generation pipeline, tests, and acceptance criteria.
 - [x] Added runtime integration contract covering scene composition, coordinates, drag/drop state flow, input, rendering, failure handling, and implementation order.
 
@@ -21,7 +22,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap is still pendin
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Implement runtime board/tray presentation and pointer/touch drag adapters.
+- [ ] Implement runtime board/tray presentation and pointer/touch drag adapters using `PuzzleSession` as the authoritative state API.
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
@@ -35,7 +36,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap is still pendin
 2. Merge the generated `Assets`, `Packages`, and `ProjectSettings` into this repository, preserving existing `Assets/JT` source files; let Unity generate all `.meta` files.
 3. Commit and push the baseline.
 4. Inspect the actual manifest/settings, open the project in Unity, run EditMode tests, and fix any import/compiler/test failures.
-5. Implement the runtime in the order specified by `ai/phase-1-runtime-integration.md`.
+5. Implement the runtime in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` for state commits.
 
 ## Verification status
 The repository documentation and plain-C# domain implementation are committed. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
