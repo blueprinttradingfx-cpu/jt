@@ -94,6 +94,12 @@ namespace JT.Runtime.Flow
 
             if (_currentModal != ModalScreen.None)
             {
+                // Result screens are deliberate terminal states; Back must not
+                // dismiss them and leave a completed session hidden underneath.
+                if (_currentModal == ModalScreen.LevelComplete ||
+                    _currentModal == ModalScreen.GameOver)
+                    return;
+
                 CloseModal();
                 return;
             }
@@ -191,7 +197,9 @@ namespace JT.Runtime.Flow
 
         public void CloseModal()
         {
-            if (_transitioning || _currentModal == ModalScreen.None)
+            if (_transitioning || _currentModal == ModalScreen.None ||
+                _currentModal == ModalScreen.LevelComplete ||
+                _currentModal == ModalScreen.GameOver)
                 return;
 
             ModalScreen closing = _currentModal;
