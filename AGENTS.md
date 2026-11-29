@@ -1,6 +1,6 @@
 # JT — AI coding instructions
 
-Unity 6.x (exact Editor patch TBD) · Target: Android · Language: C#
+Unity 6000.5.f1 · Target: Android · Language: C#
 
 This file is the project-specific entry point for Codex, Claude, Gemini, Cursor, Copilot, and other coding assistants. Keep it concise; detailed guidance lives in `ai/`.
 
@@ -40,7 +40,8 @@ This file is the project-specific entry point for Codex, Claude, Gemini, Cursor,
 - Git and dependencies: `ai/rules/safety-and-git.md`
 
 ## Project configuration (confirm before implementation)
-- Unity Editor: exact 6000.x patch TBD
+- Unity Editor: `6000.5.f1` (user-reported; same installation used for Railey’s Block Pals)
+- Project template: TBD
 - Render pipeline: TBD
 - UI framework: TBD
 - Input package: TBD
