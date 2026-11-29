@@ -67,7 +67,7 @@ namespace JT.Runtime.Flow
             if (displayFont == null)
                 displayFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
 
-            Image background = MakeImage("Background", host, Navy, false);
+            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.02f, 0.03f, 0.12f, 0.76f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
             Image glow = MakeImage("TopGlow", host, new Color(0.16f, 0.22f, 0.62f, 0.85f), false);
             glow.rectTransform.anchorMin = new Vector2(0f, 0.55f);
