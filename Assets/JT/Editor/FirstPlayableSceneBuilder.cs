@@ -117,7 +117,7 @@ namespace JT.EditorTools
                 warnings.Count + " warning(s).";
             if (errors.Count > 0)
             {
-                Debug.LogError(report + "\\n- " + string.Join("\\n- ", errors));
+                Debug.LogError(report + "\n- " + string.Join("\n- ", errors));
             }
             else
             {
@@ -125,14 +125,14 @@ namespace JT.EditorTools
             }
 
             if (warnings.Count > 0)
-                Debug.LogWarning("JigaBlox scene validation warnings:\\n- " + string.Join("\\n- ", warnings));
+                Debug.LogWarning("JigaBlox scene validation warnings:\n- " + string.Join("\n- ", warnings));
 
             if (errors.Count == 0)
                 EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
-                    (warnings.Count > 0 ? "\\nSee Console for warnings." : ""), "OK");
+                    (warnings.Count > 0 ? "\nSee Console for warnings." : ""), "OK");
             else
                 EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
-                    "\\nSee Console for details.", "OK");
+                    "\nSee Console for details.", "OK");
         }
 
         private static void RequireComponent(Component component, string label, List<string> errors)
@@ -316,6 +316,7 @@ namespace JT.EditorTools
             Selection.activeGameObject = gameRoot;
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
             Debug.Log("JigaBlox first-playable scene created. Configure Input System Back and run the Editor verification checklist.");
+            ValidateFirstPlayableScene();
         }
 
         private static GameObject CreatePiecePrefab()
