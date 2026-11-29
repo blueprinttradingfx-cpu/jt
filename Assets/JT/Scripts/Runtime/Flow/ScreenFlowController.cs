@@ -50,6 +50,11 @@ namespace JT.Runtime.Flow
         [SerializeField] private CanvasGroup hardDialogModal;
         [SerializeField] private CanvasGroup removeAdsModal;
 
+        private static ScreenFlowController _instance;
+        private bool _isDuplicate;
+
+        public static ScreenFlowController Instance => _instance;
+
         private PrimaryScreen _currentScreen;
         private ModalScreen _currentModal;
         private readonly Stack<ModalScreen> _modalStack = new Stack<ModalScreen>();
@@ -60,8 +65,22 @@ namespace JT.Runtime.Flow
         public ModalScreen CurrentModal => _currentModal;
         public bool IsTransitioning => _transitioning;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetInstance()
+        {
+            _instance = null;
+        }
+
         private void Awake()
         {
+            if (_instance != null && _instance != this)
+            {
+                _isDuplicate = true;
+                Destroy(this);
+                return;
+            }
+
+            _instance = this;
             if (gameFlow == null)
                 gameFlow = FindObjectOfType<PuzzleGameFlow>();
 
@@ -71,11 +90,15 @@ namespace JT.Runtime.Flow
 
         private void Start()
         {
+            if (_isDuplicate) return;
             Initialize(initialScreen);
         }
 
         private void OnDestroy()
         {
+            if (_instance == this)
+                _instance = null;
+
             if (gameFlow != null)
                 gameFlow.LevelCompleted -= HandleLevelCompleted;
         }
