@@ -17,6 +17,7 @@ Phase 1 — domain foundation and runtime integration contract are committed; Un
 - [x] Added runtime integration contract for scene composition, coordinates, drag/drop state flow, input, rendering, and failure handling.
 - [x] Added `PuzzleSession` as the authoritative play-session state owner for placements, occupancy, and exact completion.
 - [x] Added EditMode coverage for valid/invalid placement, duplicate placement rejection, overlap rejection, and completion.
+- [x] Added `PuzzleSession.Reset()` to clear placements and occupancy for same-level replay; added reset/idempotency/replay coverage.
 
 ## Pending
 - [ ] Create the Unity project using the approved baseline and push generated `ProjectSettings/` and `Packages/manifest.json`.
