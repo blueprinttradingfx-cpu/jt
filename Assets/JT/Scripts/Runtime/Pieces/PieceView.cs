@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using JT.Domain;
 using UnityEngine;
 using UnityEngine.UI;
+using JT.Runtime.Presentation;
 
 namespace JT.Runtime.Pieces
 {
@@ -130,7 +131,7 @@ namespace JT.Runtime.Pieces
             var child = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             child.transform.SetParent(_rectTransform, false);
             Image image = child.GetComponent<Image>();
-            image.sprite = cellSprite;
+            image.sprite = cellSprite != null ? cellSprite : RoundedCellSpriteFactory.GetSprite();
             image.type = Image.Type.Simple;
             return image;
         }
