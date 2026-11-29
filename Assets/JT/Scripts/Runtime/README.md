@@ -13,7 +13,9 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Board/BoardView`: renders the generated target cells from `PuzzleLevel`; owns no placement rules.
 - `Board/BoardCoordinateAdapter`: converts screen positions to board-local coordinates and delegates cell snapping to `BoardGridLayout`.
 - `Pieces/PieceView`: renders immutable piece-cell offsets and optional decorative face sprites.
-- `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.\n- `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.\n- `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers.
+- `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.
+- `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
+- `Flow/PuzzleLevelPresenter`: builds target cells and tray piece views for an already-generated session, then configures drag controllers.
 - All committed placements must use `PuzzleSession.PreviewPlacement()` and `PuzzleSession.TryPlace()` rather than duplicating domain validation.
 
 The first runtime slice uses standard UnityEngine and uGUI APIs only. It is source-authored but remains unverified until imported and compiled in the user's Unity 6000.5.f1 Editor.
