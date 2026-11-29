@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Reflection;
 using JT.Runtime.Board;
 using JT.Runtime.Flow;
 using JT.Runtime.Pieces;
@@ -47,6 +48,29 @@ namespace JT.EditorTools
                 RequireComponent(hud, "MockupHudController", errors);
                 RequireComponent(back, "AndroidBackNavigationRelay", errors);
                 if (back != null) RequireReference(back, "screenFlow", errors);
+
+                Type playerInputType = Type.GetType(
+                    "UnityEngine.InputSystem.PlayerInput, Unity.InputSystem");
+                if (playerInputType == null)
+                {
+                    errors.Add("Input System PlayerInput type is unavailable.");
+                }
+                else
+                {
+                    Component playerInput = gameRoot.GetComponent(playerInputType);
+                    if (playerInput == null)
+                    {
+                        errors.Add("PlayerInput is missing from GameRoot; add it and assign an Input Action Asset containing a Back action.");
+                    }
+                    else if (!HasInputAction(playerInput, "Back"))
+                    {
+                        errors.Add("PlayerInput has no Back action. Assign an Input Action Asset with an action named Back.");
+                    }
+                    else
+                    {
+                        warnings.Add("Confirm PlayerInput uses Invoke Unity Events and its Back performed event calls AndroidBackNavigationRelay.OnBackPerformed().");
+                    }
+                }
 
                 if (presenter != null)
                 {
@@ -144,6 +168,20 @@ namespace JT.EditorTools
             else
                 EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
                     "\nSee Console for details.", "OK");
+        }
+
+        private static bool HasInputAction(Component playerInput, string actionName)
+        {
+            PropertyInfo actionsProperty = playerInput.GetType().GetProperty(
+                "actions", BindingFlags.Instance | BindingFlags.Public);
+            object actions = actionsProperty != null ? actionsProperty.GetValue(playerInput) : null;
+            if (actions == null) return false;
+
+            MethodInfo findAction = actions.GetType().GetMethod(
+                "FindAction", new[] { typeof(string), typeof(bool) });
+            if (findAction == null) return false;
+
+            return findAction.Invoke(actions, new object[] { actionName, false }) != null;
         }
 
         private static void RequireComponent(Component component, string label, List<string> errors)
