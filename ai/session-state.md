@@ -36,6 +36,7 @@ Phase 1 — domain foundation and first Unity-facing board/piece presentation sl
 - [x] Added `PuzzleLevelPresenter` to construct a board and draggable tray views for an already-generated session.
 - [x] Added placement-commit and level-completion events from drag controller through presenter.
 - [x] Added `PuzzleGameFlow` for bounded procedural generation, active `PuzzleSession` creation, same-seed restart, generation retry, and deterministic next-seed progression.
+- [x] Added focus-loss, app-pause, and component-disable cancellation paths that return an uncommitted dragged piece to its tray origin.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
