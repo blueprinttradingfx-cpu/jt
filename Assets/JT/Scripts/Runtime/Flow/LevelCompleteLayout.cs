@@ -34,23 +34,22 @@ namespace JT.Runtime.Flow
 
             Image dim = ImageObject("Dim", host, new Color(5f / 255f, 8f / 255f, 30f / 255f, 0.72f));
             Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
 
-            RectTransform panel = RectObject("ResultPanel", host);
-            Place(panel, 30f, 230f, 330f, 380f);
-
-            Image shadow = panel.gameObject.AddComponent<Image>();
+            RectTransform panelShadow = RectObject("ResultPanelShadow", host);
+            Place(panelShadow, 30f, 238f, 330f, 380f);
+            Image shadow = panelShadow.gameObject.AddComponent<Image>();
             shadow.sprite = RoundedCellSpriteFactory.GetSprite();
             shadow.type = Image.Type.Sliced;
             shadow.color = Hex("11175A");
             shadow.raycastTarget = false;
-            shadow.rectTransform.anchoredPosition = new Vector2(0f, -8f);
 
-            RectTransform face = RectObject("PanelFace", panel);
-            Stretch(face);
-            Image faceImage = face.gameObject.AddComponent<Image>();
-            faceImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            faceImage.type = Image.Type.Sliced;
-            faceImage.color = Hex("2F3CAA");
+            RectTransform panel = RectObject("ResultPanel", host);
+            Place(panel, 30f, 230f, 330f, 380f);
+            Image panelImage = panel.gameObject.AddComponent<Image>();
+            panelImage.sprite = RoundedCellSpriteFactory.GetSprite();
+            panelImage.type = Image.Type.Sliced;
+            panelImage.color = Hex("2F3CAA");
 
             // Placeholder mascot silhouette; replace with the approved Mascot sprite.
             RectTransform mascot = RectObject("MascotPlaceholder", panel);
