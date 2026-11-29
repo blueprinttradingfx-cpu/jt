@@ -114,6 +114,31 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Generator_IsDeterministicAndReturnsSolverValidatedLevel()
+        {
+            var settings = new PuzzleGenerationSettings(
+                minimumPieces: 3, maximumPieces: 4,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 3,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 80, solverNodeBudget: 100000);
+
+            GenerationResult first = new PuzzleGenerator().Generate(123456, settings);
+            GenerationResult second = new PuzzleGenerator().Generate(123456, settings);
+
+            Assert.IsTrue(first.Success, first.FailureReason);
+            Assert.IsTrue(second.Success, second.FailureReason);
+            Assert.AreEqual(SolverStatus.Solved, first.Validation.Status);
+            Assert.AreEqual(first.Level.TargetCellCount, second.Level.TargetCellCount);
+            CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
+            Assert.AreEqual(first.Witness.Count, second.Witness.Count);
+            for (int i = 0; i < first.Witness.Count; i++)
+            {
+                Assert.AreEqual(first.Witness[i].PieceId, second.Witness[i].PieceId);
+                Assert.AreEqual(first.Witness[i].Translation, second.Witness[i].Translation);
+            }
+        }
+
+        [Test]
         public void Solver_ReportsBudgetExhaustionSeparately()
         {
             var piece = new PieceDefinition("p1", new PolyominoShape(new[]
