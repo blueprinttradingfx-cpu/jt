@@ -47,7 +47,7 @@ Create scene objects and serialized references through the Unity Editor. Do not 
 
 1. Pointer down on an available piece: begin drag and record its tray origin and grab offset.
 2. Pointer move: update only the visual preview; compute the candidate integer translation.
-3. Candidate update: call the domain validator against current committed placements; render valid/invalid preview state.
+3. Candidate update: call `PuzzleSession.PreviewPlacement(pieceId, translation)`; render valid/invalid preview state. This API is non-mutating and returns the same placement validity categories used by commit.
 4. Pointer up:
    - If valid, commit the placement once, mark the piece unavailable in the tray, and refresh occupied cells.
    - If invalid, animate/return the piece to its exact tray origin and leave domain state unchanged.
