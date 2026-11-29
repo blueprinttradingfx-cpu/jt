@@ -31,9 +31,11 @@ namespace JT.Runtime.Flow
             new Color(0.96f, 0.38f, 0.68f, 1f)
         };
         [SerializeField] private Sprite[] characterFaces;
+        [SerializeField] private Color hintPieceColor = new Color(1f, 0.84f, 0.28f, 1f);
 
         private readonly List<PieceView> _activePieces = new List<PieceView>();
         private PuzzleSession _session;
+        private PieceView _hintedPiece;
 
         public event Action LevelCompleted;
 
