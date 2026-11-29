@@ -322,7 +322,6 @@ namespace JT.Runtime.Flow
                 _currentModal == ModalScreen.GameOver)
                 return;
 
-            ModalScreen closing = _currentModal;
             CloseTopModalInternal();
 
             // Keep gameplay paused while a nested modal remains on the stack.
