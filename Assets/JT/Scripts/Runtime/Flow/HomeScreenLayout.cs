@@ -176,6 +176,7 @@ namespace JT.Runtime.Flow
                 Card, Hex("161D56"), 24f);
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
                 Color.white, Hex("DCE3FF"), 12f);
+            date.GetComponent<Image>().raycastTarget = false;
             Label("Month", date, DateTime.Now.ToString("MMM").ToUpperInvariant(),
                 0f, 0f, 58f, 22f, 12, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter,
                 Hex("FF5A5F"));
@@ -263,6 +264,7 @@ namespace JT.Runtime.Flow
             {
                 Image bg = rt.gameObject.AddComponent<Image>();
                 bg.color = background.Value;
+                bg.raycastTarget = false;
             }
             Text text = rt.gameObject.AddComponent<Text>();
             text.font = displayFont;
@@ -310,7 +312,9 @@ namespace JT.Runtime.Flow
         {
             if (_content == null) return;
             RectTransform host = (RectTransform)transform;
-            float scale = Mathf.Min(host.rect.width / DesignWidth, host.rect.height / DesignHeight);
+            float hostWidth = host.rect.width > 0f ? host.rect.width : Screen.width;
+            float hostHeight = host.rect.height > 0f ? host.rect.height : Screen.height;
+            float scale = Mathf.Min(hostWidth / DesignWidth, hostHeight / DesignHeight);
             _content.localScale = Vector3.one * Mathf.Max(0.01f, scale);
             _content.anchoredPosition = Vector2.zero;
             _lastScreenSize = new Vector2Int(Screen.width, Screen.height);
