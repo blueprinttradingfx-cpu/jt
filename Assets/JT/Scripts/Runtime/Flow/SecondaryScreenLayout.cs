@@ -27,6 +27,8 @@ namespace JT.Runtime.Flow
 
         private bool _built;
         private RectTransform _content;
+        private Vector2Int _lastScreenSize;
+        private Vector2 _lastHostSize;
 
         private static readonly Color Navy = Hex("0B0F3A");
         private static readonly Color Indigo = Hex("2C3A9E");
@@ -45,6 +47,15 @@ namespace JT.Runtime.Flow
             Build();
             Canvas.ForceUpdateCanvases();
             FitContent();
+        }
+
+        private void Update()
+        {
+            if (_content == null) return;
+            Rect hostRect = ((RectTransform)transform).rect;
+            Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
+            if (screenSize != _lastScreenSize || hostRect.size != _lastHostSize)
+                FitContent();
         }
 
         public void Build()
@@ -298,6 +309,8 @@ namespace JT.Runtime.Flow
             float scale = Mathf.Min(width / DesignWidth, height / DesignHeight);
             _content.localScale = Vector3.one * Mathf.Max(0.01f, scale);
             _content.anchoredPosition = Vector2.zero;
+            _lastScreenSize = new Vector2Int(Screen.width, Screen.height);
+            _lastHostSize = host.rect.size;
         }
 
         private static void Stretch(RectTransform rect)
