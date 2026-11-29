@@ -7,7 +7,7 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 - Unity Editor **6000.5.1f1**
 - Initialize the repository as a Unity project first using [Unity Project Initialization](../../../ai/unity-project-initialization.md). The repository intentionally does not contain hand-authored ProjectSettings or a package manifest.
 - Runtime scripts and assembly definitions must compile before the menu command is available.
-- The Input System package is required for the intended input baseline. If `InputSystemUIInputModule` is not installed, the builder adds a temporary legacy StandaloneInputModule fallback and logs a warning; do not treat input setup as complete until the Input System module is installed.
+- The Input System package (`com.unity.inputsystem`) is required. The builder refuses to generate a scene when `InputSystemUIInputModule` is unavailable; it does not add a legacy `StandaloneInputModule` fallback.
 
 ## Generate
 
@@ -19,10 +19,9 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
    - `Assets/JT/Scenes/JT_FirstPlayable.unity`
    - `Assets/JT/Prefabs/PieceView.prefab`
 6. Open the generated scene and inspect the hierarchy and serialized references.
-7. Run **Tools → JigaBlox → Validate First Playable Scene**; resolve errors and review input-module warnings.
-8. If the builder reported the fallback input module, install/enable the Input System package and replace the StandaloneInputModule with InputSystemUIInputModule.
-9. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
-10. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
+7. Run **Tools → JigaBlox → Validate First Playable Scene**; the validator treats a missing Input System module or a legacy StandaloneInputModule as an error.
+8. Add/configure the PlayerInput Back action and connect its performed event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
+9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
 
