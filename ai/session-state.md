@@ -5,13 +5,14 @@ Phase 0 — repository and Unity project bootstrap.
 
 ## Completed
 - [x] Created canonical repository `blueprinttradingfx-cpu/jt`.
-- [x] Added initial README with core product decisions.
-- [x] Confirmed Unity AI Kit repository as the workflow foundation.
-- [x] Recorded fixed piece orientation, procedural levels, and original visual direction in project brief.
+- [x] Added README and project-specific AI entry-point instructions.
+- [x] Adapted the provider-neutral Unity AI Kit guidance.
+- [x] Added project brief, session state, Phase 0 plan, definition of done, and engineering rules.
+- [x] Recorded fixed piece orientation, procedural generation, and original visual direction as accepted decisions.
+- [x] Added Unity-oriented `.gitignore`.
 
 ## Not yet completed
-- [ ] Adapt and add the selected AI Kit guidance and project rules.
-- [ ] Confirm exact Unity Editor patch.
+- [ ] Confirm exact Unity Editor patch and project template.
 - [ ] Create the Unity project and record actual project settings.
 - [ ] Establish baseline compile and test configuration.
 - [ ] Add the first playable phase plan and acceptance criteria.
@@ -22,11 +23,11 @@ Phase 0 — repository and Unity project bootstrap.
 - No Unity project, scenes, assets, or gameplay code exist yet.
 
 ## Next actions
-1. Finish the minimal project guidance and decision records.
-2. Confirm the installed Unity Editor version and intended project template.
-3. Create the Unity project using that Editor version; do not guess packages or rendering configuration.
-4. Capture the actual configuration in this file and `AGENTS.md`.
-5. Add test assemblies and baseline checks before implementing gameplay.
+1. Confirm the installed Unity Editor version and intended project template.
+2. Create the Unity project using that Editor version; do not guess packages or rendering configuration.
+3. Capture actual project settings in this file and `AGENTS.md`.
+4. Add test assemblies and baseline checks before implementing gameplay.
+5. Define Phase 1 acceptance criteria for the first playable.
 
 ## Verification status
-Documentation/repository bootstrap only. No Unity compile, tests, Android build, or device verification has been performed.
+Repository documentation bootstrap only. No Unity compile, tests, Android build, or device verification has been performed.
