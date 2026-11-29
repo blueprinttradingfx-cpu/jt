@@ -11,7 +11,8 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 ## Initial implementation
 
 - `Board/BoardView`: renders the generated target cells from `PuzzleLevel`; owns no placement rules.
-- `Board/BoardCoordinateAdapter`: converts screen positions to board-local coordinates and delegates cell snapping to `BoardGridLayout`.\n- `Board/BoardViewportFitter`: scales the generated board to fit the available viewport without changing domain coordinates.
+- `Board/BoardCoordinateAdapter`: converts screen positions to board-local coordinates and delegates cell snapping to `BoardGridLayout`.
+- `Board/BoardViewportFitter`: scales the generated board to fit the available viewport without changing domain coordinates.
 - `Pieces/PieceView`: renders immutable piece-cell offsets and optional decorative face sprites.
 - `Pieces/PieceTrayLayout`: centers piece views in a responsive horizontal tray and scales them to available width.
 - `Pieces/PieceDragController`: preserves the pointer-to-anchor offset, previews placements without mutation, commits valid drops through `PuzzleSession`, and returns invalid drops to their tray origin.
