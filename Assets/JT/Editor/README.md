@@ -26,8 +26,8 @@ The first-playable scene is generated inside Unity so Unity owns scene, prefab, 
 
 - Persistent GameRoot with PuzzleLevelPresenter, PuzzleGameFlow, ScreenFlowController, MockupHudController, BoardCoordinateAdapter, and AndroidBackNavigationRelay.
 - Canvas, CanvasScaler (390 × 844), GraphicRaycaster, screen CanvasGroups, modal CanvasGroups, and EventSystem.
-- Gameplay safe area, board viewport, BoardView, BoardViewportFitter, piece tray, PieceTrayLayout, and a PieceView prefab.
-- Serialized references between presenter, game flow, screen flow, and HUD.
+- Gameplay background, safe area, board viewport, BoardView, BoardViewportFitter, piece tray, PieceTrayLayout, four progress markers, basic HUD controls, and a PieceView prefab.
+- Serialized references between presenter, game flow, screen flow, and HUD. The gameplay Remove Ads button opens the Remove Ads modal; restart remains available from Pause rather than an artificial debug button.
 - Runtime layouts for Home, Pause, Complete, Daily, Ranks, Shop, Settings, and Remove Ads attach themselves to the configured CanvasGroups.
 
 ## Deliberate limitations
