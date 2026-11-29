@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase 1 — domain foundation committed; Unity project bootstrap placeholders created, but Editor-generated project configuration remains pending.
+Phase 1 — domain foundation and first Unity-facing board/piece presentation slice committed; Unity project bootstrap placeholders remain until Editor-generated configuration is available.
 
 ## Completed
 - [x] Created canonical repository `blueprinttradingfx-cpu/jt`.
@@ -23,7 +23,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap placeholders cr
 - [x] Created `Packages/`, `ProjectSettings/`, and `Assets/JT/Scripts/Runtime/` placeholders with README files so the intended folder structure exists in Git.
 - [x] Added Unity-independent `BoardGridLayout` coordinate math: cell-center mapping, nearest-cell snapping, explicit half-cell tie-breaking, finite/range checks, and configurable origin/cell size/spacing.
 - [x] Added `PuzzleSession.PreviewPlacement()` so drag previews use authoritative placement rules without mutating occupancy or committed placements; commit revalidates through the same API.
-- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.
+- [x] Added EditMode test cases for board-coordinate round trips, negative coordinates, tie-breaking, invalid dimensions, non-finite inputs, and integer-range overflow.\n- [x] Confirmed the supplied Level 11 mockup is the official UI/UX specification; updated the reference document and runtime contract accordingly.\n- [x] Added `JT.Runtime.asmdef` referencing `JT.Domain` and `Unity.ugui`.\n- [x] Added `BoardView` to render generated target cells and refresh occupied-cell presentation.\n- [x] Added `BoardCoordinateAdapter` to convert screen positions into domain cells through `BoardGridLayout`.\n- [x] Added `PieceView` to render immutable polyomino offsets with optional decorative character-face overlays.
 
 ## Pending
 - [ ] Replace `Packages/README.md` with Unity-generated `manifest.json` and package lock file.
@@ -31,7 +31,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap placeholders cr
 - [ ] Verify actual Input System package version, Android API levels, orientation, and frame target in Project Settings.
 - [ ] Open the repository in Unity and resolve import/compiler issues.
 - [ ] Run EditMode tests in the installed Unity Editor.
-- [ ] Implement Unity-facing screen/world-to-board-local adapter, board/tray presentation, and pointer/touch drag adapters using `BoardGridLayout` and `PuzzleSession.PreviewPlacement()`.
+- [ ] Add responsive tray layout and shared mouse/touch drag adapter using `PuzzleSession.PreviewPlacement()`.
 - [ ] Run PlayMode tests, Android build, and physical-device smoke test.
 
 ## Current blockers / unknowns
@@ -44,7 +44,7 @@ Phase 1 — domain foundation committed; Unity project bootstrap placeholders cr
 1. Create/open the project with Unity `6000.5.f1` using the approved baseline, targeting this repository root.
 2. Let Unity generate the real `Packages/` and `ProjectSettings/` contents; preserve existing `Assets/JT` source files and let Unity generate all `.meta` files.
 3. Open the project in Unity, run EditMode tests, and resolve import/compiler/test failures.
-4. Implement the Unity-facing coordinate adapter by converting to board-local space and delegating snapping to `BoardGridLayout`; then add runtime components in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` as the authoritative play-state API.
+4. Generate the project baseline, import/compile the current runtime slice, then add tray layout and shared pointer drag handling in the order specified by `ai/phase-1-runtime-integration.md`, using `PuzzleSession` as the authoritative play-state API.
 
 ## Verification status
-Repository documentation and plain-C# domain implementation are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
+Repository documentation, plain-C# domain implementation, and initial Unity-facing runtime source are committed. The new folder placeholders are not a Unity project configuration. No Unity Editor import, compilation, EditMode/PlayMode test run, Android build, or device verification has been performed. Do not describe these as passing until actual Editor/build evidence is available.
