@@ -4,12 +4,12 @@ Status: source-authored; Unity Editor verification pending.
 
 ## Scene setup
 
-Assign full-screen CanvasGroups under the persistent Canvas to the Daily, Ranks, Shop, and Settings primary screen fields, and a full-screen Remove Ads CanvasGroup to the modal field in `ScreenFlowController`. The controller attaches the matching layout components automatically.
+Assign full-screen CanvasGroups under the persistent Canvas to the Daily, Ranks, and Shop primary screen fields, plus Settings and Remove Ads modal fields in `ScreenFlowController`. The controller attaches the matching layout components automatically.
 
 ## Acceptance checks
 
-- [ ] Daily, Ranks, Shop, and Settings open from their intended navigation actions.
-- [ ] Each secondary screen Back button returns to Home.
+- [ ] Daily, Ranks, and Shop open from their intended navigation actions.\n- [ ] Settings opens as a modal over its current owner screen.
+- [ ] Daily, Ranks, and Shop Back buttons return to Home.\n- [ ] Settings Back closes the modal and restores its previous owner screen.
 - [ ] Navigating to a secondary screen preserves the active puzzle session and pauses gameplay.
 - [ ] Returning Home and selecting Play resumes the same incomplete session.
 - [ ] Daily calendar uses the device's current month/day but does not imply a completed challenge or persistent streak.
