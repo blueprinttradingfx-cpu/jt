@@ -10,7 +10,7 @@ namespace JT.Runtime.Pieces
     /// <summary>
     /// Shared uGUI pointer drag adapter. The active Input System UI module forwards
     /// both mouse and touch pointer events through these EventSystem interfaces.
-    /// Domain validation and committed state remain in PuzzleSession.
+    /// Domain validation and committed state remain in the active normal or Hard session.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PieceView))]
@@ -41,6 +41,7 @@ namespace JT.Runtime.Pieces
             RectTransform pieceTray, Canvas targetCanvas)
         {
             _session = session;
+            _hardSession = null;
             boardView = board;
             coordinateAdapter = adapter;
             trayRoot = pieceTray;
