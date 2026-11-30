@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase C — Daily Challenge source implementation committed to `main`; Unity Editor verification pending. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
+Phase D — Shop and power-up inventory foundation committed to `main`; controller-level Swap/Hint activation entry points are available. Bomb behavior and the in-game Swap affordance remain product decisions. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -73,4 +73,4 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-User should pull latest `main`, allow Unity to import the changed scripts, then run `ai/phase-c-daily-challenge-verification.md` along with any outstanding Phase A/B checks. Fix compile/runtime issues before moving to Phase D power-up inventory and Shop.
+Continue Phase D without changing the approved HUD: resolve the Swap activation affordance and Bomb gameplay semantics before implementing their UI/gameplay effects. The official Hard-mode rule extraction is recorded in `ai/phase-g-hard-mode-rules.md`; do not implement Hard mode until hit, coin-cell, completion, and failure rules are approved. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
