@@ -143,6 +143,32 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ConsumeHint_WhenSaveFails_RollsBackFreeHint()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("hints", 1);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(1, _progression.Hints);
+        }
+
+        [Test]
+        public void ConsumeHint_WhenSaveFails_RollsBackCoinCost()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("hints", 0);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(0, _progression.Hints);
+        }
+
+        [Test]
         public void LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable()
         {
             string legacyPath = Path.Combine(_temporaryDirectory, "legacy.json");
@@ -159,6 +185,14 @@ namespace JT.Domain.Tests
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
             Assert.IsNull(loaded.GetType().GetField("swaps",
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
+        }
+
+        private void MakeSavePathUnwritable()
+        {
+            string blockingFile = Path.Combine(_temporaryDirectory, "not-a-directory");
+            File.WriteAllText(blockingFile, "block directory creation");
+            SetPrivateField(_progression, "_savePath",
+                Path.Combine(blockingFile, "profile.json"));
         }
 
         private string GetSavePath()
