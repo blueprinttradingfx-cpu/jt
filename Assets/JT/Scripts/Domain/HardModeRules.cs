@@ -255,7 +255,19 @@ namespace JT.Domain
 
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
         {
-            GenerationResult baseResult = new PuzzleGenerator().Generate(seed, settings);
+            if (settings == null) return HardGenerationResult.Failed("Hard generation settings are required.");
+            int hardMinimumPieces = Math.Max(4, settings.MinimumPieces);
+            int hardMaximumPieces = Math.Max(hardMinimumPieces, settings.MaximumPieces);
+            int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
+            int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
+            var hardSettings = new PuzzleGenerationSettings(
+                hardMinimumPieces, hardMaximumPieces,
+                hardMinimumCells, hardMaximumCells,
+                Math.Max(settings.BoardWidth, hardMaximumCells),
+                Math.Max(settings.BoardHeight, hardMaximumCells),
+                settings.GenerationAttemptBudget, settings.SolverNodeBudget);
+
+            GenerationResult baseResult = new PuzzleGenerator().Generate(seed, hardSettings);
             if (!baseResult.Success)
                 return HardGenerationResult.Failed(baseResult.FailureReason);
             if (baseResult.Level.TargetCellCount < MinimumTargetCells)
