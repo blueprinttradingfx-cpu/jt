@@ -77,10 +77,12 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: persistent inventory fields and atomic soft-currency transaction methods committed; Shop/runtime action wiring remains pending.
+Status: persistent inventory, atomic soft-currency transactions, tray-only Swap action, and Shop purchase UI/confirmation are implemented. Bomb gameplay and in-game power-up activation controls remain pending; Unity verification is still required.
 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
 - [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
+- [x] Wire Shop cards to official prices (Swap 120, Bomb 200, Hints ×5 150 coins), inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
+- [x] Implement Swap as a tray-only shuffle and consume one Swap charge only when the action is eligible.
 - [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
 - Implement each item as an atomic gameplay action with explicit eligibility and failure feedback.
 - Bomb behavior must be finalized against the approved gameplay design before implementation; it must never silently violate exact target coverage or corrupt committed placements.
