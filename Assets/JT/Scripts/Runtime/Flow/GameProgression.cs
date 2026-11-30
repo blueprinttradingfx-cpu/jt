@@ -67,7 +67,9 @@ namespace JT.Runtime.Flow
         public int Hints => _data != null ? _data.hints : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
         public int Experience => _data != null ? _data.experience : 0;
-        public int NextHardLevelNumber => _data != null ? Mathf.Max(10, _data.lastRewardedHardLevelNumber + 1) : 10;
+        public int NextHardLevelNumber => _data == null ? 10 :
+            (_data.lastRewardedHardLevelNumber >= int.MaxValue ? int.MaxValue :
+                Mathf.Max(10, _data.lastRewardedHardLevelNumber + 1));
         public bool IsCurrentLevelCompleted(int levelNumber, int seed) => _data != null &&
             _data.currentLevelNumber == levelNumber && _data.currentSeed == seed && _data.currentLevelCompleted;
         public bool SoundEnabled => _data == null || _data.soundEnabled;
