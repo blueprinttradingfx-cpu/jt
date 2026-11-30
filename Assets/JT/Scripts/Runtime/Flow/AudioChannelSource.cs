@@ -40,8 +40,9 @@ namespace JT.Runtime.Flow
         {
             if (_source == null) _source = GetComponent<AudioSource>();
             if (_source == null) return;
-            _source.mute = !soundEnabled ||
-                (channel == AudioChannel.Music && !musicEnabled);
+            _source.mute = channel == AudioChannel.Music
+                ? !musicEnabled
+                : !soundEnabled;
         }
     }
 }
