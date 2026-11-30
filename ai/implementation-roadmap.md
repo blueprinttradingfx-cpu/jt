@@ -77,27 +77,24 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: persistent Swap/Hint inventory, overflow-safe soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. Bomb has been removed from the product scope and is omitted from the runtime Shop despite its presence in the legacy mockup. The approved gameplay HUD only includes Hint, so Swap activation exposure remains a product decision. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
+Status: Hint inventory, overflow-safe soft-currency transactions, Hint activation, and Shop purchase UI/confirmation are implemented. Bomb and Swap have been removed from product scope and runtime. The legacy official Shop mockup remains unchanged; runtime presents Hints ×5 and Remove Ads only. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
 
-- [x] Add backward-compatible saved inventory for Swap and Hints (legacy version-1 saves remain readable; obsolete Bomb data is ignored).
-- [x] Add save-aware purchase and consume operations for Swap and Hint inventory.
-- [x] Wire supported Shop items (Swap 120 and Hints ×5 150 coins) to inventory counts, confirmation, insufficient-funds feedback, and saved purchases; omit Bomb.
-- [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
-- [x] Implement atomic soft-currency purchases with confirmation, insufficient-funds feedback, and updated balances.
-- [x] Hints ×5 grants five hint charges.
+- [x] Add backward-compatible saved Hint inventory; legacy version-1 saves remain readable and obsolete Bomb/Swap fields are ignored.
+- [x] Add save-aware purchase and consume operations for Hint inventory.
+- [x] Wire Hints ×5 (150 coins) to inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
 - [x] Keep Remove Ads separate from coin purchases; its existing modal remains a future store integration point.
-- [x] Expose controller-level activation entry points for Swap and Hint; keep the official HUD layout unchanged.
-- [x] Implement Swap and Hint eligibility checks and consume inventory only after their gameplay actions succeed.
+- [x] Expose controller-level activation entry points for Hint; keep the official HUD layout unchanged.
+- [x] Implement Hint eligibility checks and consume inventory only after a valid hint action succeeds.
 - [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
-- [ ] Decide where/how Swap activation is exposed in-game without changing the approved HUD layout. The official Main mockup currently contains only the Hint control.
 
 Acceptance:
-- [ ] Swap and Hint inventory counts persist and cannot become negative.
-- [x] Hint and Swap are consumed only after their gameplay actions succeed; failed profile saves roll back the inventory/currency mutation.
+- [ ] Hint inventory counts persist and cannot become negative.
+- [x] Hint is consumed only after its gameplay action succeeds; failed profile saves roll back the inventory/currency mutation.
 - [ ] Insufficient coins do not alter inventory or balance.
 - [x] Purchases are committed as one saved profile mutation; failed saves roll back in-memory balance and inventory.
 - [ ] Verify purchase persistence and no duplicate grants across relaunch in Unity.
-- [ ] All actions preserve fixed piece orientation and exact-completion rules.
+- [x] No Bomb or Swap runtime feature, Shop item, inventory, purchase path, or gameplay action remains.
+- [ ] All actions preserve exact-completion rules.
 
 ## Phase E — Monetization
 
