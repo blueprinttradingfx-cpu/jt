@@ -39,6 +39,16 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HasMinimumTouchTarget_AccountsForParentScale()
+        {
+            RectTransform rect = _host.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(80f, 80f);
+            rect.localScale = Vector3.one * 0.5f;
+
+            Assert.IsFalse(UiAccessibilityAudit.HasMinimumTouchTarget(rect));
+        }
+
+        [Test]
         public void ContrastRatio_BlackOnWhite_MeetsNormalTextRequirement()
         {
             Assert.IsTrue(UiAccessibilityAudit.MeetsTextContrast(Color.black, Color.white, false));
