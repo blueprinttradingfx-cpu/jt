@@ -60,6 +60,9 @@ namespace JT.Runtime.Flow
         private readonly Stack<ModalScreen> _modalStack = new Stack<ModalScreen>();
         private bool _initialized;
         private bool _transitioning;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private bool _accessibilityAuditPending;
+#endif
         private HomeScreenLayout _homeLayout;
         private LevelCompleteLayout _completeLayout;
         private PauseScreenLayout _pauseLayout;
@@ -204,6 +207,17 @@ namespace JT.Runtime.Flow
             UiButtonFeedback.AttachToAllButtons();
             Initialize(initialScreen);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _accessibilityAuditPending = true;
+#endif
+        }
+
+        private void LateUpdate()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!_accessibilityAuditPending) return;
+            _accessibilityAuditPending = false;
+            // Wait until every component's Start has completed so Start-built screens
+            // (for example Remove Ads) are included in the first report.
             UiAccessibilityAudit.LogReport(transform.root);
 #endif
         }
