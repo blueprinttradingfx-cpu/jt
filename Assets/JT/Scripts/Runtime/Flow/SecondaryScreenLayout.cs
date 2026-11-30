@@ -26,6 +26,7 @@ namespace JT.Runtime.Flow
         public event Action RemoveAdsPressed;
         public event Action HomePressed;
         public event Action DailyPressed;
+        public event Action PlayDailyPressed;
         public event Action RanksPressed;
         public event Action ShopPressed;
         public event Action<bool, bool, bool> AudioSettingsChanged;
@@ -35,6 +36,10 @@ namespace JT.Runtime.Flow
         private bool _soundEnabled = true;
         private bool _musicEnabled = true;
         private bool _vibrationEnabled = true;
+        private DateTime _dailyUtcDate = DateTime.UtcNow.Date;
+        private int _dailyStreak;
+        private string[] _completedDailyDates = new string[0];
+        private bool _todayDailyCompleted;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -50,6 +55,16 @@ namespace JT.Runtime.Flow
             _currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
             if (label != null) label.text = _currency.ToString("N0");
+        }
+
+        public void SetDailyChallengeState(DateTime utcDate, int streak,
+            string[] completedDates, bool todayCompleted)
+        {
+            _dailyUtcDate = utcDate.ToUniversalTime().Date;
+            _dailyStreak = Mathf.Max(0, streak);
+            _completedDailyDates = completedDates ?? new string[0];
+            _todayDailyCompleted = todayCompleted;
+            RefreshDailyChallengeUi();
         }
 
         public void SetAudioSettings(bool sound, bool music, bool vibration)
@@ -230,7 +245,7 @@ namespace JT.Runtime.Flow
 
         private void BuildDaily(RectTransform root)
         {
-            Label("Month", root, DateTime.Now.ToString("MMMM"), 20f, 145f, 350f, 38f,
+            Label("Month", root, _dailyUtcDate.ToString("MMMM yyyy"), 20f, 145f, 350f, 38f,
                 26, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             string[] weekdays = { "S", "M", "T", "W", "T", "F", "S" };
@@ -238,35 +253,97 @@ namespace JT.Runtime.Flow
                 Label("Weekday" + i, root, weekdays[i], 22f + i * 49f, 184f, 44f, 28f,
                     14, Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
 
-            DateTime today = DateTime.Now.Date;
-            int days = DateTime.DaysInMonth(today.Year, today.Month);
-            int offset = (int)new DateTime(today.Year, today.Month, 1).DayOfWeek;
+            int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
+            int offset = (int)new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, 1).DayOfWeek;
             for (int day = 1; day <= days; day++)
             {
                 int index = offset + day - 1;
                 int col = index % 7;
                 int row = index / 7;
-                // No daily history exists yet, so earlier days are not shown as completed
-                Color face = day == today.Day ? Gold : Card;
-                Color ink = day == today.Day ? Hex("14204A") : Muted;
                 RectTransform tile = Panel("Day" + day, root, 22f + col * 49f,
-                    216f + row * 47f, 44f, 40f, face, day == today.Day ? Hex("A8780A") : Hex("151D5A"));
+                    216f + row * 47f, 44f, 40f, Card, Hex("151D5A"));
                 Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 15,
-                    ink, FontStyle.Bold, TextAnchor.MiddleCenter);
+                    Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
 
-            Panel("StreakCard", root, 20f, 510f, 350f, 108f, Indigo, Hex("11175A"));
-            Label("StreakTitle", root, "Daily streak", 40f, 522f, 310f, 30f, 21,
+            Panel("StreakCard", root, 20f, 490f, 350f, 118f, Indigo, Hex("11175A"));
+            Label("StreakTitle", root, "Today's streak", 40f, 504f, 310f, 30f, 21,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("StreakMessage", root, "Daily challenges are not active yet.", 40f, 552f,
-                310f, 24f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            // Decorative pals from the design; they do not represent streak progress
-            BlockFaceView.Build(root, "PalOrange", 40f, 582f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
-            BlockFaceView.Build(root, "PalYellow", 76f, 582f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
-            BlockFaceView.Build(root, "PalGreen", 112f, 582f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
-            DisabledAction(root, "DailyUnavailable", "COMING SOON", 45f, 650f, 300f, 56f);
-            Label("Footnote", root, "A shared daily puzzle requires a date-based challenge service.", 28f,
-                718f, 334f, 44f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Label("StreakMessage", root, string.Empty, 40f, 536f, 310f, 26f, 14,
+                Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
+            BlockFaceView.Build(root, "PalOrange", 40f, 568f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalYellow", 76f, 568f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
+            BlockFaceView.Build(root, "PalGreen", 112f, 568f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
+
+            RectTransform play = Panel("PlayDailyButton", root, 45f, 650f, 300f, 56f,
+                Gold, Hex("A8780A"));
+            Label("Label", play, "PLAY TODAY", 0f, 0f, 300f, 56f, 23,
+                Hex("3A2A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            Button playButton = play.gameObject.AddComponent<Button>();
+            playButton.targetGraphic = play.GetComponent<Image>();
+            playButton.onClick.AddListener(() => PlayDailyPressed?.Invoke());
+
+            Label("DailyFootnote", root, "One shared puzzle each UTC day", 28f,
+                714f, 334f, 30f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            RefreshDailyChallengeUi();
+        }
+
+        private void RefreshDailyChallengeUi()
+        {
+            if (!_built || screenKind != ScreenKind.Daily || _content == null) return;
+
+            Text month = _content.Find("Month")?.GetComponent<Text>();
+            if (month != null) month.text = _dailyUtcDate.ToString("MMMM yyyy");
+
+            int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
+            for (int day = 1; day <= days; day++)
+            {
+                Transform tile = _content.Find("Day" + day);
+                if (tile == null) continue;
+                DateTime date = new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, day);
+                bool completed = IsDailyDateCompleted(date);
+                bool isToday = date.Date == _dailyUtcDate.Date;
+                Image image = tile.GetComponent<Image>();
+                Text number = tile.Find("Number")?.GetComponent<Text>();
+                if (image != null)
+                {
+                    image.color = completed ? Hex("37D67A") :
+                        isToday ? Gold : date.Date > _dailyUtcDate.Date ? Hex("1A2259") : Card;
+                }
+                if (number != null)
+                    number.color = completed ? Hex("0D4A27") :
+                        isToday ? Hex("3A2A00") : Muted;
+            }
+
+            Text streak = _content.Find("StreakMessage")?.GetComponent<Text>();
+            if (streak != null)
+            {
+                if (_dailyStreak > 0)
+                    streak.text = _dailyStreak + (_dailyStreak == 1
+                        ? " day in a row — keep it going!" : " days in a row — keep it going!");
+                else
+                    streak.text = "Complete today's puzzle to start a streak.";
+            }
+
+            Transform play = _content.Find("PlayDailyButton");
+            if (play != null)
+            {
+                Text label = play.Find("Label")?.GetComponent<Text>();
+                Image image = play.GetComponent<Image>();
+                Button button = play.GetComponent<Button>();
+                if (label != null) label.text = _todayDailyCompleted ? "COMPLETED" : "PLAY TODAY";
+                if (image != null) image.color = _todayDailyCompleted ? Hex("50598A") : Gold;
+                if (button != null) button.interactable = !_todayDailyCompleted;
+            }
+        }
+
+        private bool IsDailyDateCompleted(DateTime date)
+        {
+            string key = GameProgression.GetUtcDateKey(date);
+            for (int i = 0; i < _completedDailyDates.Length; i++)
+                if (string.Equals(_completedDailyDates[i], key, StringComparison.Ordinal))
+                    return true;
+            return false;
         }
 
         private void BuildRanks(RectTransform root)
