@@ -77,7 +77,7 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: persistent inventory, atomic soft-currency transactions, tray-only Swap action, and Shop purchase UI/confirmation are implemented. Bomb gameplay and in-game power-up activation controls remain pending; Unity verification is still required.
+Status: persistent inventory, atomic soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. The approved gameplay HUD only includes Hint; no Swap/Bomb controls are shown. Bomb gameplay and a product-approved way to expose Swap activation remain pending; Unity verification is still required.
 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
 - [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
@@ -86,7 +86,8 @@ Status: persistent inventory, atomic soft-currency transactions, tray-only Swap 
 - [x] Implement atomic soft-currency purchases with confirmation, insufficient-funds feedback, and updated balances.
 - [x] Hints ×5 grants five hint charges.
 - [x] Keep Remove Ads separate from coin purchases; its existing modal remains a future store integration point.
-- [ ] Implement in-game activation controls for owned power-ups without changing the approved HUD layout.
+- [x] Expose controller-level activation entry points for Swap and Hint; keep the official HUD layout unchanged.
+- [ ] Decide where/how Swap activation is exposed in-game without changing the approved HUD layout. The official Main mockup currently contains only the Hint control.
 - [ ] Implement each power-up as an atomic gameplay action with explicit eligibility and failure feedback.
 - [ ] Finalize Bomb behavior against the approved gameplay design before implementation; it must not silently violate exact target coverage or corrupt committed placements.
 
