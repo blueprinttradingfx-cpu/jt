@@ -594,7 +594,8 @@ namespace JT.Runtime.Flow
             switch (kind)
             {
                 case PowerUpKind.Swap: cost = GameProgression.SwapPowerUpCost; break;
-                case PowerUpKind.Bomb: cost = GameProgression.BombPowerUpCost; break;
+                case PowerUpKind.Bomb:
+                    return; // Bomb is unavailable until its gameplay effect is approved and implemented.
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
@@ -618,9 +619,7 @@ namespace JT.Runtime.Flow
                     itemName = "Swap";
                     break;
                 case PowerUpKind.Bomb:
-                    cost = GameProgression.BombPowerUpCost;
-                    itemName = "Bomb";
-                    break;
+                    return; // Reject stale or externally raised events for the unavailable item.
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
