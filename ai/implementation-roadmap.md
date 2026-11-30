@@ -159,7 +159,8 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 - [x] Animate the three Level Complete reward stars in sequence when a level is completed.
 - [x] Add a shared `UiMotionPreferences.ReduceMotion` runtime switch to suppress decorative button, placement, and completion-star scale animations; a user-facing Settings control and persistence remain outstanding.
 - [ ] Verify press/focus feedback, scale restoration, and no duplicate components in Unity.
-- [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
+- [x] Verify Fredoka's Google Fonts source, OFL 1.1 license, copyright metadata, and variable-axis range; record the Unity import gate in `ai/phase-h-font-provenance.md`.
+- [ ] Import the font binary and license into Unity, verify legacy uGUI weight support, assign all `displayFont` fields, and visually compare against the official mockups.
 - [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
 - [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch.
 - [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes.
