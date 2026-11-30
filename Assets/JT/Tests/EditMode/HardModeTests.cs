@@ -123,6 +123,11 @@ namespace JT.Domain.Tests
             Assert.AreEqual(6, first.Level.NumberedCells.Count);
             Assert.AreEqual(3, first.Level.CoinCells.Count);
             Assert.AreEqual(4, first.Level.Pieces.Count);
+            CollectionAssert.Contains(first.Level.NumberedCells.Values, 1);
+            CollectionAssert.Contains(first.Level.NumberedCells.Values, 2);
+            CollectionAssert.Contains(first.Level.NumberedCells.Values, 3);
+            foreach (KeyValuePair<CellCoord, int> numberedCell in first.Level.NumberedCells)
+                Assert.AreEqual(numberedCell.Value, second.Level.RequiredHitsAt(numberedCell.Key));
             CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
             CollectionAssert.AreEqual(first.Level.CoinCells, second.Level.CoinCells);
             var session = new HardModeSession(first.Level);
