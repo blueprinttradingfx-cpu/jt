@@ -32,6 +32,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added persisted daily completion records, one-time 25-coin reward, and consecutive-day streak calculation.
 - [x] Added isolated Daily gameplay mode; daily runs do not overwrite endless level/seed/placements or award endless XP.
 - [x] Wired Daily calendar history, streak display, Play Today, and completed-today state to persisted records.
+- [x] Added Daily-specific gameplay HUD and completion-modal copy; completion returns to Daily instead of advancing endless progression.
 - [x] Added `ai/phase-c-daily-challenge-verification.md`.
 
 ## Economy defaults (tunable)
@@ -63,7 +64,7 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - User-reported Unity Editor checks: initial playable flow and responsive touch/layout checks passed.
 - Phase A progression/persistence: source committed, not yet verified by the user in Unity.
 - Phase B settings/audio/haptics preference wiring: source committed, not yet verified by the user in Unity.
-- Phase C Daily Challenge: source committed, not yet verified by the user in Unity.
+- Phase C Daily Challenge: source committed, not yet verified by the user in Unity. A basic source delimiter check passed; no Unity compile or PlayMode verification has run.
 - No claim is made that the new save service has compiled or passed runtime tests.
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
