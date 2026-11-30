@@ -154,10 +154,11 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 
 - [x] Add `UiButtonFeedback` for restrained pointer and keyboard/gamepad press/focus animation on generated uGUI buttons.
 - [x] Install button feedback after runtime screen layouts are built; preserve existing button listeners and interaction state.
+- [x] Add a short placement-pop response after valid piece drops; invalid drops do not receive success feedback.
 - [ ] Verify press/focus feedback, scale restoration, and no duplicate components in Unity.
 - [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
 - [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
-- [ ] Add piece placement feedback, screen/modal transitions, and completion celebration with reduced-motion-safe behavior.
+- [x] Add initial piece placement feedback; [ ] add screen/modal transitions and completion celebration with reduced-motion-safe behavior.
 - [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
 - [ ] Add localization-ready string handling and accessibility checks.
 - [ ] Compare each screen against the official 390 × 844 mockups.
