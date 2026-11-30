@@ -298,6 +298,7 @@ namespace JT.Runtime.Flow
         public void ShowGameplay()
         {
             if (_transitioning) return;
+            if (gameFlow != null) gameFlow.ResumeEndlessProgression();
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
 
@@ -308,7 +309,27 @@ namespace JT.Runtime.Flow
                 gameFlow.SetPaused(false);
         }
 
-        public void ShowDaily() => NavigateTo(PrimaryScreen.Daily);
+        public void ShowDaily()
+        {
+            RefreshDailyChallenge();
+            NavigateTo(PrimaryScreen.Daily);
+        }
+
+        public void StartDailyChallenge()
+        {
+            if (_transitioning || gameFlow == null || _progression == null) return;
+            string today = GameProgression.GetUtcDateKey(System.DateTime.UtcNow);
+            if (_progression.HasCompletedDailyChallenge(today))
+            {
+                RefreshDailyChallenge();
+                return;
+            }
+
+            if (!gameFlow.StartDailyChallenge()) return;
+            CloseAllModalsInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+            gameFlow.SetPaused(false);
+        }
         public void ShowRanks() => NavigateTo(PrimaryScreen.Ranks);
         public void ShowShop() => NavigateTo(PrimaryScreen.Shop);
         public void ShowSettings() => OpenModal(ModalScreen.Settings);
@@ -341,6 +362,14 @@ namespace JT.Runtime.Flow
         {
             if (gameFlow == null || _currentModal != ModalScreen.LevelComplete)
                 return;
+
+            if (gameFlow.IsDailyChallenge)
+            {
+                CloseAllModalsInternal();
+                RefreshDailyChallenge();
+                SetPrimaryScreen(PrimaryScreen.Daily);
+                return;
+            }
 
             int previousLevel = gameFlow.CurrentLevelNumber;
             gameFlow.GenerateNextLevel();
@@ -530,6 +559,7 @@ namespace JT.Runtime.Flow
                 _settingsLayout.SetAudioSettings(_progression.SoundEnabled,
                     _progression.MusicEnabled, _progression.VibrationEnabled);
             RefreshCurrency();
+            RefreshDailyChallenge();
         }
 
         private void HandleAudioSettingsChanged(bool sound, bool music, bool vibration)
@@ -547,6 +577,16 @@ namespace JT.Runtime.Flow
             if (_ranksLayout != null) _ranksLayout.SetCurrency(coins);
             if (_shopLayout != null) _shopLayout.SetCurrency(coins);
             if (_settingsLayout != null) _settingsLayout.SetCurrency(coins);
+        }
+
+        private void RefreshDailyChallenge()
+        {
+            if (_progression == null || _dailyLayout == null) return;
+            System.DateTime today = System.DateTime.UtcNow.Date;
+            string todayKey = GameProgression.GetUtcDateKey(today);
+            _dailyLayout.SetDailyChallengeState(today, _progression.DailyStreak,
+                _progression.GetCompletedDailyDates(today.Year, today.Month),
+                _progression.HasCompletedDailyChallenge(todayKey));
         }
 
         private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
@@ -578,6 +618,7 @@ namespace JT.Runtime.Flow
             layout.RemoveAdsPressed += OpenRemoveAds;
             layout.HomePressed += ShowHome;
             layout.DailyPressed += ShowDaily;
+            layout.PlayDailyPressed += StartDailyChallenge;
             layout.RanksPressed += ShowRanks;
             layout.ShopPressed += ShowShop;
             if (closeModalOnBack)
@@ -592,6 +633,7 @@ namespace JT.Runtime.Flow
             layout.RemoveAdsPressed -= OpenRemoveAds;
             layout.HomePressed -= ShowHome;
             layout.DailyPressed -= ShowDaily;
+            layout.PlayDailyPressed -= StartDailyChallenge;
             layout.RanksPressed -= ShowRanks;
             layout.ShopPressed -= ShowShop;
             if (closeModalOnBack)
