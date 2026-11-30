@@ -53,3 +53,10 @@ The official mockups' Fredoka requirement now has verified upstream static TTF i
 - [ ] Compare all screens against the official 390 × 844 mockups.
 
 No Unity compilation, runtime, accessibility, or device verification is claimed by the source commit alone.
+
+
+## Fredoka static font integration
+
+- Committed Fredoka Medium 500, SemiBold 600, and Bold 700 with the OFL notice under `Assets/JT/Resources/Fonts/Fredoka/`.
+- `UiFont.Apply` routes generated uGUI labels to Medium 500 or Bold 700 while preserving explicit serialized font overrides; `GetSemibold()` exposes the 600 face for mockup-specific assignments.
+- Unity-generated `.meta` files, font import/runtime verification, semibold hierarchy assignment, and 390 × 844 visual comparison remain pending.

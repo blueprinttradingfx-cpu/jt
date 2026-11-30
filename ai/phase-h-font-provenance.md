@@ -2,7 +2,7 @@
 
 ## Approved design requirement
 
-The official screen mockups specify the Fredoka family, using weights 500, 600, and 700. Keep the existing font assignment fallback until the real font asset is imported and visually checked against the 390 × 844 references.
+The official screen mockups specify the Fredoka family, using weights 500, 600, and 700. Static font files are committed under `Assets/JT/Resources/Fonts/Fredoka/`; Unity import metadata and visual verification remain pending.
 
 ## Verified source and license
 
@@ -28,26 +28,25 @@ The OFL permits font software to be bundled and redistributed with an applicatio
 
 ## Unity import decision
 
-No font binary is committed by this documentation change. The font must be imported in the actual Unity project and verified before assignment because the current runtime uses legacy uGUI `Text` and serialized `displayFont` fields. The exact upstream OFL text is now committed at `Assets/JT/Fonts/Fredoka/OFL.txt`. The variable font remains available at `https://github.com/google/fonts/blob/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf` (Google Fonts blob SHA `349b6ecef8a358ede29b7bf74a08196be5d71b25`); download that file into `Assets/JT/Fonts/Fredoka/` through the Unity project, then let Unity generate its `.meta` file.
+The three verified static TTF faces are committed under `Assets/JT/Resources/Fonts/Fredoka/`, with the complete upstream OFL notice copied beside them. Runtime-generated uGUI labels now use `UiFont.Apply`: Normal resolves to Fredoka Medium 500, Bold resolves to Fredoka Bold 700, and `GetSemibold()` exposes the 600 face for explicit use. Existing serialized `displayFont` overrides remain supported. The 600 face is imported but not yet assigned to specific labels pending mockup comparison.
 
-Before committing the font asset:
+Unity must open the project to generate `.meta` files and verify actual font import. No Unity-generated metadata, compilation, runtime rendering, or visual comparison is claimed by the source commits.
 
-1. Import the three verified static TTF instances at weights 500, 600, and 700 from the upstream `fonts/ttf/` folder. Keep the exact upstream OFL file beside them.
-2. Import into a dedicated project font folder and preserve the original license notice beside the font files.
-3. Audit both serialized `displayFont` fields and shared `UiFont.Get()` consumers. The current call sites include `HomeScreenLayout`, `SecondaryScreenLayout`, `PauseScreenLayout`, `LevelCompleteLayout`, `GameOverLayout`, `HardDialogLayout`, `RemoveAdsLayout`, `GameplayHudLayout`, `BoardView`, and `FirstPlayableSceneBuilder` (Editor tooling).
-4. Route the required 500/600/700 faces through a shared font resolver rather than relying on synthetic bold or silently retaining the built-in `LegacyRuntime.ttf` / OS Arial fallback.
-5. Test punctuation, numerals, Latin extended glyphs, fallback behavior, font metrics, line height, and truncation in all screens.
-6. Assign the correct face to all production labels; verify that no screen silently retains the fallback.
-7. Compare the Home, HUD, modal, Shop, Daily, and Settings screens with the official 390 × 844 mockups.
-8. Commit the font files, license, Unity-generated metadata, and assignment changes together after Editor verification.
+Before Phase H font acceptance:
+
+1. Open the project in Unity 6000.5.1f1 and allow the three TTF files to import; commit the generated `.meta` files.
+2. Verify that `Resources.Load<Font>` resolves all three static faces in the Editor and Android runtime.
+3. Test punctuation, numerals, Latin extended glyphs, fallback behavior, font metrics, line height, and truncation in all screens.
+4. Compare the Home, HUD, modal, Shop, Daily, and Settings screens with the official 390 × 844 mockups; assign the 600 face to labels that match the approved hierarchy.
+5. Review explicit serialized `displayFont` overrides and ensure no production screen silently retains the built-in `LegacyRuntime.ttf` / OS Arial fallback.
 
 ## Current status
 
 - [x] Source family and license identified from Google Fonts metadata.
 - [x] Weight/width axis range recorded.
 - [x] Exact upstream OFL license copied to `Assets/JT/Fonts/Fredoka/OFL.txt` and committed.
-- [ ] Static TTF instances for weights 500, 600, and 700 imported into Unity.
-- [ ] Import behavior and weight selection verified.
+- [x] Static TTF instances for weights 500, 600, and 700 committed under `Assets/JT/Resources/Fonts/Fredoka/` with OFL notice.
+- [ ] Unity import behavior, generated `.meta` files, and weight selection verified.
 - [ ] All production UI font assignments verified.
 - [ ] Visual comparison completed at reference and narrow portrait sizes.
 

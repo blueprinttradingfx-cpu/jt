@@ -51,3 +51,10 @@ See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md)
 - `Flow/UiAccessibilityAudit` runs after screen initialization in the Editor and development builds. It reports buttons smaller than 44 × 44 reference-canvas units (including effective transform scale), missing target graphics, interactive buttons excluded from keyboard/gamepad navigation, potential vertical text truncation/horizontal overflow, and estimated text contrast against the nearest opaque parent Image.
 - The audit is diagnostic-only: it does not change control size, colour, navigation, or approved mockup layout. Contrast is an estimate and must be checked against the actual composited background in Unity.
 - `UiAccessibilityAuditTests` covers minimum touch-target calculations, scaled controls, text-overflow thresholds, and WCAG contrast calculations. `AudioChannelSourceTests` verifies independent SoundEffect/Music preference routing. Unity execution remains pending.
+
+
+## Typography
+
+- `Presentation/UiFont` resolves Fredoka Medium 500 and Bold 700 from `Resources/Fonts/Fredoka/` for generated legacy uGUI labels; `GetSemibold()` exposes the 600 face for mockup-specific hierarchy assignments.
+- Explicit serialized `displayFont` overrides remain supported by runtime layouts.
+- Font files and the OFL notice are committed; Unity-generated `.meta` files, Editor import checks, and visual QA remain pending.
