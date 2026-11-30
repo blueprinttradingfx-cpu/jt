@@ -138,7 +138,7 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 - [x] Approve exact hit-count semantics: each block unit is one hit; stacking is allowed only on numbered cells up to the displayed total.
 - [x] Approve three random coin cells per Hard level, +5 coins each, collected automatically on target coverage and awarded at completion.
 - [x] Approve completion on exact target hit counts and unlimited retries with no timer/move cap/Game Over.
-- [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`.
+- [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`; its four-piece tray composition matches the Hard mockup.
 - [x] Add Hard completion reward API: +25 base coins, +5 per collected coin cell, +10 XP, guarded once per Hard level.
 - [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, and deterministic generation.
 - [x] Connect the Hard dialog to a dedicated Hard gameplay flow.
