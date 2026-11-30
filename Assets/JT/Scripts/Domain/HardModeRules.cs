@@ -10,6 +10,7 @@ namespace JT.Domain
     /// </summary>
     public sealed class HardModeLevel
     {
+        public const int NumberedCellCount = 6;
         public const int CoinCellCount = 3;
         public const int CoinsPerCell = 5;
 
@@ -43,6 +44,8 @@ namespace JT.Domain
                     throw new ArgumentException("Numbered cells must be target cells requiring 1, 2, or 3 hits.", nameof(requiredHits));
                 _requiredHits.Add(pair.Key, pair.Value);
             }
+            if (_requiredHits.Count != NumberedCellCount)
+                throw new ArgumentException("A Hard level must contain exactly six numbered target cells.", nameof(requiredHits));
 
             _coinCells = new HashSet<CellCoord>();
             foreach (CellCoord cell in coinCells)
@@ -250,7 +253,7 @@ namespace JT.Domain
     /// </summary>
     public sealed class HardPuzzleGenerator
     {
-        public const int NumberedCellCount = 6;
+        public const int NumberedCellCount = HardModeLevel.NumberedCellCount;
         private const int MinimumTargetCells = NumberedCellCount + HardModeLevel.CoinCellCount;
 
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
