@@ -1,0 +1,31 @@
+# Phase H — Art, audio, animation, and final polish
+
+## Current implementation slice
+
+Status: **first runtime polish slice committed to `main`; Unity verification pending.**
+
+- `Assets/JT/Scripts/Runtime/Flow/UiButtonFeedback.cs` adds a small, unscaled-time press response to generated uGUI buttons.
+- `ScreenFlowController.Start()` installs the component after runtime screen layouts have been created.
+- Pointer presses scale the button to 96%; keyboard/gamepad selection has a restrained 102.5% focus scale; submit feedback returns automatically.
+- The component preserves each button's authored/runtime-built base scale, respects Button.interactable, and restores scale when disabled.
+- This is presentation-only: it does not change click listeners, navigation, purchases, or gameplay state.
+
+## Remaining Phase H work
+
+1. Import and assign the approved Fredoka font files. Confirm the exact font asset/license and import settings before committing binary font assets.
+2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
+3. Add piece placement feedback, screen/modal transitions, and completion celebration with restrained motion and reduced-motion-safe behavior.
+4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
+5. Centralize player-facing strings for localization and audit text scaling, contrast, focus, and touch targets.
+
+## Verification
+
+- [ ] Unity 6000.5.1f1 compile after importing the new script.
+- [ ] Verify button feedback on touch/mouse and keyboard/gamepad navigation.
+- [ ] Verify button scale restores after pointer exit, screen changes, and disable.
+- [ ] Verify generated layout and existing button click routing are unchanged.
+- [ ] Verify no feedback component is duplicated on repeated scene initialization.
+- [ ] Run EditMode/PlayMode regression tests after the Phase H slice is complete.
+- [ ] Compare all screens against the official 390 × 844 mockups.
+
+No Unity compilation, runtime, accessibility, or device verification is claimed by the source commit alone.
