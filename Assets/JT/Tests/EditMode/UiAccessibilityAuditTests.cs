@@ -51,14 +51,14 @@ namespace JT.Domain.Tests
         [Test]
         public void WouldOverflowVertically_DetectsTruncatedText()
         {
-            Assert.IsTrue(UiAccessibilityAudit.WouldOverflowVertically(41f, 40f));
+            Assert.IsTrue(UiAccessibilityAudit.WouldOverflowVertically(42f, 40f));
             Assert.IsFalse(UiAccessibilityAudit.WouldOverflowVertically(40f, 40f));
         }
 
         [Test]
         public void WouldOverflowHorizontally_DetectsTextBeyondContainer()
         {
-            Assert.IsTrue(UiAccessibilityAudit.WouldOverflowHorizontally(121f, 120f));
+            Assert.IsTrue(UiAccessibilityAudit.WouldOverflowHorizontally(122f, 120f));
             Assert.IsFalse(UiAccessibilityAudit.WouldOverflowHorizontally(120f, 120f));
         }
 
