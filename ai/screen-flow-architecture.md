@@ -132,7 +132,7 @@ Visual fidelity is intentionally incomplete: the character stage currently uses 
 - `Assets/JT/Scripts/Runtime/Flow/LevelCompleteLayout.cs` builds the modal dimmer and result panel from the official `Complete.dc.html` composition.
 - The dimmer intercepts pointer raycasts so the completed board cannot receive input underneath the modal.
 - The Next Level button emits an event to `ScreenFlowController.NextLevel()`; generation success remains the gate for dismissing the result state.
-- The +25 reward and three-star treatment are presentation placeholders only. No currency or progression reward is granted.
+- The +25 reward and three-star treatment follow the official result design. Normal completion grants +25 coins; Hard completion displays +25 plus its collected coin-cell bonus.
 - `ScreenFlowController` attaches the layout to the configured Complete CanvasGroup when needed.
 
 The mascot remains a procedural placeholder, and the final Fredoka font, mascot sprite, gradients, and polished surface details are not yet imported. Game Over remains intentionally unimplemented for the current untimed target-coverage mode.
