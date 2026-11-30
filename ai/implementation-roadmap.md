@@ -166,7 +166,9 @@ Status: runtime polish, localization-ready labels, accessibility diagnostics, fo
 - [ ] Import any further approved mascot/block/board production asset pack when supplied; do not substitute unapproved artwork.
 - [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch.
 - [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes.
-- [x] Add EditMode tests for immediate CanvasGroup state when reduced motion is enabled; [ ] run tests and verify rapid navigation/nested modal behavior and expose/persist a user-facing reduced-motion preference.
+- [x] Add EditMode tests for immediate CanvasGroup state when reduced motion is enabled.
+- [ ] Run transition tests and verify rapid navigation/nested modal behavior in Unity.
+- [ ] Add a user-facing reduced-motion preference only after its Settings UX is approved; the current official mockup does not define this control.
 - [x] Correct independent SoundEffect/Music preference routing and add `AudioChannelSourceTests` (Unity execution pending).
 - [ ] Add approved authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
 - [x] Add localization-ready source fallback/catalog bindings and culture-aware formatted templates for generated screens and dynamic currency, level, progress, Hint, Shop, Daily, and gameplay status values, with EditMode coverage.
