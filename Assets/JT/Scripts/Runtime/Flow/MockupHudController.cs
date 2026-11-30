@@ -204,7 +204,7 @@ namespace JT.Runtime.Flow
             if (_progression == null) return;
             displayedCurrency = _progression.Coins;
             remainingHints = _progression.Hints;
-            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");
+            if (currencyLabel != null) LocalizedUiText.BindFormat(currencyLabel, "{0:N0}", displayedCurrency);
             RefreshHintCount();
         }
 
