@@ -43,7 +43,6 @@ namespace JT.Runtime.Flow
         private string[] _completedDailyDates = new string[0];
         private bool _todayDailyCompleted;
         private string _shopStatus = "Select an item to add it to your inventory.";
-        private int _shopSwaps;
         private int _shopHints;
         private RectTransform _shopConfirmation;
         private PowerUpKind _pendingShopKind;
