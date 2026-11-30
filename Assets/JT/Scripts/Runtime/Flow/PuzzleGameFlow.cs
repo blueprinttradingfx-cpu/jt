@@ -408,9 +408,13 @@ namespace JT.Runtime.Flow
 
         private void UpdateLevelLabel()
         {
-            if (levelLabel != null)
-                levelLabel.text = _isHardMode ? "LEVEL " + _hardLevelNumber :
-                    (_isDailyChallenge ? "DAILY CHALLENGE" : "LEVEL " + _currentLevelNumber);
+            if (levelLabel == null) return;
+            if (_isDailyChallenge)
+                LocalizedUiText.Bind(levelLabel, "DAILY CHALLENGE");
+            else if (_isHardMode)
+                LocalizedUiText.BindFormat(levelLabel, "LEVEL {0}", _hardLevelNumber);
+            else
+                LocalizedUiText.BindFormat(levelLabel, "LEVEL {0}", _currentLevelNumber);
         }
 
         private void SetStatus(string message)
