@@ -200,9 +200,16 @@ namespace JT.Runtime.Pieces
             _pieceRect.anchorMax = new Vector2(0.5f, 0.5f);
             _pieceRect.pivot = new Vector2(0.5f, 0.5f);
             _pieceRect.localScale = Vector3.one * boardScale;
+            float stackOffset = 0f;
+            if (_hardSession != null)
+            {
+                int stackDepth = _hardSession.GetPlacementStackDepth(_pieceView.PieceId, translation);
+                stackOffset = Mathf.Max(0, stackDepth - 1) * 3f;
+            }
+
             _pieceRect.localPosition = new Vector3(
-                (float)anchorLocal.X - (_pieceView.AnchorLocalPosition.x * boardScale),
-                (float)anchorLocal.Y - (_pieceView.AnchorLocalPosition.y * boardScale),
+                (float)anchorLocal.X - (_pieceView.AnchorLocalPosition.x * boardScale) + stackOffset,
+                (float)anchorLocal.Y - (_pieceView.AnchorLocalPosition.y * boardScale) - stackOffset,
                 0f);
             _pieceView.SetRaycastEnabled(false);
         }
