@@ -266,7 +266,7 @@ namespace JT.Runtime.Flow
         }
         private void HandleRewardChest() => RewardChestRequested?.Invoke();
 
-        /// <summary>Runs the hint action before consuming its saved charge or coin cost.</summary>
+        /// <summary>Commits the saved hint charge or coin cost before presenting the validated hint.</summary>
         public bool TryActivateHint()
         {
             if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost))
@@ -274,7 +274,7 @@ namespace JT.Runtime.Flow
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
             }
-            if (gameFlow == null || !gameFlow.TryShowHint())
+            if (gameFlow == null || !gameFlow.TryGetHint(out JT.Domain.PiecePlacement hint))
             {
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
@@ -288,13 +288,15 @@ namespace JT.Runtime.Flow
                     return false;
                 }
             }
-            else
+            else if (remainingHints <= 0)
             {
-                if (remainingHints <= 0)
-                {
-                    PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
-                    return false;
-                }
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
+            }
+
+            gameFlow.PresentHint(hint);
+            if (_progression == null)
+            {
                 remainingHints--;
                 RefreshHintCount();
             }
