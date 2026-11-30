@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace JT.Runtime.Flow
 {
-    public enum PowerUpKind { Swap, Hint }
+    public enum PowerUpKind { Hint }
 
     /// <summary>
     /// Local player profile and save-game service. Writes a versioned JSON snapshot
@@ -20,7 +20,6 @@ namespace JT.Runtime.Flow
         public const int DefaultHintCost = 10;
         public const int DefaultLevelReward = 25;
         public const int DefaultDailyReward = 25;
-        public const int SwapPowerUpCost = 120;
         public const int HintPackCost = 150;
         public const int HintPackQuantity = 5;
 
@@ -32,7 +31,6 @@ namespace JT.Runtime.Flow
             public int currentSeed = 11011;
             public int coins = 655;
             public int hints = 1;
-            public int swaps;
             public int completedLevels;
             public int experience;
             public int lastRewardedLevelNumber;
@@ -66,7 +64,6 @@ namespace JT.Runtime.Flow
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
         public int Coins => _data != null ? _data.coins : 0;
         public int Hints => _data != null ? _data.hints : 0;
-        public int Swaps => _data != null ? _data.swaps : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
         public int Experience => _data != null ? _data.experience : 0;
         public bool IsCurrentLevelCompleted(int levelNumber, int seed) => _data != null &&
@@ -136,7 +133,6 @@ namespace JT.Runtime.Flow
             int currentCount;
             switch (kind)
             {
-                case PowerUpKind.Swap: currentCount = _data.swaps; break;
                 case PowerUpKind.Hint: currentCount = _data.hints; break;
                 default:
                     return false;
@@ -149,7 +145,6 @@ namespace JT.Runtime.Flow
             int previousCoins = _data.coins;
             switch (kind)
             {
-                case PowerUpKind.Swap: _data.swaps = currentCount + quantity; break;
                 case PowerUpKind.Hint: _data.hints = currentCount + quantity; break;
                 default: return false;
             }
@@ -158,8 +153,7 @@ namespace JT.Runtime.Flow
             if (SaveAndNotify()) return true;
 
             _data.coins = previousCoins;
-            if (kind == PowerUpKind.Swap) _data.swaps = currentCount;
-            else _data.hints = currentCount;
+            _data.hints = currentCount;
             return false;
         }
 
@@ -169,11 +163,6 @@ namespace JT.Runtime.Flow
             int previousCount;
             switch (kind)
             {
-                case PowerUpKind.Swap:
-                    if (_data.swaps <= 0) return false;
-                    previousCount = _data.swaps;
-                    _data.swaps--;
-                    break;
                 case PowerUpKind.Hint:
                     if (_data.hints <= 0) return false;
                     previousCount = _data.hints;
@@ -182,8 +171,7 @@ namespace JT.Runtime.Flow
                 default: return false;
             }
             if (SaveAndNotify()) return true;
-            if (kind == PowerUpKind.Swap) _data.swaps = previousCount;
-            else _data.hints = previousCount;
+            _data.hints = previousCount;
             return false;
         }
 
@@ -421,7 +409,6 @@ namespace JT.Runtime.Flow
             _data.currentLevelNumber = Mathf.Max(1, _data.currentLevelNumber);
             _data.coins = Mathf.Max(0, _data.coins);
             _data.hints = Mathf.Max(0, _data.hints);
-            _data.swaps = Mathf.Max(0, _data.swaps);
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
             if (_data.activePlacements == null)
