@@ -31,14 +31,19 @@ namespace JT.Runtime.Flow
         [SerializeField, Min(1)] private int solverNodeBudget = 100000;
 
         private PuzzleGenerator _generator;
+        private HardPuzzleGenerator _hardGenerator;
         private GameProgression _progression;
         private PuzzleGenerationSettings _settings;
         private PuzzleSession _session;
+        private HardModeSession _hardSession;
         private IReadOnlyList<PiecePlacement> _witness;
+        private IReadOnlyList<PiecePlacement> _hardWitness;
         private int _currentSeed;
         private int _currentLevelNumber;
         private bool _isPaused;
         private bool _isDailyChallenge;
+        private bool _isHardMode;
+        private int _hardLevelNumber;
         private string _dailyDateKey = string.Empty;
 
         public event Action<int> LevelChanged;
@@ -47,6 +52,11 @@ namespace JT.Runtime.Flow
         private bool _completionRaised;
 
         public PuzzleSession CurrentSession => _session;
+        public HardModeSession CurrentHardSession => _hardSession;
+        public bool IsHardMode => _isHardMode;
+        public bool IsCurrentLevelComplete => _isHardMode
+            ? _hardSession != null && _hardSession.IsComplete
+            : _session != null && _session.IsComplete;
         public int CurrentSeed => _currentSeed;
         public int CurrentLevelNumber => _currentLevelNumber;
         public bool IsPaused => _isPaused;
@@ -66,6 +76,7 @@ namespace JT.Runtime.Flow
             if (_progression == null) _progression = gameObject.AddComponent<GameProgression>();
 
             _generator = new PuzzleGenerator();
+            _hardGenerator = new HardPuzzleGenerator();
             _settings = new PuzzleGenerationSettings(
                 minimumPieces, maximumPieces,
                 minimumCellsPerPiece, maximumCellsPerPiece,
@@ -101,15 +112,21 @@ namespace JT.Runtime.Flow
         public bool TryGetHint(out PiecePlacement hint)
         {
             hint = default;
-            if (_isPaused || _session == null || _witness == null || presenter == null || _session.IsComplete)
+            if (_isPaused || presenter == null || IsCurrentLevelComplete)
                 return false;
 
-            for (int i = 0; i < _witness.Count; i++)
+            IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
+            if (witness == null) return false;
+            for (int i = 0; i < witness.Count; i++)
             {
-                PiecePlacement placement = _witness[i];
-                if (_session.IsPiecePlaced(placement.PieceId)) continue;
-                if (_session.PreviewPlacement(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
-                    continue;
+                PiecePlacement placement = witness[i];
+                bool placed = _isHardMode
+                    ? _hardSession.IsPiecePlaced(placement.PieceId)
+                    : _session.IsPiecePlaced(placement.PieceId);
+                PlacementValidity validity = _isHardMode
+                    ? _hardSession.PreviewPlacement(placement.PieceId, placement.Translation)
+                    : _session.PreviewPlacement(placement.PieceId, placement.Translation);
+                if (placed || validity != PlacementValidity.Valid) continue;
                 hint = placement;
                 return true;
             }
@@ -119,10 +136,13 @@ namespace JT.Runtime.Flow
 
         public void PresentHint(PiecePlacement hint)
         {
-            if (presenter != null && _session != null && !_session.IsComplete &&
-                !_session.IsPiecePlaced(hint.PieceId) &&
-                _session.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid)
-                presenter.ShowHint(hint);
+            if (presenter == null || IsCurrentLevelComplete) return;
+            bool valid = _isHardMode
+                ? _hardSession != null && !_hardSession.IsPiecePlaced(hint.PieceId) &&
+                    _hardSession.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid
+                : _session != null && !_session.IsPiecePlaced(hint.PieceId) &&
+                    _session.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid;
+            if (valid) presenter.ShowHint(hint);
         }
 
         public bool TryShowHint()
@@ -140,6 +160,16 @@ namespace JT.Runtime.Flow
 
         public void RestartLevel()
         {
+            if (_isHardMode)
+            {
+                if (_hardSession == null) return;
+                _completionRaised = false;
+                _hardSession.Reset();
+                presenter.Present(_hardSession);
+                presenter.SetInteractionEnabled(!_isPaused);
+                SetStatus("LEVEL RESTARTED");
+                return;
+            }
             if (_session == null) return;
             _completionRaised = false;
             _session.Reset();
@@ -175,22 +205,44 @@ namespace JT.Runtime.Flow
 
         public void ResumeEndlessProgression()
         {
-            if (!_isDailyChallenge) return;
+            if (!_isDailyChallenge && !_isHardMode) return;
             _isDailyChallenge = false;
+            _isHardMode = false;
             _dailyDateKey = string.Empty;
             GenerateAndPresent(_progression != null ? _progression.CurrentSeed : startingSeed,
                 false, true);
+        }
+
+        public bool StartHardMode()
+        {
+            _isDailyChallenge = false;
+            _dailyDateKey = string.Empty;
+            _isHardMode = true;
+            _hardLevelNumber = _progression != null ? _progression.NextHardLevelNumber : 10;
+            int seed = unchecked((_progression != null ? _progression.CurrentSeed : startingSeed) ^
+                (_hardLevelNumber * 7919) ^ 0x48415244);
+            return GenerateHardLevel(seed, false);
         }
 
         public void GenerateNextLevel()
         {
             if (_isDailyChallenge) return;
             int nextSeed = unchecked(_currentSeed + 1);
+            if (_isHardMode)
+            {
+                GenerateHardLevel(nextSeed, true);
+                return;
+            }
             GenerateAndPresent(nextSeed, true, false);
         }
 
         public void RetryCurrentSeed()
         {
+            if (_isHardMode)
+            {
+                GenerateHardLevel(_currentSeed, false);
+                return;
+            }
             if (_session == null)
             {
                 GenerateAndPresent(startingSeed, false, false);
@@ -198,6 +250,40 @@ namespace JT.Runtime.Flow
             }
 
             GenerateAndPresent(_currentSeed, false, false);
+        }
+
+        private bool GenerateHardLevel(int seed, bool advanceLevel)
+        {
+            if (presenter == null)
+            {
+                SetStatus("LEVEL VIEW IS NOT CONFIGURED");
+                return false;
+            }
+
+            HardGenerationResult result = _hardGenerator.Generate(seed, _settings);
+            if (!result.Success)
+            {
+                SetStatus("HARD LEVEL GENERATION FAILED — RETRY");
+                Debug.LogWarning($"Hard generation failed for seed {seed}: {result.FailureReason}", this);
+                return false;
+            }
+
+            _completionRaised = false;
+            _isHardMode = true;
+            _isDailyChallenge = false;
+            _currentSeed = seed;
+            if (advanceLevel) _hardLevelNumber++;
+            _session = null;
+            _witness = null;
+            _hardSession = new HardModeSession(result.Level);
+            _hardWitness = result.Witness;
+
+            presenter.Present(_hardSession);
+            presenter.SetInteractionEnabled(!_isPaused);
+            UpdateLevelLabel();
+            LevelChanged?.Invoke(_hardLevelNumber);
+            SetStatus(string.Empty);
+            return true;
         }
 
         private bool GenerateAndPresent(int seed, bool advanceLevel, bool restorePlacements)
@@ -276,9 +362,9 @@ namespace JT.Runtime.Flow
 
         private void HandlePlacementCommitted()
         {
-            if (_session != null && _progression != null)
+            if (_progression != null)
             {
-                if (!_isDailyChallenge)
+                if (!_isDailyChallenge && !_isHardMode && _session != null)
                     _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
                 if (_progression.VibrationEnabled && Application.isMobilePlatform)
                     Handheld.Vibrate();
@@ -287,13 +373,15 @@ namespace JT.Runtime.Flow
 
         private void HandleLevelCompleted()
         {
-            if (_completionRaised || _session == null || !_session.IsComplete)
+            if (_completionRaised || !IsCurrentLevelComplete)
                 return;
 
             _completionRaised = true;
             if (_progression != null)
             {
-                if (_isDailyChallenge)
+                if (_isHardMode)
+                    _progression.RecordHardLevelCompletion(_hardLevelNumber, _hardSession.PendingBonusCoins);
+                else if (_isDailyChallenge)
                     _progression.RecordDailyCompletion(_dailyDateKey);
                 else
                     _progression.RecordLevelCompletion(_currentLevelNumber);
@@ -306,7 +394,8 @@ namespace JT.Runtime.Flow
         private void UpdateLevelLabel()
         {
             if (levelLabel != null)
-                levelLabel.text = _isDailyChallenge ? "DAILY CHALLENGE" : "LEVEL " + _currentLevelNumber;
+                levelLabel.text = _isHardMode ? "LEVEL " + _hardLevelNumber :
+                    (_isDailyChallenge ? "DAILY CHALLENGE" : "LEVEL " + _currentLevelNumber);
         }
 
         private void SetStatus(string message)
