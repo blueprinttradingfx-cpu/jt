@@ -27,7 +27,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 
 - `Assets/JT/Scripts/Domain/HardModeRules.cs` adds `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and `HardPuzzleGenerator`.
 - The Hard model tracks hit counts per target coordinate. Its placement validation permits stacking only while a numbered cell is below its required count.
-- The Hard generator starts from the existing normal generator's constructive witness, selects a connected cluster of six numbered cells (values 1–3), adds connected overlay polyominoes for second/third hits, and selects three disjoint coin cells. Connected overlay layers keep the piece tray compact. A generated witness is replayed through `HardModeSession` and must satisfy all target counts.
+- The Hard generator starts from the existing normal generator's constructive witness, selects a connected cluster of six numbered cells (values 1–3), adds connected overlay polyominoes for second/third hits, and selects three disjoint coin cells. The generator creates two base polyominoes plus two connected overlay polyominoes, matching the four-piece tray in the official mockup. A generated witness is replayed through `HardModeSession` and must satisfy all target counts.
 - Normal `PuzzleLevel`, `PuzzleSession`, `PlacementValidator`, and `PuzzleSolver` behavior is not changed.
 - `GameProgression.RecordHardLevelCompletion` adds the standard +25 coins and the pending coin-cell bonus, +10 XP, and a separate per-Hard-level reward guard. Existing version-1 saves remain compatible because the new save field is additive.
 
