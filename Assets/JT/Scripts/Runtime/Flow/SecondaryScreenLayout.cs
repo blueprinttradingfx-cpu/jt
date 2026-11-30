@@ -28,9 +28,13 @@ namespace JT.Runtime.Flow
         public event Action DailyPressed;
         public event Action RanksPressed;
         public event Action ShopPressed;
+        public event Action<bool, bool, bool> AudioSettingsChanged;
 
         private bool _built;
         private int _currency = -1;
+        private bool _soundEnabled = true;
+        private bool _musicEnabled = true;
+        private bool _vibrationEnabled = true;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -46,6 +50,47 @@ namespace JT.Runtime.Flow
             _currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
             if (label != null) label.text = _currency.ToString("N0");
+        }
+
+        public void SetAudioSettings(bool sound, bool music, bool vibration)
+        {
+            _soundEnabled = sound;
+            _musicEnabled = music;
+            _vibrationEnabled = vibration;
+            RefreshSettingToggle("Sound", _soundEnabled);
+            RefreshSettingToggle("Music", _musicEnabled);
+            RefreshSettingToggle("Vibration", _vibrationEnabled);
+        }
+
+        private void ToggleSound()
+        {
+            _soundEnabled = !_soundEnabled;
+            RefreshSettingToggle("Sound", _soundEnabled);
+            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+        }
+
+        private void ToggleMusic()
+        {
+            _musicEnabled = !_musicEnabled;
+            RefreshSettingToggle("Music", _musicEnabled);
+            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+        }
+
+        private void ToggleVibration()
+        {
+            _vibrationEnabled = !_vibrationEnabled;
+            RefreshSettingToggle("Vibration", _vibrationEnabled);
+            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+        }
+
+        private void RefreshSettingToggle(string setting, bool enabled)
+        {
+            Transform toggle = transform.Find("Content/SettingsCard/" + setting + "Toggle");
+            if (toggle == null) return;
+            Image track = toggle.GetComponent<Image>();
+            if (track != null) track.color = enabled ? Hex("2FC46C") : Hex("50598A");
+            RectTransform knob = toggle.Find("Knob") as RectTransform;
+            if (knob != null) knob.anchoredPosition = new Vector2(enabled ? 28f : 2f, -2f);
         }
 
         public void Configure(ScreenKind kind)
@@ -283,21 +328,37 @@ namespace JT.Runtime.Flow
 
         private void BuildSettings(RectTransform root)
         {
-            Panel("SettingsCard", root, 20f, 170f, 350f, 340f, Card, Hex("151D5A"));
-            Label("Sound", root, "Sound", 48f, 206f, 220f, 44f, 20,
+            Panel("SettingsCard", root, 20f, 170f, 350f, 370f, Card, Hex("151D5A"));
+            Label("SettingsHeading", root, "SETTINGS", 42f, 190f, 306f, 42f, 25,
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+
+            BuildSettingToggle(root, "Sound", 252f, _soundEnabled, ToggleSound);
+            BuildSettingToggle(root, "Music", 324f, _musicEnabled, ToggleMusic);
+            BuildSettingToggle(root, "Vibration", 396f, _vibrationEnabled, ToggleVibration);
+
+            Label("SettingsNotice", root,
+                "Preferences are saved on this device. Audio and haptic output adapters are being integrated.",
+                38f, 480f, 314f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+        }
+
+        private void BuildSettingToggle(RectTransform root, string setting, float y,
+            bool enabled, Action onClick)
+        {
+            Label(setting, root, setting, 48f, y, 210f, 48f, 20,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("SoundStatus", root, "Audio service not connected", 48f, 244f, 280f, 28f,
-                12, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            Label("Music", root, "Music", 48f, 306f, 220f, 44f, 20,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("MusicStatus", root, "Audio service not connected", 48f, 344f, 280f, 28f,
-                12, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            Label("Vibration", root, "Vibration", 48f, 406f, 220f, 44f, 20,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("VibrationStatus", root, "Haptics service not connected", 48f, 444f, 280f, 28f,
-                12, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            Label("SettingsNotice", root, "Preferences will become interactive when their runtime services are added.",
-                32f, 555f, 326f, 72f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+
+            RectTransform track = Panel(setting + "Toggle", root, 278f, y + 9f, 56f, 30f,
+                enabled ? Hex("2FC46C") : Hex("50598A"),
+                Hex("151D5A"));
+            RectTransform knob = CreateRect("Knob", track);
+            Place(knob, enabled ? 28f : 2f, 2f, 26f, 26f);
+            Image knobImage = knob.gameObject.AddComponent<Image>();
+            knobImage.sprite = FaceSprites.Ellipse(26f, 26f, Color.white);
+            knobImage.raycastTarget = false;
+
+            Button button = track.gameObject.AddComponent<Button>();
+            button.targetGraphic = track.GetComponent<Image>();
+            button.onClick.AddListener(() => onClick());
         }
 
         private void DisabledAction(RectTransform root, string name, string caption,
