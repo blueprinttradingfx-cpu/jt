@@ -395,6 +395,8 @@ namespace JT.Runtime.Flow
         /// <summary>Reserved for a future mode that defines a real terminal failure condition.</summary>
         public void ShowGameOver() => OpenModal(ModalScreen.GameOver);
 
+        /// <summary>Opens the Hard introduction dialog. Also exposed in the Inspector for Editor QA.</summary>
+        [ContextMenu("Debug/Open Hard Mode Dialog")]
         public void OpenHardDialog() => OpenModal(ModalScreen.HardDialog);
         public void OpenRemoveAds() => OpenModal(ModalScreen.RemoveAds);
 
