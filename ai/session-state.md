@@ -40,6 +40,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added `GameProgression.RecordHardLevelCompletion` for one-time +25 base reward, +5 per collected coin cell, and +10 XP.
 - [x] Added `Assets/JT/Tests/EditMode/HardModeTests.cs`; Unity execution is pending.
 - [x] Added `Assets/JT/Tests/EditMode/UiTransitionTests.cs` for reduced-motion immediate CanvasGroup visibility/input state; Unity execution is pending.
+- [x] Added `UiTextCatalog` with source-copy fallback and runtime translation dictionary replacement; `LocalizedUiText` refreshes generated Home, Pause, Daily, Ranks, Shop, and Settings labels on locale changes. Added three EditMode tests; Unity execution is pending.
 - [x] Phase E and Phase F provider-neutral integration contracts documented in `ai/phase-e-monetization-contract.md` and `ai/phase-f-leaderboard-contract.md`; external provider/product decisions remain blockers.
 - [x] Phase I consolidated Android/store release checklist documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion.
 - [x] Phase H: added `CanvasGroupTransition` for primary-screen/modal fades; added `UiButtonFeedback` and installed it on runtime-generated buttons without changing button action routing; added a short success-only piece placement pop and a sequential Level Complete star celebration. Unity verification pending; see `ai/phase-h-polish.md`.
@@ -61,7 +62,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 5. Phase E: provider-neutral monetization contract is documented in `ai/phase-e-monetization-contract.md`; provider/account, placement IDs, billing product configuration, and consent/verification decisions are required before SDK integration.
 6. Phase F: provider-neutral leaderboard contract is documented in `ai/phase-f-leaderboard-contract.md`; provider, identity, ranking metric, tie-break, period, and season rules are required before integration.
 7. Phase G: approved Hard rules and domain/runtime integration are implemented. Remaining: Unity compile/EditMode/PlayMode verification, Editor visual acceptance, and a mode-selection UI entry point if/when the product defines one. See `ai/phase-g-hard-mode-rules.md`.
-8. Phase H: button press/focus feedback, success-only placement pop, completion-star sequence, reduced-motion suppression switch, and primary-screen/modal CanvasGroup fades are implemented; remaining work is Unity verification, approved font/art import, production audio, localization/accessibility, user-facing reduced-motion preference, and mockup comparison. See `ai/phase-h-polish.md`.
+8. Phase H: button press/focus feedback, success-only placement pop, completion-star sequence, reduced-motion suppression switch, and primary-screen/modal CanvasGroup fades are implemented; remaining work is Unity verification, approved font/art import, production audio, remaining dynamic-string migration/localization UX, accessibility audit, approved assets/audio, user-facing reduced-motion preference, and mockup comparison. See `ai/phase-h-polish.md`.
 9. Phase I: consolidated Android build, physical-device QA, store/privacy/release checks.
 
 ## External dependencies / decisions still required
