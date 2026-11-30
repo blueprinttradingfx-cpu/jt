@@ -38,6 +38,8 @@ namespace JT.Runtime.Flow
         private int _currentSeed;
         private int _currentLevelNumber;
         private bool _isPaused;
+        private bool _isDailyChallenge;
+        private string _dailyDateKey = string.Empty;
 
         public event Action<int> LevelChanged;
         public event Action LevelCompleted;
@@ -49,6 +51,8 @@ namespace JT.Runtime.Flow
         public int CurrentLevelNumber => _currentLevelNumber;
         public bool IsPaused => _isPaused;
         public GameProgression Progression => _progression;
+        public bool IsDailyChallenge => _isDailyChallenge;
+        public string DailyDateKey => _dailyDateKey;
 
         private void OnValidate()
         {
@@ -123,15 +127,49 @@ namespace JT.Runtime.Flow
             if (_session == null) return;
             _completionRaised = false;
             _session.Reset();
-            _progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true);
-            _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
+            if (!_isDailyChallenge && _progression != null)
+            {
+                _progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true);
+                _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
+            }
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
             SetStatus("LEVEL RESTARTED");
         }
 
+        public bool StartDailyChallenge()
+        {
+            if (_progression == null || presenter == null) return false;
+            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            if (_progression.HasCompletedDailyChallenge(dateKey)) return false;
+
+            int dailySeed = GameProgression.GetDailySeed(dateKey);
+            bool previousDailyMode = _isDailyChallenge;
+            string previousDateKey = _dailyDateKey;
+            _isDailyChallenge = true;
+            _dailyDateKey = dateKey;
+            GenerateAndPresent(dailySeed, false, false);
+            if (_currentSeed != dailySeed)
+            {
+                _isDailyChallenge = previousDailyMode;
+                _dailyDateKey = previousDateKey;
+                return false;
+            }
+            return true;
+        }
+
+        public void ResumeEndlessProgression()
+        {
+            if (!_isDailyChallenge) return;
+            _isDailyChallenge = false;
+            _dailyDateKey = string.Empty;
+            GenerateAndPresent(_progression != null ? _progression.CurrentSeed : startingSeed,
+                false, true);
+        }
+
         public void GenerateNextLevel()
         {
+            if (_isDailyChallenge) return;
             int nextSeed = unchecked(_currentSeed + 1);
             GenerateAndPresent(nextSeed, true, false);
         }
@@ -204,13 +242,13 @@ namespace JT.Runtime.Flow
                 restoredCompletedLevel = false;
                 _progression.SetActiveLevel(_currentLevelNumber, seed, true);
             }
-            else if (!restorePlacements)
+            else if (!restorePlacements && !_isDailyChallenge)
             {
                 _progression.SetActiveLevel(_currentLevelNumber, seed, true);
             }
 
             presenter.Present(_session);
-            if (!restoredCompletedLevel)
+            if (!restoredCompletedLevel && !_isDailyChallenge)
                 _progression.SaveActivePuzzle(_currentLevelNumber, seed, _session);
             presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
@@ -224,7 +262,8 @@ namespace JT.Runtime.Flow
         {
             if (_session != null && _progression != null)
             {
-                _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
+                if (!_isDailyChallenge)
+                    _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
                 if (_progression.VibrationEnabled && Application.isMobilePlatform)
                     Handheld.Vibrate();
             }
@@ -237,7 +276,12 @@ namespace JT.Runtime.Flow
 
             _completionRaised = true;
             if (_progression != null)
-                _progression.RecordLevelCompletion(_currentLevelNumber);
+            {
+                if (_isDailyChallenge)
+                    _progression.RecordDailyCompletion(_dailyDateKey);
+                else
+                    _progression.RecordLevelCompletion(_currentLevelNumber);
+            }
             SetPaused(true);
             SetStatus("LEVEL COMPLETE!");
             LevelCompleted?.Invoke();
@@ -246,7 +290,7 @@ namespace JT.Runtime.Flow
         private void UpdateLevelLabel()
         {
             if (levelLabel != null)
-                levelLabel.text = "LEVEL " + _currentLevelNumber;
+                levelLabel.text = _isDailyChallenge ? "DAILY CHALLENGE" : "LEVEL " + _currentLevelNumber;
         }
 
         private void SetStatus(string message)
