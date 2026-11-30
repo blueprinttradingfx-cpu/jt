@@ -34,6 +34,8 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Wired Daily calendar history, streak display, Play Today, and completed-today state to persisted records.
 - [x] Added Daily-specific gameplay HUD and completion-modal copy; completion returns to Daily instead of advancing endless progression.
 - [x] Added `ai/phase-c-daily-challenge-verification.md`.
+
+- [x] Phase G design extraction: documented confirmed Hard-mode evidence (numbered targets require multiple hits; coin cells are present; separate HARD state/dialog) and explicit unresolved hit/coin/completion/failure rules in `ai/phase-g-hard-mode-rules.md`. No Hard gameplay rules were guessed or implemented.
 - [x] Phase D foundation: backward-compatible Swap/Bomb/Hint inventory fields, atomic soft-currency purchase/consume methods, tray-only Swap shuffle/action, Shop purchase cards with confirmation, prices, inventory counts, and insufficient-funds feedback. Added controller-level Swap/Hint activation entry points and activation success/failure events without changing the official HUD layout. Unity compile/runtime verification pending.
 
 ## Economy defaults (tunable)
