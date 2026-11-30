@@ -445,6 +445,7 @@ namespace JT.Runtime.Flow
             _data.hints = Mathf.Max(0, _data.hints);
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
+            _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
             if (_data.activePlacements == null)
                 _data.activePlacements = new SavedPlacement[0];
             if (_data.completedDailyDates == null)
