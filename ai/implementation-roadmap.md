@@ -152,7 +152,7 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 
 ## Phase H — Art, audio, animation, and final polish
 
-Status: first runtime polish slice committed; Unity verification pending. See `ai/phase-h-polish.md`.
+Status: runtime polish, localization-ready labels, accessibility diagnostics, font provenance, and independent audio-channel routing committed; Unity verification and production asset import remain pending. See `ai/phase-h-polish.md`.
 
 - [x] Add `UiButtonFeedback` for restrained pointer and keyboard/gamepad press/focus animation on generated uGUI buttons.
 - [x] Install button feedback after runtime screen layouts are built; preserve existing button listeners and interaction state.
