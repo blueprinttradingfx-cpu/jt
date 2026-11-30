@@ -38,6 +38,7 @@ namespace JT.Runtime.Flow
         private PuzzleSession _session;
         private PieceView _hintedPiece;
 
+        public event Action PlacementCommitted;
         public event Action LevelCompleted;
 
         public void Present(PuzzleSession session)
@@ -109,6 +110,7 @@ namespace JT.Runtime.Flow
         private void HandlePlacementCommitted()
         {
             ClearHint();
+            PlacementCommitted?.Invoke();
             if (_session != null && _session.IsComplete)
                 LevelCompleted?.Invoke();
         }
