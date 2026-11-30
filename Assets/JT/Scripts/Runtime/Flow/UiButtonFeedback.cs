@@ -50,8 +50,9 @@ namespace JT.Runtime.Flow
             if (_rect == null) return;
             if (_submitPressedUntil > 0f && Time.unscaledTime >= _submitPressedUntil)
                 _submitPressedUntil = 0f;
-            _targetScale = _pointerPressed || _submitPressedUntil > Time.unscaledTime
-                ? PressScale : (_selected && _button != null && _button.interactable ? SelectedScale : 1f);
+            _targetScale = UiMotionPreferences.ReduceMotion ? 1f :
+                (_pointerPressed || _submitPressedUntil > Time.unscaledTime
+                    ? PressScale : (_selected && _button != null && _button.interactable ? SelectedScale : 1f));
             float blend = 1f - Mathf.Exp(-ResponseSpeed * Time.unscaledDeltaTime);
             Vector3 target = _restScale * _targetScale;
             _rect.localScale = Vector3.Lerp(_rect.localScale, target, blend);
