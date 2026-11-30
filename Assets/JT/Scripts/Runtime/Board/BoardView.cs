@@ -113,7 +113,7 @@ namespace JT.Runtime.Board
                 if (hardLevel != null)
                 {
                     int requiredHits = hardLevel.RequiredHitsAt(cell);
-                    if (requiredHits > 1)
+                    if (hardLevel.IsNumberedCell(cell))
                         _numberLabels.Add(cell, CreateCellLabel(image.rectTransform, requiredHits.ToString(), 24,
                             new Color(0.88f, 0.2f, 0.22f, 1f)));
 
@@ -128,7 +128,7 @@ namespace JT.Runtime.Board
             if (session == null) throw new System.ArgumentNullException(nameof(session));
             RefreshOccupiedCells(session.OccupiedCells);
             foreach (KeyValuePair<CellCoord, Image> pair in _coinMarkers)
-                pair.Value.enabled = !session.CollectedCoins.Contains(pair.Key);
+                pair.Value.enabled = !session.IsCoinCollected(pair.Key);
         }
 
         private Text CreateCellLabel(RectTransform parent, string value, int size, Color color)
