@@ -77,7 +77,10 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-- Add saved inventory for Swap, Bomb, and Hints.
+Status: persistent inventory fields and atomic soft-currency transaction methods committed; Shop/runtime action wiring remains pending.
+
+- [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
+- [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
 - Implement each item as an atomic gameplay action with explicit eligibility and failure feedback.
 - Swap must not rotate or flip pieces; it can only change the ordering/positions of unplaced tray pieces.
 - Bomb behavior must be finalized against the approved gameplay design before implementation; it must never silently violate exact target coverage or corrupt committed placements.
