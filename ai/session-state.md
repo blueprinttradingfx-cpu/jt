@@ -39,6 +39,8 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added isolated Hard domain model/session/generator in `Assets/JT/Scripts/Domain/HardModeRules.cs`; normal-mode domain behavior remains unchanged.
 - [x] Added `GameProgression.RecordHardLevelCompletion` for one-time +25 base reward, +5 per collected coin cell, and +10 XP.
 - [x] Added `Assets/JT/Tests/EditMode/HardModeTests.cs`; Unity execution is pending.
+- [x] Added `Assets/JT/Tests/EditMode/UiTransitionTests.cs` for reduced-motion immediate CanvasGroup visibility/input state; Unity execution is pending.
+- [x] Phase E and Phase F provider-neutral integration contracts documented in `ai/phase-e-monetization-contract.md` and `ai/phase-f-leaderboard-contract.md`; external provider/product decisions remain blockers.
 - [x] Phase H: added `CanvasGroupTransition` for primary-screen/modal fades; added `UiButtonFeedback` and installed it on runtime-generated buttons without changing button action routing; added a short success-only piece placement pop and a sequential Level Complete star celebration. Unity verification pending; see `ai/phase-h-polish.md`.
 - [x] Phase D foundation: backward-compatible Hint inventory, overflow-safe soft-currency purchase methods, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Hint activation entry points with success/failure events.
 - [x] Added nine `GameProgressionTests` EditMode checks for Hint Shop transactions, rollback, and legacy save compatibility; Unity test execution remains pending. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
