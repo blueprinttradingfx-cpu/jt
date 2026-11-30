@@ -99,14 +99,15 @@ Acceptance:
 
 ## Phase E — Monetization
 
-Requires provider and account configuration before SDK integration.
+Status: **provider-neutral integration contract documented; SDK and transaction integration blocked on provider/account/store decisions.** See `ai/phase-e-monetization-contract.md`.
 
-- Integrate a banner ad in the reserved placement.
-- Add optional rewarded ads for a clearly disclosed reward.
-- Add Remove Ads purchase and Restore Purchases.
-- Verify purchase receipts/entitlements through the selected store/provider; never unlock from a client-only button press.
-- Persist entitlement state and handle offline/pending/failed transactions.
-- Respect consent, age, privacy, and store policy requirements.
+- [x] Define banner, rewarded-ad, billing, entitlement, offline, and diagnostics contracts without introducing a speculative SDK.
+- [ ] Select and approve the ad provider and Unity package/version.
+- [ ] Configure publisher account, app approval, test/production placement IDs, and consent approach.
+- [ ] Confirm Google Play Remove Ads product ID, price, one-time purchase behavior, and receipt/entitlement verification.
+- [ ] Implement banner/rewarded adapters and verified purchase/restore flow after configuration.
+- [ ] Test reward callbacks, pending/cancel/failure/restore/offline cases and ad suppression after entitlement.
+- [ ] Complete privacy, consent, Data safety, and store listing review.
 
 Acceptance:
 - [ ] Ads appear only in approved placements and are suppressed by a verified Remove Ads entitlement.
@@ -116,13 +117,13 @@ Acceptance:
 
 ## Phase F — Ranks / leaderboard
 
-Requires selection of an online leaderboard provider and account/authentication approach.
+Status: **provider-neutral integration contract documented; provider integration blocked on ranking and identity decisions.** See `ai/phase-f-leaderboard-contract.md`.
 
-- Submit only validated completed-level records.
-- Define the ranking metric, tie-breaking, season/reset policy, and player display name.
-- Support offline/error/empty states.
-- Never ship fabricated player identities or scores.
-- Protect score submission against trivial client-side tampering to the extent supported by the chosen service.
+- [x] Define game-owned submission/result requirements, idempotency, state handling, privacy, and anti-tampering expectations.
+- [ ] Approve ranking metric, tie-breaks, Today/All Time periods, timezone, season/reset, and scope.
+- [ ] Choose provider, identity approach, moderation/privacy policy, and server-side validation strategy.
+- [ ] Implement provider adapter and real Today/All Time data.
+- [ ] Verify offline queue/retry, duplicate submission, empty/error states, and privacy controls.
 
 Acceptance:
 - [ ] Real provider data populates Today and All Time views.
@@ -160,7 +161,8 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 - [ ] Verify press/focus feedback, scale restoration, and no duplicate components in Unity.
 - [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
 - [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
-- [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch; [ ] add screen/modal transitions and expose/persist a user-facing reduced-motion preference.
+- [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch.
+- [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes; [ ] verify rapid navigation/nested modal behavior and expose/persist a user-facing reduced-motion preference.
 - [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
 - [ ] Add localization-ready string handling and accessibility checks.
 - [ ] Compare each screen against the official 390 × 844 mockups.
