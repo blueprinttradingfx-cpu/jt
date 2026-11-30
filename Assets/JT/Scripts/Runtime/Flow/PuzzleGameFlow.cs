@@ -219,8 +219,7 @@ namespace JT.Runtime.Flow
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
             _hardLevelNumber = _progression != null ? _progression.NextHardLevelNumber : 10;
-            int seed = unchecked((_progression != null ? _progression.CurrentSeed : startingSeed) ^
-                (_hardLevelNumber * 7919) ^ 0x48415244);
+            int seed = unchecked((_hardLevelNumber * 7919) ^ 0x48415244);
             return GenerateHardLevel(seed, false);
         }
 
