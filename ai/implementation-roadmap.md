@@ -77,7 +77,7 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: persistent inventory, atomic soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. The approved gameplay HUD only includes Hint; no Swap/Bomb controls are shown. Bomb gameplay and a product-approved way to expose Swap activation remain pending; Unity verification is still required.
+Status: persistent inventory, overflow-safe Swap/Hint soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. Bomb's official Shop copy confirms a 3×3 clear effect, but targeting and piece-removal semantics remain undefined; its card remains visible but cannot be purchased. The approved gameplay HUD only includes Hint, so Swap activation exposure remains a product decision. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
 - [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
@@ -87,9 +87,11 @@ Status: persistent inventory, atomic soft-currency transactions, tray-only Swap 
 - [x] Hints ×5 grants five hint charges.
 - [x] Keep Remove Ads separate from coin purchases; its existing modal remains a future store integration point.
 - [x] Expose controller-level activation entry points for Swap and Hint; keep the official HUD layout unchanged.
+- [x] Implement Swap and Hint eligibility checks and consume inventory only after their gameplay actions succeed.
+- [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
+- [x] Keep the official Bomb card copy/price visible but disable purchase until its gameplay action is implemented.
 - [ ] Decide where/how Swap activation is exposed in-game without changing the approved HUD layout. The official Main mockup currently contains only the Hint control.
-- [ ] Implement each power-up as an atomic gameplay action with explicit eligibility and failure feedback.
-- [ ] Finalize Bomb behavior against the approved gameplay design before implementation; it must not silently violate exact target coverage or corrupt committed placements.
+- [ ] Define Bomb targeting, 3×3 boundary behavior, and whole-piece versus partial-cell removal; then implement and validate it against exact target coverage.
 
 Acceptance:
 - [ ] Inventory counts persist and cannot become negative.
@@ -97,6 +99,7 @@ Acceptance:
 - [ ] Insufficient coins do not alter inventory or balance.
 - [ ] Restart/relaunch cannot duplicate a purchase or power-up grant.
 - [ ] All actions preserve fixed piece orientation and exact-completion rules.
+- [ ] Bomb cannot be purchased or consumed until its complete gameplay behavior is implemented.
 
 ## Phase E — Monetization
 
