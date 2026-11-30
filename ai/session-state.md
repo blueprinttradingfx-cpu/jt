@@ -55,10 +55,10 @@ These are implementation defaults, not immutable economy-balance decisions.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
 3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
 4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, inventory feedback, charge-before-presentation ordering, and nine EditMode regression tests are implemented. Remaining: run the EditMode suite and Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
-5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
-6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
+5. Phase E: provider-neutral monetization contract is documented in `ai/phase-e-monetization-contract.md`; provider/account, placement IDs, billing product configuration, and consent/verification decisions are required before SDK integration.
+6. Phase F: provider-neutral leaderboard contract is documented in `ai/phase-f-leaderboard-contract.md`; provider, identity, ranking metric, tie-break, period, and season rules are required before integration.
 7. Phase G: approved Hard rules and domain/runtime integration are implemented. Remaining: Unity compile/EditMode/PlayMode verification, Editor visual acceptance, and a mode-selection UI entry point if/when the product defines one. See `ai/phase-g-hard-mode-rules.md`.
-8. Phase H: button press/focus feedback is implemented; remaining work is Unity verification, approved font/art import, placement/screen/completion motion, production audio, localization/accessibility, and mockup comparison. See `ai/phase-h-polish.md`.
+8. Phase H: button press/focus feedback, success-only placement pop, completion-star sequence, reduced-motion suppression switch, and primary-screen/modal CanvasGroup fades are implemented; remaining work is Unity verification, approved font/art import, production audio, localization/accessibility, user-facing reduced-motion preference, and mockup comparison. See `ai/phase-h-polish.md`.
 9. Phase I: consolidated Android build, physical-device QA, store/privacy/release checks.
 
 ## External dependencies / decisions still required
