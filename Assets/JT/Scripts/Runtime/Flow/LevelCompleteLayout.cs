@@ -108,9 +108,6 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            if (displayFont == null)
-                displayFont = UiFont.Get();
-
             Image dim = ImageObject("Dim", host, new Color(0.07f, 0.25f, 0.31f, 0.5f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
@@ -188,11 +185,10 @@ namespace JT.Runtime.Flow
             RectTransform rt = RectObject(name, parent);
             Place(rt, x, y, width, height);
             Text text = rt.gameObject.AddComponent<Text>();
-            text.font = displayFont;
+            UiFont.Apply(text, displayFont, style);
             LocalizedUiText.Bind(text, value);
             text.fontSize = size;
-            text.fontStyle = style;
-            text.color = color;
+                        text.color = color;
             text.alignment = anchor;
             text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;

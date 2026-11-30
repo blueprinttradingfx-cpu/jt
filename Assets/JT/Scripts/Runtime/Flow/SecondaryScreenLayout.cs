@@ -212,9 +212,6 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            if (displayFont == null)
-                displayFont = UiFont.Get();
-
             Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.5f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
             Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.95f, 0.99f, 0.98f, 1f), false);
@@ -555,11 +552,10 @@ namespace JT.Runtime.Flow
             RectTransform rect = CreateRect(name, parent);
             Place(rect, x, y, width, height);
             Text label = rect.gameObject.AddComponent<Text>();
-            label.font = displayFont;
+            UiFont.Apply(label, displayFont, style);
             LocalizedUiText.Bind(label, value);
             label.fontSize = size;
-            label.fontStyle = style;
-            label.color = color;
+                        label.color = color;
             label.alignment = alignment;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;

@@ -83,8 +83,6 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            if (displayFont == null) displayFont = UiFont.Get();
-
             Image background = MakeImage("Background", host, Hex("C6EFEE"), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
             Stretch(background.rectTransform);
@@ -403,11 +401,10 @@ namespace JT.Runtime.Flow
             RectTransform textRect = CreateRect(name + "Text", rt);
             Stretch(textRect);
             Text text = textRect.gameObject.AddComponent<Text>();
-            text.font = displayFont;
+            UiFont.Apply(text, displayFont, style);
             LocalizedUiText.Bind(text, value);
             text.fontSize = size;
-            text.fontStyle = style;
-            text.color = color;
+                        text.color = color;
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Truncate;
