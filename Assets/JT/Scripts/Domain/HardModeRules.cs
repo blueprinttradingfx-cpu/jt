@@ -126,6 +126,27 @@ namespace JT.Domain
 
         public int GetHitCount(CellCoord cell) => _hitCounts.TryGetValue(cell, out int count) ? count : 0;
 
+        public IReadOnlyCollection<CellCoord> OccupiedCells
+        {
+            get
+            {
+                var result = new CellCoord[_hitCounts.Count];
+                _hitCounts.Keys.CopyTo(result, 0);
+                Array.Sort(result);
+                return Array.AsReadOnly(result);
+            }
+        }
+
+        public IReadOnlyCollection<PiecePlacement> Placements
+        {
+            get
+            {
+                var result = new List<PiecePlacement>(_placements.Values);
+                result.Sort((a, b) => string.CompareOrdinal(a.PieceId, b.PieceId));
+                return result.AsReadOnly();
+            }
+        }
+
         public bool IsPiecePlaced(string pieceId) => !string.IsNullOrEmpty(pieceId) && _placements.ContainsKey(pieceId);
 
         public PlacementValidity PreviewPlacement(string pieceId, CellCoord translation)
