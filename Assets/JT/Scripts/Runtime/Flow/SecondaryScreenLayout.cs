@@ -456,8 +456,8 @@ namespace JT.Runtime.Flow
             BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"),
                 BlockFaceKind.Surprised, GameProgression.SwapPowerUpCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
-            BuildShopCard(root, "Bomb", "Gameplay effect being finalized", 205f, 110f, Hex("FF9A4D"),
-                BlockFaceKind.Angry, "COMING SOON", null);
+            BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"),
+                BlockFaceKind.Angry, GameProgression.BombPowerUpCost.ToString("N0") + " COINS", null);
             BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"),
                 BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
