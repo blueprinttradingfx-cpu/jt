@@ -537,6 +537,7 @@ namespace JT.Runtime.Flow
             if (_dailyLayout != null) _dailyLayout.SetCurrency(coins);
             if (_ranksLayout != null) _ranksLayout.SetCurrency(coins);
             if (_shopLayout != null) _shopLayout.SetCurrency(coins);
+            if (_settingsLayout != null) _settingsLayout.SetCurrency(coins);
         }
 
         private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
