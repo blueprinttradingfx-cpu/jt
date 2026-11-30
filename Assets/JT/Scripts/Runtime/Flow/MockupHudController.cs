@@ -96,6 +96,7 @@ namespace JT.Runtime.Flow
         }
 
         private GameplayHudLayout _raileyHud;
+        private GameObject _hardBadge;
         private GameProgression _progression;
 
         // Builds the Railey HUD beside the plain controls, hides those, and takes over their roles.
@@ -123,6 +124,7 @@ namespace JT.Runtime.Flow
                 progressNodeImages[0].transform.parent.gameObject.SetActive(false);
 
             levelLabel = _raileyHud.LevelLabel;
+            _hardBadge = _raileyHud.HardBadge;
             currencyLabel = _raileyHud.CurrencyLabel;
             profileButton = null;
             pauseButton = _raileyHud.PauseButton;
@@ -208,8 +210,10 @@ namespace JT.Runtime.Flow
 
         private void RefreshLevel(int level)
         {
+            bool hardMode = gameFlow != null && gameFlow.IsHardMode;
             if (levelLabel != null) levelLabel.text = gameFlow != null && gameFlow.IsDailyChallenge
                 ? "DAILY CHALLENGE" : "LEVEL " + level;
+            if (_hardBadge != null) _hardBadge.SetActive(hardMode);
 
             int labelCount = progressLevelLabels != null ? progressLevelLabels.Length : 0;
             int nodeCount = progressNodeImages != null ? progressNodeImages.Length : 0;
