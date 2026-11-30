@@ -122,7 +122,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(first.Level.Pieces.Count, second.Level.Pieces.Count);
             Assert.AreEqual(6, first.Level.NumberedCells.Count);
             Assert.AreEqual(3, first.Level.CoinCells.Count);
-            Assert.LessOrEqual(first.Level.Pieces.Count, settings.MaximumPieces + 2);
+            Assert.LessOrEqual(first.Level.Pieces.Count, 6);
             CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
             CollectionAssert.AreEqual(first.Level.CoinCells, second.Level.CoinCells);
             var session = new HardModeSession(first.Level);
