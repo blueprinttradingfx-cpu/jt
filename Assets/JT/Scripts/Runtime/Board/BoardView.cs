@@ -106,8 +106,11 @@ namespace JT.Runtime.Board
                 cellRect.sizeDelta = new Vector2(drawn, drawn);
                 if (silhouetteLook)
                 {
-                    image.sprite = FaceSprites.Box(16f, 16f, 0.01f, Color.white);
+                    bool up = HasTarget(targetCells, cell.X, cell.Y + 1), down = HasTarget(targetCells, cell.X, cell.Y - 1);
+                    bool left = HasTarget(targetCells, cell.X - 1, cell.Y), right = HasTarget(targetCells, cell.X + 1, cell.Y);
+                    image.sprite = FaceSprites.CornerBox(!up && !left, !up && !right, !down && !right, !down && !left);
                     image.type = Image.Type.Simple;
+                    cellRect.sizeDelta = new Vector2(pitch, pitch);
                 }
                 image.color = targetCellColor;
                 image.raycastTarget = false;
@@ -230,6 +233,13 @@ namespace JT.Runtime.Board
             _previewCells.Clear();
             foreach (KeyValuePair<CellCoord, Image> pair in _cells)
                 pair.Value.color = _occupiedCells.Contains(pair.Key) ? occupiedCellColor : targetCellColor;
+        }
+
+        private static bool HasTarget(CellCoord[] cells, int x, int y)
+        {
+            for (int i = 0; i < cells.Length; i++)
+                if (cells[i].X == x && cells[i].Y == y) return true;
+            return false;
         }
 
         private void ApplyLook()

@@ -234,6 +234,32 @@ namespace JT.Runtime.Presentation
             });
         }
 
+        /// <summary>
+        /// A white square tile with each corner rounded or square, so cells of one polyomino fuse into a
+        /// single block whose only rounded corners are the outer convex ones. Tint with Image.color.
+        /// </summary>
+        public static Sprite CornerBox(bool topLeft, bool topRight, bool bottomRight, bool bottomLeft)
+        {
+            const float size = 48f, radius = 13f;
+            string key = "cb|" + (topLeft ? 1 : 0) + (topRight ? 1 : 0) + (bottomRight ? 1 : 0) + (bottomLeft ? 1 : 0);
+            return Bake(key, size, size, (x, y) =>
+            {
+                bool right = x > size / 2f, bottom = y > size / 2f;
+                bool round = bottom ? (right ? bottomRight : bottomLeft) : (right ? topRight : topLeft);
+                float d;
+                if (round)
+                {
+                    d = BoxSdf(x, y, size, size, radius);
+                }
+                else
+                {
+                    // Square corner: plain box distance
+                    d = Mathf.Max(Mathf.Abs(x - size / 2f) - size / 2f, Mathf.Abs(y - size / 2f) - size / 2f);
+                }
+                return new Color(1f, 1f, 1f, Cov(d));
+            });
+        }
+
         private static Sprite Bake(string key, float w, float h, System.Func<float, float, Color> sample)
         {
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;

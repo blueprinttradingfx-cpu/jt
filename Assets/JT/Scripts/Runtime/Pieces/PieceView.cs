@@ -78,6 +78,7 @@ namespace JT.Runtime.Pieces
                     (cell.X - centerX) * pitch,
                     (cell.Y - centerY) * pitch);
                 cellRect.sizeDelta = new Vector2(cellSize, cellSize);
+                ApplyFusedTile(image, shape, cell, pitch);
                 image.color = pieceColor;
                 image.raycastTarget = true;
                 _cellImages.Add(image);
@@ -89,6 +90,21 @@ namespace JT.Runtime.Pieces
                     else BlockFaceView.AddFace(cellRect, cellSize, FaceKindFor(definition.Id));
                 }
             }
+        }
+
+        // Flat tile covering its share of the pitch; only outer convex corners are rounded
+        private static void ApplyFusedTile(Image image, PolyominoShape shape, CellCoord cell, float pitch)
+        {
+            bool Has(int dx, int dy)
+            {
+                for (int i = 0; i < shape.Count; i++)
+                    if (shape.Cells[i].X == cell.X + dx && shape.Cells[i].Y == cell.Y + dy) return true;
+                return false;
+            }
+            bool up = Has(0, 1), down = Has(0, -1), left = Has(-1, 0), right = Has(1, 0);
+            image.sprite = FaceSprites.CornerBox(!up && !left, !up && !right, !down && !right, !down && !left);
+            image.type = Image.Type.Simple;
+            image.rectTransform.sizeDelta = new Vector2(pitch, pitch);
         }
 
         // Every piece always has a face; the kind is stable per piece id so it never flickers
