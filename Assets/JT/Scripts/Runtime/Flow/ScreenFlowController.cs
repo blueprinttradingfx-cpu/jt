@@ -751,9 +751,10 @@ namespace JT.Runtime.Flow
         private static void SetGroup(CanvasGroup group, bool visible)
         {
             if (group == null) return;
-            group.alpha = visible ? 1f : 0f;
-            group.interactable = visible;
-            group.blocksRaycasts = visible;
+            CanvasGroupTransition transition = group.GetComponent<CanvasGroupTransition>();
+            if (transition == null)
+                transition = group.gameObject.AddComponent<CanvasGroupTransition>();
+            transition.SetVisible(visible);
         }
     }
 }
