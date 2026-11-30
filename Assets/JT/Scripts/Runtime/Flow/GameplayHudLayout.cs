@@ -289,10 +289,9 @@ namespace JT.Runtime.Flow
             RectTransform rt = NewRect(name, parent);
             Place(rt, x, y, w, h);
             Text text = rt.gameObject.AddComponent<Text>();
-            text.font = UiFont.Get();
+            UiFont.Apply(text, null, FontStyle.Bold);
             LocalizedUiText.Bind(text, value);
             text.fontSize = size;
-            text.fontStyle = FontStyle.Bold;
             text.color = color;
             text.alignment = anchor;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;

@@ -162,10 +162,9 @@ namespace JT.Runtime.Board
             rect.anchoredPosition = center;
             rect.sizeDelta = new Vector2(drawn, drawn);
             Text label = go.GetComponent<Text>();
-            label.font = UiFont.Get();
+            UiFont.Apply(label, null, FontStyle.Bold);
             label.text = value;
             label.fontSize = size;
-            label.fontStyle = FontStyle.Bold;
             label.color = color;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;

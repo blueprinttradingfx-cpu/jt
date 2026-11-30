@@ -478,7 +478,7 @@ namespace JT.EditorTools
             Text label = CreateText("Label", buttonObject.transform, caption, 14,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
                 size, TextAnchor.MiddleCenter);
-            label.fontStyle = FontStyle.Bold;
+            UiFont.Apply(label, null, FontStyle.Bold);
             return button;
         }
 
@@ -495,7 +495,7 @@ namespace JT.EditorTools
             rect.sizeDelta = size;
 
             Text text = textObject.GetComponent<Text>();
-            text.font = UiFont.Get();
+            UiFont.Apply(text, null, FontStyle.Normal);
             text.fontSize = fontSize;
             text.text = value;
             text.color = Color.white;
