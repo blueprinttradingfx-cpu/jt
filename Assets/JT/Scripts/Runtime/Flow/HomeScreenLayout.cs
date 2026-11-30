@@ -65,14 +65,16 @@ namespace JT.Runtime.Flow
         {
             currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponentInChildren<Text>();
-            if (label != null) label.text = currency.ToString("N0");
+            if (label != null) LocalizedUiText.BindFormat(label, "{0:N0}", currency);
         }
 
         public void SetDailyProgress(int placed, int total)
         {
-            dailyProgress = Mathf.Clamp(placed, 0, Mathf.Max(0, total)) + "/" + Mathf.Max(0, total);
+            int safePlaced = Mathf.Clamp(placed, 0, Mathf.Max(0, total));
+            int safeTotal = Mathf.Max(0, total);
+            dailyProgress = UiTextCatalog.Format("{0}/{1}", safePlaced, safeTotal);
             Text label = transform.Find("Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
-            if (label != null) label.text = dailyProgress;
+            if (label != null) LocalizedUiText.BindFormat(label, "{0}/{1}", safePlaced, safeTotal);
         }
 
         public void Build()
