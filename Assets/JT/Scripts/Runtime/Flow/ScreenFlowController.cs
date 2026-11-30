@@ -70,6 +70,7 @@ namespace JT.Runtime.Flow
         private SecondaryScreenLayout _shopLayout;
         private SecondaryScreenLayout _settingsLayout;
         private RemoveAdsLayout _removeAdsLayout;
+        private GameProgression _progression;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -199,6 +200,7 @@ namespace JT.Runtime.Flow
         private void Start()
         {
             if (_isDuplicate) return;
+            BindProgression();
             Initialize(initialScreen);
         }
 
@@ -209,6 +211,8 @@ namespace JT.Runtime.Flow
 
             if (gameFlow != null)
                 gameFlow.LevelCompleted -= HandleLevelCompleted;
+            if (_progression != null)
+                _progression.Changed -= RefreshCurrency;
 
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
@@ -515,6 +519,25 @@ namespace JT.Runtime.Flow
         }
 
 
+
+        private void BindProgression()
+        {
+            if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
+            _progression = gameFlow != null ? gameFlow.Progression : FindObjectOfType<GameProgression>();
+            if (_progression == null) return;
+            _progression.Changed += RefreshCurrency;
+            RefreshCurrency();
+        }
+
+        private void RefreshCurrency()
+        {
+            if (_progression == null) return;
+            int coins = _progression.Coins;
+            if (_homeLayout != null) _homeLayout.SetCurrency(coins);
+            if (_dailyLayout != null) _dailyLayout.SetCurrency(coins);
+            if (_ranksLayout != null) _ranksLayout.SetCurrency(coins);
+            if (_shopLayout != null) _shopLayout.SetCurrency(coins);
+        }
 
         private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
         {
