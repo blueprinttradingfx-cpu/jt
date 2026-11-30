@@ -43,8 +43,7 @@ namespace JT.Runtime.Flow
         /// <summary>Clears translations and listeners' locale-specific state.</summary>
         public static void Reset()
         {
-            _translations = new Dictionary<string, string>(StringComparer.Ordinal);
-            LanguageChanged = null;
+            SetTranslations(null);
         }
     }
 }
