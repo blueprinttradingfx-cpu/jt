@@ -10,20 +10,21 @@ Status: **first runtime polish slice committed to `main`; Unity verification pen
 - `LevelCompleteLayout` animates the three reward stars in sequence with a restrained overshoot; `ScreenFlowController` triggers the celebration on a newly completed level.
 - Pointer presses scale the button to 96%; keyboard/gamepad selection has a restrained 102.5% focus scale; submit feedback returns automatically.
 - The component preserves each button's authored/runtime-built base scale, respects Button.interactable, and restores scale when disabled.
+- `UiMotionPreferences.ReduceMotion` is a shared runtime switch. When enabled, button scaling, successful-placement pop, and completion-star animation are suppressed while the underlying UI and gameplay remain unchanged. The switch is not yet exposed in Settings or persisted; a user-facing accessibility control remains future work.
 - This is presentation-only: it does not change click listeners, navigation, purchases, or gameplay state.
 
 ## Remaining Phase H work
 
 1. Import and assign the approved Fredoka font files. Confirm the exact font asset/license and import settings before committing binary font assets.
 2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
-3. Add screen/modal transitions and reduced-motion-safe behavior. Initial piece-placement and completion-star feedback are implemented.
+3. Add screen/modal transitions. Initial piece-placement and completion-star feedback are implemented and now respect the shared reduced-motion switch.
 4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
 5. Centralize player-facing strings for localization and audit text scaling, contrast, focus, and touch targets.
 
 ## Verification
 
 - [ ] Unity 6000.5.1f1 compile after importing the new script.
-- [ ] Verify button feedback on touch/mouse and keyboard/gamepad navigation.
+- [ ] Verify button feedback on touch/mouse and keyboard/gamepad navigation, including `UiMotionPreferences.ReduceMotion = true`.
 - [ ] Verify the placement pop occurs only after a valid drop and returns to the exact resting scale.
 - [ ] Verify completion stars animate in sequence and reset correctly on repeated completions.
 - [ ] Verify button scale restores after pointer exit, screen changes, and disable.
