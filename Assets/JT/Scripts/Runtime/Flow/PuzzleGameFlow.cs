@@ -217,7 +217,6 @@ namespace JT.Runtime.Flow
         {
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
-            _isHardMode = true;
             _hardLevelNumber = _progression != null ? _progression.NextHardLevelNumber : 10;
             int seed = unchecked((_progression != null ? _progression.CurrentSeed : startingSeed) ^
                 (_hardLevelNumber * 7919) ^ 0x48415244);
@@ -303,6 +302,9 @@ namespace JT.Runtime.Flow
             }
 
             _completionRaised = false;
+            _isHardMode = false;
+            _hardSession = null;
+            _hardWitness = null;
             _currentSeed = seed;
             if (advanceLevel) _currentLevelNumber++;
             _session = new PuzzleSession(result.Level);
