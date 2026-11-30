@@ -150,11 +150,17 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 
 ## Phase H — Art, audio, animation, and final polish
 
-- Import final licensed/original Fredoka font assets and approved art.
-- Replace remaining procedural placeholders with production assets.
-- Add authored UI transitions, piece feedback, completion celebration, and restrained haptics/audio.
-- Add localization-ready string handling and accessibility checks.
-- Compare each screen against the official 390 × 844 mockups.
+Status: first runtime polish slice committed; Unity verification pending. See `ai/phase-h-polish.md`.
+
+- [x] Add `UiButtonFeedback` for restrained pointer and keyboard/gamepad press/focus animation on generated uGUI buttons.
+- [x] Install button feedback after runtime screen layouts are built; preserve existing button listeners and interaction state.
+- [ ] Verify press/focus feedback, scale restoration, and no duplicate components in Unity.
+- [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
+- [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
+- [ ] Add piece placement feedback, screen/modal transitions, and completion celebration with reduced-motion-safe behavior.
+- [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
+- [ ] Add localization-ready string handling and accessibility checks.
+- [ ] Compare each screen against the official 390 × 844 mockups.
 
 ## Phase I — Release gate (deferred until feature-complete)
 
