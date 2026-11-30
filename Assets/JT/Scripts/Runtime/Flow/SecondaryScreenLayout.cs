@@ -29,6 +29,7 @@ namespace JT.Runtime.Flow
         public event Action PlayDailyPressed;
         public event Action RanksPressed;
         public event Action ShopPressed;
+        public event Action<PowerUpKind> ShopPurchasePressed;
         public event Action<bool, bool, bool> AudioSettingsChanged;
 
         private bool _built;
@@ -40,6 +41,7 @@ namespace JT.Runtime.Flow
         private int _dailyStreak;
         private string[] _completedDailyDates = new string[0];
         private bool _todayDailyCompleted;
+        private string _shopStatus = "Select an item to add it to your inventory.";
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -55,6 +57,22 @@ namespace JT.Runtime.Flow
             _currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
             if (label != null) label.text = _currency.ToString("N0");
+        }
+
+        public void SetShopState(int swaps, int bombs, int hints, string status = null)
+        {
+            SetShopCount("SwapCard", swaps);
+            SetShopCount("BombCard", bombs);
+            SetShopCount("Hintsx5Card", hints);
+            if (status != null) _shopStatus = status;
+            Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
+            if (notice != null) notice.text = _shopStatus;
+        }
+
+        private void SetShopCount(string cardName, int count)
+        {
+            Text label = transform.Find("Content/" + cardName + "/Inventory")?.GetComponent<Text>();
+            if (label != null) label.text = "OWNED: " + Mathf.Max(0, count);
         }
 
         public void SetDailyChallengeState(DateTime utcDate, int streak,
@@ -369,20 +387,21 @@ namespace JT.Runtime.Flow
 
         private void BuildShop(RectTransform root)
         {
-            BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"), BlockFaceKind.Surprised, null);
-            BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"), BlockFaceKind.Angry, null);
-            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"), BlockFaceKind.Cool, null);
-            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 342f, Hex("FF79B8"), BlockFaceKind.Happy,
-                () => RemoveAdsPressed?.Invoke());
+            BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"),
+                BlockFaceKind.Surprised, "120 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
+            BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"),
+                BlockFaceKind.Angry, "200 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Bomb));
+            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"),
+                BlockFaceKind.Cool, "150 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
+            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 342f, Hex("FF79B8"),
+                BlockFaceKind.Happy, "VIEW", () => RemoveAdsPressed?.Invoke());
 
-            Label("ShopNotice", root, "Items are visual placeholders; no inventory or purchase is connected.",
-                28f, 590f, 334f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
+                Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
-        // One 165 x 210 card from the design. Only Remove ads is tappable (it opens its own modal);
-        // the others show an unavailable pill because no inventory or purchase exists.
         private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
-            Color face, BlockFaceKind kind, Action open)
+            Color face, BlockFaceKind kind, string actionLabel, Action open)
         {
             RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
                 Indigo, Hex("11175A"));
@@ -391,10 +410,12 @@ namespace JT.Runtime.Flow
             Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
                 FontStyle.Normal, TextAnchor.MiddleCenter);
 
+            Label("Inventory", card, "OWNED: 0", 0f, 148f, 165f, 22f, 12,
+                Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             bool tappable = open != null;
-            RectTransform pill = Panel("Action", card, 18f, 158f, 129f, 38f,
+            RectTransform pill = Panel("Action", card, 18f, 172f, 129f, 30f,
                 tappable ? Gold : Hex("38417F"), tappable ? Hex("A8780A") : Hex("20285F"));
-            Label("Text", pill, tappable ? "VIEW" : "—", 0f, 0f, 129f, 38f, 17,
+            Label("Text", pill, actionLabel, 0f, 0f, 129f, 30f, 14,
                 tappable ? Hex("2A2200") : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             if (tappable)
             {
