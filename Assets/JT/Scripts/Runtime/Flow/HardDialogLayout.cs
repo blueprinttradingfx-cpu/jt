@@ -8,7 +8,7 @@ namespace JT.Runtime.Flow
     /// <summary>
     /// Builds the Hard level dialog from ai/design/level-mode-screens/HardDialog.dc.html: a dimmed screen,
     /// a panel with a cheering Railey on its top edge, a red title, a hint line and a Let's go button.
-    /// No hard mode exists yet; it is shown only through ScreenFlowController.OpenHardDialog().
+    /// The Let's go action is routed by ScreenFlowController into the dedicated Hard-mode session.
     /// View only: it raises an event and holds no game rules. Not verified in Unity.
     /// </summary>
     [DisallowMultipleComponent]
