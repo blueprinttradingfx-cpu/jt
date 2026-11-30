@@ -35,6 +35,7 @@ namespace JT.Runtime.Board
         private readonly Dictionary<CellCoord, Text> _numberLabels = new Dictionary<CellCoord, Text>();
         private readonly Dictionary<CellCoord, Image> _coinMarkers = new Dictionary<CellCoord, Image>();
         private RectTransform _rectTransform;
+        private RectTransform _markerContainer;
         private BoardGridLayout _gridLayout;
         private readonly HashSet<CellCoord> _previewCells = new HashSet<CellCoord>();
         private readonly HashSet<CellCoord> _occupiedCells = new HashSet<CellCoord>();
@@ -88,6 +89,8 @@ namespace JT.Runtime.Board
             float width = ((maxX - minX) * pitch) + cellSize;
             float height = ((maxY - minY) * pitch) + cellSize;
             _rectTransform.sizeDelta = new Vector2(width, height);
+            if (hardLevel != null)
+                CreateMarkerContainer();
 
             for (int i = 0; i < targetCells.Length; i++)
             {
@@ -114,11 +117,13 @@ namespace JT.Runtime.Board
                 {
                     int requiredHits = hardLevel.RequiredHitsAt(cell);
                     if (hardLevel.IsNumberedCell(cell))
-                        _numberLabels.Add(cell, CreateCellLabel(image.rectTransform, requiredHits.ToString(), 24,
+                        _numberLabels.Add(cell, CreateCellLabel(_markerContainer,
+                            cellRect.anchoredPosition, drawn, requiredHits.ToString(), 24,
                             new Color(0.88f, 0.2f, 0.22f, 1f)));
 
                     if (hardLevel.IsCoinCell(cell))
-                        _coinMarkers.Add(cell, CreateCoinMarker(image.rectTransform));
+                        _coinMarkers.Add(cell, CreateCoinMarker(_markerContainer,
+                            cellRect.anchoredPosition, drawn));
                 }
             }
         }
@@ -129,17 +134,31 @@ namespace JT.Runtime.Board
             RefreshOccupiedCells(session.OccupiedCells);
             foreach (KeyValuePair<CellCoord, Image> pair in _coinMarkers)
                 pair.Value.enabled = !session.IsCoinCollected(pair.Key);
+            if (_markerContainer != null) _markerContainer.SetAsLastSibling();
         }
 
-        private Text CreateCellLabel(RectTransform parent, string value, int size, Color color)
+        private void CreateMarkerContainer()
+        {
+            var go = new GameObject("HardCellMarkers", typeof(RectTransform));
+            go.transform.SetParent(_rectTransform, false);
+            _markerContainer = (RectTransform)go.transform;
+            _markerContainer.anchorMin = _markerContainer.anchorMax = new Vector2(0.5f, 0.5f);
+            _markerContainer.pivot = new Vector2(0.5f, 0.5f);
+            _markerContainer.sizeDelta = _rectTransform.sizeDelta;
+            _markerContainer.anchoredPosition = Vector2.zero;
+            _markerContainer.SetAsLastSibling();
+        }
+
+        private Text CreateCellLabel(RectTransform parent, Vector2 center, float drawn,
+            string value, int size, Color color)
         {
             var go = new GameObject("NumberedTarget", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
             go.transform.SetParent(parent, false);
             RectTransform rect = (RectTransform)go.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = center;
+            rect.sizeDelta = new Vector2(drawn, drawn);
             Text label = go.GetComponent<Text>();
             label.font = UiFont.Get();
             label.text = value;
@@ -151,14 +170,14 @@ namespace JT.Runtime.Board
             return label;
         }
 
-        private Image CreateCoinMarker(RectTransform parent)
+        private Image CreateCoinMarker(RectTransform parent, Vector2 center, float drawn)
         {
             var go = new GameObject("CoinCell", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             go.transform.SetParent(parent, false);
             RectTransform rect = (RectTransform)go.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-5f, 5f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = center + new Vector2(drawn * 0.5f - 16f, -drawn * 0.5f + 16f);
             rect.sizeDelta = new Vector2(22f, 22f);
             Image marker = go.GetComponent<Image>();
             marker.sprite = FaceSprites.Ellipse(22f, 22f, new Color(1f, 0.72f, 0.16f, 1f));
@@ -284,6 +303,12 @@ namespace JT.Runtime.Board
             _coinMarkers.Clear();
             _previewCells.Clear();
             _occupiedCells.Clear();
+            if (_markerContainer != null)
+            {
+                if (Application.isPlaying) Destroy(_markerContainer.gameObject);
+                else DestroyImmediate(_markerContainer.gameObject);
+                _markerContainer = null;
+            }
             if (cellContainer == null) return;
             for (int i = cellContainer.childCount - 1; i >= 0; i--)
             {
