@@ -36,3 +36,11 @@ The first runtime slice uses standard UnityEngine and uGUI APIs only. It is sour
 
 
 See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md) for the full scene hierarchy, component assignment map, Input System Back action hookup, and Editor acceptance checklist.
+
+
+## UI localization
+
+- `Flow/UiTextCatalog` resolves exact source-language strings through an optional runtime translation dictionary and falls back to the original approved copy when a key is absent or empty.
+- `Flow/LocalizedUiText` binds a uGUI `Text` component to its source string and refreshes it when `UiTextCatalog.SetTranslations` changes the active dictionary.
+- Generated Home, Pause, Daily, Ranks, Shop, and Settings label helpers use this binding. Dynamic values and service/status messages still need a deliberate localization pass.
+- Locale choice, persistence, and bundled translations are intentionally not selected until the supported language set and UX are approved.
