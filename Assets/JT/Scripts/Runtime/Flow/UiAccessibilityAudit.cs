@@ -16,7 +16,10 @@ namespace JT.Runtime.Flow
 
         public static bool HasMinimumTouchTarget(RectTransform rect, float minimum = MinimumTouchTarget)
         {
-            return rect != null && rect.rect.width >= minimum && rect.rect.height >= minimum;
+            if (rect == null) return false;
+            float width = rect.rect.width * Mathf.Abs(rect.lossyScale.x);
+            float height = rect.rect.height * Mathf.Abs(rect.lossyScale.y);
+            return width >= minimum && height >= minimum;
         }
 
         public static float ContrastRatio(Color foreground, Color background)
@@ -49,7 +52,10 @@ namespace JT.Runtime.Flow
                 RectTransform rect = button.transform as RectTransform;
                 if (!HasMinimumTouchTarget(rect))
                 {
-                    Vector2 size = rect != null ? rect.rect.size : Vector2.zero;
+                    Vector2 size = rect != null
+                        ? new Vector2(rect.rect.width * Mathf.Abs(rect.lossyScale.x),
+                            rect.rect.height * Mathf.Abs(rect.lossyScale.y))
+                        : Vector2.zero;
                     Debug.LogWarning(
                         $"[UI Accessibility] Button '{GetPath(button.transform)}' is below the " +
                         $"{MinimumTouchTarget:0} x {MinimumTouchTarget:0} reference-unit touch target ({size.x:0.#} x {size.y:0.#}).",
