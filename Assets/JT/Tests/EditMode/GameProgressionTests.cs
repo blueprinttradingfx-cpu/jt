@@ -187,6 +187,51 @@ namespace JT.Domain.Tests
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
         }
 
+        [Test]
+        public void RecordHardCompletion_AwardsBaseAndCoinBonusOnlyOnce()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedLevels", 2);
+            SetProfileValue("experience", 20);
+
+            Assert.IsTrue(_progression.RecordHardLevelCompletion(10, 15));
+            Assert.AreEqual(140, _progression.Coins);
+            Assert.AreEqual(3, _progression.CompletedLevels);
+            Assert.AreEqual(30, _progression.Experience);
+            Assert.AreEqual(11, _progression.NextHardLevelNumber);
+
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 15));
+            Assert.AreEqual(140, _progression.Coins);
+            Assert.AreEqual(3, _progression.CompletedLevels);
+            Assert.AreEqual(30, _progression.Experience);
+        }
+
+        [Test]
+        public void RecordHardCompletion_WhenSaveFails_RollsBackRewardAndLevelGuard()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedLevels", 2);
+            SetProfileValue("experience", 20);
+            SetProfileValue("lastRewardedHardLevelNumber", 9);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 15));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(2, _progression.CompletedLevels);
+            Assert.AreEqual(20, _progression.Experience);
+            Assert.AreEqual(10, _progression.NextHardLevelNumber);
+        }
+
+        [Test]
+        public void RecordHardCompletion_RejectsBonusAboveApprovedMaximum()
+        {
+            SetProfileValue("coins", 100);
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 16));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
         private void MakeSavePathUnwritable()
         {
             string blockingFile = Path.Combine(_temporaryDirectory, "not-a-directory");
