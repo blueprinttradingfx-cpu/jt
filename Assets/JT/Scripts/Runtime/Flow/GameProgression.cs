@@ -125,17 +125,31 @@ namespace JT.Runtime.Flow
             SaveAndNotify();
         }
 
-        /// <summary>Atomically deducts coins and grants a power-up in one saved profile mutation.</summary>
+        /// <summary>Atomically deducts coins and grants a supported power-up in one saved profile mutation.</summary>
         public bool TryPurchasePowerUp(PowerUpKind kind, int coinCost, int quantity = 1)
         {
             if (_data == null || coinCost < 0 || quantity <= 0 || _data.coins < coinCost)
                 return false;
 
+            int currentCount;
             switch (kind)
             {
-                case PowerUpKind.Swap: _data.swaps = SafeAdd(_data.swaps, quantity); break;
-                case PowerUpKind.Bomb: _data.bombs = SafeAdd(_data.bombs, quantity); break;
-                case PowerUpKind.Hint: _data.hints = SafeAdd(_data.hints, quantity); break;
+                case PowerUpKind.Swap: currentCount = _data.swaps; break;
+                case PowerUpKind.Hint: currentCount = _data.hints; break;
+                // Bomb purchases stay disabled until its gameplay effect is approved and implemented.
+                case PowerUpKind.Bomb:
+                default:
+                    return false;
+            }
+
+            // Reject rather than charging coins when the inventory cannot represent the full grant.
+            if (currentCount < 0 || currentCount > int.MaxValue - quantity)
+                return false;
+
+            switch (kind)
+            {
+                case PowerUpKind.Swap: _data.swaps = currentCount + quantity; break;
+                case PowerUpKind.Hint: _data.hints = currentCount + quantity; break;
                 default: return false;
             }
 
