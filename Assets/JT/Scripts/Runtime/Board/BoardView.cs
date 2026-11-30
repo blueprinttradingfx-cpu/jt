@@ -118,7 +118,7 @@ namespace JT.Runtime.Board
                     int requiredHits = hardLevel.RequiredHitsAt(cell);
                     if (hardLevel.IsNumberedCell(cell))
                         _numberLabels.Add(cell, CreateCellLabel(_markerContainer,
-                            cellRect.anchoredPosition, drawn, requiredHits.ToString(), 24,
+                            cellRect.anchoredPosition, drawn, requiredHits.ToString(), 32,
                             new Color(0.85f, 0.51f, 0.04f, 1f)));
 
                     if (hardLevel.IsCoinCell(cell))
@@ -178,9 +178,9 @@ namespace JT.Runtime.Board
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = center;
-            rect.sizeDelta = new Vector2(22f, 22f);
+            rect.sizeDelta = new Vector2(40f, 40f);
             Image marker = go.GetComponent<Image>();
-            marker.sprite = FaceSprites.Ellipse(22f, 22f, new Color(1f, 0.72f, 0.16f, 1f));
+            marker.sprite = FaceSprites.Ellipse(40f, 40f, new Color(1f, 0.72f, 0.16f, 1f));
             marker.raycastTarget = false;
             return marker;
         }
