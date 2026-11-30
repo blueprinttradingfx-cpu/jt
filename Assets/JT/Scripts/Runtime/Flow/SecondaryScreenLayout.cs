@@ -40,6 +40,12 @@ namespace JT.Runtime.Flow
         private static readonly Color Muted = Hex("C8D0FF");
         private static readonly Color Gold = Hex("FFD43B");
 
+        public void SetCurrency(int amount)
+        {
+            Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
+            if (label != null) label.text = Mathf.Max(0, amount).ToString("N0");
+        }
+
         public void Configure(ScreenKind kind)
         {
             if (_built) return;
