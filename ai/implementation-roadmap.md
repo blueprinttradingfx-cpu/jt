@@ -165,7 +165,9 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 - [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes.
 - [x] Add EditMode tests for immediate CanvasGroup state when reduced motion is enabled; [ ] run tests and verify rapid navigation/nested modal behavior and expose/persist a user-facing reduced-motion preference.
 - [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
-- [ ] Add localization-ready string handling and accessibility checks.
+- [x] Add localization-ready source fallback/catalog bindings for generated screens and dynamic gameplay status messages, with EditMode coverage.
+- [x] Add development-only accessibility diagnostics for touch-target dimensions, target graphics, keyboard/gamepad navigation, and estimated text contrast; no visual changes are applied automatically.
+- [ ] Review audit findings and actual text scaling/contrast in Unity, approve any visual changes, then select supported locales and locale-selection/persistence UX.
 - [ ] Compare each screen against the official 390 × 844 mockups.
 
 ## Phase I — Release gate (deferred until feature-complete)
