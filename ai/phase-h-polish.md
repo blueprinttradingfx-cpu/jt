@@ -8,7 +8,8 @@ Status: **runtime polish and initial screen/modal fades committed to `main`; Uni
 - `ScreenFlowController.Start()` installs button feedback after runtime screen layouts have been created.
 - `CanvasGroupTransition` fades primary screens and modal groups over 0.16 seconds using unscaled time. Interactable/raycast ownership changes immediately so outgoing groups cannot intercept input.
 - `UiTextCatalog` provides an English source-copy fallback and accepts a locale dictionary at runtime. `LocalizedUiText` binds generated uGUI labels to the catalog and refreshes them when the active translations change. Home, Gameplay HUD, Pause, Level Complete, Game Over, Hard dialog, Daily, Ranks, Shop, Settings, and Remove Ads generated label helpers now use this binding; no approved English copy or layout was changed.
-- `UiTextCatalogTests` covers source fallback, missing/empty entries, and live refresh. Unity test execution remains pending.
+- `UiTextCatalogTests` covers source fallback, missing/empty entries, live refresh, dynamic status-source replacement, and reset notification. `PuzzleGameFlow.SetStatus` now routes runtime status messages through the catalog. Unity test execution remains pending.
+- `UiAccessibilityAudit` runs in Editor/development builds after screen initialization. It reports undersized buttons against a 44 × 44 reference-unit target, missing target graphics, interactive buttons excluded from keyboard/gamepad navigation, and estimated text contrast against the nearest opaque parent Image. It is diagnostic-only and does not resize, recolor, or reconfigure controls. Contrast findings require visual confirmation because layered/composited backgrounds can differ from the nearest Image.
 - `PieceDragController` plays a short 6% scale pop after a valid placement, using unscaled time and restoring the exact resting scale. Invalid drops do not animate as successful placements.
 - `LevelCompleteLayout` animates the three reward stars in sequence with a restrained overshoot; `ScreenFlowController` triggers the celebration on a newly completed level.
 - Pointer presses scale the button to 96%; keyboard/gamepad selection has a restrained 102.5% focus scale; submit feedback returns automatically.
@@ -22,8 +23,8 @@ Status: **runtime polish and initial screen/modal fades committed to `main`; Uni
 2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
 3. Verify screen/modal transitions in Unity, including rapid navigation and nested-modal Back behavior. The initial fades are implemented and respect the shared reduced-motion switch.
 4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
-5. Continue migrating dynamic/status strings into the catalog, then add locale selection and persisted locale only after the supported language set and UX are approved.
-6. Audit text scaling, contrast, focus order, and touch targets without changing approved mockups.
+5. Finish the dynamic/status string pass; current numeric counters remain formatted values rather than translation keys. Add locale selection and persisted locale only after the supported language set and UX are approved.
+6. Review accessibility audit findings in Unity, verify actual text wrapping/scaling and contrast, then adjust only where the official mockups permit. Keep the 44 × 44 target as an audit threshold; do not silently resize controls.
 
 ## Verification
 
@@ -35,7 +36,8 @@ Status: **runtime polish and initial screen/modal fades committed to `main`; Uni
 - [ ] Verify generated layout and existing button click routing are unchanged.
 - [x] Add EditMode tests for immediate visible/hidden CanvasGroup state when reduced motion is enabled.
 - [ ] Verify screen/modal fades do not leave hidden groups intercepting input, including rapid navigation, nested modals, and reduced-motion mode.
-- [ ] Run the new `UiTransitionTests` and existing EditMode/PlayMode regression suites in Unity.
+- [ ] Run `UiTransitionTests`, `UiTextCatalogTests`, `UiAccessibilityAuditTests`, and the existing EditMode/PlayMode regression suites in Unity.
+- [ ] Review `UiAccessibilityAudit` findings in the Editor; confirm contrast against the actual composited backgrounds and approve any visual changes before applying them.
 - [ ] Verify no feedback component is duplicated on repeated scene initialization.
 - [ ] Run EditMode/PlayMode regression tests after the Phase H slice is complete.
 - [ ] Compare all screens against the official 390 × 844 mockups.
