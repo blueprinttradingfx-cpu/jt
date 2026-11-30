@@ -7,6 +7,7 @@ Status: **first runtime polish slice committed to `main`; Unity verification pen
 - `Assets/JT/Scripts/Runtime/Flow/UiButtonFeedback.cs` adds a small, unscaled-time press response to generated uGUI buttons.
 - `ScreenFlowController.Start()` installs the component after runtime screen layouts have been created.
 - `PieceDragController` plays a short 6% scale pop after a valid placement, using unscaled time and restoring the exact resting scale. Invalid drops do not animate as successful placements.
+- `LevelCompleteLayout` animates the three reward stars in sequence with a restrained overshoot; `ScreenFlowController` triggers the celebration on a newly completed level.
 - Pointer presses scale the button to 96%; keyboard/gamepad selection has a restrained 102.5% focus scale; submit feedback returns automatically.
 - The component preserves each button's authored/runtime-built base scale, respects Button.interactable, and restores scale when disabled.
 - This is presentation-only: it does not change click listeners, navigation, purchases, or gameplay state.
@@ -15,7 +16,7 @@ Status: **first runtime polish slice committed to `main`; Unity verification pen
 
 1. Import and assign the approved Fredoka font files. Confirm the exact font asset/license and import settings before committing binary font assets.
 2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
-3. Add screen/modal transitions and completion celebration with restrained motion and reduced-motion-safe behavior. The first piece-placement pop is implemented.
+3. Add screen/modal transitions and reduced-motion-safe behavior. Initial piece-placement and completion-star feedback are implemented.
 4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
 5. Centralize player-facing strings for localization and audit text scaling, contrast, focus, and touch targets.
 
@@ -24,6 +25,7 @@ Status: **first runtime polish slice committed to `main`; Unity verification pen
 - [ ] Unity 6000.5.1f1 compile after importing the new script.
 - [ ] Verify button feedback on touch/mouse and keyboard/gamepad navigation.
 - [ ] Verify the placement pop occurs only after a valid drop and returns to the exact resting scale.
+- [ ] Verify completion stars animate in sequence and reset correctly on repeated completions.
 - [ ] Verify button scale restores after pointer exit, screen changes, and disable.
 - [ ] Verify generated layout and existing button click routing are unchanged.
 - [ ] Verify no feedback component is duplicated on repeated scene initialization.
