@@ -156,10 +156,11 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 - [x] Install button feedback after runtime screen layouts are built; preserve existing button listeners and interaction state.
 - [x] Add a short placement-pop response after valid piece drops; invalid drops do not receive success feedback.
 - [x] Animate the three Level Complete reward stars in sequence when a level is completed.
+- [x] Add a shared `UiMotionPreferences.ReduceMotion` runtime switch to suppress decorative button, placement, and completion-star scale animations; a user-facing Settings control and persistence remain outstanding.
 - [ ] Verify press/focus feedback, scale restoration, and no duplicate components in Unity.
 - [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
 - [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
-- [x] Add initial piece placement and completion-star feedback; [ ] add screen/modal transitions and reduced-motion-safe behavior.
+- [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch; [ ] add screen/modal transitions and expose/persist a user-facing reduced-motion preference.
 - [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
 - [ ] Add localization-ready string handling and accessibility checks.
 - [ ] Compare each screen against the official 390 × 844 mockups.
