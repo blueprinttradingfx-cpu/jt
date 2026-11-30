@@ -194,6 +194,7 @@ namespace JT.Runtime.Pieces
         private IEnumerator PlayPlacementFeedback()
         {
             if (_pieceRect == null) yield break;
+            if (UiMotionPreferences.ReduceMotion) yield break;
 
             Vector3 restingScale = _pieceRect.localScale;
             Vector3 peakScale = restingScale * 1.06f;
