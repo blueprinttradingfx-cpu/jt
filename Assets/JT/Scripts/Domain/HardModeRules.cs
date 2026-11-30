@@ -90,7 +90,7 @@ namespace JT.Domain
         }
     }
 
-    /// <summary>Authoritative Hard-mode placements, per-cell hit counts and optional coin collection.</summary>
+    /// <summary>Authoritative Hard-mode placements, per-cell hit counts and coin-cell pickup tracking.</summary>
     public sealed class HardModeSession
     {
         private readonly HardModeLevel _level;
