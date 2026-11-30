@@ -106,7 +106,8 @@ namespace JT.Runtime.Flow
                     TextGenerationSettings settings = label.GetGenerationSettings(extents);
                     if (label.verticalOverflow == VerticalWrapMode.Truncate)
                     {
-                        float preferredHeight = label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings);
+                        float pixelsPerUnit = Mathf.Max(0.0001f, label.pixelsPerUnit);
+                        float preferredHeight = label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings) / pixelsPerUnit;
                         if (WouldOverflowVertically(preferredHeight, extents.y))
                         {
                             Debug.LogWarning(
@@ -120,7 +121,8 @@ namespace JT.Runtime.Flow
                     if (label.horizontalOverflow == HorizontalWrapMode.Overflow)
                     {
                         TextGenerationSettings widthSettings = label.GetGenerationSettings(new Vector2(10000f, extents.y));
-                        float preferredWidth = label.cachedTextGeneratorForLayout.GetPreferredWidth(label.text, widthSettings);
+                        float pixelsPerUnit = Mathf.Max(0.0001f, label.pixelsPerUnit);
+                        float preferredWidth = label.cachedTextGeneratorForLayout.GetPreferredWidth(label.text, widthSettings) / pixelsPerUnit;
                         if (WouldOverflowHorizontally(preferredWidth, extents.x))
                         {
                             Debug.LogWarning(
