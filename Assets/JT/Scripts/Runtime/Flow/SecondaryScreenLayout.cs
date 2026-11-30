@@ -42,6 +42,9 @@ namespace JT.Runtime.Flow
         private string[] _completedDailyDates = new string[0];
         private bool _todayDailyCompleted;
         private string _shopStatus = "Select an item to add it to your inventory.";
+        private int _shopSwaps;
+        private int _shopBombs;
+        private int _shopHints;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -61,9 +64,12 @@ namespace JT.Runtime.Flow
 
         public void SetShopState(int swaps, int bombs, int hints, string status = null)
         {
-            SetShopCount("SwapCard", swaps);
-            SetShopCount("BombCard", bombs);
-            SetShopCount("Hintsx5Card", hints);
+            _shopSwaps = Mathf.Max(0, swaps);
+            _shopBombs = Mathf.Max(0, bombs);
+            _shopHints = Mathf.Max(0, hints);
+            SetShopCount("SwapCard", _shopSwaps);
+            SetShopCount("BombCard", _shopBombs);
+            SetShopCount("Hintsx5Card", _shopHints);
             if (status != null) _shopStatus = status;
             Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
             if (notice != null) notice.text = _shopStatus;
@@ -388,16 +394,20 @@ namespace JT.Runtime.Flow
         private void BuildShop(RectTransform root)
         {
             BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"),
-                BlockFaceKind.Surprised, "120 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
+                BlockFaceKind.Surprised, GameProgression.SwapPowerUpCost.ToString("N0") + " COINS",
+                () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
             BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"),
-                BlockFaceKind.Angry, "200 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Bomb));
+                BlockFaceKind.Angry, GameProgression.BombPowerUpCost.ToString("N0") + " COINS",
+                () => ShopPurchasePressed?.Invoke(PowerUpKind.Bomb));
             BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"),
-                BlockFaceKind.Cool, "150 COINS", () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
+                BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
+                () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
             BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 342f, Hex("FF79B8"),
                 BlockFaceKind.Happy, "VIEW", () => RemoveAdsPressed?.Invoke());
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
                 Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            SetShopState(_shopSwaps, _shopBombs, _shopHints);
         }
 
         private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
