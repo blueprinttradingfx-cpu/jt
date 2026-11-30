@@ -3,7 +3,7 @@
   "rootNamespace": "JT.Editor",
   "references": [
     "JT.Runtime",
-    "Unity.ugui"
+    "UnityEngine.UI"
   ],
   "includePlatforms": [
     "Editor"
