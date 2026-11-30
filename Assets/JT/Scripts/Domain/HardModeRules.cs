@@ -40,7 +40,7 @@ namespace JT.Domain
             foreach (KeyValuePair<CellCoord, int> pair in requiredHits)
             {
                 if (!baseLevel.IsTargetCell(pair.Key) || pair.Value < 1 || pair.Value > 3)
-                    throw new ArgumentException("Numbered cells must be target cells requiring 2 or 3 hits.", nameof(requiredHits));
+                    throw new ArgumentException("Numbered cells must be target cells requiring 1, 2, or 3 hits.", nameof(requiredHits));
                 _requiredHits.Add(pair.Key, pair.Value);
             }
 
