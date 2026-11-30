@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase D — Shop and power-up inventory foundation committed to `main`; Swap and Hint action entry points are available. Shop purchase, consumption, and coin-spend transactions now roll back in-memory mutations when profile persistence fails, and inventory overflow is rejected. Bomb has been removed from the product scope and runtime Shop. The in-game Swap affordance remains a product decision. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
+Phase D — Hint-only Shop and power-up inventory foundation committed to `main`. Shop purchase, consumption, and coin-spend transactions roll back in-memory mutations when profile persistence fails, and inventory overflow is rejected. Bomb and Swap have been removed from product scope and runtime. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -36,7 +36,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added `ai/phase-c-daily-challenge-verification.md`.
 
 - [x] Phase G design extraction: documented confirmed Hard-mode evidence (numbered targets require multiple hits; coin cells are present; separate HARD state/dialog) and explicit unresolved hit/coin/completion/failure rules in `ai/phase-g-hard-mode-rules.md`. No Hard gameplay rules were guessed or implemented.
-- [x] Phase D foundation: backward-compatible Swap/Hint inventory, overflow-safe soft-currency purchase methods, tray-only Swap action, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Swap/Hint activation entry points with success/failure events. Bomb has been removed from the runtime product scope and Shop; obsolete saved Bomb data is ignored. Swap has no HUD control because the official Main mockup only shows Hint. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
+- [x] Phase D foundation: backward-compatible Hint inventory, overflow-safe soft-currency purchase methods, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Hint activation entry points with success/failure events. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
 
 ## Economy defaults (tunable)
 - Starting balance: 655 coins.
@@ -49,7 +49,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, and backup recovery.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
 3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
-4. Phase D: saved Swap/Hint inventory, overflow-safe purchases, tray-only Swap action, Hint action, Shop confirmation, and inventory feedback are implemented. Remaining: approve an in-game Swap affordance and run Unity verification. Bomb is removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
+4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, and inventory feedback are implemented. Remaining: run Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
 7. Phase G: Hard mode rules extracted from the official mockups; implementation pending approved hit, coin-cell, completion, and failure semantics. Keep it separate from the untimed core mode.
@@ -73,4 +73,4 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-Continue Phase D without changing the approved HUD: obtain the product decision for the Swap activation affordance and complete the remaining verification. Bomb is out of scope. The official Hard-mode rule extraction is recorded in `ai/phase-g-hard-mode-rules.md`; do not implement Hard mode until hit, coin-cell, completion, and failure rules are approved. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
+Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. The official Hard-mode rule extraction is recorded in `ai/phase-g-hard-mode-rules.md`; do not implement Hard mode until hit, coin-cell, completion, and failure rules are approved. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
