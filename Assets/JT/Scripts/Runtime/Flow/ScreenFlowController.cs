@@ -371,9 +371,9 @@ namespace JT.Runtime.Flow
                 return;
             }
 
-            int previousLevel = gameFlow.CurrentLevelNumber;
+            int previousLevel = gameFlow.CurrentModeLevelNumber;
             gameFlow.GenerateNextLevel();
-            if (gameFlow.CurrentLevelNumber <= previousLevel)
+            if (gameFlow.CurrentModeLevelNumber <= previousLevel)
                 return; // Generation failed; keep the completion state visible.
 
             CloseAllModalsInternal();
