@@ -80,7 +80,7 @@ Acceptance:
 Status: persistent inventory, overflow-safe Swap/Hint soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. Bomb's official Shop copy confirms a 3×3 clear effect, but targeting and piece-removal semantics remain undefined; its card remains visible but cannot be purchased. The approved gameplay HUD only includes Hint, so Swap activation exposure remains a product decision. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
-- [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
+- [x] Add save-aware purchase and consume operations for supported Swap and Hint inventory; reject Bomb purchase/consumption until its gameplay action exists.
 - [x] Wire Shop cards to official prices (Swap 120, Bomb 200, Hints ×5 150 coins), inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
 - [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
 - [x] Implement atomic soft-currency purchases with confirmation, insufficient-funds feedback, and updated balances.
@@ -95,9 +95,11 @@ Status: persistent inventory, overflow-safe Swap/Hint soft-currency transactions
 
 Acceptance:
 - [ ] Inventory counts persist and cannot become negative.
-- [ ] A power-up is consumed only after its action succeeds.
+- [x] Hint and Swap are consumed only after their gameplay actions succeed; failed profile saves roll back the inventory/currency mutation.
+- [ ] Bomb consumption remains disabled until its complete gameplay action exists.
 - [ ] Insufficient coins do not alter inventory or balance.
-- [ ] Restart/relaunch cannot duplicate a purchase or power-up grant.
+- [x] Purchases are committed as one saved profile mutation; failed saves roll back in-memory balance and inventory.
+- [ ] Verify purchase persistence and no duplicate grants across relaunch in Unity.
 - [ ] All actions preserve fixed piece orientation and exact-completion rules.
 - [ ] Bomb cannot be purchased or consumed until its complete gameplay behavior is implemented.
 
