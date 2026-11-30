@@ -105,7 +105,10 @@ namespace JT.Runtime.Flow
         public bool TryConsumeHint(int coinCost = DefaultHintCost)
         {
             if (_data == null) return false;
-            if (_data.hints > 0)
+            bool usedFreeHint = _data.hints > 0;
+            int previousHints = _data.hints;
+            int previousCoins = _data.coins;
+            if (usedFreeHint)
                 _data.hints--;
             else
             {
@@ -114,8 +117,10 @@ namespace JT.Runtime.Flow
                 _data.coins -= cost;
             }
 
-            SaveAndNotify();
-            return true;
+            if (SaveAndNotify()) return true;
+            _data.hints = previousHints;
+            _data.coins = previousCoins;
+            return false;
         }
 
         public void GrantHints(int amount)
@@ -146,6 +151,7 @@ namespace JT.Runtime.Flow
             if (currentCount < 0 || currentCount > int.MaxValue - quantity)
                 return false;
 
+            int previousCoins = _data.coins;
             switch (kind)
             {
                 case PowerUpKind.Swap: _data.swaps = currentCount + quantity; break;
@@ -154,17 +160,23 @@ namespace JT.Runtime.Flow
             }
 
             _data.coins -= coinCost;
-            SaveAndNotify();
-            return true;
+            if (SaveAndNotify()) return true;
+
+            _data.coins = previousCoins;
+            if (kind == PowerUpKind.Swap) _data.swaps = currentCount;
+            else _data.hints = currentCount;
+            return false;
         }
 
         public bool TryConsumePowerUp(PowerUpKind kind)
         {
             if (_data == null) return false;
+            int previousCount;
             switch (kind)
             {
                 case PowerUpKind.Swap:
                     if (_data.swaps <= 0) return false;
+                    previousCount = _data.swaps;
                     _data.swaps--;
                     break;
                 case PowerUpKind.Bomb:
@@ -172,21 +184,26 @@ namespace JT.Runtime.Flow
                     return false;
                 case PowerUpKind.Hint:
                     if (_data.hints <= 0) return false;
+                    previousCount = _data.hints;
                     _data.hints--;
                     break;
                 default: return false;
             }
-            SaveAndNotify();
-            return true;
+            if (SaveAndNotify()) return true;
+            if (kind == PowerUpKind.Swap) _data.swaps = previousCount;
+            else _data.hints = previousCount;
+            return false;
         }
 
         public bool TrySpendCoins(int amount)
         {
             int cost = Mathf.Max(0, amount);
             if (_data == null || _data.coins < cost) return false;
+            int previousCoins = _data.coins;
             _data.coins -= cost;
-            SaveAndNotify();
-            return true;
+            if (SaveAndNotify()) return true;
+            _data.coins = previousCoins;
+            return false;
         }
 
         public void GrantCoins(int amount)
@@ -427,15 +444,16 @@ namespace JT.Runtime.Flow
                     ? _data.completedDailyDates[_data.completedDailyDates.Length - 1] : string.Empty;
         }
 
-        private void SaveAndNotify()
+        private bool SaveAndNotify()
         {
-            Save();
+            if (!Save()) return false;
             Changed?.Invoke();
+            return true;
         }
 
-        private void Save()
+        private bool Save()
         {
-            if (_data == null) return;
+            if (_data == null) return false;
             try
             {
                 if (string.IsNullOrEmpty(_savePath))
@@ -456,10 +474,12 @@ namespace JT.Runtime.Flow
                 }
 
                 File.Move(temporary, _savePath);
+                return true;
             }
             catch (Exception exception)
             {
                 Debug.LogError("JT save failed: " + exception.Message, this);
+                return false;
             }
         }
 
