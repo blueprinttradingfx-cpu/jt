@@ -53,6 +53,15 @@ namespace JT.Runtime.Flow
             if (!_built) Build();
             if (_celebrationRoutine != null)
                 StopCoroutine(_celebrationRoutine);
+            _celebrationRoutine = null;
+
+            if (UiMotionPreferences.ReduceMotion)
+            {
+                for (int i = 0; i < _stars.Length; i++)
+                    if (_stars[i] != null) _stars[i].localScale = _starRestScales[i];
+                return;
+            }
+
             _celebrationRoutine = StartCoroutine(AnimateStars());
         }
 
