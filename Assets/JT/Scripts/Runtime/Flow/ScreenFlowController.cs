@@ -582,6 +582,7 @@ namespace JT.Runtime.Flow
             if (_ranksLayout != null) _ranksLayout.SetCurrency(coins);
             if (_shopLayout != null) _shopLayout.SetCurrency(coins);
             if (_settingsLayout != null) _settingsLayout.SetCurrency(coins);
+            RefreshDailyChallenge();
         }
 
         private void RefreshDailyChallenge()
