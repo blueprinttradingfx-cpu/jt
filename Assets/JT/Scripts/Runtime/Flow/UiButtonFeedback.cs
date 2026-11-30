@@ -21,6 +21,9 @@ namespace JT.Runtime.Flow
         private Button _button;
         private Vector3 _restScale;
         private float _targetScale = 1f;
+        private float _submitPressedUntil;
+        private bool _pointerPressed;
+        private bool _selected;
 
         /// <summary>Installs feedback on every Button after runtime layouts have built.</summary>
         public static void AttachToAllButtons()
@@ -45,6 +48,10 @@ namespace JT.Runtime.Flow
         private void Update()
         {
             if (_rect == null) return;
+            if (_submitPressedUntil > 0f && Time.unscaledTime >= _submitPressedUntil)
+                _submitPressedUntil = 0f;
+            _targetScale = _pointerPressed || _submitPressedUntil > Time.unscaledTime
+                ? PressScale : (_selected && _button != null && _button.interactable ? SelectedScale : 1f);
             float blend = 1f - Mathf.Exp(-ResponseSpeed * Time.unscaledDeltaTime);
             Vector3 target = _restScale * _targetScale;
             _rect.localScale = Vector3.Lerp(_rect.localScale, target, blend);
@@ -52,34 +59,33 @@ namespace JT.Runtime.Flow
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (CanRespond(eventData)) _targetScale = PressScale;
+            if (CanRespond(eventData)) _pointerPressed = true;
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            _targetScale = 1f;
+            _pointerPressed = false;
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            _targetScale = 1f;
+            _pointerPressed = false;
         }
 
         public void OnSelect(BaseEventData eventData)
         {
-            if (_button != null && _button.interactable)
-                _targetScale = SelectedScale;
+            _selected = true;
         }
 
         public void OnDeselect(BaseEventData eventData)
         {
-            _targetScale = 1f;
+            _selected = false;
         }
 
         public void OnSubmit(BaseEventData eventData)
         {
             if (_button != null && _button.interactable)
-                _targetScale = PressScale;
+                _submitPressedUntil = Time.unscaledTime + 0.12f;
         }
 
         private bool CanRespond(PointerEventData eventData)
@@ -91,6 +97,9 @@ namespace JT.Runtime.Flow
         private void OnDisable()
         {
             _targetScale = 1f;
+            _pointerPressed = false;
+            _selected = false;
+            _submitPressedUntil = 0f;
             if (_rect != null) _rect.localScale = _restScale;
         }
     }
