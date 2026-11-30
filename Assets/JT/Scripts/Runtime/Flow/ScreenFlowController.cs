@@ -203,6 +203,9 @@ namespace JT.Runtime.Flow
             BindProgression();
             UiButtonFeedback.AttachToAllButtons();
             Initialize(initialScreen);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            UiAccessibilityAudit.LogReport(transform.root);
+#endif
         }
 
         private void OnDestroy()
