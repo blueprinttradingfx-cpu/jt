@@ -168,9 +168,8 @@ namespace JT.Runtime.Flow
                     _data.swaps--;
                     break;
                 case PowerUpKind.Bomb:
-                    if (_data.bombs <= 0) return false;
-                    _data.bombs--;
-                    break;
+                    // Never consume a Bomb until a complete gameplay action exists.
+                    return false;
                 case PowerUpKind.Hint:
                     if (_data.hints <= 0) return false;
                     _data.hints--;
