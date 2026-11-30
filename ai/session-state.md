@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase D — Shop and power-up inventory foundation committed to `main`; Swap and Hint action entry points are available, and Shop transactions now reject inventory overflow. Bomb remains visible but unavailable for purchase pending targeting/removal rules; the in-game Swap affordance remains a product decision. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
+Phase D — Shop and power-up inventory foundation committed to `main`; Swap and Hint action entry points are available. Shop purchase, consumption, and coin-spend transactions now roll back in-memory mutations when profile persistence fails, and inventory overflow is rejected. Bomb remains visible but unavailable for purchase or consumption pending targeting/removal rules; the in-game Swap affordance remains a product decision. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
