@@ -69,6 +69,23 @@ namespace JT.Runtime.Flow
             RefreshStaticHud();
         }
 
+        private void Start()
+        {
+            if (_progression == null)
+            {
+                if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
+                _progression = gameFlow != null ? gameFlow.Progression : FindObjectOfType<GameProgression>();
+                if (_progression != null) _progression.Changed += RefreshEconomy;
+            }
+            if (gameFlow != null)
+            {
+                gameFlow.LevelChanged -= RefreshLevel;
+                gameFlow.LevelChanged += RefreshLevel;
+                RefreshLevel(gameFlow.CurrentLevelNumber);
+            }
+            RefreshStaticHud();
+        }
+
         private void OnDisable()
         {
             UnbindButtons();
