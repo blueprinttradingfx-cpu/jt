@@ -62,11 +62,13 @@ namespace JT.Domain.Tests
 
             Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-1-0", new CellCoord(1, 0)));
             Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("overlay-a-0", new CellCoord(1, 0)));
-            Assert.AreEqual(PlacementValidity.Overlap, session.TryPlace("base-0-0", new CellCoord(0, 0)) == PlacementValidity.Valid
-                ? session.TryPlace("overlay-a-0", new CellCoord(1, 0))
-                : PlacementValidity.Overlap);
+            Assert.AreEqual(PlacementValidity.Overlap,
+                session.PreviewPlacement("base-0-1", new CellCoord(1, 0)));
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-0-0", new CellCoord(0, 0)));
+            Assert.AreEqual(PlacementValidity.Overlap,
+                session.PreviewPlacement("base-0-1", new CellCoord(0, 0)));
             Assert.AreEqual(2, session.GetHitCount(new CellCoord(1, 0)));
-            Assert.AreEqual(0, session.GetHitCount(new CellCoord(0, 0)));
+            Assert.AreEqual(1, session.GetHitCount(new CellCoord(0, 0)));
         }
 
         [Test]
