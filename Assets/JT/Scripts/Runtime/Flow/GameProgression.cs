@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using JT.Domain;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace JT.Runtime.Flow
     {
         public const int DefaultHintCost = 10;
         public const int DefaultLevelReward = 25;
+        public const int DefaultDailyReward = 25;
 
         [Serializable]
         private sealed class SaveData
@@ -33,6 +35,8 @@ namespace JT.Runtime.Flow
             public bool musicEnabled = true;
             public bool vibrationEnabled = true;
             public SavedPlacement[] activePlacements = new SavedPlacement[0];
+            public string[] completedDailyDates = new string[0];
+            public string lastDailyCompletedDate = string.Empty;
         }
 
         [Serializable]
@@ -63,6 +67,7 @@ namespace JT.Runtime.Flow
         public bool SoundEnabled => _data == null || _data.soundEnabled;
         public bool MusicEnabled => _data == null || _data.musicEnabled;
         public bool VibrationEnabled => _data == null || _data.vibrationEnabled;
+        public int DailyStreak => CalculateDailyStreak(DateTime.UtcNow.Date);
 
         private void Awake()
         {
@@ -208,6 +213,97 @@ namespace JT.Runtime.Flow
             SaveAndNotify();
         }
 
+        public static string GetUtcDateKey(DateTime utcDate)
+        {
+            return utcDate.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+
+        public static int GetDailySeed(string dateKey)
+        {
+            if (!DateTime.TryParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTime date))
+                throw new ArgumentException("Daily date key must use yyyy-MM-dd.", nameof(dateKey));
+
+            // Stable FNV-1a hash: unlike string.GetHashCode, this is consistent across runtimes.
+            string input = "jt-daily-generator-v1-" + date.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+            unchecked
+            {
+                uint hash = 2166136261;
+                for (int i = 0; i < input.Length; i++)
+                {
+                    hash ^= input[i];
+                    hash *= 16777619;
+                }
+                return (int)(hash & 0x7fffffff);
+            }
+        }
+
+        public bool HasCompletedDailyChallenge(string dateKey)
+        {
+            if (_data == null || string.IsNullOrEmpty(dateKey) || _data.completedDailyDates == null)
+                return false;
+            for (int i = 0; i < _data.completedDailyDates.Length; i++)
+                if (string.Equals(_data.completedDailyDates[i], dateKey, StringComparison.Ordinal))
+                    return true;
+            return false;
+        }
+
+        public bool RecordDailyCompletion(string dateKey, int reward = DefaultDailyReward)
+        {
+            if (_data == null || !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey))
+                return false;
+
+            var dates = new List<string>(_data.completedDailyDates ?? new string[0]);
+            dates.Add(dateKey);
+            dates.Sort(StringComparer.Ordinal);
+            _data.completedDailyDates = dates.ToArray();
+            if (string.CompareOrdinal(dateKey, _data.lastDailyCompletedDate) > 0)
+                _data.lastDailyCompletedDate = dateKey;
+            _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
+            SaveAndNotify();
+            return true;
+        }
+
+        public string[] GetCompletedDailyDates(int year, int month)
+        {
+            if (_data == null || _data.completedDailyDates == null) return new string[0];
+            string prefix = year.ToString("D4", CultureInfo.InvariantCulture) + "-" +
+                month.ToString("D2", CultureInfo.InvariantCulture) + "-";
+            var matches = new List<string>();
+            for (int i = 0; i < _data.completedDailyDates.Length; i++)
+                if (_data.completedDailyDates[i] != null &&
+                    _data.completedDailyDates[i].StartsWith(prefix, StringComparison.Ordinal))
+                    matches.Add(_data.completedDailyDates[i]);
+            return matches.ToArray();
+        }
+
+        private int CalculateDailyStreak(DateTime utcToday)
+        {
+            if (_data == null || string.IsNullOrEmpty(_data.lastDailyCompletedDate) ||
+                !DateTime.TryParseExact(_data.lastDailyCompletedDate, "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal |
+                    DateTimeStyles.AdjustToUniversal, out DateTime latest))
+                return 0;
+
+            DateTime today = utcToday.Date;
+            if (latest.Date < today.AddDays(-1) || latest.Date > today) return 0;
+
+            int streak = 0;
+            DateTime cursor = latest.Date;
+            while (HasCompletedDailyChallenge(GetUtcDateKey(cursor)))
+            {
+                streak++;
+                cursor = cursor.AddDays(-1);
+            }
+            return streak;
+        }
+
+        private static bool IsValidDateKey(string dateKey)
+        {
+            return DateTime.TryParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out _);
+        }
+
         public void SaveNow()
         {
             Save();
@@ -255,6 +351,13 @@ namespace JT.Runtime.Flow
             _data.experience = Mathf.Max(0, _data.experience);
             if (_data.activePlacements == null)
                 _data.activePlacements = new SavedPlacement[0];
+            if (_data.completedDailyDates == null)
+                _data.completedDailyDates = new string[0];
+            _data.completedDailyDates = Array.FindAll(_data.completedDailyDates, IsValidDateKey);
+            Array.Sort(_data.completedDailyDates, StringComparer.Ordinal);
+            if (!IsValidDateKey(_data.lastDailyCompletedDate))
+                _data.lastDailyCompletedDate = _data.completedDailyDates.Length > 0
+                    ? _data.completedDailyDates[_data.completedDailyDates.Length - 1] : string.Empty;
         }
 
         private void SaveAndNotify()
