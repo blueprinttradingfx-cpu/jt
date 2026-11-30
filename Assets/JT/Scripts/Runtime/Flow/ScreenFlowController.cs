@@ -64,6 +64,7 @@ namespace JT.Runtime.Flow
         private LevelCompleteLayout _completeLayout;
         private PauseScreenLayout _pauseLayout;
         private GameOverLayout _gameOverLayout;
+        private HardDialogLayout _hardLayout;
         private SecondaryScreenLayout _dailyLayout;
         private SecondaryScreenLayout _ranksLayout;
         private SecondaryScreenLayout _shopLayout;
@@ -147,6 +148,18 @@ namespace JT.Runtime.Flow
                     _gameOverLayout = gameOverModal.gameObject.AddComponent<GameOverLayout>();
             }
 
+            if (hardDialogModal != null)
+            {
+                _hardLayout = hardDialogModal.GetComponent<HardDialogLayout>();
+                if (_hardLayout == null)
+                    _hardLayout = hardDialogModal.GetComponentInChildren<HardDialogLayout>(true);
+                if (_hardLayout == null && hardDialogModal.GetComponent<RectTransform>() != null)
+                    _hardLayout = hardDialogModal.gameObject.AddComponent<HardDialogLayout>();
+            }
+
+            if (_hardLayout != null)
+                _hardLayout.ConfirmPressed += CloseModal;
+
             if (_gameOverLayout != null)
             {
                 _gameOverLayout.RetryPressed += RetryAfterGameOver;
@@ -185,6 +198,8 @@ namespace JT.Runtime.Flow
 
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
+            if (_hardLayout != null)
+                _hardLayout.ConfirmPressed -= CloseModal;
             if (_gameOverLayout != null)
             {
                 _gameOverLayout.RetryPressed -= RetryAfterGameOver;

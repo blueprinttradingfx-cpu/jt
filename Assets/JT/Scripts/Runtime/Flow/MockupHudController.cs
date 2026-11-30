@@ -38,6 +38,11 @@ namespace JT.Runtime.Flow
         [SerializeField] private Button restartButton;
         [SerializeField] private Button nextLevelButton;
 
+        [Header("Look")]
+        [Tooltip("Replace the plain HUD controls with the Railey Games HUD built at runtime. " +
+            "The plain controls are hidden, not deleted, so the scene needs no regeneration.")]
+        [SerializeField] private bool useRaileyHud = true;
+
         [Header("Pause and reserved ad area")]
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button resumeButton;
@@ -52,6 +57,7 @@ namespace JT.Runtime.Flow
         {
             if (screenFlow == null) screenFlow = ScreenFlowController.Instance;
             if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
+            AdoptRaileyHud();
             BindButtons();
             if (gameFlow != null)
             {
@@ -65,6 +71,55 @@ namespace JT.Runtime.Flow
         {
             UnbindButtons();
             if (gameFlow != null) gameFlow.LevelChanged -= RefreshLevel;
+        }
+
+        private GameplayHudLayout _raileyHud;
+
+        // Builds the Railey HUD beside the plain controls, hides those, and takes over their roles.
+        private void AdoptRaileyHud()
+        {
+            if (!useRaileyHud || _raileyHud != null) return;
+            RectTransform parent = pauseButton != null ? pauseButton.transform.parent as RectTransform : null;
+            if (parent == null) return;
+
+            var go = new GameObject("RaileyHud", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            _raileyHud = go.AddComponent<GameplayHudLayout>();
+            _raileyHud.Build();
+
+            Hide(levelLabel);
+            Hide(currencyLabel);
+            Hide(profileButton);
+            Hide(pauseButton);
+            Hide(rewardChestButton);
+            Hide(noAdsButton);
+            Hide(hintButton);
+            Hide(bannerReservation);
+            if (progressNodeImages != null && progressNodeImages.Length > 0 && progressNodeImages[0] != null &&
+                progressNodeImages[0].transform.parent != null)
+                progressNodeImages[0].transform.parent.gameObject.SetActive(false);
+
+            levelLabel = _raileyHud.LevelLabel;
+            currencyLabel = _raileyHud.CurrencyLabel;
+            profileButton = null;
+            pauseButton = _raileyHud.PauseButton;
+            progressLevelLabels = _raileyHud.ProgressLabels;
+            progressNodeImages = _raileyHud.ProgressNodes;
+            rewardChestButton = _raileyHud.RewardChestButton;
+            noAdsButton = _raileyHud.NoAdsButton;
+            hintButton = _raileyHud.HintButton;
+            hintCountLabel = _raileyHud.HintCountLabel;
+            bannerReservation = _raileyHud.BannerReservation;
+        }
+
+        private static void Hide(Component component)
+        {
+            if (component != null) component.gameObject.SetActive(false);
+        }
+
+        private static void Hide(GameObject target)
+        {
+            if (target != null) target.SetActive(false);
         }
 
         public void SetRemainingHints(int count)

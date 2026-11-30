@@ -204,5 +204,11 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - Pause: Railey (thinking) peeks over the panel. The design has no Pause screen, so this stays an inferred extension.
 - Remove Ads: the no-ads icon is drawn (ring, slash, "ADS") instead of a font glyph. Purchase and restore remain disabled.
 - Game Over: `Flow/GameOverLayout.cs` builds the modal from `GameOver.dc.html` (sad Railey on the panel edge, message, Play again, Home) and attaches to the configured Game Over CanvasGroup. Play again routes to `RetryAfterGameOver`, Home to `ShowHome`. The design's score and best lines are left out because no score system exists; `SetMessage` sets the text under the title. The current untimed mode never opens it (rules 10-11 above); it is ready for a future mode with a real failure condition.
-- Not done: Hard dialog has no layout class because Hard mode does not exist yet. Build it from `HardDialog.dc.html` when that mode exists.
+- Hard dialog: `Flow/HardDialogLayout.cs` builds `HardDialog.dc.html` (cheering Railey, red HARD LEVEL title, hint line, green Let's go) and attaches to the Hard dialog CanvasGroup; Let's go calls `CloseModal`. Hard mode does not exist, so it opens only via `OpenHardDialog()`.
+- Source-authored only: not compiled, not run in Unity, not checked on device.
+
+### Gameplay HUD pass
+
+- `Flow/GameplayHudLayout.cs` builds the Block Pals HUD from `Main.dc.html` at runtime: blue header panel with Railey, LEVEL N and balance in an inset box, round pause button; progress strip with four nodes and a drawn reward chest; Remove ads tab; hint button with count badge; banner reservation. It also moves `BoardViewport` and `PieceTray` to the design's heights.
+- `MockupHudController` (`useRaileyHud`, default on) builds it in `OnEnable`, hides the plain controls and takes over its fields, so the existing scene needs no regeneration and the scene builder is unchanged. The balance shows the existing currency text; no economy was added.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
