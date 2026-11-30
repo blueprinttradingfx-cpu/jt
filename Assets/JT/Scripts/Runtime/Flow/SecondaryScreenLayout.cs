@@ -30,6 +30,7 @@ namespace JT.Runtime.Flow
         public event Action ShopPressed;
 
         private bool _built;
+        private int _currency = -1;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -42,8 +43,9 @@ namespace JT.Runtime.Flow
 
         public void SetCurrency(int amount)
         {
+            _currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
-            if (label != null) label.text = Mathf.Max(0, amount).ToString("N0");
+            if (label != null) label.text = _currency.ToString("N0");
         }
 
         public void Configure(ScreenKind kind)
@@ -149,8 +151,8 @@ namespace JT.Runtime.Flow
             Image ring = coin.gameObject.AddComponent<Image>();
             ring.sprite = FaceSprites.Ellipse(18f, 18f, Gold);
             ring.raycastTarget = false;
-            Label("Amount", currency, "—", 38f, 0f, 74f, 38f, 17, Color.white,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
+            Label("Amount", currency, _currency >= 0 ? _currency.ToString("N0") : "—",
+                38f, 0f, 74f, 38f, 17, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
         // HOME / DAILY / RANKS / SHOP bar from the design; the current screen is highlighted
