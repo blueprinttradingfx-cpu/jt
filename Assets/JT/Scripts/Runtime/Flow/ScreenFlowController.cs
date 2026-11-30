@@ -586,6 +586,24 @@ namespace JT.Runtime.Flow
             RefreshDailyChallenge();
         }
 
+        private void HandleShopPurchaseRequest(PowerUpKind kind)
+        {
+            if (_progression == null || _shopLayout == null) return;
+            int cost;
+            int quantity = 1;
+            switch (kind)
+            {
+                case PowerUpKind.Swap: cost = GameProgression.SwapPowerUpCost; break;
+                case PowerUpKind.Bomb: cost = GameProgression.BombPowerUpCost; break;
+                case PowerUpKind.Hint:
+                    cost = GameProgression.HintPackCost;
+                    quantity = GameProgression.HintPackQuantity;
+                    break;
+                default: return;
+            }
+            _shopLayout.ShowShopConfirmation(kind, cost, quantity);
+        }
+
         private void HandleShopPurchase(PowerUpKind kind)
         {
             if (_progression == null || _shopLayout == null) return;
@@ -671,7 +689,8 @@ namespace JT.Runtime.Flow
             layout.PlayDailyPressed += StartDailyChallenge;
             layout.RanksPressed += ShowRanks;
             layout.ShopPressed += ShowShop;
-            layout.ShopPurchasePressed += HandleShopPurchase;
+            layout.ShopPurchasePressed += HandleShopPurchaseRequest;
+            layout.ShopPurchaseConfirmed += HandleShopPurchase;
             if (closeModalOnBack)
                 layout.AudioSettingsChanged += HandleAudioSettingsChanged;
         }
@@ -687,7 +706,8 @@ namespace JT.Runtime.Flow
             layout.PlayDailyPressed -= StartDailyChallenge;
             layout.RanksPressed -= ShowRanks;
             layout.ShopPressed -= ShowShop;
-            layout.ShopPurchasePressed -= HandleShopPurchase;
+            layout.ShopPurchasePressed -= HandleShopPurchaseRequest;
+            layout.ShopPurchaseConfirmed -= HandleShopPurchase;
             if (closeModalOnBack)
                 layout.AudioSettingsChanged -= HandleAudioSettingsChanged;
         }
