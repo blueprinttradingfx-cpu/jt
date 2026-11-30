@@ -442,7 +442,7 @@ namespace JT.Runtime.Flow
                 gameFlow.SetPaused(screen != PrimaryScreen.Gameplay);
 
             if (screen == PrimaryScreen.Gameplay && gameFlow != null &&
-                gameFlow.CurrentSession != null && gameFlow.CurrentSession.IsComplete)
+                gameFlow.IsCurrentLevelComplete)
                 OpenModal(ModalScreen.LevelComplete);
         }
 
@@ -478,7 +478,7 @@ namespace JT.Runtime.Flow
             SetGroup(GetPrimaryGroup(screen), true);
 
             if (screen == PrimaryScreen.Gameplay && gameFlow != null &&
-                (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
+                !gameFlow.IsCurrentLevelComplete)
                 gameFlow.SetPaused(false);
 
             _transitioning = false;
