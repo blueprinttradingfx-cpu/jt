@@ -223,7 +223,11 @@ namespace JT.Runtime.Flow
         private void HandlePlacementCommitted()
         {
             if (_session != null && _progression != null)
+            {
                 _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
+                if (_progression.VibrationEnabled && Application.isMobilePlatform)
+                    Handheld.Vibrate();
+            }
         }
 
         private void HandleLevelCompleted()
