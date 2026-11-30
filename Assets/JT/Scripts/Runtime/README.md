@@ -4,7 +4,7 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 
 ## Assembly
 
-- `JT.Runtime.asmdef` references `JT.Domain` and Unity UI (`Unity.ugui`).
+- `JT.Runtime.asmdef` references `JT.Domain` and uGUI runtime assembly (`UnityEngine.UI`, provided by package `com.unity.ugui`).
 - Do not add an Input System assembly reference until the actual package manifest is generated and its version confirmed.
 - `PieceDragController` uses uGUI EventSystem drag interfaces so the configured Input System UI module can route mouse and touch through one pointer path. Confirm the installed Input System UI module in the generated project manifest.
 
