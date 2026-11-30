@@ -2,7 +2,8 @@
   "name": "JT.Domain.Tests",
   "rootNamespace": "JT.Domain.Tests",
   "references": [
-    "JT.Domain"
+    "JT.Domain",
+    "JT.Runtime"
   ],
   "includePlatforms": [
     "Editor"
