@@ -47,6 +47,6 @@ See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md)
 
 ## UI accessibility diagnostics
 
-- `Flow/UiAccessibilityAudit` runs after screen initialization in the Editor and development builds. It reports buttons smaller than 44 × 44 reference-canvas units, missing target graphics, interactive buttons excluded from keyboard/gamepad navigation, and estimated text contrast against the nearest opaque parent Image.
+- `Flow/UiAccessibilityAudit` runs after screen initialization in the Editor and development builds. It reports buttons smaller than 44 × 44 reference-canvas units (including effective transform scale), missing target graphics, interactive buttons excluded from keyboard/gamepad navigation, potential vertical text truncation/horizontal overflow, and estimated text contrast against the nearest opaque parent Image.
 - The audit is diagnostic-only: it does not change control size, colour, navigation, or approved mockup layout. Contrast is an estimate and must be checked against the actual composited background in Unity.
-- `UiAccessibilityAuditTests` covers minimum touch-target calculations and WCAG contrast calculations. Unity execution remains pending.
+- `UiAccessibilityAuditTests` covers minimum touch-target calculations, scaled controls, text-overflow thresholds, and WCAG contrast calculations. Unity execution remains pending.
