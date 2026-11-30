@@ -37,6 +37,16 @@ namespace JT.Runtime.Flow
             return ContrastRatio(foreground, background) >= minimum;
         }
 
+        public static bool WouldOverflowVertically(float preferredHeight, float availableHeight)
+        {
+            return preferredHeight > availableHeight + 1f;
+        }
+
+        public static bool WouldOverflowHorizontally(float preferredWidth, float availableWidth)
+        {
+            return preferredWidth > availableWidth + 1f;
+        }
+
         /// <summary>Logs issues for the supplied UI hierarchy and returns their count.</summary>
         public static int LogReport(Transform root)
         {
@@ -87,6 +97,40 @@ namespace JT.Runtime.Flow
                 if (label == null || !label.gameObject.activeInHierarchy || !label.enabled ||
                     string.IsNullOrEmpty(label.text))
                     continue;
+
+                RectTransform labelRect = label.rectTransform;
+                if (label.font != null && labelRect != null &&
+                    labelRect.rect.width > 0f && labelRect.rect.height > 0f)
+                {
+                    Vector2 extents = labelRect.rect.size;
+                    TextGenerationSettings settings = label.GetGenerationSettings(extents);
+                    if (label.verticalOverflow == VerticalWrapMode.Truncate)
+                    {
+                        float preferredHeight = label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings);
+                        if (WouldOverflowVertically(preferredHeight, extents.y))
+                        {
+                            Debug.LogWarning(
+                                $"[UI Accessibility] Text '{GetPath(label.transform)}' may be vertically truncated " +
+                                $"(preferred {preferredHeight:0.#}, available {extents.y:0.#}).",
+                                label);
+                            issues++;
+                        }
+                    }
+
+                    if (label.horizontalOverflow == HorizontalWrapMode.Overflow)
+                    {
+                        TextGenerationSettings widthSettings = label.GetGenerationSettings(new Vector2(10000f, extents.y));
+                        float preferredWidth = label.cachedTextGeneratorForLayout.GetPreferredWidth(label.text, widthSettings);
+                        if (WouldOverflowHorizontally(preferredWidth, extents.x))
+                        {
+                            Debug.LogWarning(
+                                $"[UI Accessibility] Text '{GetPath(label.transform)}' may extend beyond its container " +
+                                $"(preferred {preferredWidth:0.#}, available {extents.x:0.#}).",
+                                label);
+                            issues++;
+                        }
+                    }
+                }
 
                 Image background = FindOpaqueBackground(label.transform);
                 if (background == null || label.color.a < 0.999f) continue;
