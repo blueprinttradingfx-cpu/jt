@@ -290,7 +290,7 @@ namespace JT.Runtime.Flow
             Place(rt, x, y, w, h);
             Text text = rt.gameObject.AddComponent<Text>();
             text.font = UiFont.Get();
-            text.text = value;
+            LocalizedUiText.Bind(text, value);
             text.fontSize = size;
             text.fontStyle = FontStyle.Bold;
             text.color = color;
