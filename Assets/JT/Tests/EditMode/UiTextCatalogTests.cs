@@ -68,6 +68,32 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void FormattedBinding_UsesTranslatedTemplateAndRuntimeArguments()
+        {
+            UiTextCatalog.SetTranslations(new Dictionary<string, string>
+            {
+                { "LEVEL {0}", "NIVEL {0}" }
+            });
+
+            LocalizedUiText.BindFormat(_text, "LEVEL {0}", 12);
+
+            Assert.AreEqual("NIVEL 12", _text.text);
+        }
+
+        [Test]
+        public void MalformedTranslatedTemplate_FallsBackToSourceFormat()
+        {
+            UiTextCatalog.SetTranslations(new Dictionary<string, string>
+            {
+                { "LEVEL {0}", "NIVEL {" }
+            });
+
+            LocalizedUiText.BindFormat(_text, "LEVEL {0}", 12);
+
+            Assert.AreEqual("LEVEL 12", _text.text);
+        }
+
+        [Test]
         public void MissingOrEmptyTranslation_FallsBackToSourceCopy()
         {
             UiTextCatalog.SetTranslations(new Dictionary<string, string>
