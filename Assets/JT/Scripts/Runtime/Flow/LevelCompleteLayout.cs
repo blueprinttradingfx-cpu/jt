@@ -29,6 +29,19 @@ namespace JT.Runtime.Flow
             Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
             if (title != null) title.text = daily ? "DAILY COMPLETE!" : "LEVEL COMPLETE!";
             if (action != null) action.text = daily ? "Back to Daily" : "Next level";
+            Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
+            if (reward != null) reward.text = "+25";
+        }
+
+        public void SetHardModeReward(int bonusCoins)
+        {
+            if (!_built) Build();
+            Text title = transform.Find("ResultPanel/Title")?.GetComponent<Text>();
+            Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
+            Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
+            if (title != null) title.text = "HARD COMPLETE!";
+            if (action != null) action.text = "Next Hard level";
+            if (reward != null) reward.text = bonusCoins > 0 ? "+25 +" + bonusCoins : "+25";
         }
 
         public void Build()
