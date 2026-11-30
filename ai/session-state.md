@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase G — Hard Mode domain foundation committed to `main`. Approved rules: exact per-cell hit counts, stacking only on numbered cells, three random optional coin cells at +5 each, completion at exact hit counts, +25 base reward plus collected coin bonus, and unlimited retries without timer/move cap/Game Over. Added isolated HardModeLevel/Session/Generator and one-time Hard completion reward API. Runtime dialog/board/drag/flow integration and Unity verification remain. Phase D Hint-only Shop/power-up inventory foundation remains committed; tests have not yet been run in Unity. The user previously confirmed the normal playable loop works in Unity Editor.
+Phase G — Hard Mode domain and runtime integration committed to `main`. Approved rules: exact per-cell hit counts, stacking only on numbered cells, three random coin cells at +5 each, completion at exact hit counts, +25 base reward plus collected coin bonus, and unlimited retries without timer/move cap/Game Over. Implemented isolated HardModeLevel/Session/Generator, shared presenter/drag support, numbered/coin board markers, red HARD HUD badge, Hard dialog routing, separate Hard progression, Hard completion reward/result presentation, and EditMode tests for domain plus reward idempotency/rollback. Unity compilation, EditMode/PlayMode execution, and Editor visual verification remain pending. The public Hard entry is `ScreenFlowController.OpenHardDialog()`; no selector control was added because the official mockup does not define one. Phase D Hint-only Shop/power-up inventory foundation remains committed; Unity tests are still pending. The user previously confirmed the normal playable loop works in Unity Editor.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -56,7 +56,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, inventory feedback, charge-before-presentation ordering, and nine EditMode regression tests are implemented. Remaining: run the EditMode suite and Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
-7. Phase G: approved Hard rules and isolated domain/reward foundation are implemented. Remaining: dedicated Hard flow, numbered/coin board presentation, stacked-piece drag support, completion/reward UI, and Unity verification. See `ai/phase-g-hard-mode-rules.md`.
+7. Phase G: approved Hard rules and domain/runtime integration are implemented. Remaining: Unity compile/EditMode/PlayMode verification, Editor visual acceptance, and a mode-selection UI entry point if/when the product defines one. See `ai/phase-g-hard-mode-rules.md`.
 8. Phase H: final Fredoka/font/art import, animations, audio, polish, and visual comparison against mockups.
 9. Phase I: consolidated Android build, physical-device QA, store/privacy/release checks.
 
@@ -77,4 +77,4 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. Continue Phase G runtime integration using the approved rules in `ai/phase-g-hard-mode-rules.md`. Do not modify normal-mode placement semantics. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
+Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. Continue with Phase G Unity verification and runtime acceptance checks using `ai/phase-g-hard-mode-rules.md`. Do not modify normal-mode placement semantics. Keep Android build/device QA deferred until feature completion.
