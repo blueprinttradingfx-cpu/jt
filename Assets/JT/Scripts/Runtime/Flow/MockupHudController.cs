@@ -195,7 +195,7 @@ namespace JT.Runtime.Flow
                 displayedCurrency = _progression.Coins;
                 remainingHints = _progression.Hints;
             }
-            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");
+            if (currencyLabel != null) LocalizedUiText.BindFormat(currencyLabel, "{0:N0}", displayedCurrency);
             RefreshHintCount();
         }
 
@@ -211,8 +211,13 @@ namespace JT.Runtime.Flow
         private void RefreshLevel(int level)
         {
             bool hardMode = gameFlow != null && gameFlow.IsHardMode;
-            if (levelLabel != null) levelLabel.text = gameFlow != null && gameFlow.IsDailyChallenge
-                ? "DAILY CHALLENGE" : "LEVEL " + level;
+            if (levelLabel != null)
+            {
+                if (gameFlow != null && gameFlow.IsDailyChallenge)
+                    LocalizedUiText.Bind(levelLabel, "DAILY CHALLENGE");
+                else
+                    LocalizedUiText.BindFormat(levelLabel, "LEVEL {0}", level);
+            }
             if (_hardBadge != null) _hardBadge.SetActive(hardMode);
 
             int labelCount = progressLevelLabels != null ? progressLevelLabels.Length : 0;
@@ -223,7 +228,7 @@ namespace JT.Runtime.Flow
             {
                 int displayedLevel = level + i;
                 if (i < labelCount && progressLevelLabels[i] != null)
-                    progressLevelLabels[i].text = displayedLevel.ToString();
+                    LocalizedUiText.BindFormat(progressLevelLabels[i], "{0}", displayedLevel);
                 if (i < nodeCount && progressNodeImages[i] != null)
                     progressNodeImages[i].color = i == 0 ? currentLevelColor : upcomingLevelColor;
             }
@@ -231,7 +236,7 @@ namespace JT.Runtime.Flow
 
         private void RefreshHintCount()
         {
-            if (hintCountLabel != null) hintCountLabel.text = remainingHints.ToString();
+            if (hintCountLabel != null) LocalizedUiText.BindFormat(hintCountLabel, "{0}", remainingHints);
             if (hintButton != null)
                 hintButton.interactable = _progression != null
                     ? _progression.CanUseHint(GameProgression.DefaultHintCost)
