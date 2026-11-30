@@ -245,8 +245,8 @@ namespace JT.Domain
     }
 
     /// <summary>
-    /// Builds Hard levels from a constructive normal-mode witness, then adds single-cell
-    /// overlay pieces for numbered-cell hits. This keeps normal generation and solving untouched.
+    /// Builds Hard levels from a constructive normal-mode witness, then adds connected overlay
+    /// polyominoes for numbered-cell hits. This keeps normal generation and solving untouched.
     /// </summary>
     public sealed class HardPuzzleGenerator
     {
