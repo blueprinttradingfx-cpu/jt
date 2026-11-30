@@ -594,8 +594,6 @@ namespace JT.Runtime.Flow
             switch (kind)
             {
                 case PowerUpKind.Swap: cost = GameProgression.SwapPowerUpCost; break;
-                case PowerUpKind.Bomb:
-                    return; // Bomb is unavailable until its gameplay effect is approved and implemented.
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
@@ -618,8 +616,6 @@ namespace JT.Runtime.Flow
                     cost = GameProgression.SwapPowerUpCost;
                     itemName = "Swap";
                     break;
-                case PowerUpKind.Bomb:
-                    return; // Reject stale or externally raised events for the unavailable item.
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
@@ -631,19 +627,19 @@ namespace JT.Runtime.Flow
 
             if (!_progression.TryPurchasePowerUp(kind, cost, quantity))
             {
-                _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs,
+                _shopLayout.SetShopState(_progression.Swaps,
                     _progression.Hints, "Purchase could not be completed. Check your balance and try again.");
                 return;
             }
 
-            _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs,
+            _shopLayout.SetShopState(_progression.Swaps,
                 _progression.Hints, itemName + " added to your inventory.");
         }
 
         private void RefreshShop()
         {
             if (_progression == null || _shopLayout == null) return;
-            _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs, _progression.Hints);
+            _shopLayout.SetShopState(_progression.Swaps, _progression.Hints);
         }
 
         private void RefreshDailyChallenge()
