@@ -259,10 +259,12 @@ namespace JT.Domain
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
         {
             if (settings == null) return HardGenerationResult.Failed("Hard generation settings are required.");
-            int hardMinimumPieces = 3;
-            int hardMaximumPieces = 4;
-            int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
-            int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
+            // The Hard mockup has four tray pieces: two base polyominoes and two
+            // connected overlay layers for the numbered-cell hit requirements.
+            int hardMinimumPieces = 2;
+            int hardMaximumPieces = 2;
+            int hardMinimumCells = Math.Max(6, settings.MinimumCellsPerPiece);
+            int hardMaximumCells = Math.Max(hardMinimumCells, Math.Min(8, settings.MaximumCellsPerPiece));
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
