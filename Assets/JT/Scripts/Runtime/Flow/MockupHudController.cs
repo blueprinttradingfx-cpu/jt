@@ -266,21 +266,6 @@ namespace JT.Runtime.Flow
         }
         private void HandleRewardChest() => RewardChestRequested?.Invoke();
 
-        /// <summary>Activation entry point for a future approved Swap control.
-        /// The HUD layout intentionally does not add a control absent from the official mockup.</summary>
-        public bool TryActivateSwap()
-        {
-            if (gameFlow == null || _progression == null || _progression.Swaps <= 0 ||
-                !gameFlow.TryUseSwap())
-            {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Swap);
-                return false;
-            }
-
-            PowerUpActivated?.Invoke(PowerUpKind.Swap);
-            return true;
-        }
-
         /// <summary>Runs the hint action before consuming its saved charge or coin cost.</summary>
         public bool TryActivateHint()
         {
