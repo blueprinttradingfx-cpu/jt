@@ -98,16 +98,6 @@ namespace JT.Runtime.Flow
             GenerateAndPresent(_progression.CurrentSeed, false, true);
         }
 
-        public bool TryUseSwap()
-        {
-            if (_isPaused || _session == null || _session.IsComplete || presenter == null ||
-                _progression == null || _progression.Swaps <= 0)
-                return false;
-
-            if (!presenter.ShuffleUnplacedTray()) return false;
-            return _progression.TryConsumePowerUp(PowerUpKind.Swap);
-        }
-
         public bool TryShowHint()
         {
             if (_isPaused || _session == null || _witness == null || presenter == null || _session.IsComplete)
