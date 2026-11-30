@@ -162,7 +162,8 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 - [ ] Import final licensed/original Fredoka font assets after confirming source/license and import settings.
 - [ ] Replace remaining procedural placeholders with approved original/licensed production assets.
 - [x] Add initial piece placement and completion-star feedback with a shared reduced-motion suppression switch.
-- [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes; [ ] verify rapid navigation/nested modal behavior and expose/persist a user-facing reduced-motion preference.
+- [x] Add primary-screen and modal CanvasGroup fades with immediate input ownership changes.
+- [x] Add EditMode tests for immediate CanvasGroup state when reduced motion is enabled; [ ] run tests and verify rapid navigation/nested modal behavior and expose/persist a user-facing reduced-motion preference.
 - [ ] Add authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
 - [ ] Add localization-ready string handling and accessibility checks.
 - [ ] Compare each screen against the official 390 × 844 mockups.
