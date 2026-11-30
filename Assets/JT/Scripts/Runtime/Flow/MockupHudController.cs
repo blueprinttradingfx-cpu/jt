@@ -206,7 +206,8 @@ namespace JT.Runtime.Flow
 
         private void RefreshLevel(int level)
         {
-            if (levelLabel != null) levelLabel.text = "LEVEL " + level;
+            if (levelLabel != null) levelLabel.text = gameFlow != null && gameFlow.IsDailyChallenge
+                ? "DAILY CHALLENGE" : "LEVEL " + level;
 
             int labelCount = progressLevelLabels != null ? progressLevelLabels.Length : 0;
             int nodeCount = progressNodeImages != null ? progressNodeImages.Length : 0;
