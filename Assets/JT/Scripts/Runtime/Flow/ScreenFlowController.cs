@@ -593,7 +593,6 @@ namespace JT.Runtime.Flow
             int quantity = 1;
             switch (kind)
             {
-                case PowerUpKind.Swap: cost = GameProgression.SwapPowerUpCost; break;
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
@@ -612,10 +611,6 @@ namespace JT.Runtime.Flow
             string itemName;
             switch (kind)
             {
-                case PowerUpKind.Swap:
-                    cost = GameProgression.SwapPowerUpCost;
-                    itemName = "Swap";
-                    break;
                 case PowerUpKind.Hint:
                     cost = GameProgression.HintPackCost;
                     quantity = GameProgression.HintPackQuantity;
@@ -627,13 +622,11 @@ namespace JT.Runtime.Flow
 
             if (!_progression.TryPurchasePowerUp(kind, cost, quantity))
             {
-                _shopLayout.SetShopState(_progression.Swaps,
-                    _progression.Hints, "Purchase could not be completed. Check your balance and try again.");
+                _shopLayout.SetShopState(_progression.Hints, "Purchase could not be completed. Check your balance and try again.");
                 return;
             }
 
-            _shopLayout.SetShopState(_progression.Swaps,
-                _progression.Hints, itemName + " added to your inventory.");
+            _shopLayout.SetShopState(_progression.Hints, itemName + " added to your inventory.");
         }
 
         private void RefreshShop()
