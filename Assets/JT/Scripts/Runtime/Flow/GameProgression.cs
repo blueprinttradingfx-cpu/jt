@@ -28,6 +28,7 @@ namespace JT.Runtime.Flow
             public int completedLevels;
             public int experience;
             public int lastRewardedLevelNumber;
+            public bool currentLevelCompleted;
             public bool soundEnabled = true;
             public bool musicEnabled = true;
             public bool vibrationEnabled = true;
@@ -57,6 +58,8 @@ namespace JT.Runtime.Flow
         public int Hints => _data != null ? _data.hints : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
         public int Experience => _data != null ? _data.experience : 0;
+        public bool IsCurrentLevelCompleted(int levelNumber, int seed) => _data != null &&
+            _data.currentLevelNumber == levelNumber && _data.currentSeed == seed && _data.currentLevelCompleted;
         public bool SoundEnabled => _data == null || _data.soundEnabled;
         public bool MusicEnabled => _data == null || _data.musicEnabled;
         public bool VibrationEnabled => _data == null || _data.vibrationEnabled;
@@ -137,7 +140,10 @@ namespace JT.Runtime.Flow
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
             if (clearPlacements)
+            {
                 _data.activePlacements = new SavedPlacement[0];
+                _data.currentLevelCompleted = false;
+            }
             SaveAndNotify();
         }
 
@@ -189,6 +195,7 @@ namespace JT.Runtime.Flow
                 return;
 
             _data.lastRewardedLevelNumber = levelNumber;
+            _data.currentLevelCompleted = true;
             _data.completedLevels = SafeAdd(_data.completedLevels, 1);
             _data.experience = SafeAdd(_data.experience, 10);
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
