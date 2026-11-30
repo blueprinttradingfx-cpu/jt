@@ -526,7 +526,16 @@ namespace JT.Runtime.Flow
             _progression = gameFlow != null ? gameFlow.Progression : FindObjectOfType<GameProgression>();
             if (_progression == null) return;
             _progression.Changed += RefreshCurrency;
+            if (_settingsLayout != null)
+                _settingsLayout.SetAudioSettings(_progression.SoundEnabled,
+                    _progression.MusicEnabled, _progression.VibrationEnabled);
             RefreshCurrency();
+        }
+
+        private void HandleAudioSettingsChanged(bool sound, bool music, bool vibration)
+        {
+            if (_progression != null)
+                _progression.SetAudioSettings(sound, music, vibration);
         }
 
         private void RefreshCurrency()
@@ -571,6 +580,8 @@ namespace JT.Runtime.Flow
             layout.DailyPressed += ShowDaily;
             layout.RanksPressed += ShowRanks;
             layout.ShopPressed += ShowShop;
+            if (closeModalOnBack)
+                layout.AudioSettingsChanged += HandleAudioSettingsChanged;
         }
 
         private void UnbindSecondaryScreen(SecondaryScreenLayout layout, bool closeModalOnBack = false)
@@ -583,6 +594,8 @@ namespace JT.Runtime.Flow
             layout.DailyPressed -= ShowDaily;
             layout.RanksPressed -= ShowRanks;
             layout.ShopPressed -= ShowShop;
+            if (closeModalOnBack)
+                layout.AudioSettingsChanged -= HandleAudioSettingsChanged;
         }
 
         private CanvasGroup GetPrimaryGroup(PrimaryScreen screen)
