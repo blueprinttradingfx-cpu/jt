@@ -77,11 +77,11 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: persistent inventory, overflow-safe Swap/Hint soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. Bomb's official Shop copy confirms a 3×3 clear effect, but targeting and piece-removal semantics remain undefined; its card remains visible but cannot be purchased. The approved gameplay HUD only includes Hint, so Swap activation exposure remains a product decision. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
+Status: persistent Swap/Hint inventory, overflow-safe soft-currency transactions, tray-only Swap action, Shop purchase UI/confirmation, and controller-level Swap/Hint activation entry points are implemented. Bomb has been removed from the product scope and is omitted from the runtime Shop despite its presence in the legacy mockup. The approved gameplay HUD only includes Hint, so Swap activation exposure remains a product decision. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
 
-- [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
-- [x] Add save-aware purchase and consume operations for supported Swap and Hint inventory; reject Bomb purchase/consumption until its gameplay action exists.
-- [x] Wire Shop cards to official prices (Swap 120, Bomb 200, Hints ×5 150 coins), inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
+- [x] Add backward-compatible saved inventory for Swap and Hints (legacy version-1 saves remain readable; obsolete Bomb data is ignored).
+- [x] Add save-aware purchase and consume operations for Swap and Hint inventory.
+- [x] Wire supported Shop items (Swap 120 and Hints ×5 150 coins) to inventory counts, confirmation, insufficient-funds feedback, and saved purchases; omit Bomb.
 - [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
 - [x] Implement atomic soft-currency purchases with confirmation, insufficient-funds feedback, and updated balances.
 - [x] Hints ×5 grants five hint charges.
@@ -89,19 +89,15 @@ Status: persistent inventory, overflow-safe Swap/Hint soft-currency transactions
 - [x] Expose controller-level activation entry points for Swap and Hint; keep the official HUD layout unchanged.
 - [x] Implement Swap and Hint eligibility checks and consume inventory only after their gameplay actions succeed.
 - [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
-- [x] Keep the official Bomb card copy/price visible but disable purchase until its gameplay action is implemented.
 - [ ] Decide where/how Swap activation is exposed in-game without changing the approved HUD layout. The official Main mockup currently contains only the Hint control.
-- [ ] Define Bomb targeting, 3×3 boundary behavior, and whole-piece versus partial-cell removal; then implement and validate it against exact target coverage.
 
 Acceptance:
-- [ ] Inventory counts persist and cannot become negative.
+- [ ] Swap and Hint inventory counts persist and cannot become negative.
 - [x] Hint and Swap are consumed only after their gameplay actions succeed; failed profile saves roll back the inventory/currency mutation.
-- [ ] Bomb consumption remains disabled until its complete gameplay action exists.
 - [ ] Insufficient coins do not alter inventory or balance.
 - [x] Purchases are committed as one saved profile mutation; failed saves roll back in-memory balance and inventory.
 - [ ] Verify purchase persistence and no duplicate grants across relaunch in Unity.
 - [ ] All actions preserve fixed piece orientation and exact-completion rules.
-- [ ] Bomb cannot be purchased or consumed until its complete gameplay behavior is implemented.
 
 ## Phase E — Monetization
 
