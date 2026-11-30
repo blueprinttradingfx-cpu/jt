@@ -127,7 +127,7 @@ namespace JT.Runtime.Flow
             Place(rect, x, y, width, height);
             Text label = rect.gameObject.AddComponent<Text>();
             label.font = displayFont;
-            label.text = value;
+            LocalizedUiText.Bind(label, value);
             label.fontSize = size;
             label.fontStyle = style;
             label.color = color;
