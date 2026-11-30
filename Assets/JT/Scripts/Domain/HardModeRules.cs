@@ -153,6 +153,20 @@ namespace JT.Domain
 
         public bool IsCoinCollected(CellCoord cell) => _collectedCoins.Contains(cell);
 
+        public int GetPlacementStackDepth(string pieceId, CellCoord translation)
+        {
+            PieceDefinition piece = FindPiece(pieceId);
+            if (piece == null || !_placements.ContainsKey(pieceId)) return 0;
+            int depth = 1;
+            for (int i = 0; i < piece.Shape.Count; i++)
+            {
+                CellCoord cell = piece.Shape.Cells[i] + translation;
+                if (_level.IsNumberedCell(cell))
+                    depth = Math.Max(depth, GetHitCount(cell));
+            }
+            return depth;
+        }
+
         public bool IsPiecePlaced(string pieceId) => !string.IsNullOrEmpty(pieceId) && _placements.ContainsKey(pieceId);
 
         public PlacementValidity PreviewPlacement(string pieceId, CellCoord translation)
