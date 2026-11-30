@@ -31,12 +31,14 @@ The official gameplay mockup shows Hint only. The approved gameplay HUD remains 
 
 ## Remaining Phase D work
 
-- Complete Unity Editor compile and PlayMode verification.
+- Run the new EditMode tests covering Hint purchases, persistence, insufficient funds, inventory overflow, save-failure rollback, free-hint priority, and legacy version-1 save compatibility.
+- Complete Unity Editor compilation and PlayMode verification.
 - Verify Hint Shop purchase persistence and inventory behavior across relaunch.
 
 ## Acceptance checks
 
 - Hint inventory survives relaunch and never becomes negative.
+- EditMode regression tests cover the Hint purchase/consumption transaction and legacy save compatibility; they must pass in Unity before Phase D is marked verified.
 - Purchases deduct the exact coin cost once and grant the exact quantity once.
 - Insufficient funds, invalid requests, overflow, and failed profile saves leave balance and inventory unchanged.
 - Hint is not consumed when no valid hint action can be shown.
