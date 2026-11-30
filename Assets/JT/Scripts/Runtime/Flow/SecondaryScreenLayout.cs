@@ -6,9 +6,9 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Shared runtime composition for secondary destinations. These screens are
-    /// presentation scaffolds; no daily-run, leaderboard, inventory, or settings
-    /// persistence service is implied by the visible UI.
+    /// Shared runtime composition for secondary destinations. The coin balance is
+    /// bound to local progression; daily runs, leaderboards, shop inventory, and
+    /// interactive settings are still separate implementation phases.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
@@ -143,7 +143,7 @@ namespace JT.Runtime.Flow
             Label("Title", root, title, 84f, 27f, 270f, 50f, 29,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
 
-            // Balance chip, top right as in the design. No economy exists yet, so no amount is shown.
+            // Balance chip, top right as in the design; ScreenFlowController supplies the saved coin balance.
             RectTransform currency = Panel("CurrencyChip", root, 248f, 33f, 122f, 38f,
                 Hex("1A2259"), Hex("10163F"));
             RectTransform coin = CreateRect("Coin", currency);
