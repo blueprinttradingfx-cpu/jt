@@ -67,6 +67,9 @@ namespace JT.Runtime.Flow
         private void Awake()
         {
             Load();
+            GameAudioService audioService = GetComponent<GameAudioService>();
+            if (audioService == null) audioService = gameObject.AddComponent<GameAudioService>();
+            audioService.SetPreferences(SoundEnabled, MusicEnabled);
         }
 
         public void Initialize(int defaultLevel, int defaultSeed)
@@ -131,6 +134,8 @@ namespace JT.Runtime.Flow
             _data.soundEnabled = sound;
             _data.musicEnabled = music;
             _data.vibrationEnabled = vibration;
+            GameAudioService audioService = GameAudioService.Instance;
+            if (audioService != null) audioService.SetPreferences(sound, music);
             SaveAndNotify();
         }
 
