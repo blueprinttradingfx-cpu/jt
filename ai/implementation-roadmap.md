@@ -57,20 +57,23 @@ Acceptance:
 
 ## Phase C — Daily Challenge
 
-- Generate one deterministic daily puzzle from a date key in UTC so all players receive the same daily seed.
-- Keep daily puzzle state separate from endless level progression.
-- Persist daily completion, claim state, last completed date, and streak.
-- Award a daily completion reward once per UTC date.
-- Make missed days reset the streak; same-day repeat launches must not award twice.
-- Show calendar history only from actual saved completion records.
-- Define behavior when the system clock changes; local-only mode cannot provide server-grade anti-cheat.
+Status: local deterministic daily mode, one-time reward, calendar history, and streak persistence committed; Unity Editor verification pending.
+
+- [x] Generate one deterministic daily puzzle from a UTC date key using a stable FNV-1a seed hash and the existing solver-validated generator.
+- [x] Keep daily runs separate from endless level/seed/placement persistence; returning to Play restores the saved endless puzzle.
+- [x] Persist completed UTC date keys and the latest completion date in the versioned local profile.
+- [x] Award 25 coins once per UTC date; repeat completion attempts do not grant another reward.
+- [x] Calculate streaks from consecutive saved UTC completion dates; a missed day resets the active streak.
+- [x] Render the current UTC month from actual saved completion records and disable Play Today after completion.
+- Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
 
 Acceptance:
-- [ ] Same UTC date produces identical daily level data.
-- [ ] Daily completion does not increment endless level progression.
-- [ ] A daily reward can be claimed once per date.
-- [ ] Streak increments only for consecutive UTC dates.
+- [ ] Same UTC date produces identical daily level data across launches and time zones.
+- [ ] Daily completion does not increment endless level progression, XP, or overwrite its saved placements.
+- [ ] A daily reward can be claimed once per date, including after app relaunch.
+- [ ] Streak increments only for consecutive UTC dates and resets after a missed date.
 - [ ] Calendar and streak UI reflect persisted records, never fabricated history.
+- [ ] Completing today's challenge returns to the Daily screen; replay is disabled for that UTC date.
 
 ## Phase D — Power-up inventory and Shop
 
