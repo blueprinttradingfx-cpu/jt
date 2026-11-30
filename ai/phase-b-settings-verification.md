@@ -8,9 +8,10 @@ Status: Settings UI, persisted preference wiring, audio-channel muting, and plac
 - [ ] Toggle Music independently; confirm changing Music does not change the Sound toggle.
 - [ ] Toggle Vibration and confirm its state updates.
 - [ ] Exit Play Mode and re-enter; confirm all three settings restore from the local profile.
-- [ ] Add a temporary AudioSource with AudioChannelSource set to SoundEffect. Confirm Sound off mutes it and Sound on unmutes it.
-- [ ] Add a temporary AudioSource with AudioChannelSource set to Music. Confirm either Sound off or Music off mutes it; both on unmutes it.
+- [ ] Add a temporary AudioSource with AudioChannelSource set to SoundEffect. Confirm Sound off mutes it and Sound on unmutes it; Music changes must not affect it.
+- [ ] Add a temporary AudioSource with AudioChannelSource set to Music. Confirm Music off mutes it and Music on unmutes it; Sound changes must not affect it.
 - [ ] Confirm an AudioChannelSource registered after GameAudioService startup also receives the current preferences.
+- [x] Add EditMode regression tests proving SoundEffect and Music channels follow only their respective preferences (Unity execution pending).
 
 ## Device checks (deferred)
 - [ ] On a supported Android device, confirm successful piece placement vibrates when Vibration is on.
