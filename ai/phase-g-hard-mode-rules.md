@@ -49,7 +49,8 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 
 ## Verification status
 
-- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, coin collection, completion, reset, witness validation, and deterministic generation.
+- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, coin collection, completion, reset, witness validation, deterministic generation, and the four-piece composition.
+- Three additional `GameProgressionTests` cover Hard reward idempotency, save-failure rollback, and rejection of bonuses above the approved +15 maximum.
 - Tests have **not** been run in Unity. No Unity compilation, PlayMode, scene, or device verification is claimed.
 - Unity must generate `.meta` files for the new C# files on import; do not hand-author them.
 - Android build/device QA remains deferred until all planned features are implemented.
