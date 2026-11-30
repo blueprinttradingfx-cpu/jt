@@ -34,6 +34,8 @@ The official gameplay mockup (`ai/design/level-mode-screens/Main.dc.html`) shows
 ### Shop transactions
 
 - Swap and Hint purchases use the official prices and are saved as one profile mutation with the coin deduction.
+- Hint use, Swap/Hint inventory consumption, and coin spending restore the previous in-memory values if the profile save fails; failed saves do not emit the profile Changed event.
+- Shop failure feedback is generic enough to cover insufficient funds, inventory limits, and persistence failures without falsely claiming every failure is an insufficient-balance condition.
 - Purchase requests require a valid item, non-negative cost, positive quantity, sufficient balance, and enough integer capacity for the full inventory grant.
 - Insufficient funds and invalid requests do not mutate the balance or inventory.
 - Purchase confirmation and inventory counts are wired to the Shop screen.
