@@ -73,8 +73,6 @@ namespace JT.Runtime.Flow
                 presenter.LevelCompleted += HandleLevelCompleted;
                 presenter.PlacementCommitted += HandlePlacementCommitted;
             }
-            if (presenter != null)
-                presenter.PlacementCommitted += HandlePlacementCommitted;
         }
 
         private void NormalizeGenerationSettings()
@@ -201,12 +199,15 @@ namespace JT.Runtime.Flow
             }
 
             if (restoreFailed)
+            {
                 _session.Reset();
-
-            if (!restorePlacements)
+                restoredCompletedLevel = false;
                 _progression.SetActiveLevel(_currentLevelNumber, seed, true);
-            else if (restoreFailed)
+            }
+            else if (!restorePlacements)
+            {
                 _progression.SetActiveLevel(_currentLevelNumber, seed, true);
+            }
 
             presenter.Present(_session);
             if (!restoredCompletedLevel)
