@@ -131,43 +131,6 @@ namespace JT.Runtime.Flow
                 boardView.RefreshOccupiedCells(_session.OccupiedCells);
         }
 
-        /// <summary>Reorders only unplaced tray pieces; committed board pieces are untouched.</summary>
-        public bool ShuffleUnplacedTray()
-        {
-            if (_session == null || trayLayout == null) return false;
-            var unplaced = new List<PieceView>();
-            for (int i = 0; i < _activePieces.Count; i++)
-            {
-                PieceView piece = _activePieces[i];
-                if (piece != null && !_session.IsPiecePlaced(piece.PieceId))
-                    unplaced.Add(piece);
-            }
-            if (unplaced.Count < 2) return false;
-
-            var original = new List<PieceView>(unplaced);
-            for (int i = unplaced.Count - 1; i > 0; i--)
-            {
-                int swapIndex = UnityEngine.Random.Range(0, i + 1);
-                PieceView temporary = unplaced[i];
-                unplaced[i] = unplaced[swapIndex];
-                unplaced[swapIndex] = temporary;
-            }
-
-            bool changed = false;
-            for (int i = 0; i < unplaced.Count; i++)
-                if (unplaced[i] != original[i]) { changed = true; break; }
-            if (!changed)
-            {
-                PieceView first = unplaced[0];
-                unplaced.RemoveAt(0);
-                unplaced.Add(first);
-            }
-
-            trayLayout.Arrange(unplaced);
-            return true;
-        }
-
-
         private Color ColorFor(int index)
         {
             if (pieceColors == null || pieceColors.Length == 0) return Color.white;
