@@ -121,7 +121,7 @@ namespace JT.Runtime.Flow
             AddSprite(crown, "PeakR", 14f, 2f, 5f, 11f, peak);
             AddSprite(crown, "Base", 0f, 7f, 20f, 9f, FaceSprites.Box(20f, 9f, 3f, Gold));
 
-            Label("Amount", chip, currency.ToString("N0"), 40f, 0f, 74f, 40f,
+            Label("Amount", chip, "—", 40f, 0f, 74f, 40f,
                 17, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 

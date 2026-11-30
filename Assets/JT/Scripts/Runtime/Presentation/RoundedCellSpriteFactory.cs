@@ -62,7 +62,8 @@ namespace JT.Runtime.Presentation
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             _sprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize),
-                new Vector2(0.5f, 0.5f), TextureSize, 0, SpriteMeshType.FullRect);
+                new Vector2(0.5f, 0.5f), TextureSize, 0, SpriteMeshType.FullRect,
+                new Vector4(30f, 30f, 30f, 30f));
             _sprite.name = "JT_ProceduralRoundedCellSprite";
             return _sprite;
         }

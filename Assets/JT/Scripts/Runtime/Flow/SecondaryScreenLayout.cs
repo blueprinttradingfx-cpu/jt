@@ -74,7 +74,8 @@ namespace JT.Runtime.Flow
             Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.02f, 0.03f, 0.12f, 0.76f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
             Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.16f, 0.22f, 0.62f, 0.85f), false);
-            glow.rectTransform.anchorMin = new Vector2(0f, 0.55f);
+            glow.sprite = VerticalFade();
+            glow.rectTransform.anchorMin = new Vector2(0f, 0.25f);
             glow.rectTransform.anchorMax = Vector2.one;
             glow.rectTransform.offsetMin = Vector2.zero;
             glow.rectTransform.offsetMax = Vector2.zero;
@@ -95,6 +96,29 @@ namespace JT.Runtime.Flow
             if (screenKind != ScreenKind.Settings) BuildBottomNav(_content);
         }
 
+        private static Sprite _fade;
+
+        // Opaque at the top, transparent at the bottom, so the glow has no hard edge
+        private static Sprite VerticalFade()
+        {
+            if (_fade != null) return _fade;
+            var tex = new Texture2D(4, 64, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            for (int y = 0; y < 64; y++)
+            {
+                float t = y / 63f;
+                var c = new Color(1f, 1f, 1f, t * t);
+                for (int x = 0; x < 4; x++) tex.SetPixel(x, y, c);
+            }
+            tex.Apply(false, true);
+            _fade = Sprite.Create(tex, new Rect(0, 0, 4, 64), new Vector2(0.5f, 0.5f), 100f);
+            return _fade;
+        }
+
         private void BuildHeader(RectTransform root)
         {
             RectTransform back = Panel("BackButton", root, 20f, 27f, 50f, 50f,
@@ -105,7 +129,7 @@ namespace JT.Runtime.Flow
             button.targetGraphic = back.GetComponent<Image>();
             button.onClick.AddListener(() => BackPressed?.Invoke());
 
-            string title = screenKind == ScreenKind.Daily ? "Daily challenge" :
+            string title = screenKind == ScreenKind.Daily ? "Daily" :
                 screenKind == ScreenKind.Ranks ? "Ranks" :
                 screenKind == ScreenKind.Shop ? "Shop" : "Settings";
             Label("Title", root, title, 84f, 27f, 270f, 50f, 29,
@@ -179,14 +203,14 @@ namespace JT.Runtime.Flow
             }
 
             Panel("StreakCard", root, 20f, 510f, 350f, 108f, Indigo, Hex("11175A"));
-            Label("StreakTitle", root, "Daily streak", 40f, 525f, 310f, 30f, 21,
+            Label("StreakTitle", root, "Daily streak", 40f, 522f, 310f, 30f, 21,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("StreakMessage", root, "Daily challenges are not active yet.", 40f, 559f,
-                310f, 42f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
+            Label("StreakMessage", root, "Daily challenges are not active yet.", 40f, 552f,
+                310f, 24f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
             // Decorative pals from the design; they do not represent streak progress
-            BlockFaceView.Build(root, "PalOrange", 40f, 584f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
-            BlockFaceView.Build(root, "PalYellow", 76f, 584f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
-            BlockFaceView.Build(root, "PalGreen", 112f, 584f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalOrange", 40f, 582f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalYellow", 76f, 582f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
+            BlockFaceView.Build(root, "PalGreen", 112f, 582f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
             DisabledAction(root, "DailyUnavailable", "COMING SOON", 45f, 650f, 300f, 56f);
             Label("Footnote", root, "A shared daily puzzle requires a date-based challenge service.", 28f,
                 718f, 334f, 44f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);

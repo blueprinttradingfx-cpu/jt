@@ -81,6 +81,19 @@ namespace JT.Runtime.Flow
             _instance = null;
         }
 
+        // The scene has only overlay canvases; without a camera the Game view shows "No cameras rendering"
+        private static void EnsureCamera()
+        {
+            if (Camera.allCamerasCount > 0) return;
+            var go = new GameObject("UiBackdropCamera");
+            var cam = go.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.07f, 0.09f, 0.28f, 1f);
+            cam.cullingMask = 0;
+            cam.orthographic = true;
+            cam.depth = -100f;
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
@@ -91,6 +104,7 @@ namespace JT.Runtime.Flow
             }
 
             _instance = this;
+            EnsureCamera();
             _removeAdsLayout = AttachRemoveAdsLayout(removeAdsModal);
             if (_removeAdsLayout != null)
                 _removeAdsLayout.ClosePressed += CloseModal;
