@@ -562,6 +562,7 @@ namespace JT.Runtime.Flow
                     _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
                 else
                     _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+                _completeLayout.PlayCelebration();
             }
             OpenModal(ModalScreen.LevelComplete);
         }
