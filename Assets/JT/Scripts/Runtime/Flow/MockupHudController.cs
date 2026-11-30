@@ -172,7 +172,16 @@ namespace JT.Runtime.Flow
             RefreshHintCount();
         }
 
-        private void RefreshEconomy()\n        {\n            if (_progression == null) return;\n            displayedCurrency = _progression.Coins;\n            remainingHints = _progression.Hints;\n            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");\n            RefreshHintCount();\n        }\n\n        private void RefreshLevel(int level)
+        private void RefreshEconomy()
+        {
+            if (_progression == null) return;
+            displayedCurrency = _progression.Coins;
+            remainingHints = _progression.Hints;
+            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");
+            RefreshHintCount();
+        }
+
+        private void RefreshLevel(int level)
         {
             if (levelLabel != null) levelLabel.text = "LEVEL " + level;
 
@@ -193,7 +202,10 @@ namespace JT.Runtime.Flow
         private void RefreshHintCount()
         {
             if (hintCountLabel != null) hintCountLabel.text = remainingHints.ToString();
-            if (hintButton != null)\n                hintButton.interactable = _progression != null\n                    ? _progression.CanUseHint(GameProgression.DefaultHintCost)\n                    : remainingHints > 0;
+            if (hintButton != null)
+                hintButton.interactable = _progression != null
+                    ? _progression.CanUseHint(GameProgression.DefaultHintCost)
+                    : remainingHints > 0;
         }
 
         private void ShowPause()
@@ -230,7 +242,19 @@ namespace JT.Runtime.Flow
 
         private void HandleHint()
         {
-            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost)) return;\n            if (gameFlow == null || !gameFlow.TryShowHint()) return;\n\n            if (_progression != null)\n            {\n                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost)) return;\n                return; // Changed event refreshes the persistent balance and hint badge.\n            }\n\n            if (remainingHints <= 0) return;\n            remainingHints--;\n            RefreshHintCount();
+            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost)) return;
+            if (gameFlow == null || !gameFlow.TryShowHint()) return;
+
+            if (_progression != null)
+            {
+                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost)) return;
+                HintRequested?.Invoke();
+                return; // Changed event refreshes the persistent balance and hint badge.
+            }
+
+            if (remainingHints <= 0) return;
+            remainingHints--;
+            RefreshHintCount();
             HintRequested?.Invoke();
         }
 
