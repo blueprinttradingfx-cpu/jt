@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace JT.Runtime.Flow
 {
-    public enum PowerUpKind { Swap, Bomb, Hint }
+    public enum PowerUpKind { Swap, Hint }
 
     /// <summary>
     /// Local player profile and save-game service. Writes a versioned JSON snapshot
@@ -21,7 +21,6 @@ namespace JT.Runtime.Flow
         public const int DefaultLevelReward = 25;
         public const int DefaultDailyReward = 25;
         public const int SwapPowerUpCost = 120;
-        public const int BombPowerUpCost = 200;
         public const int HintPackCost = 150;
         public const int HintPackQuantity = 5;
 
@@ -34,7 +33,6 @@ namespace JT.Runtime.Flow
             public int coins = 655;
             public int hints = 1;
             public int swaps;
-            public int bombs;
             public int completedLevels;
             public int experience;
             public int lastRewardedLevelNumber;
@@ -69,7 +67,6 @@ namespace JT.Runtime.Flow
         public int Coins => _data != null ? _data.coins : 0;
         public int Hints => _data != null ? _data.hints : 0;
         public int Swaps => _data != null ? _data.swaps : 0;
-        public int Bombs => _data != null ? _data.bombs : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
         public int Experience => _data != null ? _data.experience : 0;
         public bool IsCurrentLevelCompleted(int levelNumber, int seed) => _data != null &&
@@ -141,8 +138,6 @@ namespace JT.Runtime.Flow
             {
                 case PowerUpKind.Swap: currentCount = _data.swaps; break;
                 case PowerUpKind.Hint: currentCount = _data.hints; break;
-                // Bomb purchases stay disabled until its gameplay effect is approved and implemented.
-                case PowerUpKind.Bomb:
                 default:
                     return false;
             }
@@ -179,9 +174,6 @@ namespace JT.Runtime.Flow
                     previousCount = _data.swaps;
                     _data.swaps--;
                     break;
-                case PowerUpKind.Bomb:
-                    // Never consume a Bomb until a complete gameplay action exists.
-                    return false;
                 case PowerUpKind.Hint:
                     if (_data.hints <= 0) return false;
                     previousCount = _data.hints;
@@ -430,7 +422,6 @@ namespace JT.Runtime.Flow
             _data.coins = Mathf.Max(0, _data.coins);
             _data.hints = Mathf.Max(0, _data.hints);
             _data.swaps = Mathf.Max(0, _data.swaps);
-            _data.bombs = Mathf.Max(0, _data.bombs);
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
             if (_data.activePlacements == null)
