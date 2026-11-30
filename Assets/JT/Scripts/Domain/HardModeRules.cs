@@ -72,6 +72,7 @@ namespace JT.Domain
         }
 
         public int RequiredHitsAt(CellCoord cell) => _requiredHits.TryGetValue(cell, out int hits) ? hits : 1;
+        public bool IsNumberedCell(CellCoord cell) => _requiredHits.ContainsKey(cell);
         public bool IsTargetCell(CellCoord cell) => BaseLevel.IsTargetCell(cell);
         public bool IsCoinCell(CellCoord cell) => _coinCells.Contains(cell);
 
@@ -146,6 +147,8 @@ namespace JT.Domain
                 return result.AsReadOnly();
             }
         }
+
+        public bool IsCoinCollected(CellCoord cell) => _collectedCoins.Contains(cell);
 
         public bool IsPiecePlaced(string pieceId) => !string.IsNullOrEmpty(pieceId) && _placements.ContainsKey(pieceId);
 
