@@ -6,8 +6,7 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Builds the official Level Complete modal composition. The +25 display is
-    /// visual-only until a reward/economy system is explicitly implemented.
+    /// Builds the official Level Complete modal composition. The +25 display matches the current endless-level and daily-completion coin rewards.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
@@ -21,6 +20,15 @@ namespace JT.Runtime.Flow
         private void Awake()
         {
             Build();
+        }
+
+        public void SetDailyChallengeMode(bool daily)
+        {
+            if (!_built) Build();
+            Text title = transform.Find("ResultPanel/Title")?.GetComponent<Text>();
+            Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
+            if (title != null) title.text = daily ? "DAILY COMPLETE!" : "LEVEL COMPLETE!";
+            if (action != null) action.text = daily ? "Back to Daily" : "Next level";
         }
 
         public void Build()
