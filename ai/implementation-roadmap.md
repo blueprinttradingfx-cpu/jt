@@ -86,6 +86,7 @@ Status: Hint inventory, overflow-safe soft-currency transactions, Hint activatio
 - [x] Expose controller-level activation entry points for Hint; keep the official HUD layout unchanged.
 - [x] Implement Hint eligibility checks and consume inventory only after a valid hint action succeeds.
 - [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
+- [x] Add EditMode regression tests for exact Hint-pack purchase/persistence, insufficient funds, inventory overflow, save-failure rollback, free-hint priority, and legacy version-1 saves.
 
 Acceptance:
 - [ ] Hint inventory counts persist and cannot become negative.
