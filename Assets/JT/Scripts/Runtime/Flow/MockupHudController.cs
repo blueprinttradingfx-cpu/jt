@@ -163,6 +163,12 @@ namespace JT.Runtime.Flow
 
         private void RefreshStaticHud()
         {
+            if (_progression == null)
+            {
+                if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
+                _progression = gameFlow != null ? gameFlow.Progression : FindObjectOfType<GameProgression>();
+                if (_progression != null) _progression.Changed += RefreshEconomy;
+            }
             if (_progression != null)
             {
                 displayedCurrency = _progression.Coins;
