@@ -57,7 +57,7 @@ namespace JT.EditorTools
                 }
                 else
                 {
-                    Component playerInput = gameRoot.GetComponent(playerInputType);
+                    Component playerInput = root.GetComponent(playerInputType);
                     if (playerInput == null)
                     {
                         errors.Add("PlayerInput is missing from GameRoot; add it and assign an Input Action Asset containing a Back action.");
