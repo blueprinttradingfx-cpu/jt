@@ -173,7 +173,7 @@ namespace JT.Runtime.Flow
             }
 
             if (_hardLayout != null)
-                _hardLayout.ConfirmPressed += CloseModal;
+                _hardLayout.ConfirmPressed += StartHardModeFromDialog;
 
             if (_gameOverLayout != null)
             {
@@ -217,7 +217,7 @@ namespace JT.Runtime.Flow
             if (_completeLayout != null)
                 _completeLayout.NextLevelPressed -= NextLevel;
             if (_hardLayout != null)
-                _hardLayout.ConfirmPressed -= CloseModal;
+                _hardLayout.ConfirmPressed -= StartHardModeFromDialog;
             if (_gameOverLayout != null)
             {
                 _gameOverLayout.RetryPressed -= RetryAfterGameOver;
@@ -275,8 +275,7 @@ namespace JT.Runtime.Flow
 
             if (_currentScreen == PrimaryScreen.Gameplay)
             {
-                if (gameFlow != null && gameFlow.CurrentSession != null &&
-                    gameFlow.CurrentSession.IsComplete)
+                if (gameFlow != null && gameFlow.IsCurrentLevelComplete)
                     return;
 
                 OpenModal(ModalScreen.Pause);
@@ -302,8 +301,7 @@ namespace JT.Runtime.Flow
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
 
-            if (gameFlow != null && gameFlow.CurrentSession != null &&
-                gameFlow.CurrentSession.IsComplete)
+            if (gameFlow != null && gameFlow.IsCurrentLevelComplete)
             {
                 if (_completeLayout != null) _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
                 OpenModal(ModalScreen.LevelComplete);
@@ -340,8 +338,7 @@ namespace JT.Runtime.Flow
         public void OpenPause()
         {
             if (_currentScreen == PrimaryScreen.Gameplay &&
-                (gameFlow == null || gameFlow.CurrentSession == null ||
-                 !gameFlow.CurrentSession.IsComplete))
+                (gameFlow == null || !gameFlow.IsCurrentLevelComplete))
                 OpenModal(ModalScreen.Pause);
         }
 
@@ -401,6 +398,15 @@ namespace JT.Runtime.Flow
         public void OpenHardDialog() => OpenModal(ModalScreen.HardDialog);
         public void OpenRemoveAds() => OpenModal(ModalScreen.RemoveAds);
 
+        private void StartHardModeFromDialog()
+        {
+            if (_transitioning || gameFlow == null) return;
+            if (!gameFlow.StartHardMode()) return;
+            CloseAllModalsInternal();
+            SetPrimaryScreen(PrimaryScreen.Gameplay);
+            gameFlow.SetPaused(false);
+        }
+
         public void CloseModal()
         {
             if (_transitioning || _currentModal == ModalScreen.None ||
@@ -414,7 +420,7 @@ namespace JT.Runtime.Flow
             // Resume only after the final blocking modal has closed.
             if (_currentModal == ModalScreen.None && gameFlow != null &&
                 _currentScreen == PrimaryScreen.Gameplay &&
-                (gameFlow.CurrentSession == null || !gameFlow.CurrentSession.IsComplete))
+                !gameFlow.IsCurrentLevelComplete)
                 gameFlow.SetPaused(false);
         }
 
