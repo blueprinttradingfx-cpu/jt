@@ -67,11 +67,9 @@ namespace JT.Runtime.Flow
             if (label != null) label.text = _currency.ToString("N0");
         }
 
-        public void SetShopState(int swaps, int hints, string status = null)
+        public void SetShopState(int hints, string status = null)
         {
-            _shopSwaps = Mathf.Max(0, swaps);
             _shopHints = Mathf.Max(0, hints);
-            SetShopCount("SwapCard", _shopSwaps);
             SetShopCount("Hintsx5Card", _shopHints);
             if (status != null) _shopStatus = status;
             Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
@@ -92,7 +90,7 @@ namespace JT.Runtime.Flow
             backdrop.raycastTarget = true;
 
             RectTransform dialog = Panel("Dialog", overlay, 35f, 300f, 320f, 220f, Indigo, Edge);
-            string item = kind == PowerUpKind.Swap ? "Swap" : quantity + " Hints";
+            string item = quantity + " Hints";
             Label("ConfirmTitle", dialog, "CONFIRM PURCHASE", 10f, 18f, 300f, 36f,
                 20, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("ConfirmMessage", dialog, "Buy " + item + " for " + cost.ToString("N0") +
@@ -446,10 +444,7 @@ namespace JT.Runtime.Flow
 
         private void BuildShop(RectTransform root)
         {
-            BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"),
-                BlockFaceKind.Surprised, GameProgression.SwapPowerUpCost.ToString("N0") + " COINS",
-                () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
-            BuildShopCard(root, "Hints ×5", "Show a good move", 205f, 110f, Hex("FFD43B"),
+            BuildShopCard(root, "Hints ×5", "Show a good move", 112.5f, 110f, Hex("FFD43B"),
                 BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
             BuildShopCard(root, "Remove ads", "One-time purchase", 112.5f, 342f, Hex("FF79B8"),
@@ -457,7 +452,7 @@ namespace JT.Runtime.Flow
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
                 Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
-            SetShopState(_shopSwaps, _shopHints);
+            SetShopState(_shopHints);
         }
 
         private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
