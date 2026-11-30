@@ -191,6 +191,49 @@ namespace JT.Runtime.Presentation
             });
         }
 
+        /// <summary>Vertical alpha fade: opaque at the top (or bottom) of the sprite, clear at the other end.</summary>
+        public static Sprite Fade(bool opaqueAtTop, Color color)
+        {
+            string key = "fade|" + opaqueAtTop + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            return Bake(key, 4f, 64f, (x, y) =>
+            {
+                float t = y / 64f; // 0 at top, 1 at bottom (design y runs top-down)
+                float a = opaqueAtTop ? 1f - t : t;
+                Color c = color;
+                c.a *= a * a;
+                return c;
+            });
+        }
+
+        /// <summary>
+        /// A jigsaw piece: a size x size body with a round tab on each edge (1 out, -1 in, 0 flat),
+        /// in order top, right, bottom, left. The sprite is 1.4 x size so tabs have room (0.2 x size margin).
+        /// </summary>
+        public static Sprite Jigsaw(float size, int top, int right, int bottom, int left, Color fill)
+        {
+            string key = "jig|" + K(size) + "|" + top + right + bottom + left + "|" + ColorUtility.ToHtmlStringRGBA(fill);
+            float full = size * 1.4f, m = size * 0.2f;
+            float r = size * 0.13f, off = size * 0.083f, mid = size * 0.5f;
+            int[] kinds = { top, right, bottom, left };
+            // Tab circle centres: outward when kind = 1, inward when kind = -1
+            Vector2[] centres = new Vector2[4];
+            centres[0] = new Vector2(m + mid, m - off * top);
+            centres[1] = new Vector2(m + size + off * right, m + mid);
+            centres[2] = new Vector2(m + mid, m + size + off * bottom);
+            centres[3] = new Vector2(m - off * left, m + mid);
+            return Bake(key, full, full, (x, y) =>
+            {
+                float d = BoxSdf(x - m, y - m, size, size, size * 0.04f);
+                for (int i = 0; i < 4; i++)
+                    if (kinds[i] == 1) d = Mathf.Min(d, Vector2.Distance(new Vector2(x, y), centres[i]) - r);
+                for (int i = 0; i < 4; i++)
+                    if (kinds[i] == -1) d = Mathf.Max(d, r - Vector2.Distance(new Vector2(x, y), centres[i]));
+                Color c = fill;
+                c.a *= Cov(d);
+                return c;
+            });
+        }
+
         private static Sprite Bake(string key, float w, float h, System.Func<float, float, Color> sample)
         {
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;

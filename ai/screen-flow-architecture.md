@@ -212,3 +212,10 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - `Flow/GameplayHudLayout.cs` builds the Block Pals HUD from `Main.dc.html` at runtime: blue header panel with Railey, LEVEL N and balance in an inset box, round pause button; progress strip with four nodes and a drawn reward chest; Remove ads tab; hint button with count badge; banner reservation. It also moves `BoardViewport` and `PieceTray` to the design's heights.
 - `MockupHudController` (`useRaileyHud`, default on) builds it in `OnEnable`, hides the plain controls and takes over its fields, so the existing scene needs no regeneration and the scene builder is unchanged. The balance shows the existing currency text; no economy was added.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
+
+### Home redesign (light theme, jigsaw identity)
+
+- Approved design: `Home.dc.html` + `JigsawMascot.dc.html` (copied to `ai/design/level-mode-screens/`). Light aqua gradient, ink text, orange accents; Railey wears a teal puzzle cap; the hero is a freestyle cluster of faced blocks with no grid; Ranks/Shop/Settings are jigsaw-piece tiles; the balance chip shows "—".
+- `HomeScreenLayout` rebuilt to match. New sprites in `FaceSprites`: `Fade` (vertical alpha gradient) and `Jigsaw` (piece with tabs). Block pieces fuse their cells with square connectors and a darker underside.
+- Other screens (Daily, Ranks, Shop, dialogs, gameplay HUD) still use the earlier navy theme; the light theme and faced gameplay blocks are the next pass.
+- Source-authored only: not compiled, not run in Unity, not checked on device.

@@ -34,11 +34,12 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Navy = Hex("0B0F30");
-        private static readonly Color Indigo = Hex("26338F");
-        private static readonly Color Card = Hex("232C6E");
+        // Light theme (see ai/design/level-mode-screens/Home.dc.html)
+        private static readonly Color Ink = Hex("12404F");
+        private static readonly Color Soft = Hex("5E8590");
+        private static readonly Color Orange = Hex("FF8A3D");
+        private static readonly Color Edge = Hex("A9D4D8");
         private static readonly Color Gold = Hex("FFD43B");
-        private static readonly Color Muted = Hex("B9C2F2");
 
         private void Awake()
         {
@@ -63,14 +64,14 @@ namespace JT.Runtime.Flow
         public void SetCurrency(int amount)
         {
             currency = Mathf.Max(0, amount);
-            Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
+            Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponentInChildren<Text>();
             if (label != null) label.text = currency.ToString("N0");
         }
 
         public void SetDailyProgress(int placed, int total)
         {
             dailyProgress = Mathf.Clamp(placed, 0, Mathf.Max(0, total)) + "/" + Mathf.Max(0, total);
-            Text label = transform.Find("Content/DailyCard/Progress")?.GetComponent<Text>();
+            Text label = transform.Find("Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
             if (label != null) label.text = dailyProgress;
         }
 
@@ -82,17 +83,23 @@ namespace JT.Runtime.Flow
             RectTransform host = (RectTransform)transform;
             if (displayFont == null) displayFont = UiFont.Get();
 
-            Image background = MakeImage("Background", host, Hex("121847"), Vector2.zero,
+            Image background = MakeImage("Background", host, Hex("C6EFEE"), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
             Stretch(background.rectTransform);
 
-            // A second translucent panel gives the top the brighter indigo glow from the mockup.
-            Image glow = MakeImage("TopGlow", host, new Color(0.15f, 0.20f, 0.58f, 0.65f),
-                new Vector2(0f, -90f), new Vector2(DesignWidth, 280f), false);
-            glow.rectTransform.anchorMin = new Vector2(0.5f, 1f);
-            glow.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            glow.rectTransform.pivot = new Vector2(0.5f, 1f);
-            glow.rectTransform.anchoredPosition = new Vector2(0f, -90f);
+            // Pale glow at the top and a deeper aqua at the bottom, as in the design's gradient
+            Image glow = MakeImage("TopGlow", host, new Color(0.95f, 0.99f, 0.98f, 1f), Vector2.zero,
+                new Vector2(DesignWidth, DesignHeight), false);
+            glow.sprite = FaceSprites.Fade(true, Color.white);
+            glow.rectTransform.anchorMin = new Vector2(0f, 0.4f);
+            glow.rectTransform.anchorMax = Vector2.one;
+            glow.rectTransform.offsetMin = glow.rectTransform.offsetMax = Vector2.zero;
+            Image shade = MakeImage("BottomShade", host, Hex("93D8DD"), Vector2.zero,
+                new Vector2(DesignWidth, DesignHeight), false);
+            shade.sprite = FaceSprites.Fade(false, Color.white);
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = new Vector2(1f, 0.55f);
+            shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
 
             _content = CreateRect("Content", host);
             _content.anchorMin = _content.anchorMax = _content.pivot = new Vector2(0.5f, 0.5f);
@@ -110,32 +117,25 @@ namespace JT.Runtime.Flow
         private void BuildCurrency(RectTransform root)
         {
             RectTransform chip = Panel("CurrencyChip", root, 250f, 24f, 120f, 40f,
-                Hex("1A2259"), Hex("10163F"), 20f);
-
-            // A small crown drawn from rounded boxes (no glyph dependency on the font)
-            RectTransform crown = CreateRect("Crown", chip);
-            Place(crown, 12f, 11f, 20f, 18f);
-            Sprite peak = FaceSprites.Box(5f, 11f, 2.5f, Gold);
-            AddSprite(crown, "PeakL", 1f, 2f, 5f, 11f, peak);
-            AddSprite(crown, "PeakM", 7.5f, 0f, 5f, 11f, peak);
-            AddSprite(crown, "PeakR", 14f, 2f, 5f, 11f, peak);
-            AddSprite(crown, "Base", 0f, 7f, 20f, 9f, FaceSprites.Box(20f, 9f, 3f, Gold));
-
+                Color.white, Edge, 20f);
+            AddSprite(chip, "PieceIcon", 6f, 5f, 28f, 28f, FaceSprites.Jigsaw(20f, 1, 1, -1, 0, Orange));
             Label("Amount", chip, "—", 40f, 0f, 74f, 40f,
-                17, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
+                17, Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 
         private void BuildLogo(RectTransform root)
         {
             Text brand = Label("Brand", root, "Railey's", 20f, 46f, 350f, 28f, 22,
-                Hex("8ED4FF"), FontStyle.Bold, TextAnchor.MiddleCenter);
-            AddShadow(brand, new Color(0f, 0f, 0f, 0.35f), 2f);
-            Text title = Label("Title", root, "<color=#FFFFFF>Jigsaw </color><color=#FFD43B>Blocks</color>",
-                12f, 72f, 366f, 58f, 43, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            AddShadow(title, Hex("2A3A9E"), 4f);
-            Text subtitle = Label("Subtitle", root, "P U Z Z L E", 20f, 128f, 350f, 22f, 14,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            AddShadow(subtitle, new Color(0f, 0f, 0f, 0.35f), 2f);
+                Hex("E8731C"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            AddShadow(brand, new Color(1f, 1f, 1f, 0.8f), 2f);
+            Text title = Label("Title", root, "<color=#12404F>Jigsaw </color><color=#FF8A3D>Blocks</color>",
+                12f, 72f, 366f, 58f, 43, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
+            AddShadow(title, Color.white, 4f);
+
+            // PUZZLE as an orange tab
+            RectTransform tab = Panel("PuzzleTab", root, 130f, 133f, 130f, 26f, Orange, Hex("B9500F"), 8f);
+            Label("Text", tab, "P U Z Z L E", 0f, 0f, 130f, 26f, 13,
+                Hex("3A1A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
         private static void AddShadow(Text text, Color color, float distance)
@@ -156,37 +156,57 @@ namespace JT.Runtime.Flow
             return image;
         }
 
+        // Railey in his puzzle cap, peeking over a freestyle cluster of faced blocks. No grid.
         private void BuildCharacterStage(RectTransform root)
         {
             RectTransform stage = CreateRect("CharacterStage", root);
-            Place(stage, 20f, 144f, 350f, 330f);
+            Place(stage, 0f, 0f, DesignWidth, DesignHeight);
 
-            AddSprite(stage, "Glow", 20f, 20f, 310f, 310f,
-                FaceSprites.Glow(310f, new Color(120f / 255f, 150f / 255f, 1f), 0.28f));
-            AddSprite(stage, "SparkleGold", 150f, 6f, 20f, 20f, FaceSprites.Star(20f, Gold));
-            AddSprite(stage, "SparkleWhite", 8f, 60f, 14f, 14f, FaceSprites.Star(14f, Color.white));
-            AddSprite(stage, "SparkleBlue", 326f, 40f, 16f, 16f, FaceSprites.Star(16f, Hex("8ED4FF")));
+            AddSprite(stage, "Glow", 45f, 200f, 300f, 300f,
+                FaceSprites.Glow(300f, Color.white, 0.75f));
 
-            // Railey stands behind the platform, so its lower edge is cut by the platform front
             RectTransform avatarRt = CreateRect("Railey", stage);
-            Place(avatarRt, 75f, 80f, 200f, 200f);
+            Place(avatarRt, 120f, 173f, 150f, 150f);
             _avatar = avatarRt.gameObject.AddComponent<RaileyAvatarView>();
-            _avatar.Build(200f, RaileyMood.Cheer);
+            _avatar.Build(150f, RaileyMood.Wink);
+            BuildCap(stage, 150f, 170f, 90f);
 
-            Panel("Platform", stage, 0f, 260f, 350f, 70f, Hex("3A49B0"), Hex("232E86"), 28f);
-
-            // Block-character pals from the design; positions are stage design px
-            CreatePal(stage, "CyanPal", 55f, 62f, 36f, Hex("4DC8FF"), true, new Vector2Int(0, 0));
-            CreatePal(stage, "PinkPal", 237f, 62f, 36f, Hex("FF79B8"), false, new Vector2Int(0, 0));
-            CreatePal(stage, "BluePal", 2f, 118f, 34f, Hex("4F7BFF"), true, new Vector2Int(0, 0), new Vector2Int(0, 1));
-            CreatePal(stage, "RedPal", 20f, 214f, 40f, Hex("FF5A5F"), false, new Vector2Int(0, 0));
-            CreatePal(stage, "GreenPal", 262f, 188f, 32f, Hex("37D67A"), false, new Vector2Int(1, 0),
+            // 4 x 4 cluster: cell 48 at (96, 281). Each piece: origin cell, its cells and the face cell.
+            const float cell = 48f, ox = 96f, oy = 281f;
+            CreatePal(stage, "OrangePal", ox, oy, cell, Hex("FF9F43"), false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1));
-            CreatePal(stage, "YellowPal", 130f, 224f, 30f, Hex("FFD43B"), false, new Vector2Int(0, 0),
+            CreatePal(stage, "CyanPal", ox + 2 * cell, oy, cell, Hex("2FC4F0"), false, new Vector2Int(1, 0),
+                new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1));
+            CreatePal(stage, "PurplePal", ox + cell, oy + cell, cell, Hex("A56BFF"), false, new Vector2Int(1, 0),
+                new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1));
+            CreatePal(stage, "GreenPal", ox, oy + 2 * cell, cell, Hex("37D67A"), false, new Vector2Int(1, 0),
+                new Vector2Int(0, 0), new Vector2Int(1, 0));
+            CreatePal(stage, "BluePal", ox + 3 * cell, oy + 2 * cell, cell, Hex("4F7BFF"), false, new Vector2Int(0, 1),
+                new Vector2Int(0, 0), new Vector2Int(0, 1));
+            CreatePal(stage, "PinkPal", ox + cell, oy + 3 * cell, cell, Hex("FF6FB7"), true, new Vector2Int(0, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0));
         }
 
-        // A block character: rounded cells, one face, two little arms and feet. Decorative only.
+        // Teal cap with an orange jigsaw badge, drawn over Railey's head (design: JigsawMascot)
+        private static void BuildCap(RectTransform parent, float x, float y, float width)
+        {
+            float h = width * 0.6f;
+            RectTransform cap = CreateRect("PuzzleCap", parent);
+            Place(cap, x, y, width, h);
+            RectTransform clip = CreateRect("Clip", cap);
+            Place(clip, 0f, 0f, width, h * 0.8f);
+            clip.gameObject.AddComponent<RectMask2D>();
+            AddSprite(clip, "Dome", 0f, 0f, width, width * 0.95f,
+                FaceSprites.Ellipse(width, width * 0.95f, Hex("1B8A93")));
+            AddSprite(cap, "Band", -width * 0.01f, h * 0.76f, width * 1.02f, h * 0.2f,
+                FaceSprites.Box(width * 1.02f, h * 0.2f, h * 0.1f, Hex("0F5666")));
+            float badge = width * 0.3f;
+            AddSprite(cap, "Badge", width * 0.5f - badge * 0.7f, h * 0.1f, badge * 1.4f, badge * 1.4f,
+                FaceSprites.Jigsaw(badge, 1, 1, -1, 0, Orange));
+        }
+
+        // A block character: rounded cells fused into one piece, one face, two little arms and feet.
+        // Decorative only. The face cell and cells are relative to the piece's origin.
         private void CreatePal(RectTransform parent, string name, float x, float y, float cell,
             Color color, bool excited, Vector2Int faceCell, params Vector2Int[] cells)
         {
@@ -210,12 +230,24 @@ namespace JT.Runtime.Flow
             AddSprite(root, "FootR", cell * 0.52f, (maxY + 1) * cell - footH * 0.2f, footW, footH,
                 FaceSprites.Box(footW, footH, footH / 2f, dark));
 
-            foreach (Vector2Int c in cells)
+            // Two passes: a darker underside, then the face colour. Joints between cells of one
+            // piece are filled with square connectors so the piece reads as a single block.
+            for (int pass = 0; pass < 2; pass++)
             {
-                Image body = AddSprite(root, "Cell", c.x * cell, c.y * cell, cell, cell, null);
-                body.sprite = RoundedCellSpriteFactory.GetSprite();
-                body.type = Image.Type.Sliced;
-                body.color = color;
+                Color fill = pass == 0 ? dark : color;
+                float dy = pass == 0 ? 4f : 0f;
+                Sprite round = FaceSprites.Box(cell, cell, cell * 0.24f, fill);
+                Sprite square = FaceSprites.Box(cell, cell, 0.01f, fill);
+                foreach (Vector2Int c in cells)
+                    AddSprite(root, "Cell", c.x * cell, c.y * cell + dy, cell, cell, round);
+                foreach (Vector2Int a in cells)
+                    foreach (Vector2Int b in cells)
+                    {
+                        if (b.x == a.x + 1 && b.y == a.y)
+                            AddSprite(root, "JoinH", a.x * cell + cell / 2f, a.y * cell + dy, cell, cell, square);
+                        else if (b.y == a.y + 1 && b.x == a.x)
+                            AddSprite(root, "JoinV", a.x * cell, a.y * cell + cell / 2f + dy, cell, cell, square);
+                    }
             }
 
             // Face on one cell: two eyes with a highlight, and a smile (open if excited)
@@ -233,21 +265,21 @@ namespace JT.Runtime.Flow
 
         private void BuildDailyCard(RectTransform root)
         {
-            RectTransform card = Panel("DailyCard", root, 20f, 502f, 350f, 92f,
-                Card, Hex("161D56"), 24f);
+            RectTransform card = Panel("DailyCard", root, 20f, 496f, 350f, 92f,
+                Color.white, Edge, 24f);
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
-                Color.white, Hex("DCE3FF"), 12f);
+                Color.white, Hex("DCE9EA"), 12f);
             date.GetComponent<Image>().raycastTarget = false;
             Label("Month", date, DateTime.Now.ToString("MMM").ToUpperInvariant(),
                 0f, 0f, 58f, 22f, 12, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter,
-                Hex("FF5A5F"));
+                Hex("FF5C7A"));
             Label("Day", date, DateTime.Now.Day.ToString(), 0f, 22f, 58f, 42f, 27,
                 Hex("1B1F3B"), FontStyle.Bold, TextAnchor.MiddleCenter);
 
             Label("Title", card, "Daily challenge", 88f, 15f, 160f, 30f, 20,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
+                Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("Description", card, "Same 40 pieces for everyone", 88f, 44f,
-                190f, 24f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
+                190f, 24f, 12, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
             RectTransform progress = Panel("ProgressPill", card, 270f, 27f, 68f, 34f,
                 Gold, Hex("C58E00"), 18f);
             Label("Progress", progress, dailyProgress, 0f, 0f, 68f, 34f, 14,
@@ -260,12 +292,10 @@ namespace JT.Runtime.Flow
 
         private void BuildPlayButton(RectTransform root)
         {
-            RectTransform shadow = Panel("PlayShadow", root, 20f, 622f, 350f, 82f,
-                Hex("C58E00"), Hex("9A6D00"), 28f);
-            RectTransform play = Panel("PlayButton", root, 20f, 614f, 350f, 78f,
-                Hex("FFE45E"), Hex("FFC81F"), 28f);
+            RectTransform play = Panel("PlayButton", root, 20f, 604f, 350f, 78f,
+                Hex("FF8E3A"), Hex("A84A10"), 28f);
             Label("Text", play, "PLAY", 0f, 0f, 350f, 78f, 37,
-                Hex("2A2200"), FontStyle.Bold, TextAnchor.MiddleCenter);
+                Hex("3A1A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = play.gameObject.AddComponent<Button>();
             button.targetGraphic = play.GetComponent<Image>();
             button.onClick.AddListener(() => PlayPressed?.Invoke());
@@ -273,26 +303,31 @@ namespace JT.Runtime.Flow
 
         private void BuildNavigation(RectTransform root)
         {
-            BuildNavItem(root, "Ranks", 20f, Hex("4F7BFF"), Hex("2A45B0"), DrawRanksIcon,
+            BuildNavItem(root, "Ranks", 32f, Hex("2EC4B6"), Hex("17786F"), 1, 0, 0, 0, DrawRanksIcon,
                 () => RanksPressed?.Invoke());
-            BuildNavItem(root, "Shop", 137f, Hex("37D67A"), Hex("1B8C4B"), DrawShopIcon,
+            BuildNavItem(root, "Shop", 157f, Hex("FF5C7A"), Hex("A52A47"), -1, 1, 0, -1, DrawShopIcon,
                 () => ShopPressed?.Invoke());
-            BuildNavItem(root, "Settings", 254f, Hex("A56BFF"), Hex("6A36BD"), DrawSettingsIcon,
+            BuildNavItem(root, "Settings", 282f, Hex("7B6CF6"), Hex("463BB0"), 0, 0, 1, -1, DrawSettingsIcon,
                 () => SettingsPressed?.Invoke());
         }
 
-        private void BuildNavItem(RectTransform root, string title, float x,
-            Color face, Color shadow, Action<RectTransform, Color> drawIcon, Action clicked)
+        // Navigation tiles are jigsaw pieces; the sprite carries a 15 px margin for the tabs
+        private void BuildNavItem(RectTransform root, string title, float x, Color face, Color shadow,
+            int top, int right, int bottom, int left, Action<RectTransform, Color> drawIcon, Action clicked)
         {
-            RectTransform tile = Panel(title + "Tile", root, x, 720f, 76f, 76f,
-                face, shadow, 24f);
-            RectTransform icon = CreateRect("Icon", tile);
-            Place(icon, 18f, 18f, 40f, 40f);
+            const float size = 76f, margin = size * 0.2f;
+            AddSprite(root, title + "Shadow", x - margin, 712f - margin + 5f, size * 1.4f, size * 1.4f,
+                FaceSprites.Jigsaw(size, top, right, bottom, left, shadow));
+            Image tile = AddSprite(root, title + "Tile", x - margin, 712f - margin, size * 1.4f, size * 1.4f,
+                FaceSprites.Jigsaw(size, top, right, bottom, left, face));
+            tile.raycastTarget = true;
+            RectTransform icon = CreateRect("Icon", tile.rectTransform);
+            Place(icon, margin + 18f, margin + 18f, 40f, 40f);
             drawIcon(icon, Color.white);
             Label(title + "Label", root, title, x - 8f, 798f, 92f, 24f, 14,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+                Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = tile.gameObject.AddComponent<Button>();
-            button.targetGraphic = tile.GetComponent<Image>();
+            button.targetGraphic = tile;
             button.onClick.AddListener(() => clicked?.Invoke());
         }
 
@@ -324,7 +359,7 @@ namespace JT.Runtime.Flow
                 t.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
             }
             AddSprite(icon, "Disc", 6f, 6f, 28f, 28f, FaceSprites.Ellipse(28f, 28f, color));
-            AddSprite(icon, "Hole", 14f, 14f, 12f, 12f, FaceSprites.Ellipse(12f, 12f, Hex("A56BFF")));
+            AddSprite(icon, "Hole", 14f, 14f, 12f, 12f, FaceSprites.Ellipse(12f, 12f, Hex("7B6CF6")));
         }
 
         private RectTransform Panel(string name, RectTransform parent, float x, float y,

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JigsawMascot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<!-- Railey in his Jigsaw Blocks outfit: a teal puzzle cap with an orange jigsaw piece, and a puzzle-piece scarf.
+Unity: the same Railey sprite plus two small overlay sprites (cap, scarf). -->
+<div style="position:relative;width:{{w}}px;height:{{h}}px">
+<dc-import name="Mascot" mood="{{mood}}" size="{{size}}" hint-size="{{size}}px,{{size}}px"></dc-import>
+<svg style="position:absolute;left:{{capL}}px;top:{{capT}}px" width="{{capW}}" height="{{capH}}" viewBox="0 0 100 60" aria-hidden="true">
+<path d="M4 54 C4 14 30 2 50 2 C70 2 96 14 96 54 Z" fill="#1B8A93"/>
+<path d="M4 54 C4 14 30 2 50 2 C70 2 96 14 96 54 Z" fill="url(#cg)"/>
+<rect x="0" y="46" width="100" height="12" rx="6" fill="#0F5666"/>
+<path d="M38 12 L50 12 A5 5 0 1 1 58 12 L70 12 L70 24 A5 5 0 1 0 70 32 L70 40 L38 40 Z" fill="#FF8A3D" stroke="#8A3A0C" stroke-width="1.5" stroke-linejoin="round" transform="translate(-4,0)"/>
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mood":{"editor":"enum","default":"wink","options":["thinking","happy","cheer","wink","worried","sad","surprised"]},"size":{"editor":"int","default":200},"$preview":{"width":200,"height":200}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = Number(this.props.size ?? 200);
+return { mood: this.props.mood ?? 'wink', size: s, w: s, h: s,
+capL: s * 0.20, capT: s * -0.02, capW: s * 0.60, capH: s * 0.36 };
+}
+}
+</script>
+</body>
+</html>
