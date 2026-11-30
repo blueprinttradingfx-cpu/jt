@@ -263,8 +263,8 @@ namespace JT.Domain
             // connected overlay layers for the numbered-cell hit requirements.
             int hardMinimumPieces = 2;
             int hardMaximumPieces = 2;
-            int hardMinimumCells = Math.Max(6, settings.MinimumCellsPerPiece);
-            int hardMaximumCells = Math.Max(hardMinimumCells, Math.Min(8, settings.MaximumCellsPerPiece));
+            int hardMinimumCells = 6;
+            int hardMaximumCells = 6;
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
