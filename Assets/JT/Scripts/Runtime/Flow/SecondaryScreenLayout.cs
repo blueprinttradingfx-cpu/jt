@@ -337,7 +337,7 @@ namespace JT.Runtime.Flow
             BuildSettingToggle(root, "Vibration", 396f, _vibrationEnabled, ToggleVibration);
 
             Label("SettingsNotice", root,
-                "Preferences are saved on this device. Audio and haptic output adapters are being integrated.",
+                "Preferences are saved on this device. AudioSources can opt into Sound or Music; vibration is used on supported devices.",
                 38f, 480f, 314f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
