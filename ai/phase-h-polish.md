@@ -17,9 +17,13 @@ Status: **runtime polish and initial screen/modal fades committed to `main`; Uni
 - `UiMotionPreferences.ReduceMotion` is a shared runtime switch. When enabled, button scaling, successful-placement pop, completion-star animation, and CanvasGroup fades are suppressed while the underlying UI and gameplay remain unchanged. The switch is not yet exposed in Settings or persisted; a user-facing accessibility control remains future work.
 - This is presentation-only: it does not change click listeners, navigation, purchases, or gameplay state.
 
+## Font provenance
+
+The official mockups' Fredoka requirement now has a verified Google Fonts source, OFL 1.1 license record, variable-axis metadata, and Unity import gate. See `ai/phase-h-font-provenance.md`. No font binary has been imported or assigned yet.
+
 ## Remaining Phase H work
 
-1. Import and assign the approved Fredoka font files. Confirm the exact font asset/license and import settings before committing binary font assets.
+1. Import and assign Fredoka using the verified Google Fonts source and OFL 1.1 provenance in `ai/phase-h-font-provenance.md`. The source/license is confirmed; font binary import, Unity weight support, assignment, and visual QA remain pending.
 2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
 3. Verify screen/modal transitions in Unity, including rapid navigation and nested-modal Back behavior. The initial fades are implemented and respect the shared reduced-motion switch.
 4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
