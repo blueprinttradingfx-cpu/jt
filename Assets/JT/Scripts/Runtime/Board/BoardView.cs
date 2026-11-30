@@ -119,7 +119,7 @@ namespace JT.Runtime.Board
                     if (hardLevel.IsNumberedCell(cell))
                         _numberLabels.Add(cell, CreateCellLabel(_markerContainer,
                             cellRect.anchoredPosition, drawn, requiredHits.ToString(), 24,
-                            new Color(0.88f, 0.2f, 0.22f, 1f)));
+                            new Color(0.85f, 0.51f, 0.04f, 1f)));
 
                     if (hardLevel.IsCoinCell(cell))
                         _coinMarkers.Add(cell, CreateCoinMarker(_markerContainer,
@@ -182,21 +182,6 @@ namespace JT.Runtime.Board
             Image marker = go.GetComponent<Image>();
             marker.sprite = FaceSprites.Ellipse(22f, 22f, new Color(1f, 0.72f, 0.16f, 1f));
             marker.raycastTarget = false;
-            var labelObject = new GameObject("CoinMark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            labelObject.transform.SetParent(rect, false);
-            RectTransform labelRect = (RectTransform)labelObject.transform;
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            Text label = labelObject.GetComponent<Text>();
-            label.font = UiFont.Get();
-            label.text = "$";
-            label.fontSize = 13;
-            label.fontStyle = FontStyle.Bold;
-            label.color = new Color(0.45f, 0.27f, 0.02f, 1f);
-            label.alignment = TextAnchor.MiddleCenter;
-            label.raycastTarget = false;
             return marker;
         }
 
