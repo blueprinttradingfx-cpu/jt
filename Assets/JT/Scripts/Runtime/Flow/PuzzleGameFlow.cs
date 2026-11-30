@@ -216,8 +216,6 @@ namespace JT.Runtime.Flow
 
         public bool StartHardMode()
         {
-            _isDailyChallenge = false;
-            _dailyDateKey = string.Empty;
             _hardLevelNumber = _progression != null ? _progression.NextHardLevelNumber : 10;
             int seed = unchecked((_hardLevelNumber * 7919) ^ 0x48415244);
             return GenerateHardLevel(seed, false);
@@ -270,6 +268,7 @@ namespace JT.Runtime.Flow
             _completionRaised = false;
             _isHardMode = true;
             _isDailyChallenge = false;
+            _dailyDateKey = string.Empty;
             _currentSeed = seed;
             if (advanceLevel) _hardLevelNumber++;
             _session = null;
