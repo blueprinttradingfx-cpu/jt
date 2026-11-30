@@ -1,42 +1,60 @@
-# Phase G — Hard mode rule extraction
+# Phase G — Hard Mode rules and implementation
 
-Status: visual/rule evidence extracted from the official mockups; gameplay implementation is not authorized until the open rule questions below are resolved.
+Status: **rules approved; isolated domain/generator and reward foundation implemented on `main`; runtime presentation and Unity verification remain pending.**
 
-## Confirmed by the official design
+## Official design references
 
-Sources:
 - `ai/design/level-mode-screens/Hard.dc.html`
 - `ai/design/level-mode-screens/HardDialog.dc.html`
 - `ai/design/level-mode-screens/README.md`
 
-1. Hard mode is a distinct gameplay mode, not a visual skin for the normal untimed level.
-2. The Hard gameplay mockup marks the active level with a red `HARD` badge.
-3. The board includes numbered target cells. The Hard dialog explicitly says: "Numbered tiles need more than one hit."
-4. The design README identifies the Hard mockup as containing "numbered tiles, coin cells."
-5. The Hard dialog is an explanatory pre-game modal with a `Let's go!` action.
-6. The existing normal mode remains exact target coverage with no overlaps. Hard mode must not change normal-mode behavior.
-7. The existing architecture explicitly forbids inventing a timer, move limit, or Game Over condition for the current untimed packing mode.
+The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin markers in the sample board, the standard tray/Hint/pause HUD, and a separate pre-game dialog. The dialog copy says: "This one is tricky! Numbered tiles need more than one hit."
 
-## Not defined by the current design evidence
+## Approved gameplay rules
 
-These mechanics must be decided before implementation:
+1. Hard is a distinct mode. Normal mode's exact-once coverage and no-overlap behavior are unchanged.
+2. A numbered target cell requires exactly the displayed number of block units at that coordinate. The displayed value is the total required hit count, not a remaining-hit counter.
+3. A piece-cell unit is one hit. Multiple pieces may occupy the same numbered cell until its required count is reached.
+4. Stacking is legal only on numbered cells and only up to that cell's required count. Any overlap on an ordinary cell, or any additional hit beyond the requirement, is invalid.
+5. A Hard level is complete only when every target cell has exactly its required hit count. Coin collection is optional and does not block completion.
+6. Hard levels contain three coin cells, randomly selected from valid target cells. Coin cells are separate from numbered cells.
+7. A coin is collected automatically when a placed block unit covers its cell. Each collected coin cell is worth +5 coins; maximum optional bonus is +15 per Hard level.
+8. Collected coin value remains pending during play and is awarded only when the level is completed. It is added separately to the standard +25 level-completion reward.
+9. Hard mode has unlimited retries. No timer, move limit, retry cap, or Game Over condition is introduced.
+10. The Hard dialog remains the explanatory pre-game modal with the approved "Let's go!" action.
 
-- What constitutes one "hit" on a numbered target cell (one piece-cell placement, one piece placement, or another action).
-- Whether a piece can overlap a partially damaged target cell, and how exact coverage is evaluated while a cell has remaining hit points.
-- Whether a numbered cell displays remaining hits or its initial hit count.
-- What the coin cells are, how they are collected, and whether they are optional or required for completion.
-- Whether coin cells are target cells, overlays on target cells, or separate board objects.
-- Whether Hard mode has a move/time failure condition. No such condition is established by the mockup copy.
-- Whether a failed/abandoned Hard run persists damage, collected coins, or placements.
+## Domain implementation
 
-## Implementation constraints
+- `Assets/JT/Scripts/Domain/HardModeRules.cs` adds `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and `HardPuzzleGenerator`.
+- The Hard model tracks hit counts per target coordinate. Its placement validation permits stacking only while a numbered cell is below its required count.
+- The Hard generator starts from the existing normal generator's constructive witness, selects six numbered cells (values 1–3), adds single-cell overlay pieces for additional hits, and selects three disjoint coin cells. A generated witness is replayed through `HardModeSession` and must satisfy all target counts.
+- Normal `PuzzleLevel`, `PuzzleSession`, `PlacementValidator`, and `PuzzleSolver` behavior is not changed.
+- `GameProgression.RecordHardLevelCompletion` adds the standard +25 coins and the pending coin-cell bonus, +10 XP, and a separate per-Hard-level reward guard. Existing version-1 saves remain compatible because the new save field is additive.
 
-- Keep Hard mode isolated from the normal target-coverage session rules.
-- Do not permit overlapping committed pieces merely to satisfy a multi-hit interpretation unless the user explicitly approves that rule.
-- Do not award coins for touching a coin cell until collection and reward semantics are specified.
-- Do not open Game Over without a real, approved failure condition.
-- Preserve the approved Hard HUD and dialog visual hierarchy.
+## Remaining runtime integration
 
-## Next implementation gate
+- Connect the Hard dialog's Let's go action to a dedicated Hard-mode flow instead of merely closing the modal.
+- Add Hard-mode board presentation for numbered cells and coin markers, including clear remaining/complete hit feedback consistent with the mockup.
+- Extend the drag/presenter path to use `HardModeSession` and visually stack overlay pieces at numbered coordinates without changing normal mode.
+- Connect successful Hard completion to `RecordHardLevelCompletion` exactly once and show the base +25 and optional bonus in the completion presentation.
+- Ensure restart/retry resets placements and unclaimed coin pickups without a retry cap.
+- Add runtime-level tests for presentation/flow integration after the Unity scene wiring exists.
 
-Define the hit model, coin-cell semantics, completion predicate, and failure/retry behavior. Then implement domain rules and solver validation before wiring the Hard HUD.
+## Verification status
+
+- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, optional coin collection, completion, reset, witness validation, and deterministic generation.
+- Tests have **not** been run in Unity. No Unity compilation, PlayMode, scene, or device verification is claimed.
+- Unity must generate `.meta` files for the new C# files on import; do not hand-author them.
+- Android build/device QA remains deferred until all planned features are implemented.
+
+## Acceptance criteria
+
+- Normal mode regression tests and behavior remain unchanged.
+- Numbered cells accept exactly the required number of block units and reject the next.
+- Ordinary cells reject all overlap.
+- Three randomly generated coin cells are distinct from numbered cells; covering one marks it collected.
+- Missing optional coins do not prevent completion.
+- Completion awards +25 plus +5 per collected coin exactly once per Hard level.
+- Restart/retry clears all placements and pending coin collection; retries remain unlimited.
+- No timer, move limit, or Game Over condition appears.
+- Hard HUD/dialog match the official mockup hierarchy and remain legible at supported portrait aspect ratios.
