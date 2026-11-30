@@ -33,7 +33,7 @@ Do not treat the HTML mockup viewer runtime (`support.js`, `vendor/`) as Unity r
 
 - `ScreenFlowController`: current primary screen, modal stack/ownership, transition lock, back navigation, CanvasGroup visibility, screen routing.
 - `PuzzleGameFlow`: owns normal-mode generated `PuzzleSession`, seed, level number, restart, next-level, pause state, and completion signal.
-- Hard-mode flow (to be wired): owns `HardModeSession`, Hard seed/level, unlimited retry lifecycle, pending coin-cell bonus, and one-shot completion/reward signal. It must call `GameProgression.RecordHardLevelCompletion` only after `HardModeSession.IsComplete`.
+- `PuzzleGameFlow` also owns a separate Hard-mode lifecycle: `HardModeSession`, deterministic Hard seed/level, unlimited restart/retry, pending coin-cell bonus, witness hints, and one-shot completion/reward signal. It calls `GameProgression.RecordHardLevelCompletion` only after `HardModeSession.IsComplete`.
 - `PuzzleLevelPresenter`: renders the active session and forwards validated completion.
 - Screen-specific presenters (Home, Gameplay HUD, Complete, Settings, etc.): build/bind visuals and emit user intent.
 
@@ -45,7 +45,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 |---|---|---|---|
 | Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
 | Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
-| Hard Gameplay | Hard dialog confirmation | Drag/stack pieces under Hard hit-count rules, collect optional coin cells, Hint, Pause | Hard Complete or Pause |
+| Hard Gameplay | Hard dialog confirmation | Drag/stack pieces under Hard hit-count rules, collect coin cells, Hint, Pause | Hard Complete or Pause |
 | Daily | Home Daily action | Calendar placeholder, Back | Home |
 | Ranks | Home Ranks action | Back | Home |
 | Shop | Home Shop action | Back | Home |
@@ -58,7 +58,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Pause | Gameplay | Resume, Restart, Home | Gameplay or Home |
 | Level Complete | Gameplay | Next level, Home | Gameplay or Home |
 | Game Over | Mode-specific gameplay | Retry, Home | Gameplay or Home |
-| Hard dialog | Mode selection | Confirm / Cancel | Hard gameplay or prior screen |
+| Hard dialog | Mode-selection entry | Let's go / Back | Hard gameplay or prior screen |
 | Settings | Home Settings action / settings action | Sound, Music, Vibration placeholders, Back | Previous screen |
 | Remove Ads | Shop or current screen | Purchase/restore placeholders, Close | Previous screen |
 
@@ -76,7 +76,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
 10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
 11. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
-12. Daily, Ranks, Shop, Settings, Remove Ads, and Hard mode may initially be navigation/UI placeholders. Do not simulate persistence, leaderboards, purchases, or daily fairness before their backing services exist.
+12. Daily, Ranks, Shop, Settings, and Remove Ads may initially be navigation/UI placeholders. Hard mode has a dedicated domain/runtime path and reward handling; its public entry point is `ScreenFlowController.OpenHardDialog()`. Do not invent an unmocked mode-selector control.
 
 ## First implementation slice
 
@@ -202,11 +202,11 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 
 ### Dialog visual pass (Level Complete, Pause, Remove Ads)
 
-- Level Complete: the real Railey (`RaileyAvatarView`, cheer mood) sits on the panel's top edge as in `Complete.dc.html`; the stars and coin are drawn sprites (`FaceSprites.Star5`, `Ellipse`), and Next level is the gold button with dark text and a shadow. The +25 is still visual only; no economy exists.
+- Level Complete: the real Railey (`RaileyAvatarView`, cheer mood) sits on the panel's top edge as in `Complete.dc.html`; the stars and coin are drawn sprites (`FaceSprites.Star5`, `Ellipse`), and Next level is the gold button with dark text and a shadow. Normal completion awards +25 coins; Hard completion displays +25 plus the collected coin-cell bonus.
 - Pause: Railey (thinking) peeks over the panel. The design has no Pause screen, so this stays an inferred extension.
 - Remove Ads: the no-ads icon is drawn (ring, slash, "ADS") instead of a font glyph. Purchase and restore remain disabled.
 - Game Over: `Flow/GameOverLayout.cs` builds the modal from `GameOver.dc.html` (sad Railey on the panel edge, message, Play again, Home) and attaches to the configured Game Over CanvasGroup. Play again routes to `RetryAfterGameOver`, Home to `ShowHome`. The design's score and best lines are left out because no score system exists; `SetMessage` sets the text under the title. The current untimed mode never opens it (rules 10-11 above); it is ready for a future mode with a real failure condition.
-- Hard dialog: `Flow/HardDialogLayout.cs` builds `HardDialog.dc.html` (cheering Railey, red HARD LEVEL title, hint line, green Let's go) and attaches to the Hard dialog CanvasGroup; Let's go calls `CloseModal`. Hard mode does not exist, so it opens only via `OpenHardDialog()`.
+- Hard dialog: `Flow/HardDialogLayout.cs` builds `HardDialog.dc.html` (cheering Railey, red HARD LEVEL title, hint line, green Let's go) and attaches to the Hard dialog CanvasGroup. Let's go starts the dedicated Hard session through `PuzzleGameFlow.StartHardMode()`; `ScreenFlowController.OpenHardDialog()` is the entry point.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
 
 ### Gameplay HUD pass
