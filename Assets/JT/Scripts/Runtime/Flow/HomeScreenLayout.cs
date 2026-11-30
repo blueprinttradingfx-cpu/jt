@@ -353,13 +353,19 @@ namespace JT.Runtime.Flow
         {
             RectTransform rt = CreateRect(name, parent);
             Place(rt, x, y, width, height);
+
             if (background.HasValue)
             {
-                Image bg = rt.gameObject.AddComponent<Image>();
+                RectTransform backgroundRect = CreateRect(name + "Background", rt);
+                Stretch(backgroundRect);
+                Image bg = backgroundRect.gameObject.AddComponent<Image>();
                 bg.color = background.Value;
                 bg.raycastTarget = false;
             }
-            Text text = rt.gameObject.AddComponent<Text>();
+
+            RectTransform textRect = CreateRect(name + "Text", rt);
+            Stretch(textRect);
+            Text text = textRect.gameObject.AddComponent<Text>();
             text.font = displayFont;
             text.text = value;
             text.fontSize = size;
