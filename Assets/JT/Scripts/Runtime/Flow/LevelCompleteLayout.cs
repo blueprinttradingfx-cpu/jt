@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using JT.Runtime.Presentation;
@@ -16,6 +17,9 @@ namespace JT.Runtime.Flow
         public event Action NextLevelPressed;
 
         private bool _built;
+        private readonly RectTransform[] _stars = new RectTransform[3];
+        private readonly Vector3[] _starRestScales = new Vector3[3];
+        private Coroutine _celebrationRoutine;
 
         private void Awake()
         {
@@ -42,6 +46,48 @@ namespace JT.Runtime.Flow
             if (title != null) title.text = "HARD COMPLETE!";
             if (action != null) action.text = "Next Hard level";
             if (reward != null) reward.text = bonusCoins > 0 ? "+25 +" + bonusCoins : "+25";
+        }
+
+        public void PlayCelebration()
+        {
+            if (!_built) Build();
+            if (_celebrationRoutine != null)
+                StopCoroutine(_celebrationRoutine);
+            _celebrationRoutine = StartCoroutine(AnimateStars());
+        }
+
+        private IEnumerator AnimateStars()
+        {
+            for (int i = 0; i < _stars.Length; i++)
+            {
+                RectTransform star = _stars[i];
+                if (star == null) continue;
+
+                Vector3 resting = _starRestScales[i];
+                star.localScale = Vector3.zero;
+                float elapsed = 0f;
+                const float duration = 0.24f;
+
+                while (elapsed < duration && star != null)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float progress = Mathf.Clamp01(elapsed / duration);
+                    float eased = 1f - Mathf.Pow(1f - progress, 3f);
+                    float overshoot = 1f + 0.14f * Mathf.Sin(progress * Mathf.PI);
+                    star.localScale = resting * (eased * overshoot);
+                    yield return null;
+                }
+
+                if (star != null) star.localScale = resting;
+                float pause = 0.055f;
+                while (pause > 0f)
+                {
+                    pause -= Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+
+            _celebrationRoutine = null;
         }
 
         public void Build()
@@ -86,6 +132,8 @@ namespace JT.Runtime.Flow
             {
                 RectTransform s = RectObject("Star" + n, panel);
                 Place(s, 79f + n * 60f, 122f, 52f, 52f);
+                _stars[n] = s;
+                _starRestScales[n] = s.localScale;
                 Image si = s.gameObject.AddComponent<Image>();
                 si.sprite = star;
                 si.raycastTarget = false;
