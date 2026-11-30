@@ -17,7 +17,7 @@ Adopt the proven structural pattern, not a wholesale code copy:
 1. One central `ScreenFlowController` (the JigaBlox equivalent of `ScenesManager`) owns primary screen navigation, visibility, transition locking, and Android Back handling.
 2. Screens are root UI panels managed through `CanvasGroup` visibility/interactivity/raycast state. Use a persistent Canvas and panel hierarchy; do not create one Unity scene per screen.
 3. Screen-specific layout/presenter components build or bind their own UI and expose intent events/callbacks. They do not own puzzle rules.
-4. Modal overlays (Pause, Complete, HardDialog, RemoveAds) are layered over their owning screen and block input beneath them.
+4. Modal overlays (Pause, Complete, HardDialog, RemoveAds) are layered over their owning screen and block input beneath them. Confirming HardDialog must enter the dedicated Hard gameplay flow; it must not simply dismiss the dialog into normal gameplay.
 5. Gameplay/domain ownership remains separate. Hiding Gameplay must not destroy or regenerate the active `PuzzleSession`.
 6. Runtime-generated layouts are acceptable where they avoid fragile hand-authored scene YAML, but use the official JigaBlox design package for all visual decisions.
 
@@ -32,7 +32,8 @@ Do not treat the HTML mockup viewer runtime (`support.js`, `vendor/`) as Unity r
 ## Runtime ownership
 
 - `ScreenFlowController`: current primary screen, modal stack/ownership, transition lock, back navigation, CanvasGroup visibility, screen routing.
-- `PuzzleGameFlow`: owns generated `PuzzleSession`, seed, level number, restart, next-level, pause state, and completion signal.
+- `PuzzleGameFlow`: owns normal-mode generated `PuzzleSession`, seed, level number, restart, next-level, pause state, and completion signal.
+- Hard-mode flow (to be wired): owns `HardModeSession`, Hard seed/level, unlimited retry lifecycle, pending coin-cell bonus, and one-shot completion/reward signal. It must call `GameProgression.RecordHardLevelCompletion` only after `HardModeSession.IsComplete`.
 - `PuzzleLevelPresenter`: renders the active session and forwards validated completion.
 - Screen-specific presenters (Home, Gameplay HUD, Complete, Settings, etc.): build/bind visuals and emit user intent.
 
@@ -44,6 +45,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 |---|---|---|---|
 | Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
 | Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
+| Hard Gameplay | Hard dialog confirmation | Drag/stack pieces under Hard hit-count rules, collect optional coin cells, Hint, Pause | Hard Complete or Pause |
 | Daily | Home Daily action | Calendar placeholder, Back | Home |
 | Ranks | Home Ranks action | Back | Home |
 | Shop | Home Shop action | Back | Home |
@@ -69,7 +71,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 5. Blocking modals opened over Gameplay (Pause, Complete, GameOver, HardDialog, Settings, and RemoveAds) pause piece interaction and hint use. Closing a nested modal must not resume gameplay while another modal remains on the stack; resume only after the final blocking modal closes and the session is not complete.
 6. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
 6. Navigating away from Gameplay preserves the current session unless the player explicitly chooses Restart, Home/new run, or another documented action.
-7. Completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. It must not be inferred from a piece count or visual animation.
+7. Normal completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. Hard completion is triggered only by `HardModeSession.IsComplete`, which means every target coordinate has exactly its required hit count. Neither may be inferred from a piece count or visual animation.
 8. The completion overlay is shown once per session completion. Repeated completion notifications must not stack overlays or award duplicate rewards.
 9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
 10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
