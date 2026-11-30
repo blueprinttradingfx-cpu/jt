@@ -304,7 +304,10 @@ namespace JT.Runtime.Flow
 
             if (gameFlow != null && gameFlow.CurrentSession != null &&
                 gameFlow.CurrentSession.IsComplete)
+            {
+                if (_completeLayout != null) _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
                 OpenModal(ModalScreen.LevelComplete);
+            }
             else if (gameFlow != null)
                 gameFlow.SetPaused(false);
         }
@@ -544,6 +547,8 @@ namespace JT.Runtime.Flow
         {
             if (_currentScreen != PrimaryScreen.Gameplay)
                 return;
+            if (_completeLayout != null && gameFlow != null)
+                _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
             OpenModal(ModalScreen.LevelComplete);
         }
 
