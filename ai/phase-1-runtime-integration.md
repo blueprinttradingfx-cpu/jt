@@ -8,7 +8,7 @@ The official Level 11 mockup in `ai/mockup-reference-level-11.md` is the authori
 
 ## Runtime assembly boundary
 
-Keep `JT.Domain` free of UnityEngine references. The separate `JT.Runtime` assembly under `Assets/JT/Scripts/Runtime` references `JT.Domain` and `Unity.ugui`. Add an Input System assembly reference only after the actual package manifest is generated and the installed package version is confirmed.
+Keep `JT.Domain` free of UnityEngine references. The separate `JT.Runtime` assembly under `Assets/JT/Scripts/Runtime` references `JT.Domain` and the uGUI runtime assembly `UnityEngine.UI` (package `com.unity.ugui`). Add an Input System assembly reference only after the actual package manifest is generated and the installed package version is confirmed.
 
 Initial source components:
 - `Board/BoardView`: renders target cells from `PuzzleLevel` and refreshes occupied-cell tint from session snapshots.
