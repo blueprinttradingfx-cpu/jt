@@ -140,7 +140,8 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 - [x] Approve completion on exact target hit counts and unlimited retries with no timer/move cap/Game Over.
 - [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`; its four-piece tray composition matches the Hard mockup.
 - [x] Add Hard completion reward API: +25 base coins, +5 per collected coin cell, +10 XP, guarded once per Hard level.
-- [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, and deterministic generation.
+- [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, deterministic generation, and four-piece tray composition.
+- [x] Add reward tests for one-time Hard completion payout, persistence rollback, and bonus cap validation.
 - [x] Connect the Hard dialog to a dedicated Hard gameplay flow.
 - [x] Extend board/piece presentation for numbered cells, coin markers, and stacked pieces without changing normal-mode validation.
 - [x] Wire completion to the one-time Hard reward API and display the base/bonus reward.
