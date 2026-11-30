@@ -170,8 +170,10 @@ Status: first runtime polish slice committed; Unity verification pending. See `a
 
 ## Phase I — Release gate (deferred until feature-complete)
 
-- Unity Editor compile and full EditMode/PlayMode regression suite.
-- Android build using the final package/settings configuration.
-- Physical-device touch, safe-area, lifecycle, audio, ad, purchase, and persistence checks.
-- Store listing, privacy policy, data safety, consent, and release configuration.
+Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion and provider configuration.
+
+- [ ] Unity Editor compile and full EditMode/PlayMode regression suite.
+- [ ] Android build using the final package/settings configuration.
+- [ ] Physical-device touch, safe-area, lifecycle, audio, ad, purchase, and persistence checks.
+- [ ] Store listing, privacy policy, Data safety, consent, and release configuration.
 - No APK iteration is required for routine feature implementation; Android validation is performed as a consolidated release gate.
