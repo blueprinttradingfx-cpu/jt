@@ -416,7 +416,7 @@ namespace JT.Runtime.Flow
         private void SetStatus(string message)
         {
             if (statusLabel != null)
-                statusLabel.text = message;
+                LocalizedUiText.Bind(statusLabel, message);
         }
 
         private void OnDestroy()
