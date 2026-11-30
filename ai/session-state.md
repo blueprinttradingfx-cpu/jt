@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase B — local progression, save-game foundation, and Settings preference wiring committed to `main`. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
+Phase C — Daily Challenge source implementation committed to `main`; Unity Editor verification pending. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -27,7 +27,12 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added `GameAudioService` and `AudioChannelSource` for independent SoundEffect/Music muting.
 - [x] Applied the saved vibration preference to successful placement haptics on supported mobile platforms.
 - [x] Connected HUD hint use to free hints first, then a 10-coin cost; connected the 25-coin level reward and live coin balance to the HUD/navigation chips.
-- [x] Added `ai/implementation-roadmap.md` and `ai/phase-a-progression-verification.md`.
+- [x] Added `ai/implementation-roadmap.md` and Phase A/B verification checklists.
+- [x] Added UTC daily date keys and stable FNV-1a daily seed generation.
+- [x] Added persisted daily completion records, one-time 25-coin reward, and consecutive-day streak calculation.
+- [x] Added isolated Daily gameplay mode; daily runs do not overwrite endless level/seed/placements or award endless XP.
+- [x] Wired Daily calendar history, streak display, Play Today, and completed-today state to persisted records.
+- [x] Added `ai/phase-c-daily-challenge-verification.md`.
 
 ## Economy defaults (tunable)
 - Starting balance: 655 coins.
@@ -39,7 +44,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 ## Remaining implementation
 1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, and backup recovery.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
-3. Phase C: deterministic UTC daily challenge, one-time daily reward, calendar history, and streak persistence.
+3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
 4. Phase D: saved Swap/Bomb/Hint inventory, validated power-up actions, and coin purchases. Bomb behavior must be reconciled with the official gameplay design before implementation.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
@@ -58,8 +63,9 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - User-reported Unity Editor checks: initial playable flow and responsive touch/layout checks passed.
 - Phase A progression/persistence: source committed, not yet verified by the user in Unity.
 - Phase B settings/audio/haptics preference wiring: source committed, not yet verified by the user in Unity.
+- Phase C Daily Challenge: source committed, not yet verified by the user in Unity.
 - No claim is made that the new save service has compiled or passed runtime tests.
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-User should pull latest `main`, allow Unity to import the new scripts and generate their `.meta` files, then run `ai/phase-a-progression-verification.md` and `ai/phase-b-settings-verification.md`. Fix compile/runtime issues before starting the Daily Challenge vertical slice.
+User should pull latest `main`, allow Unity to import the changed scripts, then run `ai/phase-c-daily-challenge-verification.md` along with any outstanding Phase A/B checks. Fix compile/runtime issues before moving to Phase D power-up inventory and Shop.
