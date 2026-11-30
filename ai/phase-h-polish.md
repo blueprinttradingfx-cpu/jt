@@ -2,22 +2,23 @@
 
 ## Current implementation slice
 
-Status: **first runtime polish slice committed to `main`; Unity verification pending.**
+Status: **runtime polish and initial screen/modal fades committed to `main`; Unity verification pending.**
 
 - `Assets/JT/Scripts/Runtime/Flow/UiButtonFeedback.cs` adds a small, unscaled-time press response to generated uGUI buttons.
-- `ScreenFlowController.Start()` installs the component after runtime screen layouts have been created.
+- `ScreenFlowController.Start()` installs button feedback after runtime screen layouts have been created.
+- `CanvasGroupTransition` fades primary screens and modal groups over 0.16 seconds using unscaled time. Interactable/raycast ownership changes immediately so outgoing groups cannot intercept input.
 - `PieceDragController` plays a short 6% scale pop after a valid placement, using unscaled time and restoring the exact resting scale. Invalid drops do not animate as successful placements.
 - `LevelCompleteLayout` animates the three reward stars in sequence with a restrained overshoot; `ScreenFlowController` triggers the celebration on a newly completed level.
 - Pointer presses scale the button to 96%; keyboard/gamepad selection has a restrained 102.5% focus scale; submit feedback returns automatically.
 - The component preserves each button's authored/runtime-built base scale, respects Button.interactable, and restores scale when disabled.
-- `UiMotionPreferences.ReduceMotion` is a shared runtime switch. When enabled, button scaling, successful-placement pop, and completion-star animation are suppressed while the underlying UI and gameplay remain unchanged. The switch is not yet exposed in Settings or persisted; a user-facing accessibility control remains future work.
+- `UiMotionPreferences.ReduceMotion` is a shared runtime switch. When enabled, button scaling, successful-placement pop, completion-star animation, and CanvasGroup fades are suppressed while the underlying UI and gameplay remain unchanged. The switch is not yet exposed in Settings or persisted; a user-facing accessibility control remains future work.
 - This is presentation-only: it does not change click listeners, navigation, purchases, or gameplay state.
 
 ## Remaining Phase H work
 
 1. Import and assign the approved Fredoka font files. Confirm the exact font asset/license and import settings before committing binary font assets.
 2. Replace remaining procedural character/board/HUD placeholders with approved original or properly licensed art. Do not invent a final mascot redesign or substitute unrelated art.
-3. Add screen/modal transitions. Initial piece-placement and completion-star feedback are implemented and now respect the shared reduced-motion switch.
+3. Verify screen/modal transitions in Unity, including rapid navigation and nested-modal Back behavior. The initial fades are implemented and respect the shared reduced-motion switch.
 4. Add authored sound effects/music and attach `AudioChannelSource` to their AudioSources. No placeholder sound should be presented as final audio.
 5. Centralize player-facing strings for localization and audit text scaling, contrast, focus, and touch targets.
 
@@ -29,6 +30,7 @@ Status: **first runtime polish slice committed to `main`; Unity verification pen
 - [ ] Verify completion stars animate in sequence and reset correctly on repeated completions.
 - [ ] Verify button scale restores after pointer exit, screen changes, and disable.
 - [ ] Verify generated layout and existing button click routing are unchanged.
+- [ ] Verify screen/modal fades do not leave hidden groups intercepting input, including rapid navigation, nested modals, and reduced-motion mode.
 - [ ] Verify no feedback component is duplicated on repeated scene initialization.
 - [ ] Run EditMode/PlayMode regression tests after the Phase H slice is complete.
 - [ ] Compare all screens against the official 390 × 844 mockups.
