@@ -1,6 +1,6 @@
 # Phase G — Hard Mode rules and implementation
 
-Status: **rules approved; isolated domain/generator and reward foundation implemented on `main`; runtime presentation and Unity verification remain pending.**
+Status: **approved domain, generator, drag/presentation, screen-flow, and reward integration implemented on `main`; Unity verification remains pending.**
 
 ## Official design references
 
@@ -18,7 +18,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 4. Stacking is legal only on numbered cells and only up to that cell's required count. Any overlap on an ordinary cell, or any additional hit beyond the requirement, is invalid.
 5. A Hard level is complete only when every target cell has exactly its required hit count. Coin markers are placed on ordinary target cells. Covering each marker collects it automatically; the markers do not add a separate completion condition.
 6. Hard levels contain three coin cells, randomly selected from valid target cells. Coin cells are separate from numbered cells. Because every target cell must be covered to complete the puzzle, all three coin cells are necessarily collected on a valid completion.
-7. A coin is collected automatically when a placed block unit covers its cell. Each collected coin cell is worth +5 coins; maximum optional bonus is +15 per Hard level.
+7. A coin is collected automatically when a placed block unit covers its cell. Each collected coin cell is worth +5 coins; maximum coin-cell bonus is +15 per Hard level.
 8. Collected coin value remains pending during play and is awarded only when the level is completed. It is added separately to the standard +25 level-completion reward. With all three coin cells inside the required target silhouette, a completed level earns the full +15 coin-cell bonus.
 9. Hard mode has unlimited retries. No timer, move limit, retry cap, or Game Over condition is introduced.
 10. The Hard dialog remains the explanatory pre-game modal with the approved "Let's go!" action.
@@ -31,18 +31,25 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - Normal `PuzzleLevel`, `PuzzleSession`, `PlacementValidator`, and `PuzzleSolver` behavior is not changed.
 - `GameProgression.RecordHardLevelCompletion` adds the standard +25 coins and the pending coin-cell bonus, +10 XP, and a separate per-Hard-level reward guard. Existing version-1 saves remain compatible because the new save field is additive.
 
-## Remaining runtime integration
+## Runtime integration implemented
 
-- Connect the Hard dialog's Let's go action to a dedicated Hard-mode flow instead of merely closing the modal.
-- Add Hard-mode board presentation for numbered cells and coin markers, including clear remaining/complete hit feedback consistent with the mockup.
-- Extend the drag/presenter path to use `HardModeSession` and visually stack overlay pieces at numbered coordinates without changing normal mode.
-- Connect successful Hard completion to `RecordHardLevelCompletion` exactly once and show the base +25 and optional bonus in the completion presentation.
-- Ensure restart/retry resets placements and unclaimed coin pickups without a retry cap.
-- Add runtime-level tests for presentation/flow integration after the Unity scene wiring exists.
+- `HardDialogLayout.ConfirmPressed` now routes through `ScreenFlowController.StartHardModeFromDialog()` into `PuzzleGameFlow.StartHardMode()`; it no longer merely dismisses the dialog.
+- `PuzzleGameFlow` owns a distinct `HardModeSession`, Hard level sequence, deterministic Hard seeds, restart/retry, witness hints, and one-shot completion handling. Normal and Daily session paths remain separate.
+- `PuzzleLevelPresenter` and `PieceDragController` accept either normal or Hard sessions. Hard drops use `HardModeSession.PreviewPlacement/TryPlace`; normal drops continue using `PuzzleSession`.
+- `BoardView` renders the six numbered values and three coin markers. Marker overlays are brought above placed/stacked pieces; coin markers disappear when collected.
+- `GameplayHudLayout` adds the red HARD badge, and `MockupHudController` shows it only during Hard play.
+- Hard completion calls `GameProgression.RecordHardLevelCompletion` once and changes the result modal to HARD COMPLETE with the base +25 and collected coin bonus. Next Hard level uses a separate persisted reward sequence.
+- Restart and retry reset placements and coin collection; no retry limit, timer, move cap, or Game Over state was added.
+- Entry API: `ScreenFlowController.OpenHardDialog()`. The official mockup contains the dialog but no explicit mode-selection button, so no extra selector control was invented.
+
+## Remaining work
+
+- Run Unity compilation, EditMode and PlayMode tests, then inspect the actual portrait layout and stacking behavior in the Editor.
+- Add runtime-level tests for screen-flow and drag integration after Unity scene wiring exists.
 
 ## Verification status
 
-- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, optional coin collection, completion, reset, witness validation, and deterministic generation.
+- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, coin collection, completion, reset, witness validation, and deterministic generation.
 - Tests have **not** been run in Unity. No Unity compilation, PlayMode, scene, or device verification is claimed.
 - Unity must generate `.meta` files for the new C# files on import; do not hand-author them.
 - Android build/device QA remains deferred until all planned features are implemented.
@@ -54,7 +61,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - Ordinary cells reject all overlap.
 - Three randomly generated coin cells are distinct from numbered cells; covering one marks it collected.
 - The three coin markers are all inside the target silhouette, so all three are collected on every valid completion.
-- Completion awards +25 plus +5 per collected coin exactly once per Hard level.
+- Completion awards +25 plus +5 per collected coin (+15 total for all three) exactly once per Hard level.
 - Restart/retry clears all placements and pending coin collection; retries remain unlimited.
 - No timer, move limit, or Game Over condition appears.
 - Hard HUD/dialog match the official mockup hierarchy and remain legible at supported portrait aspect ratios.
