@@ -36,7 +36,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - `HardDialogLayout.ConfirmPressed` now routes through `ScreenFlowController.StartHardModeFromDialog()` into `PuzzleGameFlow.StartHardMode()`; it no longer merely dismisses the dialog.
 - `PuzzleGameFlow` owns a distinct `HardModeSession`, Hard level sequence, deterministic Hard seeds, restart/retry, witness hints, and one-shot completion handling. Normal and Daily session paths remain separate.
 - `PuzzleLevelPresenter` and `PieceDragController` accept either normal or Hard sessions. Hard drops use `HardModeSession.PreviewPlacement/TryPlace`; normal drops continue using `PuzzleSession`.
-- `BoardView` renders the six numbered values and three coin markers. Marker overlays are brought above placed/stacked pieces; coin markers disappear when collected.
+- `BoardView` renders the six numbered values and three coin markers. Marker overlays are brought above placed/stacked pieces; stacked pieces receive a small depth offset so the underlying layer remains visible; coin markers disappear when collected.
 - `GameplayHudLayout` adds the red HARD badge, and `MockupHudController` shows it only during Hard play.
 - Hard completion calls `GameProgression.RecordHardLevelCompletion` once and changes the result modal to HARD COMPLETE with the base +25 and collected coin bonus. Next Hard level uses a separate persisted reward sequence.
 - Restart and retry reset placements and coin collection; no retry limit, timer, move cap, or Game Over state was added.
