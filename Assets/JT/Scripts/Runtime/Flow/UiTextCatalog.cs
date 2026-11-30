@@ -1,0 +1,50 @@
+using System;
+using System.Collections.Generic;
+
+namespace JT.Runtime.Flow
+{
+    /// <summary>
+    /// Small runtime string catalog for UI built in code. English remains the
+    /// source/fallback copy; a locale dictionary can be supplied by a future
+    /// localization asset without changing layout or gameplay code.
+    /// </summary>
+    public static class UiTextCatalog
+    {
+        private static IReadOnlyDictionary<string, string> _translations =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
+        public static event Action LanguageChanged;
+
+        /// <summary>Returns a translated value or the original source text.</summary>
+        public static string Resolve(string sourceText)
+        {
+            if (string.IsNullOrEmpty(sourceText))
+                return sourceText;
+
+            return _translations.TryGetValue(sourceText, out string translated) &&
+                   !string.IsNullOrEmpty(translated)
+                ? translated
+                : sourceText;
+        }
+
+        /// <summary>
+        /// Replaces the active locale dictionary. Keys are exact source-language
+        /// strings so existing approved English copy remains the fallback.
+        /// Pass null to restore source-language-only behavior.
+        /// </summary>
+        public static void SetTranslations(IDictionary<string, string> translations)
+        {
+            _translations = translations == null
+                ? new Dictionary<string, string>(StringComparer.Ordinal)
+                : new Dictionary<string, string>(translations, StringComparer.Ordinal);
+            LanguageChanged?.Invoke();
+        }
+
+        /// <summary>Clears translations and listeners' locale-specific state.</summary>
+        public static void Reset()
+        {
+            _translations = new Dictionary<string, string>(StringComparer.Ordinal);
+            LanguageChanged = null;
+        }
+    }
+}
