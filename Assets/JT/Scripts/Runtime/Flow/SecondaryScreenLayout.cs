@@ -63,7 +63,7 @@ namespace JT.Runtime.Flow
         {
             _currency = Mathf.Max(0, amount);
             Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
-            if (label != null) label.text = _currency.ToString("N0");
+            if (label != null) LocalizedUiText.BindFormat(label, "{0:N0}", _currency);
         }
 
         public void SetShopState(int hints, string status = null)
@@ -72,7 +72,7 @@ namespace JT.Runtime.Flow
             SetShopCount("Hintsx5Card", _shopHints);
             if (status != null) _shopStatus = status;
             Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
-            if (notice != null) notice.text = _shopStatus;
+            if (notice != null) LocalizedUiText.Bind(notice, _shopStatus);
         }
 
         public void ShowShopConfirmation(PowerUpKind kind, int cost, int quantity)
@@ -89,11 +89,13 @@ namespace JT.Runtime.Flow
             backdrop.raycastTarget = true;
 
             RectTransform dialog = Panel("Dialog", overlay, 35f, 300f, 320f, 220f, Indigo, Edge);
-            string item = quantity + " Hints";
             Label("ConfirmTitle", dialog, "CONFIRM PURCHASE", 10f, 18f, 300f, 36f,
                 20, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("ConfirmMessage", dialog, "Buy " + item + " for " + cost.ToString("N0") +
-                " coins?", 18f, 68f, 284f, 54f, 17, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Text confirmationMessage = Label("ConfirmMessage", dialog,
+                "Buy {0} Hints for {1:N0} coins?", 18f, 68f, 284f, 54f,
+                17, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            LocalizedUiText.BindFormat(confirmationMessage,
+                "Buy {0} Hints for {1:N0} coins?", quantity, cost);
 
             RectTransform cancel = Panel("Cancel", dialog, 20f, 148f, 125f, 42f,
                 Hex("D5F0F0"), Hex("A9D4D8"));
@@ -128,7 +130,7 @@ namespace JT.Runtime.Flow
         private void SetShopCount(string cardName, int count)
         {
             Text label = transform.Find("Content/" + cardName + "/Inventory")?.GetComponent<Text>();
-            if (label != null) label.text = "OWNED: " + Mathf.Max(0, count);
+            if (label != null) LocalizedUiText.BindFormat(label, "OWNED: {0}", Mathf.Max(0, count));
         }
 
         public void SetDailyChallengeState(DateTime utcDate, int streak,
@@ -368,7 +370,7 @@ namespace JT.Runtime.Flow
             if (!_built || screenKind != ScreenKind.Daily || _content == null) return;
 
             Text month = _content.Find("Month")?.GetComponent<Text>();
-            if (month != null) month.text = _dailyUtcDate.ToString("MMMM yyyy");
+            if (month != null) LocalizedUiText.BindFormat(month, "{0:MMMM yyyy}", _dailyUtcDate);
 
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
             for (int day = 1; day <= days; day++)
@@ -394,10 +396,14 @@ namespace JT.Runtime.Flow
             if (streak != null)
             {
                 if (_dailyStreak > 0)
-                    streak.text = _dailyStreak + (_dailyStreak == 1
-                        ? " day in a row — keep it going!" : " days in a row — keep it going!");
+                {
+                    if (_dailyStreak == 1)
+                        LocalizedUiText.BindFormat(streak, "{0} day in a row — keep it going!", _dailyStreak);
+                    else
+                        LocalizedUiText.BindFormat(streak, "{0} days in a row — keep it going!", _dailyStreak);
+                }
                 else
-                    streak.text = "Complete today's puzzle to start a streak.";
+                    LocalizedUiText.Bind(streak, "Complete today's puzzle to start a streak.");
             }
 
             Transform play = _content.Find("PlayDailyButton");
@@ -406,7 +412,7 @@ namespace JT.Runtime.Flow
                 Text label = play.Find("Label")?.GetComponent<Text>();
                 Image image = play.GetComponent<Image>();
                 Button button = play.GetComponent<Button>();
-                if (label != null) label.text = _todayDailyCompleted ? "COMPLETED" : "PLAY TODAY";
+                if (label != null) LocalizedUiText.Bind(label, _todayDailyCompleted ? "COMPLETED" : "PLAY TODAY");
                 if (image != null) image.color = _todayDailyCompleted ? Hex("A9D4D8") : Orange;
                 if (button != null) button.interactable = !_todayDailyCompleted;
             }
