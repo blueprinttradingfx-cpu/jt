@@ -81,8 +81,8 @@ Status: persistent inventory fields and atomic soft-currency transaction methods
 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
 - [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
+- [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
 - Implement each item as an atomic gameplay action with explicit eligibility and failure feedback.
-- Swap must not rotate or flip pieces; it can only change the ordering/positions of unplaced tray pieces.
 - Bomb behavior must be finalized against the approved gameplay design before implementation; it must never silently violate exact target coverage or corrupt committed placements.
 - Hints ×5 grants five hint charges.
 - Soft-currency purchases deduct coins and grant inventory atomically.
