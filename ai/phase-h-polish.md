@@ -30,7 +30,9 @@ Status: **runtime polish and initial screen/modal fades committed to `main`; Uni
 - [ ] Verify completion stars animate in sequence and reset correctly on repeated completions.
 - [ ] Verify button scale restores after pointer exit, screen changes, and disable.
 - [ ] Verify generated layout and existing button click routing are unchanged.
+- [x] Add EditMode tests for immediate visible/hidden CanvasGroup state when reduced motion is enabled.
 - [ ] Verify screen/modal fades do not leave hidden groups intercepting input, including rapid navigation, nested modals, and reduced-motion mode.
+- [ ] Run the new `UiTransitionTests` and existing EditMode/PlayMode regression suites in Unity.
 - [ ] Verify no feedback component is duplicated on repeated scene initialization.
 - [ ] Run EditMode/PlayMode regression tests after the Phase H slice is complete.
 - [ ] Compare all screens against the official 390 × 844 mockups.
