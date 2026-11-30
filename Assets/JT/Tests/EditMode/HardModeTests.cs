@@ -61,9 +61,19 @@ namespace JT.Domain.Tests
             var session = new HardModeSession(level);
 
             Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-1-0", new CellCoord(1, 0)));
+            Assert.AreEqual(1, session.GetPlacementStackDepth("base-1-0", new CellCoord(1, 0)));
             Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("overlay-a-0", new CellCoord(1, 0)));
+            Assert.AreEqual(2, session.GetPlacementStackDepth("overlay-a-0", new CellCoord(1, 0)));
             Assert.AreEqual(PlacementValidity.Overlap,
                 session.PreviewPlacement("base-0-1", new CellCoord(1, 0)));
+
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-2-0", new CellCoord(2, 0)));
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("overlay-b-0", new CellCoord(2, 0)));
+            Assert.AreEqual(2, session.GetPlacementStackDepth("overlay-b-0", new CellCoord(2, 0)));
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("overlay-b-1", new CellCoord(2, 0)));
+            Assert.AreEqual(3, session.GetPlacementStackDepth("overlay-b-1", new CellCoord(2, 0)));
+            Assert.AreEqual(PlacementValidity.Overlap,
+                session.PreviewPlacement("base-0-1", new CellCoord(2, 0)));
             Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-0-0", new CellCoord(0, 0)));
             Assert.AreEqual(PlacementValidity.Overlap,
                 session.PreviewPlacement("base-0-1", new CellCoord(0, 0)));
