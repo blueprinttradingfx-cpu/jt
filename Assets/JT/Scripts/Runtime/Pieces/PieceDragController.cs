@@ -25,6 +25,7 @@ namespace JT.Runtime.Pieces
         private readonly List<CellCoord> _candidateCells = new List<CellCoord>();
         private PieceView _pieceView;
         private PuzzleSession _session;
+        private HardModeSession _hardSession;
         private RectTransform _pieceRect;
         private Transform _originParent;
         private int _originSiblingIndex;
@@ -47,11 +48,24 @@ namespace JT.Runtime.Pieces
             EnsureInitialized();
         }
 
+        public void Configure(HardModeSession session, BoardView board, BoardCoordinateAdapter adapter,
+            RectTransform pieceTray, Canvas targetCanvas)
+        {
+            _session = null;
+            _hardSession = session;
+            boardView = board;
+            coordinateAdapter = adapter;
+            trayRoot = pieceTray;
+            canvas = targetCanvas;
+            EnsureInitialized();
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             EnsureInitialized();
-            if (_session == null || boardView == null || boardView.GridLayout == null || coordinateAdapter == null ||
-                string.IsNullOrEmpty(_pieceView.PieceId) || _session.IsPiecePlaced(_pieceView.PieceId) ||
+            if ((_session == null && _hardSession == null) ||
+                boardView == null || boardView.GridLayout == null || coordinateAdapter == null ||
+                string.IsNullOrEmpty(_pieceView.PieceId) || IsPiecePlaced(_pieceView.PieceId) ||
                 eventData.button != PointerEventData.InputButton.Left)
                 return;
 
@@ -99,15 +113,15 @@ namespace JT.Runtime.Pieces
             Vector2 anchorScreen = eventData.position - _pointerToAnchorScreenOffset;
             bool mapped = coordinateAdapter.TryScreenToCell(anchorScreen, EventCamera(eventData), out CellCoord translation);
             PlacementValidity validity = mapped
-                ? _session.PreviewPlacement(_pieceView.PieceId, translation)
+                ? PreviewPlacement(translation)
                 : PlacementValidity.OutOfTarget;
 
             if (validity == PlacementValidity.Valid &&
-                _session.TryPlace(_pieceView.PieceId, translation) == PlacementValidity.Valid)
+                TryPlace(translation) == PlacementValidity.Valid)
             {
                 CommitToBoard(translation);
                 _committed = true;
-                boardView.RefreshOccupiedCells(_session.OccupiedCells);
+                RefreshBoardState();
                 PlacementCommitted?.Invoke();
             }
             else
@@ -128,12 +142,39 @@ namespace JT.Runtime.Pieces
                 return;
             }
 
-            PlacementValidity validity = _session.PreviewPlacement(_pieceView.PieceId, translation);
+            PlacementValidity validity = PreviewPlacement(translation);
             _candidateCells.Clear();
             for (int i = 0; i < _pieceView.Shape.Cells.Count; i++)
                 _candidateCells.Add(_pieceView.Shape.Cells[i] + translation);
 
             boardView.ShowPreview(_candidateCells, validity == PlacementValidity.Valid);
+        }
+
+        private bool IsPiecePlaced(string pieceId)
+        {
+            return _hardSession != null
+                ? _hardSession.IsPiecePlaced(pieceId)
+                : _session != null && _session.IsPiecePlaced(pieceId);
+        }
+
+        private PlacementValidity PreviewPlacement(CellCoord translation)
+        {
+            return _hardSession != null
+                ? _hardSession.PreviewPlacement(_pieceView.PieceId, translation)
+                : _session.PreviewPlacement(_pieceView.PieceId, translation);
+        }
+
+        private PlacementValidity TryPlace(CellCoord translation)
+        {
+            return _hardSession != null
+                ? _hardSession.TryPlace(_pieceView.PieceId, translation)
+                : _session.TryPlace(_pieceView.PieceId, translation);
+        }
+
+        private void RefreshBoardState()
+        {
+            if (_hardSession != null) boardView.RefreshHardState(_hardSession);
+            else boardView.RefreshOccupiedCells(_session.OccupiedCells);
         }
 
         private void MoveAnchorToScreenPoint(Vector2 anchorScreen, Camera eventCamera)
