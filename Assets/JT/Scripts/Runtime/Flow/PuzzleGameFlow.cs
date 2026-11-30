@@ -148,8 +148,7 @@ namespace JT.Runtime.Flow
             string previousDateKey = _dailyDateKey;
             _isDailyChallenge = true;
             _dailyDateKey = dateKey;
-            GenerateAndPresent(dailySeed, false, false);
-            if (_currentSeed != dailySeed)
+            if (!GenerateAndPresent(dailySeed, false, false))
             {
                 _isDailyChallenge = previousDailyMode;
                 _dailyDateKey = previousDateKey;
@@ -185,12 +184,12 @@ namespace JT.Runtime.Flow
             GenerateAndPresent(_currentSeed, false, false);
         }
 
-        private void GenerateAndPresent(int seed, bool advanceLevel, bool restorePlacements)
+        private bool GenerateAndPresent(int seed, bool advanceLevel, bool restorePlacements)
         {
             if (presenter == null)
             {
                 SetStatus("LEVEL VIEW IS NOT CONFIGURED");
-                return;
+                return false;
             }
 
             GenerationResult result = _generator.Generate(seed, _settings);
@@ -198,7 +197,7 @@ namespace JT.Runtime.Flow
             {
                 SetStatus("LEVEL GENERATION FAILED — RETRY");
                 Debug.LogWarning($"Puzzle generation failed for seed {seed}: {result.FailureReason}", this);
-                return;
+                return false;
             }
 
             _completionRaised = false;
@@ -256,6 +255,7 @@ namespace JT.Runtime.Flow
             SetStatus(string.Empty);
             if (_session.IsComplete)
                 HandleLevelCompleted();
+            return true;
         }
 
         private void HandlePlacementCommitted()
