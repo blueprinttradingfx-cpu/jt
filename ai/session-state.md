@@ -34,6 +34,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Wired Daily calendar history, streak display, Play Today, and completed-today state to persisted records.
 - [x] Added Daily-specific gameplay HUD and completion-modal copy; completion returns to Daily instead of advancing endless progression.
 - [x] Added `ai/phase-c-daily-challenge-verification.md`.
+- [x] Phase D foundation: backward-compatible Swap/Bomb/Hint inventory fields, atomic soft-currency purchase/consume methods, and tray-only Swap shuffle API. Unity compile/runtime verification pending.
 
 ## Economy defaults (tunable)
 - Starting balance: 655 coins.
@@ -46,7 +47,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, and backup recovery.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
 3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
-4. Phase D: saved Swap/Bomb/Hint inventory, validated power-up actions, and coin purchases. Bomb behavior must be reconciled with the official gameplay design before implementation.
+4. Phase D: saved Swap/Bomb/Hint inventory and atomic transaction primitives are implemented; tray-only Swap action is implemented in the flow/presenter. Remaining: Shop purchase/confirmation UI wiring, gameplay action controls, Bomb design resolution and implementation, then Unity verification. Bomb behavior must be reconciled with the official gameplay design before implementation.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
 7. Phase G: Hard mode rules extracted from the official mockups and implemented as a separate mode; no invented Game Over condition in the untimed core mode.
@@ -61,6 +62,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 No credentials, signing keys, service accounts, or store secrets may be committed.
 
 ## Verification status
+- Phase D foundation: source structure checked and modified C# files have balanced braces; no Unity compile or PlayMode verification has run.
 - User-reported Unity Editor checks: initial playable flow and responsive touch/layout checks passed.
 - Phase A progression/persistence: source committed, not yet verified by the user in Unity.
 - Phase B settings/audio/haptics preference wiring: source committed, not yet verified by the user in Unity.
