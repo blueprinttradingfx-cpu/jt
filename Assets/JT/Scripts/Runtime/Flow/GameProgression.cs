@@ -34,6 +34,7 @@ namespace JT.Runtime.Flow
             public int completedLevels;
             public int experience;
             public int lastRewardedLevelNumber;
+            public int lastRewardedHardLevelNumber;
             public bool currentLevelCompleted;
             public bool soundEnabled = true;
             public bool musicEnabled = true;
@@ -273,6 +274,35 @@ namespace JT.Runtime.Flow
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
             _data.activePlacements = new SavedPlacement[0];
             SaveAndNotify();
+        }
+
+        /// <summary>
+        /// Awards the standard level reward plus optional Hard coin-cell bonus once per Hard level.
+        /// Kept separate from normal progression so replaying Hard cannot duplicate currency.
+        /// </summary>
+        public bool RecordHardLevelCompletion(int levelNumber, int bonusCoins)
+        {
+            if (_data == null || levelNumber < 1 ||
+                levelNumber <= _data.lastRewardedHardLevelNumber || bonusCoins < 0)
+                return false;
+
+            int previousLastRewarded = _data.lastRewardedHardLevelNumber;
+            int previousCompleted = _data.completedLevels;
+            int previousExperience = _data.experience;
+            int previousCoins = _data.coins;
+
+            _data.lastRewardedHardLevelNumber = levelNumber;
+            _data.completedLevels = SafeAdd(_data.completedLevels, 1);
+            _data.experience = SafeAdd(_data.experience, 10);
+            _data.coins = SafeAdd(_data.coins, SafeAdd(DefaultLevelReward, bonusCoins));
+
+            if (SaveAndNotify()) return true;
+
+            _data.lastRewardedHardLevelNumber = previousLastRewarded;
+            _data.completedLevels = previousCompleted;
+            _data.experience = previousExperience;
+            _data.coins = previousCoins;
+            return false;
         }
 
         public static string GetUtcDateKey(DateTime utcDate)
