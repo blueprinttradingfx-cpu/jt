@@ -40,10 +40,10 @@ See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md)
 
 ## UI localization
 
-- `Flow/UiTextCatalog` resolves exact source-language strings through an optional runtime translation dictionary and falls back to the original approved copy when a key is absent or empty.
-- `Flow/LocalizedUiText` binds a uGUI `Text` component to its source string and refreshes it when `UiTextCatalog.SetTranslations` changes the active dictionary.
-- Generated Home, Gameplay HUD, Pause, Level Complete, Game Over, Hard dialog, Daily, Ranks, Shop, Settings, and Remove Ads labels use this binding. `PuzzleGameFlow.SetStatus` also binds dynamic status messages. Numeric counters remain values formatted for display, not translation keys.
-- Locale choice, persistence, and bundled translations are intentionally not selected until the supported language set and UX are approved.
+- `Flow/UiTextCatalog` resolves exact source-language strings through an optional runtime translation dictionary and falls back to the original approved copy when a key is absent or empty. `UiTextCatalog.Format` supports culture-aware format templates and safely falls back when a translated template is malformed.
+- `Flow/LocalizedUiText` binds a uGUI `Text` component to a source string or formatted template and refreshes it when `UiTextCatalog.SetTranslations` changes the active dictionary.
+- Generated screens and dynamic currency, level, progress, Hint count, Shop inventory/confirmation, Daily date/streak/action, and gameplay status values use the catalog. Numeric board-cell labels remain numeric values.
+- Locale choice, selected culture, persistence, and bundled translations are intentionally not selected until the supported language set and UX are approved.
 
 ## UI accessibility diagnostics
 
