@@ -177,7 +177,7 @@ namespace JT.Runtime.Board
             RectTransform rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = center + new Vector2(drawn * 0.5f - 16f, -drawn * 0.5f + 16f);
+            rect.anchoredPosition = center;
             rect.sizeDelta = new Vector2(22f, 22f);
             Image marker = go.GetComponent<Image>();
             marker.sprite = FaceSprites.Ellipse(22f, 22f, new Color(1f, 0.72f, 0.16f, 1f));
