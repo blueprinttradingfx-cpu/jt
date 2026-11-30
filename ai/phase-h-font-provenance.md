@@ -24,7 +24,7 @@ The OFL permits font software to be bundled and redistributed with an applicatio
 
 ## Unity import decision
 
-No font binary is committed by this documentation change. The font must be imported in the actual Unity project and verified before assignment because the current runtime uses legacy uGUI `Text` and serialized `displayFont` fields.
+No font binary is committed by this documentation change. The font must be imported in the actual Unity project and verified before assignment because the current runtime uses legacy uGUI `Text` and serialized `displayFont` fields. The exact upstream OFL text is now committed at `Assets/JT/Fonts/Fredoka/OFL.txt`. The variable font remains available at `https://github.com/google/fonts/blob/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf` (Google Fonts blob SHA `349b6ecef8a358ede29b7bf74a08196be5d71b25`); download that file into `Assets/JT/Fonts/Fredoka/` through the Unity project, then let Unity generate its `.meta` file.
 
 Before committing the font asset:
 
@@ -40,7 +40,8 @@ Before committing the font asset:
 
 - [x] Source family and license identified from Google Fonts metadata.
 - [x] Weight/width axis range recorded.
-- [ ] Font binary and license imported into Unity.
+- [x] Exact upstream OFL license copied to `Assets/JT/Fonts/Fredoka/OFL.txt` and committed.
+- [ ] Font binary imported into Unity (the variable TTF remains a separate binary asset).
 - [ ] Import behavior and weight selection verified.
 - [ ] All production UI font assignments verified.
 - [ ] Visual comparison completed at reference and narrow portrait sizes.
