@@ -17,8 +17,9 @@ The official gameplay mockup shows Hint only. The approved gameplay HUD remains 
 
 ### Hint
 
-- Use the existing solver witness to show a valid move.
-- Consume a free hint first; otherwise charge 10 coins.
+- Validate the next unplaced witness placement without presenting it first.
+- Consume and persist a free hint first; otherwise deduct and persist 10 coins.
+- Present the validated move only after the inventory/coin transaction succeeds.
 - Do not consume a hint when no valid hint action can be shown.
 - Hints ×5 grants five hint charges for 150 coins after confirmation.
 - Purchases are confirmed and saved atomically; insufficient funds, invalid quantities, overflow, and save failures do not grant inventory or retain a coin deduction.
@@ -31,7 +32,7 @@ The official gameplay mockup shows Hint only. The approved gameplay HUD remains 
 
 ## Remaining Phase D work
 
-- Run the new EditMode tests covering Hint purchases, persistence, insufficient funds, inventory overflow, save-failure rollback, free-hint priority, and legacy version-1 save compatibility.
+- Run the nine new EditMode tests covering Hint purchases, persistence, insufficient funds, inventory overflow, purchase/consumption save-failure rollback, free-hint priority, and legacy version-1 save compatibility.
 - Complete Unity Editor compilation and PlayMode verification.
 - Verify Hint Shop purchase persistence and inventory behavior across relaunch.
 
