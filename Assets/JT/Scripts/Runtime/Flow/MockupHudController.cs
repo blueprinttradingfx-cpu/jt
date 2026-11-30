@@ -57,6 +57,8 @@ namespace JT.Runtime.Flow
         {
             if (screenFlow == null) screenFlow = ScreenFlowController.Instance;
             if (gameFlow == null) gameFlow = FindObjectOfType<PuzzleGameFlow>();
+            _progression = gameFlow != null ? gameFlow.Progression : FindObjectOfType<GameProgression>();
+            if (_progression != null) _progression.Changed += RefreshEconomy;
             AdoptRaileyHud();
             BindButtons();
             if (gameFlow != null)
@@ -71,9 +73,11 @@ namespace JT.Runtime.Flow
         {
             UnbindButtons();
             if (gameFlow != null) gameFlow.LevelChanged -= RefreshLevel;
+            if (_progression != null) _progression.Changed -= RefreshEconomy;
         }
 
         private GameplayHudLayout _raileyHud;
+        private GameProgression _progression;
 
         // Builds the Railey HUD beside the plain controls, hides those, and takes over their roles.
         private void AdoptRaileyHud()
@@ -159,11 +163,16 @@ namespace JT.Runtime.Flow
 
         private void RefreshStaticHud()
         {
-            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString();
+            if (_progression != null)
+            {
+                displayedCurrency = _progression.Coins;
+                remainingHints = _progression.Hints;
+            }
+            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");
             RefreshHintCount();
         }
 
-        private void RefreshLevel(int level)
+        private void RefreshEconomy()\n        {\n            if (_progression == null) return;\n            displayedCurrency = _progression.Coins;\n            remainingHints = _progression.Hints;\n            if (currencyLabel != null) currencyLabel.text = displayedCurrency.ToString("N0");\n            RefreshHintCount();\n        }\n\n        private void RefreshLevel(int level)
         {
             if (levelLabel != null) levelLabel.text = "LEVEL " + level;
 
@@ -184,7 +193,7 @@ namespace JT.Runtime.Flow
         private void RefreshHintCount()
         {
             if (hintCountLabel != null) hintCountLabel.text = remainingHints.ToString();
-            if (hintButton != null) hintButton.interactable = remainingHints > 0;
+            if (hintButton != null)\n                hintButton.interactable = _progression != null\n                    ? _progression.CanUseHint(GameProgression.DefaultHintCost)\n                    : remainingHints > 0;
         }
 
         private void ShowPause()
@@ -221,11 +230,7 @@ namespace JT.Runtime.Flow
 
         private void HandleHint()
         {
-            if (remainingHints <= 0) return;
-            if (gameFlow == null || !gameFlow.TryShowHint()) return;
-
-            remainingHints--;
-            RefreshHintCount();
+            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost)) return;\n            if (gameFlow == null || !gameFlow.TryShowHint()) return;\n\n            if (_progression != null)\n            {\n                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost)) return;\n                return; // Changed event refreshes the persistent balance and hint badge.\n            }\n\n            if (remainingHints <= 0) return;\n            remainingHints--;\n            RefreshHintCount();
             HintRequested?.Invoke();
         }
 
