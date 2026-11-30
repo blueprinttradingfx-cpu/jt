@@ -48,7 +48,7 @@ namespace JT.Domain.Tests
         [Test]
         public void ContrastRatio_MediumGrayOnWhite_FailsNormalButPassesLargeTextRequirement()
         {
-            Color gray = new Color(0.45f, 0.45f, 0.45f, 1f);
+            Color gray = new Color(0.5f, 0.5f, 0.5f, 1f);
 
             Assert.IsFalse(UiAccessibilityAudit.MeetsTextContrast(gray, Color.white, false));
             Assert.IsTrue(UiAccessibilityAudit.MeetsTextContrast(gray, Color.white, true));
