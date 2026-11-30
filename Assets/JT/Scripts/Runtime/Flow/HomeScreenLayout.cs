@@ -402,7 +402,7 @@ namespace JT.Runtime.Flow
             Stretch(textRect);
             Text text = textRect.gameObject.AddComponent<Text>();
             text.font = displayFont;
-            text.text = value;
+            LocalizedUiText.Bind(text, value);
             text.fontSize = size;
             text.fontStyle = style;
             text.color = color;
