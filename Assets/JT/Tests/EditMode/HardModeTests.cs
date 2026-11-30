@@ -72,7 +72,7 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void HardSession_CollectsOptionalCoinsAndCompletesOnExactHitCounts()
+        public void HardSession_CollectsAllCoinCellsAndCompletesOnExactHitCounts()
         {
             var level = CreateLevel(out List<PiecePlacement> witness);
             var session = new HardModeSession(level);
@@ -120,6 +120,9 @@ namespace JT.Domain.Tests
             Assert.IsTrue(second.Success, second.FailureReason);
             Assert.AreEqual(first.Level.Pieces.Count, first.Witness.Count);
             Assert.AreEqual(first.Level.Pieces.Count, second.Level.Pieces.Count);
+            Assert.AreEqual(6, first.Level.NumberedCells.Count);
+            Assert.AreEqual(3, first.Level.CoinCells.Count);
+            Assert.LessOrEqual(first.Level.Pieces.Count, settings.MaximumPieces + 2);
             CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
             CollectionAssert.AreEqual(first.Level.CoinCells, second.Level.CoinCells);
             var session = new HardModeSession(first.Level);
