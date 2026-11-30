@@ -1,6 +1,6 @@
 # Phase B — Settings verification
 
-Status: Settings UI, persisted preference wiring, audio-channel muting, and placement haptics are source-authored. Unity Editor verification is pending. Android device vibration checks remain deferred to the final device QA gate.
+Status: Settings UI, persisted preference wiring, independent audio-channel muting, and placement haptics are source-authored. EditMode regression coverage for independent SoundEffect/Music routing is added; Unity Editor verification is pending. Android device vibration checks remain deferred to the final device QA gate.
 
 ## Editor checks
 - [ ] Open Settings from Gameplay and confirm it appears as a blocking modal.
