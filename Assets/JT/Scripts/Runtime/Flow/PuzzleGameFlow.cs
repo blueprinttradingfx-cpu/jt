@@ -31,6 +31,7 @@ namespace JT.Runtime.Flow
         [SerializeField, Min(1)] private int solverNodeBudget = 100000;
 
         private PuzzleGenerator _generator;
+        private GameProgression _progression;
         private PuzzleGenerationSettings _settings;
         private PuzzleSession _session;
         private IReadOnlyList<PiecePlacement> _witness;
@@ -47,6 +48,7 @@ namespace JT.Runtime.Flow
         public int CurrentSeed => _currentSeed;
         public int CurrentLevelNumber => _currentLevelNumber;
         public bool IsPaused => _isPaused;
+        public GameProgression Progression => _progression;
 
         private void OnValidate()
         {
@@ -56,6 +58,9 @@ namespace JT.Runtime.Flow
         private void Awake()
         {
             NormalizeGenerationSettings();
+            _progression = GetComponent<GameProgression>();
+            if (_progression == null) _progression = gameObject.AddComponent<GameProgression>();
+
             _generator = new PuzzleGenerator();
             _settings = new PuzzleGenerationSettings(
                 minimumPieces, maximumPieces,
@@ -64,7 +69,12 @@ namespace JT.Runtime.Flow
                 generationAttemptBudget, solverNodeBudget);
 
             if (presenter != null)
+            {
                 presenter.LevelCompleted += HandleLevelCompleted;
+                presenter.PlacementCommitted += HandlePlacementCommitted;
+            }
+            if (presenter != null)
+                presenter.PlacementCommitted += HandlePlacementCommitted;
         }
 
         private void NormalizeGenerationSettings()
@@ -81,8 +91,9 @@ namespace JT.Runtime.Flow
 
         private void Start()
         {
-            _currentLevelNumber = Mathf.Max(1, startingLevelNumber);
-            GenerateAndPresent(startingSeed, false);
+            _progression.Initialize(startingLevelNumber, startingSeed);
+            _currentLevelNumber = _progression.CurrentLevelNumber;
+            GenerateAndPresent(_progression.CurrentSeed, false, true);
         }
 
         public bool TryShowHint()
@@ -114,6 +125,8 @@ namespace JT.Runtime.Flow
             if (_session == null) return;
             _completionRaised = false;
             _session.Reset();
+            _progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true);
+            _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
             SetStatus("LEVEL RESTARTED");
@@ -122,21 +135,21 @@ namespace JT.Runtime.Flow
         public void GenerateNextLevel()
         {
             int nextSeed = unchecked(_currentSeed + 1);
-            GenerateAndPresent(nextSeed, true);
+            GenerateAndPresent(nextSeed, true, false);
         }
 
         public void RetryCurrentSeed()
         {
             if (_session == null)
             {
-                GenerateAndPresent(startingSeed, false);
+                GenerateAndPresent(startingSeed, false, false);
                 return;
             }
 
-            GenerateAndPresent(_currentSeed, false);
+            GenerateAndPresent(_currentSeed, false, false);
         }
 
-        private void GenerateAndPresent(int seed, bool advanceLevel)
+        private void GenerateAndPresent(int seed, bool advanceLevel, bool restorePlacements)
         {
             if (presenter == null)
             {
@@ -157,11 +170,59 @@ namespace JT.Runtime.Flow
             if (advanceLevel) _currentLevelNumber++;
             _session = new PuzzleSession(result.Level);
             _witness = result.Witness;
+
+            bool restoredCompletedLevel = restorePlacements &&
+                _progression.IsCurrentLevelCompleted(_currentLevelNumber, seed);
+            bool restoreFailed = false;
+            if (restoredCompletedLevel)
+            {
+                for (int i = 0; i < _witness.Count; i++)
+                {
+                    PiecePlacement placement = _witness[i];
+                    if (_session.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    {
+                        restoreFailed = true;
+                        break;
+                    }
+                }
+            }
+            else if (restorePlacements &&
+                     _progression.TryGetSavedPlacements(_currentLevelNumber, seed, out List<PiecePlacement> saved))
+            {
+                for (int i = 0; i < saved.Count; i++)
+                {
+                    PiecePlacement placement = saved[i];
+                    if (_session.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    {
+                        restoreFailed = true;
+                        break;
+                    }
+                }
+            }
+
+            if (restoreFailed)
+                _session.Reset();
+
+            if (!restorePlacements)
+                _progression.SetActiveLevel(_currentLevelNumber, seed, true);
+            else if (restoreFailed)
+                _progression.SetActiveLevel(_currentLevelNumber, seed, true);
+
             presenter.Present(_session);
+            if (!restoredCompletedLevel)
+                _progression.SaveActivePuzzle(_currentLevelNumber, seed, _session);
             presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
             LevelChanged?.Invoke(_currentLevelNumber);
             SetStatus(string.Empty);
+            if (_session.IsComplete)
+                HandleLevelCompleted();
+        }
+
+        private void HandlePlacementCommitted()
+        {
+            if (_session != null && _progression != null)
+                _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
         }
 
         private void HandleLevelCompleted()
@@ -170,6 +231,8 @@ namespace JT.Runtime.Flow
                 return;
 
             _completionRaised = true;
+            if (_progression != null)
+                _progression.RecordLevelCompletion(_currentLevelNumber);
             SetPaused(true);
             SetStatus("LEVEL COMPLETE!");
             LevelCompleted?.Invoke();
@@ -190,7 +253,10 @@ namespace JT.Runtime.Flow
         private void OnDestroy()
         {
             if (presenter != null)
+            {
                 presenter.LevelCompleted -= HandleLevelCompleted;
+                presenter.PlacementCommitted -= HandlePlacementCommitted;
+            }
         }
     }
 }
