@@ -59,6 +59,9 @@ namespace JT.Runtime.Flow
         private IEnumerator AnimateStars()
         {
             for (int i = 0; i < _stars.Length; i++)
+                if (_stars[i] != null) _stars[i].localScale = Vector3.zero;
+
+            for (int i = 0; i < _stars.Length; i++)
             {
                 RectTransform star = _stars[i];
                 if (star == null) continue;
