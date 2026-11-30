@@ -23,6 +23,7 @@ Run these checks in the Unity Editor after pulling the latest `main` and allowin
 - [ ] Confirm the Daily calendar marks today's date completed and the button changes to `COMPLETED`.
 - [ ] Relaunch the app; confirm today's completed state remains and Play Today is disabled.
 - [ ] Confirm reopening Daily or attempting to start today's challenge cannot award another reward.
+- [ ] Confirm the completion modal says `DAILY COMPLETE!` and its action says `Back to Daily`.
 - [ ] Complete a challenge on a later UTC date; confirm the next reward is granted once for that new date.
 
 ## Streak and calendar history
