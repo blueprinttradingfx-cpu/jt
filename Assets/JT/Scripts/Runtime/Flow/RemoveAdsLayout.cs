@@ -24,9 +24,9 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Indigo = Hex("2F3CAA");
-        private static readonly Color Shadow = Hex("11175A");
-        private static readonly Color Muted = Hex("CFD8FF");
+        private static readonly Color Indigo = Hex("FFFFFF");
+        private static readonly Color Shadow = Hex("A9D4D8");
+        private static readonly Color Muted = Hex("5E8590");
 
         private void Start()
         {
@@ -53,7 +53,7 @@ namespace JT.Runtime.Flow
             if (displayFont == null)
                 displayFont = UiFont.Get();
 
-            Image dimmer = ImageObject("Dimmer", host, new Color(0.02f, 0.03f, 0.12f, 0.78f));
+            Image dimmer = ImageObject("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.5f));
             Stretch(dimmer.rectTransform);
             dimmer.raycastTarget = true;
 
@@ -64,14 +64,14 @@ namespace JT.Runtime.Flow
 
             RectTransform panel = Panel("RemoveAdsPanel", _content, 30f, 240f, 330f, 364f);
             Label("Title", panel, "REMOVE ADS", 12f, 22f, 306f, 48f, 28,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+                Hex("12404F"), FontStyle.Bold, TextAnchor.MiddleCenter);
             // "No ads" icon: red ring, slash and the word ADS (drawn, no font glyph)
             RectTransform icon = CreateRect("NoAdsIcon", panel);
             Place(icon, 125f, 84f, 80f, 80f);
             Image ring = icon.gameObject.AddComponent<Image>();
             ring.sprite = FaceSprites.Ring(80f, 8f, Hex("FF6B6B"));
             ring.raycastTarget = false;
-            Label("AdsText", icon, "ADS", 0f, 0f, 80f, 80f, 22, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Label("AdsText", icon, "ADS", 0f, 0f, 80f, 80f, 22, Hex("12404F"), FontStyle.Bold, TextAnchor.MiddleCenter);
             RectTransform slash = CreateRect("Slash", icon);
             slash.anchorMin = slash.anchorMax = new Vector2(0f, 1f);
             slash.pivot = new Vector2(0.5f, 0.5f);
@@ -85,7 +85,7 @@ namespace JT.Runtime.Flow
                 24f, 184f, 282f, 62f, 15, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
 
             RectTransform purchase = Panel("PurchaseUnavailable", panel, 35f, 260f, 260f, 54f,
-                Hex("38417F"), Hex("20285F"));
+                Hex("D5F0F0"), Hex("A9D4D8"));
             Label("PurchaseLabel", purchase, "STORE NOT CONNECTED", 0f, 0f, 260f, 54f, 15,
                 Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
 
@@ -94,7 +94,7 @@ namespace JT.Runtime.Flow
 
             RectTransform close = Panel("CloseButton", _content, 150f, 630f, 90f, 48f);
             Label("CloseLabel", close, "CLOSE", 0f, 0f, 90f, 48f, 16,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+                Hex("12404F"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button closeButton = close.gameObject.AddComponent<Button>();
             closeButton.targetGraphic = close.GetComponent<Image>();
             closeButton.onClick.AddListener(() => ClosePressed?.Invoke());

@@ -219,3 +219,10 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - `HomeScreenLayout` rebuilt to match. New sprites in `FaceSprites`: `Fade` (vertical alpha gradient) and `Jigsaw` (piece with tabs). Block pieces fuse their cells with square connectors and a darker underside.
 - Other screens (Daily, Ranks, Shop, dialogs, gameplay HUD) still use the earlier navy theme; the light theme and faced gameplay blocks are the next pass.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
+
+### Light theme pass (all screens)
+
+- Secondary screens (Daily, Ranks, Shop, Settings, shop confirmation), Level Complete, Pause, Remove Ads, Game Over, Hard dialog and the gameplay HUD now use the light theme from the design: aqua background, white cards, ink text `#12404F`, orange primary buttons, teal controls.
+- Gameplay: `GameplayHudLayout` recolours the scene's `GameplayBackground` and the tray at runtime; `MockupHudController` node colours are orange / teal. `BoardView.silhouetteLook` (default on) draws the target as a fused flat silhouette with no grid. `PieceView` always draws a face (`BlockFaceView.AddFace`) on its first cell unless a face sprite is assigned; the face kind is stable per piece id.
+- Because the scene asset stores serialized defaults, these overrides are applied at runtime; no scene regeneration is needed.
+- Source-authored only: not compiled, not run in Unity, not checked on device.

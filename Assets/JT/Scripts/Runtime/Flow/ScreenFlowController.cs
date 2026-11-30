@@ -89,7 +89,7 @@ namespace JT.Runtime.Flow
             var go = new GameObject("UiBackdropCamera");
             var cam = go.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.07f, 0.09f, 0.28f, 1f);
+            cam.backgroundColor = new Color(0.78f, 0.94f, 0.93f, 1f);
             cam.cullingMask = 0;
             cam.orthographic = true;
             cam.depth = -100f;

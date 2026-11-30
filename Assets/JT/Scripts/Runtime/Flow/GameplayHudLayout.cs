@@ -34,8 +34,9 @@ namespace JT.Runtime.Flow
         private bool _built;
         private Vector2 _lastSize;
 
-        private static readonly Color Ink = Hex("16206B");
+        private static readonly Color Ink = Hex("0F5666");
         private static readonly Color Gold = Hex("FFD43B");
+        private static readonly Color Orange = Hex("FF8E3A");
 
         private void Awake() { Build(); }
 
@@ -79,8 +80,8 @@ namespace JT.Runtime.Flow
 
         private void BuildHeader(RectTransform c)
         {
-            Img(c, "PanelShadow", 17f, 43f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("1F2F8F")));
-            Img(c, "Panel", 17f, 38f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("3F5FE8")));
+            Img(c, "PanelShadow", 17f, 43f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("0F6B66")));
+            Img(c, "Panel", 17f, 38f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("2EC4B6")));
             Img(c, "PanelGloss", 23f, 41f, 344f, 26f,
                 FaceSprites.Box(344f, 26f, 13f, new Color(1f, 1f, 1f, 0.14f)));
 
@@ -91,7 +92,7 @@ namespace JT.Runtime.Flow
             CurrencyLabel = Txt(c, "CurrencyLabel", "655", 196f, 80f, 60f, 20f, 13, Gold,
                 TextAnchor.MiddleLeft);
 
-            Image pause = Img(c, "PauseButton", 315f, 49f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, Hex("2E3A93")));
+            Image pause = Img(c, "PauseButton", 315f, 49f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, Hex("1B8A93")));
             pause.raycastTarget = true;
             Img(c, "PauseBarL", 330f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Color.white));
             Img(c, "PauseBarR", 343f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Color.white));
@@ -108,20 +109,20 @@ namespace JT.Runtime.Flow
 
         private void BuildProgress(RectTransform c)
         {
-            Img(c, "ProgressTrack", 52f, 149f, 286f, 6f, FaceSprites.Box(286f, 6f, 3f, Hex("232C6E")));
+            Img(c, "ProgressTrack", 52f, 149f, 286f, 6f, FaceSprites.Box(286f, 6f, 3f, Hex("A9D4D8")));
 
             float[] xs = { 34f, 104f, 174f, 244f };
             ProgressLabels = new Text[4];
             ProgressNodes = new Image[4];
             Sprite disc = FaceSprites.Ellipse(36f, 36f, Color.white);
-            Sprite ring = FaceSprites.Ring(36f, 3f, Hex("3B49B8"));
+            Sprite ring = FaceSprites.Ring(36f, 3f, Hex("1B8A93"));
             for (int i = 0; i < 4; i++)
             {
                 ProgressNodes[i] = Img(c, "ProgressNode_" + i, xs[i], 134f, 36f, 36f, disc);
-                ProgressNodes[i].color = i == 0 ? Gold : Ink;
+                ProgressNodes[i].color = i == 0 ? Orange : Ink;
                 Img(c, "NodeRing_" + i, xs[i], 134f, 36f, 36f, ring);
                 ProgressLabels[i] = Txt(c, "LevelNumber_" + i, (11 + i).ToString(), xs[i], 134f, 36f, 36f,
-                    16, i == 0 ? Hex("3A2A00") : Hex("BFD0FF"), TextAnchor.MiddleCenter);
+                    16, i == 0 ? Hex("3A2A00") : Hex("CFF1F0"), TextAnchor.MiddleCenter);
             }
 
             // Reward chest, drawn from boxes
@@ -141,8 +142,8 @@ namespace JT.Runtime.Flow
         private void BuildNoAdsTab(RectTransform c)
         {
             // The tab is wider than the screen edge so only its left side is rounded
-            Img(c, "NoAdsShadow", 314f, 200f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("1A2260")));
-            Image tab = Img(c, "NoAdsButton", 314f, 196f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("2E3A93")));
+            Img(c, "NoAdsShadow", 314f, 200f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("0F5666")));
+            Image tab = Img(c, "NoAdsButton", 314f, 196f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("1B8A93")));
             tab.raycastTarget = true;
             NoAdsButton = tab.gameObject.AddComponent<Button>();
             NoAdsButton.targetGraphic = tab;
@@ -159,8 +160,8 @@ namespace JT.Runtime.Flow
 
         private void BuildHintAndBanner(RectTransform c)
         {
-            Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("1A2260")));
-            Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("2E3A93")));
+            Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("0F5666")));
+            Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("1B8A93")));
             hint.raycastTarget = true;
             HintButton = hint.gameObject.AddComponent<Button>();
             HintButton.targetGraphic = hint;
@@ -175,8 +176,8 @@ namespace JT.Runtime.Flow
 
             var banner = NewRect("BannerReservation", c);
             Place(banner, 35f, 124f, 320f, 50f);
-            Img(banner, "BannerBack", 0f, 0f, 320f, 50f, FaceSprites.Box(320f, 50f, 8f, Hex("E9ECF8")));
-            Txt(banner, "BannerText", "Banner ad 320 x 50", 0f, 0f, 320f, 50f, 13, Hex("5B6490"),
+            Img(banner, "BannerBack", 0f, 0f, 320f, 50f, FaceSprites.Box(320f, 50f, 8f, Hex("FFFFFF")));
+            Txt(banner, "BannerText", "Banner ad 320 x 50", 0f, 0f, 320f, 50f, 13, Hex("5E8590"),
                 TextAnchor.MiddleCenter);
             BannerReservation = banner.gameObject;
             BannerReservation.SetActive(false);
@@ -201,6 +202,8 @@ namespace JT.Runtime.Flow
             Transform parent = transform.parent;
             if (parent == null) return;
 
+            LightBackground();
+
             var board = parent.Find("BoardViewport") as RectTransform;
             if (board != null)
             {
@@ -216,7 +219,31 @@ namespace JT.Runtime.Flow
                 tray.anchorMax = new Vector2(0.96f, 0.385f);
                 tray.offsetMin = tray.offsetMax = Vector2.zero;
                 Image back = tray.GetComponent<Image>();
-                if (back != null) back.color = new Color(1f, 1f, 1f, 0.07f);
+                if (back != null) back.color = new Color(1f, 1f, 1f, 0.55f);
+            }
+        }
+
+        // Light aqua backdrop with a pale glow at the top, replacing the scene's dark gameplay background
+        private void LightBackground()
+        {
+            for (Transform t = transform.parent; t != null; t = t.parent)
+            {
+                var bgTransform = t.Find("GameplayBackground") as RectTransform;
+                if (bgTransform == null) continue;
+                Image bg = bgTransform.GetComponent<Image>();
+                if (bg != null) bg.color = Hex("C6EFEE");
+                if (bgTransform.Find("TopGlow") == null)
+                {
+                    RectTransform glow = NewRect("TopGlow", bgTransform);
+                    glow.anchorMin = new Vector2(0f, 0.4f);
+                    glow.anchorMax = Vector2.one;
+                    glow.offsetMin = glow.offsetMax = Vector2.zero;
+                    Image g = glow.gameObject.AddComponent<Image>();
+                    g.sprite = FaceSprites.Fade(true, Color.white);
+                    g.color = new Color(0.95f, 0.99f, 0.98f, 1f);
+                    g.raycastTarget = false;
+                }
+                return;
             }
         }
 

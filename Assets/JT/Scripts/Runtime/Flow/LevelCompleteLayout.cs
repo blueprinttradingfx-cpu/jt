@@ -40,7 +40,7 @@ namespace JT.Runtime.Flow
             if (displayFont == null)
                 displayFont = UiFont.Get();
 
-            Image dim = ImageObject("Dim", host, new Color(5f / 255f, 8f / 255f, 30f / 255f, 0.72f));
+            Image dim = ImageObject("Dim", host, new Color(0.07f, 0.25f, 0.31f, 0.5f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
@@ -49,7 +49,7 @@ namespace JT.Runtime.Flow
             Image shadow = panelShadow.gameObject.AddComponent<Image>();
             shadow.sprite = RoundedCellSpriteFactory.GetSprite();
             shadow.type = Image.Type.Sliced;
-            shadow.color = Hex("11175A");
+            shadow.color = Hex("A9D4D8");
             shadow.raycastTarget = false;
 
             RectTransform panel = RectObject("ResultPanel", host);
@@ -57,7 +57,7 @@ namespace JT.Runtime.Flow
             Image panelImage = panel.gameObject.AddComponent<Image>();
             panelImage.sprite = RoundedCellSpriteFactory.GetSprite();
             panelImage.type = Image.Type.Sliced;
-            panelImage.color = Hex("2F3CAA");
+            panelImage.color = Hex("FFFFFF");
 
             // Railey sits on the top edge of the panel; his lower body is cut 20 px inside it
             RectTransform railey = RectObject("Railey", panel);
@@ -65,7 +65,7 @@ namespace JT.Runtime.Flow
             railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Cheer);
 
             Label("Title", panel, "LEVEL COMPLETE!", 12f, 74f, 306f, 42f,
-                28, Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
+                28, Hex("D9830B"), TextAnchor.MiddleCenter, FontStyle.Bold);
 
             // Three rating stars, drawn (no font glyph)
             Sprite star = FaceSprites.Star5(52f, Gold);
@@ -85,14 +85,14 @@ namespace JT.Runtime.Flow
             coinImage.sprite = FaceSprites.Ellipse(28f, 28f, Gold);
             coinImage.raycastTarget = false;
             Label("Reward", panel, "+25", 150f, 182f, 100f, 40f,
-                25, Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
+                25, Hex("D9830B"), TextAnchor.MiddleLeft, FontStyle.Bold);
 
             RectTransform nextShadow = RectObject("NextLevelShadow", panel);
             Place(nextShadow, 55f, 263f, 220f, 54f);
             Image nextShadowImage = nextShadow.gameObject.AddComponent<Image>();
             nextShadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
             nextShadowImage.type = Image.Type.Sliced;
-            nextShadowImage.color = Hex("A8780A");
+            nextShadowImage.color = Hex("A84A10");
             nextShadowImage.raycastTarget = false;
 
             RectTransform next = RectObject("NextLevelButton", panel);
@@ -100,7 +100,7 @@ namespace JT.Runtime.Flow
             Image nextImage = next.gameObject.AddComponent<Image>();
             nextImage.sprite = RoundedCellSpriteFactory.GetSprite();
             nextImage.type = Image.Type.Sliced;
-            nextImage.color = Hex("FFE477");
+            nextImage.color = Hex("FF8E3A");
             Button button = next.gameObject.AddComponent<Button>();
             button.targetGraphic = nextImage;
             button.onClick.AddListener(() => NextLevelPressed?.Invoke());

@@ -14,6 +14,11 @@ namespace JT.Runtime.Board
     [RequireComponent(typeof(RectTransform))]
     public sealed class BoardView : MonoBehaviour
     {
+        [Header("Look")]
+        [Tooltip("Draw the target as one fused silhouette (flat cells that cover the gaps, no grid) " +
+            "in the light Jigsaw theme. Overrides the cell colours below at runtime.")]
+        [SerializeField] private bool silhouetteLook = true;
+
         [Header("Cell presentation")]
         [SerializeField] private RectTransform cellContainer;
         [SerializeField] private Image cellPrefab;
@@ -44,6 +49,7 @@ namespace JT.Runtime.Board
         {
             if (level == null) throw new System.ArgumentNullException(nameof(level));
             EnsureInitialized();
+            ApplyLook();
             ClearCells();
 
             CellCoord[] targetCells = level.CopyTargetCells();
@@ -80,7 +86,13 @@ namespace JT.Runtime.Board
                 cellRect.anchorMax = new Vector2(0.5f, 0.5f);
                 cellRect.pivot = new Vector2(0.5f, 0.5f);
                 cellRect.anchoredPosition = new Vector2((float)center.X, (float)center.Y);
-                cellRect.sizeDelta = new Vector2(cellSize, cellSize);
+                float drawn = silhouetteLook ? cellSize + cellSpacing : cellSize;
+                cellRect.sizeDelta = new Vector2(drawn, drawn);
+                if (silhouetteLook)
+                {
+                    image.sprite = FaceSprites.Box(16f, 16f, 0.01f, Color.white);
+                    image.type = Image.Type.Simple;
+                }
                 image.color = targetCellColor;
                 image.raycastTarget = false;
                 _cells.Add(cell, image);
@@ -133,6 +145,13 @@ namespace JT.Runtime.Board
             _previewCells.Clear();
             foreach (KeyValuePair<CellCoord, Image> pair in _cells)
                 pair.Value.color = _occupiedCells.Contains(pair.Key) ? occupiedCellColor : targetCellColor;
+        }
+
+        private void ApplyLook()
+        {
+            if (!silhouetteLook) return;
+            targetCellColor = new Color(0.07f, 0.25f, 0.31f, 0.2f);
+            occupiedCellColor = targetCellColor;
         }
 
         private Image CreateCell(CellCoord cell)

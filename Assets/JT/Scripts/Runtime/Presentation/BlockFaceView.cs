@@ -30,6 +30,13 @@ namespace JT.Runtime.Presentation
             body.color = color;
             body.raycastTarget = false;
 
+            AddFace(root, size, kind);
+            return root;
+        }
+
+        /// <summary>Adds only the face parts (no body) to a cell rect of the given size.</summary>
+        public static void AddFace(RectTransform root, float size, BlockFaceKind kind)
+        {
             float s = size;
             Sprite dotEye = FaceSprites.Eye(s * 0.13f, s * 0.17f, Ink);
             switch (kind)
@@ -72,7 +79,6 @@ namespace JT.Runtime.Presentation
                         FaceSprites.Smile(s * 0.42f, s * 0.2f, Mathf.Max(2f, s * 0.05f), Ink));
                     break;
             }
-            return root;
         }
 
         // Centre-placed child, centre given in design px from the parent's top-left

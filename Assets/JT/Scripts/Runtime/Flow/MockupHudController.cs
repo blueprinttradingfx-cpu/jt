@@ -27,8 +27,8 @@ namespace JT.Runtime.Flow
         [SerializeField] private Text[] progressLevelLabels = new Text[4];
         [SerializeField] private Image[] progressNodeImages = new Image[4];
         [SerializeField] private Button rewardChestButton;
-        [SerializeField] private Color currentLevelColor = new Color(1f, 0.78f, 0.22f, 1f);
-        [SerializeField] private Color upcomingLevelColor = new Color(0.18f, 0.23f, 0.56f, 1f);
+        [SerializeField] private Color currentLevelColor = new Color(1f, 0.56f, 0.23f, 1f);
+        [SerializeField] private Color upcomingLevelColor = new Color(0.06f, 0.34f, 0.40f, 1f);
 
         [Header("Actions")]
         [SerializeField] private Button noAdsButton;

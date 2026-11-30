@@ -86,7 +86,21 @@ namespace JT.Runtime.Pieces
                 {
                     _faceCell = cellRect;
                     if (characterFaceSprite != null) AddFaceOverlay(cellRect);
+                    else BlockFaceView.AddFace(cellRect, cellSize, FaceKindFor(definition.Id));
                 }
+            }
+        }
+
+        // Every piece always has a face; the kind is stable per piece id so it never flickers
+        private static BlockFaceKind FaceKindFor(string id)
+        {
+            int h = 17;
+            if (id != null) for (int i = 0; i < id.Length; i++) h = h * 31 + id[i];
+            switch (Mathf.Abs(h) % 5)
+            {
+                case 0: return BlockFaceKind.Cool;
+                case 1: return BlockFaceKind.Surprised;
+                default: return BlockFaceKind.Happy;
             }
         }
 

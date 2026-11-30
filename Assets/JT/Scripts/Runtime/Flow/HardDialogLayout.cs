@@ -28,9 +28,9 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Panel = Hex("2F3CAA");
-        private static readonly Color PanelShadow = Hex("11175A");
-        private static readonly Color Muted = Hex("CFD8FF");
+        private static readonly Color Panel = Hex("FFFFFF");
+        private static readonly Color PanelShadow = Hex("A9D4D8");
+        private static readonly Color Muted = Hex("5E8590");
 
         private void Awake() { Build(); }
 
@@ -62,7 +62,7 @@ namespace JT.Runtime.Flow
             RectTransform host = (RectTransform)transform;
             if (displayFont == null) displayFont = UiFont.Get();
 
-            Image dim = MakeImage("Dimmer", host, new Color(5f / 255f, 8f / 255f, 30f / 255f, 0.72f));
+            Image dim = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.5f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
@@ -78,7 +78,7 @@ namespace JT.Runtime.Flow
             Place(railey, 105f, -100f, 120f, 120f);
             railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Cheer);
 
-            Label("Title", panel, "HARD LEVEL", 0f, 46f, 330f, 44f, 30, Hex("FF8A8A"), FontStyle.Bold);
+            Label("Title", panel, "HARD LEVEL", 0f, 46f, 330f, 44f, 30, Hex("E5484D"), FontStyle.Bold);
             _message = Label("Message", panel, "This one is tricky! Numbered tiles need more than one hit.",
                 30f, 98f, 270f, 70f, 17, Muted, FontStyle.Normal);
 
