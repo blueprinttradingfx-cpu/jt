@@ -10,7 +10,7 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 
 ## Initial implementation
 
-- `Board/BoardView`: renders generated target cells from `PuzzleLevel` or `HardModeLevel`; Hard mode adds numbered target labels and coin-cell markers above the placed pieces.
+- `Board/BoardView`: renders generated target cells from `PuzzleLevel` or `HardModeLevel`; Hard mode adds numbered target labels and coin-cell markers above the placed pieces; collected coin markers hide, and stacked pieces receive a subtle depth offset.
 - `Board/BoardCoordinateAdapter`: converts screen positions to board-local coordinates and delegates cell snapping to `BoardGridLayout`.
 - `Board/BoardViewportFitter`: scales the generated board to fit the available viewport without changing domain coordinates.
 - `Pieces/PieceView`: renders immutable piece-cell offsets and optional decorative face sprites.
