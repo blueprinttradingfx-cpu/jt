@@ -293,7 +293,7 @@ namespace JT.Runtime.Flow
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = tile.gameObject.AddComponent<Button>();
             button.targetGraphic = tile.GetComponent<Image>();
-            button.onClick.AddListener(clicked);
+            button.onClick.AddListener(() => clicked?.Invoke());
         }
 
         // Three podium bars, in a 40 x 40 box
