@@ -39,7 +39,7 @@ namespace JT.Domain
             _requiredHits = new Dictionary<CellCoord, int>();
             foreach (KeyValuePair<CellCoord, int> pair in requiredHits)
             {
-                if (!baseLevel.IsTargetCell(pair.Key) || pair.Value < 2 || pair.Value > 3)
+                if (!baseLevel.IsTargetCell(pair.Key) || pair.Value < 1 || pair.Value > 3)
                     throw new ArgumentException("Numbered cells must be target cells requiring 2 or 3 hits.", nameof(requiredHits));
                 _requiredHits.Add(pair.Key, pair.Value);
             }
@@ -255,9 +255,9 @@ namespace JT.Domain
             for (int i = 0; i < NumberedCellCount; i++)
             {
                 int hits = 1 + random.NextInt(3);
-                if (hits == 1) continue;
                 CellCoord cell = shuffled[i];
                 numbered.Add(cell, hits);
+                if (hits == 1) continue;
                 for (int hit = 1; hit < hits; hit++)
                 {
                     string id = "hard-hit-" + extraIndex++;
