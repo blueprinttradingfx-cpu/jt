@@ -122,8 +122,7 @@ namespace JT.Runtime.Board
                             new Color(0.85f, 0.51f, 0.04f, 1f)));
 
                     if (hardLevel.IsCoinCell(cell))
-                        _coinMarkers.Add(cell, CreateCoinMarker(_markerContainer,
-                            cellRect.anchoredPosition, drawn));
+                        _coinMarkers.Add(cell, CreateCoinMarker(_markerContainer, cellRect.anchoredPosition));
                 }
             }
         }
@@ -170,7 +169,7 @@ namespace JT.Runtime.Board
             return label;
         }
 
-        private Image CreateCoinMarker(RectTransform parent, Vector2 center, float drawn)
+        private Image CreateCoinMarker(RectTransform parent, Vector2 center)
         {
             var go = new GameObject("CoinCell", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             go.transform.SetParent(parent, false);
