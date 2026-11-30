@@ -632,7 +632,7 @@ namespace JT.Runtime.Flow
             if (!_progression.TryPurchasePowerUp(kind, cost, quantity))
             {
                 _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs,
-                    _progression.Hints, "Not enough coins. Earn more coins and try again.");
+                    _progression.Hints, "Purchase could not be completed. Check your balance and try again.");
                 return;
             }
 
