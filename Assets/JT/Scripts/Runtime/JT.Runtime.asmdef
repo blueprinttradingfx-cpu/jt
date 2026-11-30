@@ -3,7 +3,7 @@
   "rootNamespace": "JT.Runtime",
   "references": [
     "JT.Domain",
-    "Unity.ugui"
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
