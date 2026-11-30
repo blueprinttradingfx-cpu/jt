@@ -256,7 +256,7 @@ namespace JT.Domain
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
         {
             if (settings == null) return HardGenerationResult.Failed("Hard generation settings are required.");
-            int hardMinimumPieces = Math.Max(4, settings.MinimumPieces);
+            int hardMinimumPieces = Math.Max(3, settings.MinimumPieces);
             int hardMaximumPieces = Math.Max(hardMinimumPieces, settings.MaximumPieces);
             int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
             int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
@@ -275,6 +275,7 @@ namespace JT.Domain
 
             var random = new DeterministicRandom(unchecked(seed ^ 0x5F3759DF));
             CellCoord[] cells = baseResult.Level.CopyTargetCells();
+            var targetSet = new HashSet<CellCoord>(cells);
             var shuffled = new List<CellCoord>(cells);
             for (int i = shuffled.Count - 1; i > 0; i--)
             {
@@ -284,30 +285,100 @@ namespace JT.Domain
                 shuffled[swap] = value;
             }
 
+            // Choose a connected six-cell cluster so each extra hit layer can be represented
+            // by one connected polyomino, keeping the tray close to the mockup's piece count.
+            List<CellCoord> numberedCells = GrowConnectedSubset(targetSet,
+                new[] { shuffled[0] }, NumberedCellCount, ref random);
+            if (numberedCells.Count != NumberedCellCount)
+                return HardGenerationResult.Failed("Could not select six connected numbered target cells.");
+
+            var numberedSet = new HashSet<CellCoord>(numberedCells);
+            int threeHitCount = 1 + random.NextInt(2);
+            List<CellCoord> threeHitCells = GrowConnectedSubset(numberedSet,
+                new[] { numberedCells[0] }, threeHitCount, ref random);
+            int twoOrMoreCount = 3 + random.NextInt(2);
+            List<CellCoord> twoOrMoreCells = GrowConnectedSubset(numberedSet,
+                threeHitCells, twoOrMoreCount, ref random);
+
             var numbered = new Dictionary<CellCoord, int>();
-            var pieces = new List<PieceDefinition>(baseResult.Level.Pieces);
-            var witness = new List<PiecePlacement>(baseResult.Witness);
-            int extraIndex = 0;
-            for (int i = 0; i < NumberedCellCount; i++)
+            for (int i = 0; i < numberedCells.Count; i++)
             {
-                int hits = 1 + random.NextInt(3);
-                CellCoord cell = shuffled[i];
+                CellCoord cell = numberedCells[i];
+                int hits = threeHitCells.Contains(cell) ? 3 :
+                    (twoOrMoreCells.Contains(cell) ? 2 : 1);
                 numbered.Add(cell, hits);
-                if (hits == 1) continue;
-                for (int hit = 1; hit < hits; hit++)
-                {
-                    string id = "hard-hit-" + extraIndex++;
-                    pieces.Add(new PieceDefinition(id, new PolyominoShape(new[] { new CellCoord(0, 0) })));
-                    witness.Add(new PiecePlacement(id, cell));
-                }
             }
 
+            var pieces = new List<PieceDefinition>(baseResult.Level.Pieces);
+            var witness = new List<PiecePlacement>(baseResult.Witness);
+            AddOverlayPiece(pieces, witness, twoOrMoreCells, "hard-hit-2");
+            AddOverlayPiece(pieces, witness, threeHitCells, "hard-hit-3");
+
             var coinCells = new List<CellCoord>(HardModeLevel.CoinCellCount);
-            for (int i = NumberedCellCount; i < MinimumTargetCells; i++)
-                coinCells.Add(shuffled[i]);
+            for (int i = 0; i < shuffled.Count && coinCells.Count < HardModeLevel.CoinCellCount; i++)
+                if (!numbered.ContainsKey(shuffled[i]))
+                    coinCells.Add(shuffled[i]);
 
             var level = new HardModeLevel(baseResult.Level, numbered, coinCells, pieces);
             return HardGenerationResult.Succeeded(level, witness);
         }
+        private static List<CellCoord> GrowConnectedSubset(HashSet<CellCoord> allowed,
+            IEnumerable<CellCoord> seeds, int desiredCount, ref DeterministicRandom random)
+        {
+            var selected = new List<CellCoord>();
+            var selectedSet = new HashSet<CellCoord>();
+            foreach (CellCoord seed in seeds)
+                if (allowed.Contains(seed) && selectedSet.Add(seed))
+                    selected.Add(seed);
+
+            while (selected.Count < desiredCount)
+            {
+                var frontier = new HashSet<CellCoord>();
+                for (int i = 0; i < selected.Count; i++)
+                {
+                    CellCoord cell = selected[i];
+                    CellCoord[] neighbors =
+                    {
+                        new CellCoord(cell.X + 1, cell.Y),
+                        new CellCoord(cell.X - 1, cell.Y),
+                        new CellCoord(cell.X, cell.Y + 1),
+                        new CellCoord(cell.X, cell.Y - 1)
+                    };
+                    for (int n = 0; n < neighbors.Length; n++)
+                        if (allowed.Contains(neighbors[n]) && !selectedSet.Contains(neighbors[n]))
+                            frontier.Add(neighbors[n]);
+                }
+
+                if (frontier.Count == 0) break;
+                var candidates = new List<CellCoord>(frontier);
+                candidates.Sort();
+                CellCoord next = candidates[random.NextInt(candidates.Count)];
+                selected.Add(next);
+                selectedSet.Add(next);
+            }
+
+            return selected;
+        }
+
+        private static void AddOverlayPiece(List<PieceDefinition> pieces,
+            List<PiecePlacement> witness, List<CellCoord> boardCells, string id)
+        {
+            if (boardCells == null || boardCells.Count == 0) return;
+            int minX = boardCells[0].X;
+            int minY = boardCells[0].Y;
+            for (int i = 1; i < boardCells.Count; i++)
+            {
+                minX = Math.Min(minX, boardCells[i].X);
+                minY = Math.Min(minY, boardCells[i].Y);
+            }
+
+            var offsets = new List<CellCoord>(boardCells.Count);
+            for (int i = 0; i < boardCells.Count; i++)
+                offsets.Add(new CellCoord(boardCells[i].X - minX, boardCells[i].Y - minY));
+
+            pieces.Add(new PieceDefinition(id, new PolyominoShape(offsets)));
+            witness.Add(new PiecePlacement(id, new CellCoord(minX, minY)));
+        }
+
     }
 }
