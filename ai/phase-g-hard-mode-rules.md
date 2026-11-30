@@ -40,7 +40,8 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - `GameplayHudLayout` adds the red HARD badge, and `MockupHudController` shows it only during Hard play.
 - Hard completion calls `GameProgression.RecordHardLevelCompletion` once and changes the result modal to HARD COMPLETE with the base +25 and collected coin bonus. Next Hard level uses a separate persisted reward sequence.
 - Restart and retry reset placements and coin collection; no retry limit, timer, move cap, or Game Over state was added.
-- Entry API: `ScreenFlowController.OpenHardDialog()`. The official mockup contains the dialog but no explicit mode-selection button, so no extra selector control was invented.
+- Leaving Hard/Daily for endless progression now restores the prior mode flags and active session if normal-level generation fails, avoiding a mode/session mismatch.
+- Entry API: `ScreenFlowController.OpenHardDialog()`. The official mockup contains the dialog but no explicit mode-selection button, so no extra selector control was invented. For Editor QA, the method is also available from the `ScreenFlowController` component context menu as `Debug/Open Hard Mode Dialog` (Play Mode).
 
 ## Remaining work
 
