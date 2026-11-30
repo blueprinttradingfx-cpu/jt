@@ -20,6 +20,10 @@ namespace JT.Runtime.Flow
         public const int DefaultHintCost = 10;
         public const int DefaultLevelReward = 25;
         public const int DefaultDailyReward = 25;
+        public const int SwapPowerUpCost = 120;
+        public const int BombPowerUpCost = 200;
+        public const int HintPackCost = 150;
+        public const int HintPackQuantity = 5;
 
         [Serializable]
         private sealed class SaveData
