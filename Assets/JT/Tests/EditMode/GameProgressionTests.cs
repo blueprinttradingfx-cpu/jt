@@ -1,0 +1,211 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using JT.Runtime.Flow;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace JT.Domain.Tests
+{
+    public sealed class GameProgressionTests
+    {
+        private GameObject _host;
+        private GameProgression _progression;
+        private object _profile;
+        private string _temporaryDirectory;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _temporaryDirectory = Path.Combine(Path.GetTempPath(),
+                "jt-progression-tests-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_temporaryDirectory);
+
+            _host = new GameObject("GameProgressionTests");
+            _progression = _host.AddComponent<GameProgression>();
+
+            Type profileType = typeof(GameProgression).GetNestedType(
+                "SaveData", BindingFlags.NonPublic);
+            Assert.IsNotNull(profileType, "SaveData type must remain available to the service.");
+            _profile = Activator.CreateInstance(profileType, true);
+            SetPrivateField(_progression, "_data", _profile);
+            SetPrivateField(_progression, "_savePath",
+                Path.Combine(_temporaryDirectory, "profile.json"));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_host != null) UnityEngine.Object.DestroyImmediate(_host);
+            if (!string.IsNullOrEmpty(_temporaryDirectory) &&
+                Directory.Exists(_temporaryDirectory))
+                Directory.Delete(_temporaryDirectory, true);
+        }
+
+        [Test]
+        public void PurchaseHintPack_DeductsExactCostAndPersistsExactQuantity()
+        {
+            SetProfileValue("coins", 200);
+            SetProfileValue("hints", 1);
+
+            bool purchased = _progression.TryPurchasePowerUp(
+                PowerUpKind.Hint, GameProgression.HintPackCost,
+                GameProgression.HintPackQuantity);
+
+            Assert.IsTrue(purchased);
+            Assert.AreEqual(50, _progression.Coins);
+            Assert.AreEqual(6, _progression.Hints);
+            Assert.IsTrue(File.Exists(GetSavePath()));
+
+            object saved = ReadProfile(GetSavePath());
+            Assert.AreEqual(50, GetProfileValue<int>(saved, "coins"));
+            Assert.AreEqual(6, GetProfileValue<int>(saved, "hints"));
+        }
+
+        [Test]
+        public void PurchaseHintPack_WhenFundsAreInsufficient_DoesNotMutateProfile()
+        {
+            SetProfileValue("coins", GameProgression.HintPackCost - 1);
+            SetProfileValue("hints", 2);
+
+            bool purchased = _progression.TryPurchasePowerUp(
+                PowerUpKind.Hint, GameProgression.HintPackCost,
+                GameProgression.HintPackQuantity);
+
+            Assert.IsFalse(purchased);
+            Assert.AreEqual(GameProgression.HintPackCost - 1, _progression.Coins);
+            Assert.AreEqual(2, _progression.Hints);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
+        public void PurchaseHintPack_WhenInventoryWouldOverflow_DoesNotChargeCoins()
+        {
+            SetProfileValue("coins", 500);
+            SetProfileValue("hints", int.MaxValue - 4);
+
+            bool purchased = _progression.TryPurchasePowerUp(
+                PowerUpKind.Hint, GameProgression.HintPackCost,
+                GameProgression.HintPackQuantity);
+
+            Assert.IsFalse(purchased);
+            Assert.AreEqual(500, _progression.Coins);
+            Assert.AreEqual(int.MaxValue - 4, _progression.Hints);
+        }
+
+        [Test]
+        public void PurchaseHintPack_WhenSaveFails_RollsBackCoinsAndInventory()
+        {
+            SetProfileValue("coins", 500);
+            SetProfileValue("hints", 3);
+            string blockingFile = Path.Combine(_temporaryDirectory, "not-a-directory");
+            File.WriteAllText(blockingFile, "block directory creation");
+            SetPrivateField(_progression, "_savePath",
+                Path.Combine(blockingFile, "profile.json"));
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            bool purchased = _progression.TryPurchasePowerUp(
+                PowerUpKind.Hint, GameProgression.HintPackCost,
+                GameProgression.HintPackQuantity);
+
+            Assert.IsFalse(purchased);
+            Assert.AreEqual(500, _progression.Coins);
+            Assert.AreEqual(3, _progression.Hints);
+        }
+
+        [Test]
+        public void ConsumeHint_UsesFreeInventoryBeforeCoins()
+        {
+            SetProfileValue("coins", 20);
+            SetProfileValue("hints", 1);
+
+            Assert.IsTrue(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
+            Assert.AreEqual(20, _progression.Coins);
+            Assert.AreEqual(0, _progression.Hints);
+
+            Assert.IsTrue(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
+            Assert.AreEqual(10, _progression.Coins);
+            Assert.AreEqual(0, _progression.Hints);
+        }
+
+        [Test]
+        public void ConsumeHint_WhenFundsAndInventoryAreInsufficient_DoesNotMutateProfile()
+        {
+            SetProfileValue("coins", GameProgression.DefaultHintCost - 1);
+            SetProfileValue("hints", 0);
+
+            Assert.IsFalse(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
+            Assert.AreEqual(GameProgression.DefaultHintCost - 1, _progression.Coins);
+            Assert.AreEqual(0, _progression.Hints);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
+        public void LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable()
+        {
+            string legacyPath = Path.Combine(_temporaryDirectory, "legacy.json");
+            File.WriteAllText(legacyPath,
+                "{\"schemaVersion\":1,\"coins\":321,\"hints\":4,\"bombs\":2,\"swaps\":7}");
+
+            object loaded = ReadProfile(legacyPath);
+
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual(1, GetProfileValue<int>(loaded, "schemaVersion"));
+            Assert.AreEqual(321, GetProfileValue<int>(loaded, "coins"));
+            Assert.AreEqual(4, GetProfileValue<int>(loaded, "hints"));
+            Assert.IsNull(loaded.GetType().GetField("bombs",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
+            Assert.IsNull(loaded.GetType().GetField("swaps",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
+        }
+
+        private string GetSavePath()
+        {
+            return (string)GetPrivateField(_progression, "_savePath");
+        }
+
+        private void SetProfileValue(string name, object value)
+        {
+            FieldInfo field = _profile.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing profile field: " + name);
+            field.SetValue(_profile, value);
+        }
+
+        private static T GetProfileValue<T>(object profile, string name)
+        {
+            FieldInfo field = profile.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing profile field: " + name);
+            return (T)field.GetValue(profile);
+        }
+
+        private static object ReadProfile(string path)
+        {
+            MethodInfo read = typeof(GameProgression).GetMethod("TryRead",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(read, "TryRead method must remain available to the service.");
+            return read.Invoke(_readHostProgression, new object[] { path });
+        }
+
+        private static GameProgression _readHostProgression;
+        
+        private static void SetPrivateField(object target, string name, object value)
+        {
+            FieldInfo field = target.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing private field: " + name);
+            field.SetValue(target, value);
+        }
+
+        private static object GetPrivateField(object target, string name)
+        {
+            FieldInfo field = target.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing private field: " + name);
+            return field.GetValue(target);
+        }
+    }
+}
