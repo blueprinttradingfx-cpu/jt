@@ -59,6 +59,7 @@ namespace JT.Runtime.Flow
             : _session != null && _session.IsComplete;
         public int CurrentSeed => _currentSeed;
         public int CurrentLevelNumber => _currentLevelNumber;
+        public int CurrentModeLevelNumber => _isHardMode ? _hardLevelNumber : _currentLevelNumber;
         public bool IsPaused => _isPaused;
         public GameProgression Progression => _progression;
         public bool IsDailyChallenge => _isDailyChallenge;
