@@ -19,3 +19,7 @@ Design canvas: https://claude.ai/artifact/H4cBfnbzAdy7RshStf4esd (private to the
 `Mascot.dc.html` and `Board.dc.html` are the shared Railey and block components. Previews are in `screenshots/`.
 To view a screen, serve this folder (for example `python3 -m http.server`) and open the `.dc.html` file.
 `support.js` and `vendor/` are the viewer runtime, not part of the design.
+
+## Light theme and Jigsaw identity (latest)
+
+All boards use the light aqua theme (ink text `#12404F`, orange accents, white cards) and no cell grid on gameplay (the target is a fused silhouette). Home uses a freestyle cluster of faced blocks and `JigsawMascot` (Railey in a teal puzzle cap). Unity currently implements only Home in this theme; the other screens still use the earlier navy theme.
