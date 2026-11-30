@@ -101,14 +101,14 @@ namespace JT.Runtime.Flow
         }
 
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
-            float width, float height)
+            float width, float height, Color? faceColor = null, Color? shadowColor = null)
         {
             RectTransform shadowRect = CreateRect(name + "Shadow", parent);
             Place(shadowRect, x, y + 6f, width, height);
             Image shadow = shadowRect.gameObject.AddComponent<Image>();
             shadow.sprite = RoundedCellSpriteFactory.GetSprite();
             shadow.type = Image.Type.Sliced;
-            shadow.color = Shadow;
+            shadow.color = shadowColor ?? Shadow;
             shadow.raycastTarget = false;
 
             RectTransform rect = CreateRect(name, parent);
@@ -116,7 +116,7 @@ namespace JT.Runtime.Flow
             Image image = rect.gameObject.AddComponent<Image>();
             image.sprite = RoundedCellSpriteFactory.GetSprite();
             image.type = Image.Type.Sliced;
-            image.color = Indigo;
+            image.color = faceColor ?? Indigo;
             return rect;
         }
 
