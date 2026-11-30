@@ -554,7 +554,12 @@ namespace JT.Runtime.Flow
             if (_currentScreen != PrimaryScreen.Gameplay)
                 return;
             if (_completeLayout != null && gameFlow != null)
-                _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+            {
+                if (gameFlow.IsHardMode && gameFlow.CurrentHardSession != null)
+                    _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
+                else
+                    _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+            }
             OpenModal(ModalScreen.LevelComplete);
         }
 
