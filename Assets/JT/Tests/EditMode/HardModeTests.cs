@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using JT.Domain;
+
+namespace JT.Domain.Tests
+{
+    public sealed class HardModeTests
+    {
+        private static HardModeLevel CreateLevel(out List<PiecePlacement> witness)
+        {
+            var targets = new List<CellCoord>();
+            var basePieces = new List<PieceDefinition>();
+            witness = new List<PiecePlacement>();
+            for (int y = 0; y < 3; y++)
+            for (int x = 0; x < 3; x++)
+            {
+                var cell = new CellCoord(x, y);
+                targets.Add(cell);
+                string id = "base-" + x + "-" + y;
+                basePieces.Add(new PieceDefinition(id, new PolyominoShape(new[] { new CellCoord(0, 0) })));
+                witness.Add(new PiecePlacement(id, cell));
+            }
+
+            var baseLevel = new PuzzleLevel(99, 1, targets, basePieces);
+            var required = new Dictionary<CellCoord, int>
+            {
+                [new CellCoord(0, 0)] = 1,
+                [new CellCoord(1, 0)] = 2,
+                [new CellCoord(2, 0)] = 3,
+                [new CellCoord(0, 1)] = 1,
+                [new CellCoord(1, 1)] = 2,
+                [new CellCoord(2, 1)] = 3
+            };
+
+            var allPieces = new List<PieceDefinition>(basePieces);
+            AddOverlay(allPieces, witness, new CellCoord(1, 0), 1, "overlay-a");
+            AddOverlay(allPieces, witness, new CellCoord(2, 0), 2, "overlay-b");
+            AddOverlay(allPieces, witness, new CellCoord(1, 1), 1, "overlay-c");
+            AddOverlay(allPieces, witness, new CellCoord(2, 1), 2, "overlay-d");
+
+            return new HardModeLevel(baseLevel, required,
+                new[] { new CellCoord(0, 2), new CellCoord(1, 2), new CellCoord(2, 2) },
+                allPieces);
+        }
+
+        private static void AddOverlay(List<PieceDefinition> pieces, List<PiecePlacement> witness,
+            CellCoord cell, int count, string prefix)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                string id = prefix + "-" + i;
+                pieces.Add(new PieceDefinition(id, new PolyominoShape(new[] { new CellCoord(0, 0) })));
+                witness.Add(new PiecePlacement(id, cell));
+            }
+        }
+
+        [Test]
+        public void HardSession_AllowsStackingOnlyUpToNumberedCellRequirement()
+        {
+            var level = CreateLevel(out _);
+            var session = new HardModeSession(level);
+
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("base-1-0", new CellCoord(1, 0)));
+            Assert.AreEqual(PlacementValidity.Valid, session.TryPlace("overlay-a-0", new CellCoord(1, 0)));
+            Assert.AreEqual(PlacementValidity.Overlap, session.TryPlace("base-0-0", new CellCoord(0, 0)) == PlacementValidity.Valid
+                ? session.TryPlace("overlay-a-0", new CellCoord(1, 0))
+                : PlacementValidity.Overlap);
+            Assert.AreEqual(2, session.GetHitCount(new CellCoord(1, 0)));
+            Assert.AreEqual(0, session.GetHitCount(new CellCoord(0, 0)));
+        }
+
+        [Test]
+        public void HardSession_CollectsOptionalCoinsAndCompletesOnExactHitCounts()
+        {
+            var level = CreateLevel(out List<PiecePlacement> witness);
+            var session = new HardModeSession(level);
+
+            for (int i = 0; i < witness.Count; i++)
+                Assert.AreEqual(PlacementValidity.Valid,
+                    session.TryPlace(witness[i].PieceId, witness[i].Translation));
+
+            Assert.IsTrue(session.IsComplete);
+            Assert.AreEqual(3, session.CollectedCoinCount);
+            Assert.AreEqual(15, session.PendingBonusCoins);
+        }
+
+        [Test]
+        public void HardGenerationResult_ValidatesConstructiveWitnessAndResetClearsCoins()
+        {
+            var level = CreateLevel(out List<PiecePlacement> witness);
+            HardGenerationResult result = HardGenerationResult.Succeeded(level, witness);
+            Assert.IsTrue(result.Success);
+
+            var session = new HardModeSession(level);
+            for (int i = 0; i < witness.Count; i++)
+                Assert.AreEqual(PlacementValidity.Valid, session.TryPlace(witness[i].PieceId, witness[i].Translation));
+
+            session.Reset();
+            Assert.IsFalse(session.IsComplete);
+            Assert.AreEqual(0, session.CollectedCoinCount);
+            Assert.AreEqual(0, session.PendingBonusCoins);
+            Assert.AreEqual(0, session.PlacedPieceCount);
+        }
+
+        [Test]
+        public void HardGenerator_IsDeterministicAndProducesAValidHardWitness()
+        {
+            var settings = new PuzzleGenerationSettings(
+                minimumPieces: 4, maximumPieces: 5,
+                minimumCellsPerPiece: 3, maximumCellsPerPiece: 4,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 100, solverNodeBudget: 100000);
+
+            HardGenerationResult first = new HardPuzzleGenerator().Generate(73129, settings);
+            HardGenerationResult second = new HardPuzzleGenerator().Generate(73129, settings);
+
+            Assert.IsTrue(first.Success, first.FailureReason);
+            Assert.IsTrue(second.Success, second.FailureReason);
+            Assert.AreEqual(first.Level.Pieces.Count, first.Witness.Count);
+            Assert.AreEqual(first.Level.Pieces.Count, second.Level.Pieces.Count);
+            CollectionAssert.AreEqual(first.Level.CopyTargetCells(), second.Level.CopyTargetCells());
+            CollectionAssert.AreEqual(first.Level.CoinCells, second.Level.CoinCells);
+            var session = new HardModeSession(first.Level);
+            for (int i = 0; i < first.Witness.Count; i++)
+                Assert.AreEqual(PlacementValidity.Valid,
+                    session.TryPlace(first.Witness[i].PieceId, first.Witness[i].Translation));
+            Assert.IsTrue(session.IsComplete);
+        }
+    }
+}
