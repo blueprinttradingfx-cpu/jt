@@ -52,6 +52,8 @@ namespace JT.Runtime.Flow
         public event Action NoAdsRequested;
         public event Action HintRequested;
         public event Action RewardChestRequested;
+        public event Action<PowerUpKind> PowerUpActivated;
+        public event Action<PowerUpKind> PowerUpActivationFailed;
 
         private void OnEnable()
         {
@@ -264,23 +266,60 @@ namespace JT.Runtime.Flow
         }
         private void HandleRewardChest() => RewardChestRequested?.Invoke();
 
-        private void HandleHint()
+        /// <summary>Activation entry point for a future approved Swap control.
+        /// The HUD layout intentionally does not add a control absent from the official mockup.</summary>
+        public bool TryActivateSwap()
         {
-            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost)) return;
-            if (gameFlow == null || !gameFlow.TryShowHint()) return;
+            if (gameFlow == null || _progression == null || _progression.Swaps <= 0 ||
+                !gameFlow.TryUseSwap())
+            {
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Swap);
+                return false;
+            }
+
+            PowerUpActivated?.Invoke(PowerUpKind.Swap);
+            return true;
+        }
+
+        /// <summary>Runs the hint action before consuming its saved charge or coin cost.</summary>
+        public bool TryActivateHint()
+        {
+            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost))
+            {
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
+            }
+            if (gameFlow == null || !gameFlow.TryShowHint())
+            {
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
+            }
 
             if (_progression != null)
             {
-                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost)) return;
-                HintRequested?.Invoke();
-                return; // Changed event refreshes the persistent balance and hint badge.
+                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost))
+                {
+                    PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                    return false;
+                }
+            }
+            else
+            {
+                if (remainingHints <= 0)
+                {
+                    PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                    return false;
+                }
+                remainingHints--;
+                RefreshHintCount();
             }
 
-            if (remainingHints <= 0) return;
-            remainingHints--;
-            RefreshHintCount();
             HintRequested?.Invoke();
+            PowerUpActivated?.Invoke(PowerUpKind.Hint);
+            return true;
         }
+
+        private void HandleHint() => TryActivateHint();
 
         private void HandleRestart()
         {
