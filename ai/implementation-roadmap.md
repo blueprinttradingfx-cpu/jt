@@ -133,10 +133,15 @@ Acceptance:
 
 ## Phase G — Hard mode and remaining mockup states
 
-- Extract exact rules from `Hard.dc.html`, `Progress.dc.html`, and `HardDialog.dc.html` before implementation.
-- Keep Hard mode isolated from the existing untimed target-coverage mode.
-- Define its scoring/failure/completion conditions before showing Game Over.
-- Do not invent timers, move limits, coin-cell rules, or other mechanics without recording the decision.
+Status: official Hard mockup evidence extracted to `ai/phase-g-hard-mode-rules.md`; implementation remains blocked on unresolved hit and coin-cell semantics.
+
+- [x] Extract confirmed rules from `Hard.dc.html`, `HardDialog.dc.html`, and the design README.
+- [x] Record unresolved mechanics and implementation constraints before coding.
+- [ ] Define what counts as a hit and how multi-hit target cells interact with placement and exact coverage.
+- [ ] Define coin-cell placement, collection, and reward semantics.
+- [ ] Define Hard completion and any genuine failure/retry condition.
+- [ ] Keep Hard mode isolated from the existing untimed target-coverage mode; do not show Game Over without an approved failure condition.
+- [ ] Implement domain rules and solver validation before wiring the Hard HUD.
 
 ## Phase H — Art, audio, animation, and final polish
 
