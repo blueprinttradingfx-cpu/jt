@@ -71,7 +71,7 @@ namespace JT.Runtime.Flow
             _shopBombs = Mathf.Max(0, bombs);
             _shopHints = Mathf.Max(0, hints);
             SetShopCount("SwapCard", _shopSwaps);
-            SetShopCount("BombCard", _shopBombs);
+            SetShopUnavailable("BombCard");
             SetShopCount("Hintsx5Card", _shopHints);
             if (status != null) _shopStatus = status;
             Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
@@ -133,6 +133,12 @@ namespace JT.Runtime.Flow
         {
             Text label = transform.Find("Content/" + cardName + "/Inventory")?.GetComponent<Text>();
             if (label != null) label.text = "OWNED: " + Mathf.Max(0, count);
+        }
+
+        private void SetShopUnavailable(string cardName)
+        {
+            Text label = transform.Find("Content/" + cardName + "/Inventory")?.GetComponent<Text>();
+            if (label != null) label.text = "UNAVAILABLE";
         }
 
         public void SetDailyChallengeState(DateTime utcDate, int streak,
@@ -450,9 +456,8 @@ namespace JT.Runtime.Flow
             BuildShopCard(root, "Swap", "Shuffle the tray", 20f, 110f, Hex("6DA9FF"),
                 BlockFaceKind.Surprised, GameProgression.SwapPowerUpCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Swap));
-            BuildShopCard(root, "Bomb", "Clear a 3 × 3 area", 205f, 110f, Hex("FF9A4D"),
-                BlockFaceKind.Angry, GameProgression.BombPowerUpCost.ToString("N0") + " COINS",
-                () => ShopPurchasePressed?.Invoke(PowerUpKind.Bomb));
+            BuildShopCard(root, "Bomb", "Gameplay effect being finalized", 205f, 110f, Hex("FF9A4D"),
+                BlockFaceKind.Angry, "COMING SOON", null);
             BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 342f, Hex("FFD43B"),
                 BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
