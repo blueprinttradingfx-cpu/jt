@@ -632,7 +632,7 @@ namespace JT.Runtime.Flow
         private void RefreshShop()
         {
             if (_progression == null || _shopLayout == null) return;
-            _shopLayout.SetShopState(_progression.Swaps, _progression.Hints);
+            _shopLayout.SetShopState(_progression.Hints);
         }
 
         private void RefreshDailyChallenge()
