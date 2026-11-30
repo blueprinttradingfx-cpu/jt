@@ -123,7 +123,7 @@ namespace JT.Runtime.Flow
             Place(rect, x, y, width, height);
             Text text = rect.gameObject.AddComponent<Text>();
             text.font = displayFont;
-            text.text = value;
+            LocalizedUiText.Bind(text, value);
             text.fontSize = size;
             text.fontStyle = style;
             text.color = color;
