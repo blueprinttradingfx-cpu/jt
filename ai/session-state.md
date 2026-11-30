@@ -64,7 +64,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 No credentials, signing keys, service accounts, or store secrets may be committed.
 
 ## Verification status
-- Phase D foundation: source structure checked and modified C# files have balanced braces; controller-level Swap/Hint activation entry points are committed. No Unity compile or PlayMode verification has run.
+- Phase D foundation: source structure checked after Bomb and Swap removal; only Hint remains as a gameplay assistance feature. No Unity compile or PlayMode verification has run.
 - User-reported Unity Editor checks: initial playable flow and responsive touch/layout checks passed.
 - Phase A progression/persistence: source committed, not yet verified by the user in Unity.
 - Phase B settings/audio/haptics preference wiring: source committed, not yet verified by the user in Unity.
