@@ -200,11 +200,11 @@ namespace JT.Runtime.Flow
             string title = screenKind == ScreenKind.Daily ? "Daily challenge" :
                 screenKind == ScreenKind.Ranks ? "Ranks" :
                 screenKind == ScreenKind.Shop ? "Shop" : "Settings";
+            bool dailyHeader = screenKind == ScreenKind.Daily;
             Label("Title", root, title, 84f, 27f, dailyHeader ? 170f : 270f, 50f,
                 dailyHeader ? 25 : 29, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
 
             // Balance chip, top right as in the design; ScreenFlowController supplies the saved coin balance.
-            bool dailyHeader = screenKind == ScreenKind.Daily;
             RectTransform currency = Panel("CurrencyChip", root, dailyHeader ? 258f : 248f, 33f,
                 dailyHeader ? 112f : 122f, 38f, Hex("1A2259"), Hex("10163F"));
             RectTransform coin = CreateRect("Coin", currency);
