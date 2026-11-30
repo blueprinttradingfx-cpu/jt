@@ -581,8 +581,52 @@ namespace JT.Runtime.Flow
             if (_dailyLayout != null) _dailyLayout.SetCurrency(coins);
             if (_ranksLayout != null) _ranksLayout.SetCurrency(coins);
             if (_shopLayout != null) _shopLayout.SetCurrency(coins);
+            RefreshShop();
             if (_settingsLayout != null) _settingsLayout.SetCurrency(coins);
             RefreshDailyChallenge();
+        }
+
+        private void HandleShopPurchase(PowerUpKind kind)
+        {
+            if (_progression == null || _shopLayout == null) return;
+
+            int cost;
+            int quantity = 1;
+            string itemName;
+            switch (kind)
+            {
+                case PowerUpKind.Swap:
+                    cost = GameProgression.SwapPowerUpCost;
+                    itemName = "Swap";
+                    break;
+                case PowerUpKind.Bomb:
+                    cost = GameProgression.BombPowerUpCost;
+                    itemName = "Bomb";
+                    break;
+                case PowerUpKind.Hint:
+                    cost = GameProgression.HintPackCost;
+                    quantity = GameProgression.HintPackQuantity;
+                    itemName = "5 hints";
+                    break;
+                default:
+                    return;
+            }
+
+            if (!_progression.TryPurchasePowerUp(kind, cost, quantity))
+            {
+                _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs,
+                    _progression.Hints, "Not enough coins. Earn more coins and try again.");
+                return;
+            }
+
+            _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs,
+                _progression.Hints, itemName + " added to your inventory.");
+        }
+
+        private void RefreshShop()
+        {
+            if (_progression == null || _shopLayout == null) return;
+            _shopLayout.SetShopState(_progression.Swaps, _progression.Bombs, _progression.Hints);
         }
 
         private void RefreshDailyChallenge()
@@ -627,6 +671,7 @@ namespace JT.Runtime.Flow
             layout.PlayDailyPressed += StartDailyChallenge;
             layout.RanksPressed += ShowRanks;
             layout.ShopPressed += ShowShop;
+            layout.ShopPurchasePressed += HandleShopPurchase;
             if (closeModalOnBack)
                 layout.AudioSettingsChanged += HandleAudioSettingsChanged;
         }
@@ -642,6 +687,7 @@ namespace JT.Runtime.Flow
             layout.PlayDailyPressed -= StartDailyChallenge;
             layout.RanksPressed -= ShowRanks;
             layout.ShopPressed -= ShowShop;
+            layout.ShopPurchasePressed -= HandleShopPurchase;
             if (closeModalOnBack)
                 layout.AudioSettingsChanged -= HandleAudioSettingsChanged;
         }
