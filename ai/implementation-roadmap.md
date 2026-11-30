@@ -132,15 +132,19 @@ Acceptance:
 
 ## Phase G — Hard mode and remaining mockup states
 
-Status: official Hard mockup evidence extracted to `ai/phase-g-hard-mode-rules.md`; implementation remains blocked on unresolved hit and coin-cell semantics.
+Status: approved rules and isolated domain/generator/reward foundation implemented on `main`; runtime UI/flow integration and Unity verification remain.
 
-- [x] Extract confirmed rules from `Hard.dc.html`, `HardDialog.dc.html`, and the design README.
-- [x] Record unresolved mechanics and implementation constraints before coding.
-- [ ] Define what counts as a hit and how multi-hit target cells interact with placement and exact coverage.
-- [ ] Define coin-cell placement, collection, and reward semantics.
-- [ ] Define Hard completion and any genuine failure/retry condition.
-- [ ] Keep Hard mode isolated from the existing untimed target-coverage mode; do not show Game Over without an approved failure condition.
-- [ ] Implement domain rules and solver validation before wiring the Hard HUD.
+- [x] Extract the official Hard mockup and dialog requirements.
+- [x] Approve exact hit-count semantics: each block unit is one hit; stacking is allowed only on numbered cells up to the displayed total.
+- [x] Approve three random, optional coin cells per Hard level, +5 coins each, awarded at completion.
+- [x] Approve completion on exact target hit counts and unlimited retries with no timer/move cap/Game Over.
+- [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`.
+- [x] Add Hard completion reward API: +25 base coins, +5 per collected coin cell, +10 XP, guarded once per Hard level.
+- [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, and deterministic generation.
+- [ ] Connect the Hard dialog to a dedicated Hard gameplay flow.
+- [ ] Extend board/piece presentation for numbered cells, coin markers, and stacked pieces.
+- [ ] Wire completion to the one-time Hard reward API and display the base/bonus reward.
+- [ ] Run EditMode/PlayMode tests and verify the Hard experience in Unity Editor.
 
 ## Phase H — Art, audio, animation, and final polish
 
