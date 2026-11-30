@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using JT.Domain;
 using JT.Runtime.Board;
@@ -122,6 +123,7 @@ namespace JT.Runtime.Pieces
             {
                 CommitToBoard(translation);
                 _committed = true;
+                StartCoroutine(PlayPlacementFeedback());
                 RefreshBoardState();
                 PlacementCommitted?.Invoke();
             }
@@ -187,6 +189,36 @@ namespace JT.Runtime.Pieces
 
             Vector3 anchorOffsetWorld = _pieceRect.TransformVector(_pieceView.AnchorLocalPosition);
             _pieceRect.position = anchorWorld - anchorOffsetWorld;
+        }
+
+        private IEnumerator PlayPlacementFeedback()
+        {
+            if (_pieceRect == null) yield break;
+
+            Vector3 restingScale = _pieceRect.localScale;
+            Vector3 peakScale = restingScale * 1.06f;
+            const float halfDuration = 0.075f;
+            float elapsed = 0f;
+
+            while (elapsed < halfDuration && _pieceRect != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                _pieceRect.localScale = Vector3.Lerp(restingScale, peakScale,
+                    Mathf.Clamp01(elapsed / halfDuration));
+                yield return null;
+            }
+
+            elapsed = 0f;
+            while (elapsed < halfDuration && _pieceRect != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                _pieceRect.localScale = Vector3.Lerp(peakScale, restingScale,
+                    Mathf.Clamp01(elapsed / halfDuration));
+                yield return null;
+            }
+
+            if (_pieceRect != null)
+                _pieceRect.localScale = restingScale;
         }
 
         private void CommitToBoard(CellCoord translation)
