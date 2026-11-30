@@ -82,14 +82,13 @@ Status: persistent inventory, atomic soft-currency transactions, tray-only Swap 
 - [x] Add backward-compatible saved inventory for Swap, Bomb, and Hints (legacy saves initialize new counts to zero).
 - [x] Add atomic purchase and consume operations for Swap, Bomb, and Hint inventory.
 - [x] Wire Shop cards to official prices (Swap 120, Bomb 200, Hints ×5 150 coins), inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
-- [x] Implement Swap as a tray-only shuffle and consume one Swap charge only when the action is eligible.
 - [x] Implement Swap as a tray-only shuffle of unplaced pieces; placed board pieces remain untouched and orientation is unchanged.
-- Implement each item as an atomic gameplay action with explicit eligibility and failure feedback.
-- Bomb behavior must be finalized against the approved gameplay design before implementation; it must never silently violate exact target coverage or corrupt committed placements.
-- Hints ×5 grants five hint charges.
-- Soft-currency purchases deduct coins and grant inventory atomically.
-- Add purchase confirmation, insufficient-funds state, and updated balances.
-- Keep Remove Ads as a separate real-money entitlement, not a coin purchase.
+- [x] Implement atomic soft-currency purchases with confirmation, insufficient-funds feedback, and updated balances.
+- [x] Hints ×5 grants five hint charges.
+- [x] Keep Remove Ads separate from coin purchases; its existing modal remains a future store integration point.
+- [ ] Implement in-game activation controls for owned power-ups without changing the approved HUD layout.
+- [ ] Implement each power-up as an atomic gameplay action with explicit eligibility and failure feedback.
+- [ ] Finalize Bomb behavior against the approved gameplay design before implementation; it must not silently violate exact target coverage or corrupt committed placements.
 
 Acceptance:
 - [ ] Inventory counts persist and cannot become negative.
