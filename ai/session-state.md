@@ -40,7 +40,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added `GameProgression.RecordHardLevelCompletion` for one-time +25 base reward, +5 per collected coin cell, and +10 XP.
 - [x] Added `Assets/JT/Tests/EditMode/HardModeTests.cs`; Unity execution is pending.
 - [x] Added `Assets/JT/Tests/EditMode/UiTransitionTests.cs` for reduced-motion immediate CanvasGroup visibility/input state; Unity execution is pending.
-- [x] Added `UiTextCatalog` with source-copy fallback and runtime translation dictionary replacement; `LocalizedUiText` refreshes generated Home, Pause, Daily, Ranks, Shop, and Settings labels on locale changes. Added three EditMode tests; Unity execution is pending.
+- [x] Added `UiTextCatalog` with source-copy fallback and runtime translation dictionary replacement; `LocalizedUiText` refreshes generated Home, Gameplay HUD, Pause, Level Complete, Game Over, Hard dialog, Daily, Ranks, Shop, Settings, and Remove Ads labels on locale changes. Added three EditMode tests; Unity execution is pending.
 - [x] Phase E and Phase F provider-neutral integration contracts documented in `ai/phase-e-monetization-contract.md` and `ai/phase-f-leaderboard-contract.md`; external provider/product decisions remain blockers.
 - [x] Phase I consolidated Android/store release checklist documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion.
 - [x] Phase H: added `CanvasGroupTransition` for primary-screen/modal fades; added `UiButtonFeedback` and installed it on runtime-generated buttons without changing button action routing; added a short success-only piece placement pop and a sequential Level Complete star celebration. Unity verification pending; see `ai/phase-h-polish.md`.
