@@ -30,6 +30,7 @@ namespace JT.Runtime.Flow
         public event Action RanksPressed;
         public event Action ShopPressed;
         public event Action<PowerUpKind> ShopPurchasePressed;
+        public event Action<PowerUpKind> ShopPurchaseConfirmed;
         public event Action<bool, bool, bool> AudioSettingsChanged;
 
         private bool _built;
@@ -45,6 +46,8 @@ namespace JT.Runtime.Flow
         private int _shopSwaps;
         private int _shopBombs;
         private int _shopHints;
+        private RectTransform _shopConfirmation;
+        private PowerUpKind _pendingShopKind;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
@@ -73,6 +76,57 @@ namespace JT.Runtime.Flow
             if (status != null) _shopStatus = status;
             Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
             if (notice != null) notice.text = _shopStatus;
+        }
+
+        public void ShowShopConfirmation(PowerUpKind kind, int cost, int quantity)
+        {
+            if (_content == null) return;
+            CloseShopConfirmation();
+            _pendingShopKind = kind;
+
+            RectTransform overlay = CreateRect("ShopPurchaseConfirmation", _content);
+            _shopConfirmation = overlay;
+            Stretch(overlay);
+            Image backdrop = overlay.gameObject.AddComponent<Image>();
+            backdrop.color = new Color(0f, 0f, 0f, 0.72f);
+            backdrop.raycastTarget = true;
+
+            RectTransform dialog = Panel("Dialog", overlay, 35f, 300f, 320f, 220f, Indigo, Navy);
+            string item = kind == PowerUpKind.Swap ? "Swap" :
+                kind == PowerUpKind.Bomb ? "Bomb" : quantity + " Hints";
+            Label("ConfirmTitle", dialog, "CONFIRM PURCHASE", 10f, 18f, 300f, 36f,
+                20, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Label("ConfirmMessage", dialog, "Buy " + item + " for " + cost.ToString("N0") +
+                " coins?", 18f, 68f, 284f, 54f, 17, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+
+            RectTransform cancel = Panel("Cancel", dialog, 20f, 148f, 125f, 42f,
+                Hex("38417F"), Hex("20285F"));
+            Label("Label", cancel, "CANCEL", 0f, 0f, 125f, 42f, 15,
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Button cancelButton = cancel.gameObject.AddComponent<Button>();
+            cancelButton.targetGraphic = cancel.GetComponent<Image>();
+            cancelButton.onClick.AddListener(CloseShopConfirmation);
+
+            RectTransform confirm = Panel("Confirm", dialog, 175f, 148f, 125f, 42f,
+                Gold, Hex("A8780A"));
+            Label("Label", confirm, "BUY", 0f, 0f, 125f, 42f, 15,
+                Hex("2A2200"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            Button confirmButton = confirm.gameObject.AddComponent<Button>();
+            confirmButton.targetGraphic = confirm.GetComponent<Image>();
+            confirmButton.onClick.AddListener(() =>
+            {
+                PowerUpKind selected = _pendingShopKind;
+                CloseShopConfirmation();
+                ShopPurchaseConfirmed?.Invoke(selected);
+            });
+        }
+
+        private void CloseShopConfirmation()
+        {
+            if (_shopConfirmation == null) return;
+            if (Application.isPlaying) Destroy(_shopConfirmation.gameObject);
+            else DestroyImmediate(_shopConfirmation.gameObject);
+            _shopConfirmation = null;
         }
 
         private void SetShopCount(string cardName, int count)
