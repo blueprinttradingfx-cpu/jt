@@ -32,6 +32,8 @@ namespace JT.Runtime.Board
         [SerializeField] private Color hintCellColor = new Color(1f, 0.82f, 0.25f, 0.95f);
 
         private readonly Dictionary<CellCoord, Image> _cells = new Dictionary<CellCoord, Image>();
+        private readonly Dictionary<CellCoord, Text> _numberLabels = new Dictionary<CellCoord, Text>();
+        private readonly Dictionary<CellCoord, Image> _coinMarkers = new Dictionary<CellCoord, Image>();
         private RectTransform _rectTransform;
         private BoardGridLayout _gridLayout;
         private readonly HashSet<CellCoord> _previewCells = new HashSet<CellCoord>();
@@ -48,6 +50,17 @@ namespace JT.Runtime.Board
         public void Build(PuzzleLevel level)
         {
             if (level == null) throw new System.ArgumentNullException(nameof(level));
+            BuildInternal(level, null);
+        }
+
+        public void Build(HardModeLevel level)
+        {
+            if (level == null) throw new System.ArgumentNullException(nameof(level));
+            BuildInternal(level.BaseLevel, level);
+        }
+
+        private void BuildInternal(PuzzleLevel level, HardModeLevel hardLevel)
+        {
             EnsureInitialized();
             ApplyLook();
             ClearCells();
@@ -96,7 +109,76 @@ namespace JT.Runtime.Board
                 image.color = targetCellColor;
                 image.raycastTarget = false;
                 _cells.Add(cell, image);
+
+                if (hardLevel != null)
+                {
+                    int requiredHits = hardLevel.RequiredHitsAt(cell);
+                    if (requiredHits > 1)
+                        _numberLabels.Add(cell, CreateCellLabel(image.rectTransform, requiredHits.ToString(), 24,
+                            new Color(0.88f, 0.2f, 0.22f, 1f)));
+
+                    if (hardLevel.IsCoinCell(cell))
+                        _coinMarkers.Add(cell, CreateCoinMarker(image.rectTransform));
+                }
             }
+        }
+
+        public void RefreshHardState(HardModeSession session)
+        {
+            if (session == null) throw new System.ArgumentNullException(nameof(session));
+            RefreshOccupiedCells(session.OccupiedCells);
+            foreach (KeyValuePair<CellCoord, Image> pair in _coinMarkers)
+                pair.Value.enabled = !session.CollectedCoins.Contains(pair.Key);
+        }
+
+        private Text CreateCellLabel(RectTransform parent, string value, int size, Color color)
+        {
+            var go = new GameObject("NumberedTarget", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)go.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Text label = go.GetComponent<Text>();
+            label.font = UiFont.Get();
+            label.text = value;
+            label.fontSize = size;
+            label.fontStyle = FontStyle.Bold;
+            label.color = color;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        private Image CreateCoinMarker(RectTransform parent)
+        {
+            var go = new GameObject("CoinCell", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(1f, 0f);
+            rect.anchoredPosition = new Vector2(-5f, 5f);
+            rect.sizeDelta = new Vector2(22f, 22f);
+            Image marker = go.GetComponent<Image>();
+            marker.sprite = FaceSprites.Ellipse(22f, 22f, new Color(1f, 0.72f, 0.16f, 1f));
+            marker.raycastTarget = false;
+            var labelObject = new GameObject("CoinMark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            labelObject.transform.SetParent(rect, false);
+            RectTransform labelRect = (RectTransform)labelObject.transform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            Text label = labelObject.GetComponent<Text>();
+            label.font = UiFont.Get();
+            label.text = "$";
+            label.fontSize = 13;
+            label.fontStyle = FontStyle.Bold;
+            label.color = new Color(0.45f, 0.27f, 0.02f, 1f);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            return marker;
         }
 
         public void ShowPreview(IEnumerable<CellCoord> previewCells, bool isValid)
@@ -198,6 +280,8 @@ namespace JT.Runtime.Board
         private void ClearCells()
         {
             _cells.Clear();
+            _numberLabels.Clear();
+            _coinMarkers.Clear();
             _previewCells.Clear();
             _occupiedCells.Clear();
             if (cellContainer == null) return;
