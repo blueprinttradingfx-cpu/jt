@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace JT.Runtime.Flow
 {
@@ -25,6 +26,31 @@ namespace JT.Runtime.Flow
                    !string.IsNullOrEmpty(translated)
                 ? translated
                 : sourceText;
+        }
+
+        /// <summary>Formats a localized template using the current culture.</summary>
+        public static string Format(string sourceFormat, params object[] arguments)
+        {
+            string translatedFormat = Resolve(sourceFormat);
+            if (arguments == null || arguments.Length == 0)
+                return translatedFormat;
+
+            try
+            {
+                return string.Format(CultureInfo.CurrentCulture, translatedFormat, arguments);
+            }
+            catch (FormatException)
+            {
+                // A malformed/incompatible translation must not break the UI.
+                try
+                {
+                    return string.Format(CultureInfo.CurrentCulture, sourceFormat, arguments);
+                }
+                catch (FormatException)
+                {
+                    return sourceFormat;
+                }
+            }
         }
 
         /// <summary>
