@@ -182,16 +182,14 @@ namespace JT.Domain.Tests
             return (T)field.GetValue(profile);
         }
 
-        private static object ReadProfile(string path)
+        private object ReadProfile(string path)
         {
             MethodInfo read = typeof(GameProgression).GetMethod("TryRead",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(read, "TryRead method must remain available to the service.");
-            return read.Invoke(_readHostProgression, new object[] { path });
+            return read.Invoke(_progression, new object[] { path });
         }
 
-        private static GameProgression _readHostProgression;
-        
         private static void SetPrivateField(object target, string name, object value)
         {
             FieldInfo field = target.GetType().GetField(name,
