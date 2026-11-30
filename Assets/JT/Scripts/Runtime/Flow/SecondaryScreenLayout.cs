@@ -197,7 +197,7 @@ namespace JT.Runtime.Flow
             button.targetGraphic = back.GetComponent<Image>();
             button.onClick.AddListener(() => BackPressed?.Invoke());
 
-            string title = screenKind == ScreenKind.Daily ? "Daily" :
+            string title = screenKind == ScreenKind.Daily ? "Daily challenge" :
                 screenKind == ScreenKind.Ranks ? "Ranks" :
                 screenKind == ScreenKind.Shop ? "Shop" : "Settings";
             Label("Title", root, title, 84f, 27f, 270f, 50f, 29,
