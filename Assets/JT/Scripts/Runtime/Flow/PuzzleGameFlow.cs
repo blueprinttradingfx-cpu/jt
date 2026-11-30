@@ -98,8 +98,9 @@ namespace JT.Runtime.Flow
             GenerateAndPresent(_progression.CurrentSeed, false, true);
         }
 
-        public bool TryShowHint()
+        public bool TryGetHint(out PiecePlacement hint)
         {
+            hint = default;
             if (_isPaused || _session == null || _witness == null || presenter == null || _session.IsComplete)
                 return false;
 
@@ -109,11 +110,26 @@ namespace JT.Runtime.Flow
                 if (_session.IsPiecePlaced(placement.PieceId)) continue;
                 if (_session.PreviewPlacement(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
                     continue;
-                presenter.ShowHint(placement);
+                hint = placement;
                 return true;
             }
 
             return false;
+        }
+
+        public void PresentHint(PiecePlacement hint)
+        {
+            if (presenter != null && _session != null && !_session.IsComplete &&
+                !_session.IsPiecePlaced(hint.PieceId) &&
+                _session.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid)
+                presenter.ShowHint(hint);
+        }
+
+        public bool TryShowHint()
+        {
+            if (!TryGetHint(out PiecePlacement hint)) return false;
+            PresentHint(hint);
+            return true;
         }
 
         public void SetPaused(bool paused)
