@@ -215,7 +215,7 @@ namespace JT.Runtime.Flow
 
         public static string GetUtcDateKey(DateTime utcDate)
         {
-            return utcDate.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return DateTime.SpecifyKind(utcDate.Date, DateTimeKind.Utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         public static int GetDailySeed(string dateKey)
