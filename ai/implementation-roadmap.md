@@ -37,11 +37,17 @@ Acceptance:
 
 ## Phase B — Settings and accessibility
 
-- Replace the Settings placeholder with real Sound, Music, and Vibration controls.
-- Persist preferences through the profile service.
-- Route sound/music through an audio service/mixer and haptics through a platform adapter.
+Status: source implementation committed; Unity Editor verification and production audio-source wiring pending.
+
+- [x] Replace the Settings placeholder with real Sound, Music, and Vibration controls.
+- [x] Persist preferences through the profile service.
+- [x] Route opted-in AudioSources through a lightweight sound/music channel service.
+- [x] Trigger placement haptics through the platform adapter when enabled.
+- [ ] Add production sound/music clips and attach AudioChannelSource to the authored AudioSources.
+- [ ] Verify settings behavior in Unity Editor; verify vibration during final device QA.
 - Add safe defaults and handle platforms without vibration support.
 - Add a reset-preferences action only if the official design supports it.
+- See `ai/phase-b-settings-verification.md`.
 
 Acceptance:
 - [ ] Each control changes its preference immediately and survives relaunch.
