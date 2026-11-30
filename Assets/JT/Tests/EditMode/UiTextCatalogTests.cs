@@ -46,6 +46,28 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void BoundText_CanReplaceItsSourceForDynamicStatusMessages()
+        {
+            LocalizedUiText.Bind(_text, "LEVEL RESTARTED");
+
+            Assert.AreEqual("LEVEL RESTARTED", _text.text);
+        }
+
+        [Test]
+        public void Reset_RestoresSourceCopyAndRefreshesActiveBindings()
+        {
+            UiTextCatalog.SetTranslations(new Dictionary<string, string>
+            {
+                { "PLAY", "JUGAR" }
+            });
+            Assert.AreEqual("JUGAR", _text.text);
+
+            UiTextCatalog.Reset();
+
+            Assert.AreEqual("PLAY", _text.text);
+        }
+
+        [Test]
         public void MissingOrEmptyTranslation_FallsBackToSourceCopy()
         {
             UiTextCatalog.SetTranslations(new Dictionary<string, string>
