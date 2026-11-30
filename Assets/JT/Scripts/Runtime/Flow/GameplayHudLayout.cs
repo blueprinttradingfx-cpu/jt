@@ -21,6 +21,7 @@ namespace JT.Runtime.Flow
 
         public Text LevelLabel { get; private set; }
         public Text CurrencyLabel { get; private set; }
+        public GameObject HardBadge { get; private set; }
         public Button PauseButton { get; private set; }
         public Text[] ProgressLabels { get; private set; }
         public Image[] ProgressNodes { get; private set; }
@@ -103,6 +104,14 @@ namespace JT.Runtime.Flow
             RectTransform railey = NewRect("Railey", c);
             Place(railey, 26f, 16f, 84f, 84f);
             railey.gameObject.AddComponent<RaileyAvatarView>().Build(84f, RaileyMood.Thinking);
+
+            Image hardBadge = Img(c, "HardBadge", 129f, 20f, 76f, 22f,
+                FaceSprites.Box(76f, 22f, 11f, Hex("E5484D")));
+            hardBadge.color = Color.white;
+            HardBadge = hardBadge.gameObject;
+            Txt(c, "HardBadgeText", "HARD", 129f, 20f, 76f, 22f, 12, Color.white,
+                TextAnchor.MiddleCenter);
+            HardBadge.SetActive(false);
         }
 
         // ---- progress strip -------------------------------------------------
