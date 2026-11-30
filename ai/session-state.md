@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase G — Hard Mode domain and runtime integration committed to `main`. Approved rules: exact per-cell hit counts, stacking only on numbered cells, three random coin cells at +5 each, completion at exact hit counts, +25 base reward plus collected coin bonus, and unlimited retries without timer/move cap/Game Over. Implemented isolated HardModeLevel/Session/Generator, shared presenter/drag support, a four-piece Hard generator, numbered/coin board markers, red HARD HUD badge, Hard dialog routing, separate Hard progression, Hard completion reward/result presentation, and EditMode tests for domain plus reward idempotency/rollback. Unity compilation, EditMode/PlayMode execution, and Editor visual verification remain pending. The public Hard entry is `ScreenFlowController.OpenHardDialog()`; no selector control was added because the official mockup does not define one. Phase D Hint-only Shop/power-up inventory foundation remains committed; Unity tests are still pending. The user previously confirmed the normal playable loop works in Unity Editor.
+Phase H — first UI polish slice committed to `main`: generated uGUI buttons now receive restrained pointer/keyboard/gamepad press feedback through `UiButtonFeedback`. Unity verification remains pending. Phase G — Hard Mode domain and runtime integration committed to `main`. Approved rules: exact per-cell hit counts, stacking only on numbered cells, three random coin cells at +5 each, completion at exact hit counts, +25 base reward plus collected coin bonus, and unlimited retries without timer/move cap/Game Over. Implemented isolated HardModeLevel/Session/Generator, shared presenter/drag support, a four-piece Hard generator, numbered/coin board markers, red HARD HUD badge, Hard dialog routing, separate Hard progression, Hard completion reward/result presentation, and EditMode tests for domain plus reward idempotency/rollback. Unity compilation, EditMode/PlayMode execution, and Editor visual verification remain pending. The public Hard entry is `ScreenFlowController.OpenHardDialog()`; no selector control was added because the official mockup does not define one. Phase D Hint-only Shop/power-up inventory foundation remains committed; Unity tests are still pending. The user previously confirmed the normal playable loop works in Unity Editor.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -39,6 +39,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added isolated Hard domain model/session/generator in `Assets/JT/Scripts/Domain/HardModeRules.cs`; normal-mode domain behavior remains unchanged.
 - [x] Added `GameProgression.RecordHardLevelCompletion` for one-time +25 base reward, +5 per collected coin cell, and +10 XP.
 - [x] Added `Assets/JT/Tests/EditMode/HardModeTests.cs`; Unity execution is pending.
+- [x] Phase H first slice: added `UiButtonFeedback` and installed it on runtime-generated buttons without changing button action routing. Unity verification pending; see `ai/phase-h-polish.md`.
 - [x] Phase D foundation: backward-compatible Hint inventory, overflow-safe soft-currency purchase methods, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Hint activation entry points with success/failure events.
 - [x] Added nine `GameProgressionTests` EditMode checks for Hint Shop transactions, rollback, and legacy save compatibility; Unity test execution remains pending. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
 
@@ -57,7 +58,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
 7. Phase G: approved Hard rules and domain/runtime integration are implemented. Remaining: Unity compile/EditMode/PlayMode verification, Editor visual acceptance, and a mode-selection UI entry point if/when the product defines one. See `ai/phase-g-hard-mode-rules.md`.
-8. Phase H: final Fredoka/font/art import, animations, audio, polish, and visual comparison against mockups.
+8. Phase H: button press/focus feedback is implemented; remaining work is Unity verification, approved font/art import, placement/screen/completion motion, production audio, localization/accessibility, and mockup comparison. See `ai/phase-h-polish.md`.
 9. Phase I: consolidated Android build, physical-device QA, store/privacy/release checks.
 
 ## External dependencies / decisions still required
@@ -77,4 +78,4 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. Continue with Phase G Unity verification and runtime acceptance checks using `ai/phase-g-hard-mode-rules.md`. Do not modify normal-mode placement semantics. Keep Android build/device QA deferred until feature completion.
+Continue Phase H polish on `main`. Verify `UiButtonFeedback` in Unity when the Editor is available; then implement placement/screen/completion motion and production asset integration only from approved/licensed sources. Phase G Unity verification remains pending. Do not modify normal-mode placement semantics. Keep Android build/device QA deferred until feature completion.
