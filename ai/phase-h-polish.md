@@ -25,14 +25,14 @@ Status: **runtime polish, localization-ready dynamic labels, accessibility diagn
 
 ## Font provenance
 
-The official mockups' Fredoka requirement now has a verified Google Fonts source, OFL 1.1 license record, variable-axis metadata, and Unity import gate. See `ai/phase-h-font-provenance.md`. No font binary has been imported or assigned yet.
+The official mockups' Fredoka requirement now has a verified Google Fonts source, OFL 1.1 license record, variable-axis metadata, and Unity import gate. See `ai/phase-h-font-provenance.md`. No font binary has been imported or assigned yet. The OFL license text is committed; see `ai/phase-h-font-provenance.md` for the verified variable-font source and import steps.
 
 ## Remaining Phase H work
 
 1. Import and assign Fredoka using the verified Google Fonts source and OFL 1.1 provenance in `ai/phase-h-font-provenance.md`. The source/license is confirmed; font binary import, Unity weight support, assignment, and visual QA remain pending.
 2. Import further mascot/block/board artwork only if the approved production asset pack is supplied. The current Railey base image is already integrated; other character/board details are procedurally drawn. Do not invent a final mascot redesign or substitute unrelated art.
 3. Verify screen/modal transitions in Unity, including rapid navigation and nested-modal Back behavior. The initial fades are implemented and respect the shared reduced-motion switch.
-4. Add approved/authored sound effects/music, create the production AudioSources, and attach `AudioChannelSource` with the correct channel. The routing logic is implemented and independently tested at source level. Audio generation was estimated but not started because the connected generation account currently has no credits; the 30-second instrumental music prompt is saved as a MegaScenes draft. Re-estimate before generation and do not present placeholder sound as final audio.
+4. Add approved/authored sound effects/music, create the production AudioSources, and attach `AudioChannelSource` with the correct channel. The routing logic is implemented and independently tested at source level. Audio generation was estimated but not started because the connected generation account currently has no credits; five SFX prompts and one 30-second instrumental music prompt are saved as MegaScenes drafts. The initial asset set is estimated at 9 credits (re-estimate before generation). See `ai/phase-h-audio-asset-spec.md` for draft links, prompts, and Unity import/QA requirements. Do not present placeholder sound as final audio.
 5. Review remaining static copy and locale-specific date/number formatting in Unity. Dynamic runtime labels use formatted templates and the current system culture; locale selection, an explicit CultureInfo, and persisted locale remain deferred until the supported language set and UX are approved.
 6. Review accessibility audit findings in Unity, verify actual text wrapping/scaling and contrast, then adjust only where the official mockups permit. Keep the 44 × 44 target as an audit threshold; do not silently resize controls.
 
