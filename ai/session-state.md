@@ -1,7 +1,7 @@
 # Session state
 
 ## Current milestone
-Phase D — Hint-only Shop and power-up inventory foundation committed to `main`. Shop purchase, consumption, and coin-spend transactions roll back in-memory mutations when profile persistence fails, and inventory overflow is rejected. Added nine EditMode regression tests for Hint purchases, persistence, insufficient funds, overflow, purchase/consumption save-failure rollback, free-hint priority, and legacy version-1 save compatibility. Hint presentation now occurs only after its charge is saved; tests still need to be run in Unity. Bomb and Swap have been removed from product scope and runtime. Phase G Hard-mode design evidence has also been extracted and documented; implementation remains blocked on rule decisions. The user has tested the current playable loop in Unity Editor and reported the following as working: Home/Daily card rendering, piece placement, hints, completion, Next Level, Pause/Resume, Restart, touch interaction, and responsive portrait layout.
+Phase G — Hard Mode domain foundation committed to `main`. Approved rules: exact per-cell hit counts, stacking only on numbered cells, three random optional coin cells at +5 each, completion at exact hit counts, +25 base reward plus collected coin bonus, and unlimited retries without timer/move cap/Game Over. Added isolated HardModeLevel/Session/Generator and one-time Hard completion reward API. Runtime dialog/board/drag/flow integration and Unity verification remain. Phase D Hint-only Shop/power-up inventory foundation remains committed; tests have not yet been run in Unity. The user previously confirmed the normal playable loop works in Unity Editor.
 
 Android APK builds and physical-device validation are intentionally deferred until the planned feature set is implemented.
 
@@ -35,7 +35,10 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added Daily-specific gameplay HUD and completion-modal copy; completion returns to Daily instead of advancing endless progression.
 - [x] Added `ai/phase-c-daily-challenge-verification.md`.
 
-- [x] Phase G design extraction: documented confirmed Hard-mode evidence (numbered targets require multiple hits; coin cells are present; separate HARD state/dialog) and explicit unresolved hit/coin/completion/failure rules in `ai/phase-g-hard-mode-rules.md`. No Hard gameplay rules were guessed or implemented.
+- [x] Phase G rules approved and documented in `ai/phase-g-hard-mode-rules.md`.
+- [x] Added isolated Hard domain model/session/generator in `Assets/JT/Scripts/Domain/HardModeRules.cs`; normal-mode domain behavior remains unchanged.
+- [x] Added `GameProgression.RecordHardLevelCompletion` for one-time +25 base reward, +5 per collected coin cell, and +10 XP.
+- [x] Added `Assets/JT/Tests/EditMode/HardModeTests.cs`; Unity execution is pending.
 - [x] Phase D foundation: backward-compatible Hint inventory, overflow-safe soft-currency purchase methods, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Hint activation entry points with success/failure events.
 - [x] Added nine `GameProgressionTests` EditMode checks for Hint Shop transactions, rollback, and legacy save compatibility; Unity test execution remains pending. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
 
@@ -53,7 +56,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, inventory feedback, charge-before-presentation ordering, and nine EditMode regression tests are implemented. Remaining: run the EditMode suite and Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
 5. Phase E: banner/rewarded ads and Remove Ads purchase/restore. Provider and store configuration required.
 6. Phase F: real online leaderboard integration. Provider, identity, ranking metric, and season rules required.
-7. Phase G: Hard mode rules extracted from the official mockups; implementation pending approved hit, coin-cell, completion, and failure semantics. Keep it separate from the untimed core mode.
+7. Phase G: approved Hard rules and isolated domain/reward foundation are implemented. Remaining: dedicated Hard flow, numbered/coin board presentation, stacked-piece drag support, completion/reward UI, and Unity verification. See `ai/phase-g-hard-mode-rules.md`.
 8. Phase H: final Fredoka/font/art import, animations, audio, polish, and visual comparison against mockups.
 9. Phase I: consolidated Android build, physical-device QA, store/privacy/release checks.
 
@@ -74,4 +77,4 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 - Android build/device QA: explicitly deferred by the user until feature completion.
 
 ## Next action
-Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. The official Hard-mode rule extraction is recorded in `ai/phase-g-hard-mode-rules.md`; do not implement Hard mode until hit, coin-cell, completion, and failure rules are approved. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
+Continue Phase D verification for the Hint-only Shop and gameplay action. Bomb and Swap are out of scope. Continue Phase G runtime integration using the approved rules in `ai/phase-g-hard-mode-rules.md`. Do not modify normal-mode placement semantics. Unity verification remains part of the consolidated feature verification; Android build/device QA stays deferred until feature completion.
