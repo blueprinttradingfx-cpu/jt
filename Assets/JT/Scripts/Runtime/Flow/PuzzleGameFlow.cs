@@ -207,11 +207,25 @@ namespace JT.Runtime.Flow
         public void ResumeEndlessProgression()
         {
             if (!_isDailyChallenge && !_isHardMode) return;
+
+            // Keep the active mode/session intact unless the replacement endless
+            // puzzle is generated successfully. A failed generation must not
+            // leave a Hard/Daily session running under normal-mode flags.
+            bool previousDailyMode = _isDailyChallenge;
+            bool previousHardMode = _isHardMode;
+            string previousDateKey = _dailyDateKey;
+
             _isDailyChallenge = false;
             _isHardMode = false;
             _dailyDateKey = string.Empty;
-            GenerateAndPresent(_progression != null ? _progression.CurrentSeed : startingSeed,
-                false, true);
+
+            if (GenerateAndPresent(_progression != null ? _progression.CurrentSeed : startingSeed,
+                false, true))
+                return;
+
+            _isDailyChallenge = previousDailyMode;
+            _isHardMode = previousHardMode;
+            _dailyDateKey = previousDateKey;
         }
 
         public bool StartHardMode()
