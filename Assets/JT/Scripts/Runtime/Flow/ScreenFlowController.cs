@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace JT.Runtime.Flow
 {
@@ -201,6 +202,7 @@ namespace JT.Runtime.Flow
         {
             if (_isDuplicate) return;
             BindProgression();
+            UiButtonFeedback.AttachToAllButtons();
             Initialize(initialScreen);
         }
 
