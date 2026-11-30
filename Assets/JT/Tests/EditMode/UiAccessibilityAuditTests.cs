@@ -1,0 +1,57 @@
+using JT.Runtime.Flow;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace JT.Domain.Tests
+{
+    public sealed class UiAccessibilityAuditTests
+    {
+        private GameObject _host;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _host = new GameObject("UiAccessibilityAuditTests", typeof(RectTransform));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_host != null) Object.DestroyImmediate(_host);
+        }
+
+        [Test]
+        public void HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits()
+        {
+            RectTransform rect = _host.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(44f, 44f);
+
+            Assert.IsTrue(UiAccessibilityAudit.HasMinimumTouchTarget(rect));
+        }
+
+        [Test]
+        public void HasMinimumTouchTarget_RejectsUndersizedControls()
+        {
+            RectTransform rect = _host.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(43f, 48f);
+
+            Assert.IsFalse(UiAccessibilityAudit.HasMinimumTouchTarget(rect));
+        }
+
+        [Test]
+        public void ContrastRatio_BlackOnWhite_MeetsNormalTextRequirement()
+        {
+            Assert.IsTrue(UiAccessibilityAudit.MeetsTextContrast(Color.black, Color.white, false));
+            Assert.AreEqual(21f, UiAccessibilityAudit.ContrastRatio(Color.black, Color.white), 0.01f);
+        }
+
+        [Test]
+        public void ContrastRatio_MediumGrayOnWhite_FailsNormalButPassesLargeTextRequirement()
+        {
+            Color gray = new Color(0.45f, 0.45f, 0.45f, 1f);
+
+            Assert.IsFalse(UiAccessibilityAudit.MeetsTextContrast(gray, Color.white, false));
+            Assert.IsTrue(UiAccessibilityAudit.MeetsTextContrast(gray, Color.white, true));
+        }
+    }
+}
