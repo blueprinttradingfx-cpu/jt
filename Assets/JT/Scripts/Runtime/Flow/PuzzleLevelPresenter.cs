@@ -36,6 +36,7 @@ namespace JT.Runtime.Flow
 
         private readonly List<PieceView> _activePieces = new List<PieceView>();
         private PuzzleSession _session;
+        private HardModeSession _hardSession;
         private PieceView _hintedPiece;
 
         public event Action PlacementCommitted;
@@ -49,6 +50,7 @@ namespace JT.Runtime.Flow
             ClearHint();
             ClearPreviousPieces();
             _session = session;
+            _hardSession = null;
             boardView.Build(session.Level);
             Canvas.ForceUpdateCanvases();
             if (boardViewportFitter != null) boardViewportFitter.Fit();
@@ -76,6 +78,44 @@ namespace JT.Runtime.Flow
 
             trayLayout.Arrange(trayPieces);
             boardView.RefreshOccupiedCells(session.OccupiedCells);
+        }
+
+        public void Present(HardModeSession session)
+        {
+            if (session == null) throw new ArgumentNullException(nameof(session));
+            ValidateReferences();
+
+            ClearHint();
+            ClearPreviousPieces();
+            _session = null;
+            _hardSession = session;
+            boardView.Build(session.Level);
+            Canvas.ForceUpdateCanvases();
+            if (boardViewportFitter != null) boardViewportFitter.Fit();
+            coordinateAdapter.SetBoard(boardView);
+
+            var trayPieces = new List<PieceView>(session.Level.Pieces.Count);
+            for (int i = 0; i < session.Level.Pieces.Count; i++)
+            {
+                PieceDefinition definition = session.Level.Pieces[i];
+                PieceView view = Instantiate(piecePrefab, trayRoot, false);
+                view.name = $"Piece_{definition.Id}";
+                view.Build(definition, ColorFor(i));
+
+                if (characterFaces != null && characterFaces.Length > 0)
+                    view.SetCharacterFace(characterFaces[i % characterFaces.Length]);
+
+                PieceDragController drag = view.GetComponent<PieceDragController>();
+                if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
+                drag.Configure(_hardSession, boardView, coordinateAdapter, trayRoot, canvas);
+                drag.PlacementCommitted += HandlePlacementCommitted;
+
+                _activePieces.Add(view);
+                trayPieces.Add(view);
+            }
+
+            trayLayout.Arrange(trayPieces);
+            boardView.RefreshHardState(session);
         }
 
         public void ShowHint(PiecePlacement placement)
@@ -111,7 +151,8 @@ namespace JT.Runtime.Flow
         {
             ClearHint();
             PlacementCommitted?.Invoke();
-            if (_session != null && _session.IsComplete)
+            if ((_session != null && _session.IsComplete) ||
+                (_hardSession != null && _hardSession.IsComplete))
                 LevelCompleted?.Invoke();
         }
 
@@ -127,7 +168,9 @@ namespace JT.Runtime.Flow
 
         public void RefreshBoardState()
         {
-            if (_session != null)
+            if (_hardSession != null)
+                boardView.RefreshHardState(_hardSession);
+            else if (_session != null)
                 boardView.RefreshOccupiedCells(_session.OccupiedCells);
         }
 
