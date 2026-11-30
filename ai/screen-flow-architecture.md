@@ -25,7 +25,7 @@ Tetra Blocks' existing implementation is a reference for the navigation lifecycl
 
 ## JigaBlox design source of truth
 
-Use `ai/design/level-mode-screens/` as the canonical visual reference. It contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844.
+Use `ai/design/level-mode-screens/` as the canonical visual reference. It contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844. Product decisions may explicitly remove individual mockup items; Bomb is excluded from the runtime Shop.
 
 Do not treat the HTML mockup viewer runtime (`support.js`, `vendor/`) as Unity runtime dependencies. Rebuild the approved visual design with native Unity uGUI and original project assets.
 
@@ -163,7 +163,7 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 - `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, and Shop primary-screen CanvasGroups, plus the Settings modal CanvasGroup, and builds responsive 390 × 844 presentation scaffolds.
 - Daily shows the current calendar month, but does not claim that daily puzzle generation, shared daily seeds, or streak persistence are implemented. Its Play action is deliberately shown as unavailable.
 - Ranks does not display fabricated sample users or scores. It clearly indicates that online leaderboard data is not connected.
-- Shop shows the planned Swap, Bomb, and Hints categories as non-purchasable placeholders. Remove Ads opens its own modal.
+- Shop presents the supported Swap and Hints items; Bomb is intentionally omitted by the current product decision. Remove Ads opens its own modal.
 - Settings identifies Sound, Music, and Vibration as unavailable until their runtime services exist.
 - `RemoveAdsLayout.cs` provides a blocking modal and close action. Purchase and restore are deliberately disabled; no price, transaction, entitlement, or ad-removal effect is claimed.
 - All layouts attach to configured CanvasGroups; they do not create scene/prefab YAML. Secondary layout content refits when the screen or host dimensions change.
@@ -193,7 +193,7 @@ The mascot remains a procedural placeholder, and the final Fredoka font, mascot 
 ### Secondary screens visual pass (Daily, Ranks, Shop)
 
 - `SecondaryScreenLayout` now shows the design's HOME / DAILY / RANKS / SHOP bottom bar on Daily, Ranks and Shop (not on the Settings modal). The bar raises `HomePressed`, `DailyPressed`, `RanksPressed`, `ShopPressed`; `ScreenFlowController` routes them through the existing `ShowHome/ShowDaily/ShowRanks/ShowShop`.
-- Shop is the design's 2 × 2 card grid with faced block icons (`Presentation/BlockFaceView.cs`). Swap, Bomb and Hints show an unavailable "—" pill; only Remove ads is tappable and opens its modal. No prices are shown because no purchase or inventory exists.
+- Shop uses faced block icons (`Presentation/BlockFaceView.cs`) for Swap and Hints, with Remove ads centered on the second row. Bomb is omitted from the runtime layout. Supported items are connected to the local coin inventory and purchase flow.
 - Daily no longer paints earlier days green, because no daily history exists; only today is highlighted. The streak card's block faces are decorative.
 - The balance chip moved to the top right with a drawn coin and shows "—" until an economy exists.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
