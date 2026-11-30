@@ -6,9 +6,9 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Shared runtime composition for secondary destinations. The coin balance is
-    /// bound to local progression; daily runs, leaderboards, shop inventory, and
-    /// interactive settings are still separate implementation phases.
+    /// Shared runtime composition for secondary destinations. Daily calendar/streak state
+    /// and the coin balance are bound to local progression; leaderboard and shop
+    /// inventory remain separate implementation phases.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
