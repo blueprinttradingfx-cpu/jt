@@ -247,6 +247,7 @@ namespace JT.Domain.Tests
             SetProfileValue("completedLevels", 2);
             SetProfileValue("experience", 20);
             SetProfileValue("lastRewardedHardLevelNumber", 9);
+            SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 3, 4));
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
@@ -255,6 +256,11 @@ namespace JT.Domain.Tests
             Assert.AreEqual(2, _progression.CompletedLevels);
             Assert.AreEqual(20, _progression.Experience);
             Assert.AreEqual(10, _progression.NextHardLevelNumber);
+            Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Assert.AreEqual(1, placements.Length);
+            Assert.AreEqual("hard-piece", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+            Assert.AreEqual(3, GetSavedPlacementValue(placements.GetValue(0), "x"));
+            Assert.AreEqual(4, GetSavedPlacementValue(placements.GetValue(0), "y"));
         }
 
         [Test]
