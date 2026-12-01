@@ -28,13 +28,13 @@ namespace JT.Domain.Tests
             Assert.That(grid.childCount, Is.EqualTo(29));
 
             DateTime today = DateTime.UtcNow.Date;
-            Text month = _host.transform.Find("Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
-            Text day = _host.transform.Find("Content/DailyCard/Date/Day").GetComponentInChildren<Text>();
+            Text month = _host.transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
+            Text day = _host.transform.Find("SafeAreaRoot/Content/DailyCard/Date/Day").GetComponentInChildren<Text>();
             Assert.That(month.text, Is.EqualTo(today.ToString("MMM").ToUpperInvariant()));
             Assert.That(day.text, Is.EqualTo(today.Day.ToString()));
 
             layout.SetDailyProgress(40, 40);
-            Text progress = _host.transform.Find("Content/DailyCard/ProgressPill/Progress")
+            Text progress = _host.transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")
                 .GetComponentInChildren<Text>();
             Assert.That(progress.text, Is.EqualTo("40/40"));
         }
