@@ -247,7 +247,10 @@ namespace JT.Runtime.Flow
 
         public bool SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
         {
-            if (_data == null) return false;
+            // Only the dedicated suspended-progression restore may consume this snapshot.
+            if (_data == null || _data.isHardCatchUp ||
+                _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata())
+                return false;
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
             bool previousLevelIsHard = _data.currentLevelIsHard;
@@ -295,7 +298,10 @@ namespace JT.Runtime.Flow
 
         public bool SetActiveHardLevel(int levelNumber, int seed)
         {
-            if (_data == null) return false;
+            // Starting another Hard run must not discard a pending normal catch-up snapshot.
+            if (_data == null || _data.isHardCatchUp ||
+                _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata())
+                return false;
 
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
