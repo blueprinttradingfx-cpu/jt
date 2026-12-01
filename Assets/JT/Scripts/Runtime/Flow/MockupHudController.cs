@@ -238,9 +238,8 @@ namespace JT.Runtime.Flow
         {
             if (hintCountLabel != null) LocalizedUiText.BindFormat(hintCountLabel, "{0}", remainingHints);
             if (hintButton != null)
-                hintButton.interactable = _progression != null
-                    ? _progression.CanUseHint(GameProgression.DefaultHintCost)
-                    : remainingHints > 0;
+                hintButton.interactable = _progression != null &&
+                    _progression.CanUseHint(GameProgression.DefaultHintCost);
         }
 
         private void ShowPause()
@@ -275,39 +274,30 @@ namespace JT.Runtime.Flow
         }
         private void HandleRewardChest() => RewardChestRequested?.Invoke();
 
-        /// <summary>Commits the saved hint charge or coin cost before presenting the validated hint.</summary>
+        /// <summary>Persists the Hint charge before presenting a prevalidated move.</summary>
         public bool TryActivateHint()
         {
-            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost))
-            {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
-                return false;
-            }
-            if (gameFlow == null || !gameFlow.TryGetHint(out JT.Domain.PiecePlacement hint))
-            {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
-                return false;
-            }
-
-            if (_progression != null)
-            {
-                if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost))
-                {
-                    PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
-                    return false;
-                }
-            }
-            else if (remainingHints <= 0)
+            // Saved inventory is mandatory; an inspector-only count must never bypass persistence.
+            if (_progression == null ||
+                !_progression.CanUseHint(GameProgression.DefaultHintCost) ||
+                gameFlow == null ||
+                !gameFlow.TryGetHint(out JT.Domain.PiecePlacement hint))
             {
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
             }
 
-            gameFlow.PresentHint(hint);
-            if (_progression == null)
+            // TryGetHint verifies the active session, witness placement, and matching presenter piece.
+            if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost))
             {
-                remainingHints--;
-                RefreshHintCount();
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
+            }
+
+            if (!gameFlow.PresentHint(hint))
+            {
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
             }
 
             HintRequested?.Invoke();
