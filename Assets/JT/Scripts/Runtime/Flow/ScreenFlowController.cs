@@ -75,6 +75,7 @@ namespace JT.Runtime.Flow
         private SecondaryScreenLayout _settingsLayout;
         private RemoveAdsLayout _removeAdsLayout;
         private GameProgression _progression;
+        private string _lastDailyRefreshDateKey = string.Empty;
 
         public PrimaryScreen CurrentScreen => _currentScreen;
         public ModalScreen CurrentModal => _currentModal;
@@ -213,6 +214,17 @@ namespace JT.Runtime.Flow
 
         private void LateUpdate()
         {
+            // Refresh once when the UTC date changes, including after the app resumes
+            // from background. This keeps an already-open Daily screen in sync without
+            // rebuilding its calendar every frame.
+            if (_progression != null)
+            {
+                string currentDateKey = GameProgression.GetUtcDateKey(System.DateTime.UtcNow);
+                if (!string.Equals(currentDateKey, _lastDailyRefreshDateKey,
+                    System.StringComparison.Ordinal))
+                    RefreshDailyChallenge();
+            }
+
             // Start-built layouts (including Remove Ads) are complete before the first LateUpdate.
             // Install once here so every generated Button receives feedback in all build types.
             if (!_buttonFeedbackInstalled)
@@ -726,6 +738,7 @@ namespace JT.Runtime.Flow
             if (_progression == null) return;
             System.DateTime today = System.DateTime.UtcNow.Date;
             string todayKey = GameProgression.GetUtcDateKey(today);
+            _lastDailyRefreshDateKey = todayKey;
             bool completedToday = _progression.HasCompletedDailyChallenge(todayKey);
 
             // Home's compact card shares the Daily screen's UTC completion state.
