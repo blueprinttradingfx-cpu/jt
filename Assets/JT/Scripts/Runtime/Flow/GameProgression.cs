@@ -311,6 +311,24 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        public bool ResetActiveHardLevel(int levelNumber, int seed)
+        {
+            if (_data == null || !_data.currentLevelIsHard ||
+                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed)
+                return false;
+
+            bool previousCompleted = _data.currentLevelCompleted;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+            _data.currentLevelCompleted = false;
+            _data.activePlacements = new SavedPlacement[0];
+
+            if (SaveAndNotify()) return true;
+
+            _data.currentLevelCompleted = previousCompleted;
+            _data.activePlacements = previousPlacements;
+            return false;
+        }
+
         /// <summary>
         /// Starts the one-time Hard 30 catch-up for profiles already beyond level 30.
         /// The in-progress normal level snapshot is retained so it can be resumed exactly.
