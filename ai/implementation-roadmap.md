@@ -26,7 +26,7 @@ Status: first source implementation committed; Editor verification pending.
 - Expose live coin and hint values to the HUD and navigation screens.
 
 Acceptance:
-- [ ] Fresh profile starts with the configured default level/seed, 655 coins, and one hint.
+- [x] Fresh profile and the first playable scene default to Chapter 1, with the configured seed, 655 coins, and one hint.
 - [ ] Completing a level awards 25 coins and 10 XP exactly once.
 - [ ] Next Level advances the saved level and seed only after generation succeeds.
 - [ ] Restart clears placements but keeps the same level/seed.
@@ -149,6 +149,7 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 - [x] Wire completion to the one-time Hard reward API and display the base/bonus reward.
 - [ ] Run EditMode/PlayMode tests and verify the Hard experience in Unity Editor.
 - [x] Wire Hard Mode into normal progression every tenth level (10, 20, 30, ...); the Level Complete Next level action opens the Hard intro dialog at each milestone. No standalone mode selector is used.
+- [x] Add a persisted one-time Hard 30 catch-up for existing profiles already at Chapter 31; preserve and restore their exact normal-level seed, completion state, and active placements.
 
 ## Phase H — Art, audio, animation, and final polish
 
