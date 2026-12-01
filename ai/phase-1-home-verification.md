@@ -66,6 +66,7 @@ Build the scene from `ai/mockup-hud-wiring.md`. Use the updated 390 × 844 desig
 - [ ] Canvas uses Screen Space - Overlay unless a concrete scene requirement dictates otherwise.
 - [ ] Canvas Scaler uses Scale With Screen Size and the approved portrait reference resolution.
 - [ ] SafeAreaRoot is fitted by `SafeAreaFitter`.
+- [ ] Home and Daily/Ranks/Shop/Settings create runtime safe-area content roots while keeping full-screen backgrounds and modal dimmers outside the safe area.
 - [ ] EventSystem uses the Input System UI input module.
 - [ ] PausePanel is authored inactive.
 - [ ] GameRoot references `PuzzleGameFlow`, `PuzzleLevelPresenter`, `ScreenFlowController`, and the HUD controller.
