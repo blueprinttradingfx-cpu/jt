@@ -35,7 +35,6 @@ namespace JT.Runtime.Flow
         public event Action<bool, bool, bool> AudioSettingsChanged;
 
         private bool _built;
-        private LeaderboardPeriod _selectedLeaderboardPeriod = LeaderboardPeriod.Today;
         private int _currency = -1;
         private bool _soundEnabled = true;
         private bool _musicEnabled = true;
@@ -524,7 +523,6 @@ namespace JT.Runtime.Flow
 
         private void SelectLeaderboard(LeaderboardPeriod period)
         {
-            _selectedLeaderboardPeriod = period;
             RefreshLeaderboardTab("TodayButton", period == LeaderboardPeriod.Today);
             RefreshLeaderboardTab("AllTimeButton", period == LeaderboardPeriod.AllTime);
             LeaderboardSelected?.Invoke(period);
