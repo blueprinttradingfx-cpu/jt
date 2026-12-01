@@ -391,8 +391,7 @@ namespace JT.Runtime.Flow
 
         public void RestartLevel()
         {
-            if (gameFlow == null) return;
-            gameFlow.RestartLevel();
+            if (gameFlow == null || !gameFlow.RestartLevel()) return;
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
@@ -434,7 +433,7 @@ namespace JT.Runtime.Flow
             if (gameFlow == null || _currentModal != ModalScreen.GameOver)
                 return;
 
-            gameFlow.RetryCurrentSeed();
+            if (!gameFlow.RetryCurrentSeed()) return;
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
