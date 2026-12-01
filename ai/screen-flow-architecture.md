@@ -233,15 +233,14 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 
 ### Home redesign (light theme, jigsaw identity)
 
-- Approved design: `Home.dc.html` + `JigsawMascot.dc.html` (copied to `ai/design/level-mode-screens/`). Light aqua gradient, ink text, orange accents; Railey wears a teal puzzle cap; the hero is a freestyle cluster of faced blocks with no grid; Ranks/Shop/Settings are jigsaw-piece tiles; the balance chip shows "—".
+- Approved design: `Home.dc.html` + `JigsawMascot.dc.html` (copied to `ai/design/level-mode-screens/`). Light aqua gradients, ink text, orange accents; Railey wears a teal puzzle cap; the hero is a freestyle cluster of faced blocks with a subtle 44 px background grid; Ranks/Shop/Settings are jigsaw-piece navigation tiles; the balance chip binds the live persisted currency.
 - `HomeScreenLayout` rebuilt to match. New sprites in `FaceSprites`: `Fade` (vertical alpha gradient) and `Jigsaw` (piece with tabs). Block pieces fuse their cells with square connectors and a darker underside.
-- Other screens (Daily, Ranks, Shop, dialogs, gameplay HUD) still use the earlier navy theme; the light theme and faced gameplay blocks are the next pass.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
 
 ### Light theme pass (all screens)
 
 - Secondary screens (Daily, Ranks, Shop, Settings, shop confirmation), Level Complete, Pause, Remove Ads, Game Over, Hard dialog and the gameplay HUD now use the light theme from the design: aqua background, white cards, ink text `#12404F`, orange primary buttons, teal controls.
-- Gameplay: `GameplayHudLayout` recolours the scene's `GameplayBackground` and the tray at runtime; `MockupHudController` node colours are orange / teal. `BoardView.silhouetteLook` (default on) draws the target as a fused flat silhouette with no grid. `PieceView` always draws a face (`BlockFaceView.AddFace`) on its first cell unless a face sprite is assigned; the face kind is stable per piece id.
+- Gameplay: `GameplayHudLayout` replaces the legacy scene background with the light aqua base plus top-glow/bottom-shade layers and styles the tray at runtime; `MockupHudController` node colours are orange / teal. `BoardView.silhouetteLook` (default on) draws the target as a fused flat silhouette with no grid. `PieceView` always draws a face (`BlockFaceView.AddFace`) on its first cell unless a face sprite is assigned; the face kind is stable per piece id.
 - Because the scene asset stores serialized defaults, these overrides are applied at runtime; no scene regeneration is needed.
 - Source-authored only: not compiled, not run in Unity, not checked on device.
 
