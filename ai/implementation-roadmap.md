@@ -46,7 +46,7 @@ Status: source implementation committed; Unity Editor verification and productio
 - [x] Keep SoundEffect and Music channel muting independent; add EditMode regression tests for both preference paths (Unity execution pending).
 - [ ] Add approved production sound/music clips and attach AudioChannelSource to authored AudioSources.
 - [ ] Verify settings behavior in Unity Editor; verify vibration during final device QA.
-- Add safe defaults and handle platforms without vibration support.
+- [x] Keep the existing enabled-by-default preference values and gate haptic requests on `SystemInfo.supportsVibration`; unsupported platforms/devices skip the request without affecting placement.
 - Add a reset-preferences action only if the official design supports it.
 - See `ai/phase-b-settings-verification.md`.
 
