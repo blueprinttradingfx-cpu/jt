@@ -284,3 +284,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 
 - Added an EditMode regression that completes today's Daily challenge, reloads a fresh `GameProgression` instance from the saved profile, and checks the durable reward balance, completion date, calendar projection, coherent Daily metadata, and cleared active Daily snapshot.
 - This covers profile persistence across service recreation; it does not claim that Unity app lifecycle, scene navigation, or visual UI behavior has been executed. Unity compilation and EditMode execution remain pending.
+
+- Follow-up lifecycle coverage now also reloads an unfinished Daily snapshot and verifies its UTC date key, deterministic seed, placement coordinates, and metadata coherence. Together with the completed-run reload test, this covers both durable resume and completion state after service recreation; Unity execution remains pending.
