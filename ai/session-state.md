@@ -253,3 +253,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Same UTC date + same Daily seed namespace + same Daily settings + same generator/solver implementation produces the same ordered piece definitions, target cells, and constructive witness across fresh generator instances and devices running the same compatible build. Different app versions are not guaranteed to produce identical puzzles unless they retain the same versioned generation contract.
 - EditMode coverage compares the complete generated definition and witness after recreating the generator under different Unity global random states; seed tests include a fixed golden value, leap-day boundaries, current-culture changes, and malformed/noncanonical dates.
 - Unity compilation and EditMode execution remain pending.
+
+
+### Daily generation reliability coverage
+
+- Added a calendar-spread generation regression using 20 date-derived Daily seeds across 2024–2026, including leap day and year boundaries. Each generated result must carry the current generator version, pass solver validation, and expose a complete non-overlapping witness that covers the target exactly once.
+- Added a bounded-budget failure contract test: generation must return an explicit failed result with no partial level or witness when solver validation cannot complete within its budget.
+- Daily generation failure now has a mode-specific status and logs the date key, seed, generator version, and reason. It does not substitute another seed, mutate the active mode/session, or commit a replacement Daily snapshot; retry uses the same date-derived seed.
+- Unity EditMode execution is still pending; the date sweep is test coverage, not a claim that all 20 dates have already passed in Unity.
