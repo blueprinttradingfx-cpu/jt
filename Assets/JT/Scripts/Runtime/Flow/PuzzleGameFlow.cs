@@ -446,16 +446,27 @@ namespace JT.Runtime.Flow
             if (_completionRaised || !IsCurrentLevelComplete)
                 return;
 
-            _completionRaised = true;
-            if (_progression != null)
+            bool completionSaved = _progression != null;
+            if (completionSaved)
             {
                 if (_isHardMode)
-                    _progression.RecordHardLevelCompletion(_hardLevelNumber, _hardSession.PendingBonusCoins);
+                    completionSaved = _progression.RecordHardLevelCompletion(
+                        _hardLevelNumber, _hardSession.PendingBonusCoins);
                 else if (_isDailyChallenge)
-                    _progression.RecordDailyCompletion(_dailyDateKey);
+                    completionSaved = _progression.RecordDailyCompletion(_dailyDateKey);
                 else
-                    _progression.RecordLevelCompletion(_currentLevelNumber);
+                    completionSaved = _progression.RecordLevelCompletion(_currentLevelNumber);
             }
+
+            if (!completionSaved)
+            {
+                _completionRaised = false;
+                SetPaused(true);
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return;
+            }
+
+            _completionRaised = true;
             SetPaused(true);
             SetStatus("LEVEL COMPLETE!");
             LevelCompleted?.Invoke();
