@@ -64,13 +64,13 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 
 ## Visual hierarchy and styling
 
-- Background: deep navy/indigo with subtle tonal variation.
-- Header text: white, bold, rounded display type; currency and current progress use warm yellow.
-- Current progress node: warm-yellow fill with a soft outer ring. Upcoming nodes: dark fill, blue-violet outline, pale text.
-- Board target cells: dark inset rounded squares with a subtle top edge/shadow. The runtime fallback sprite is procedurally generated; replace it with approved original art when available. The target silhouette is generated level data; do not hardcode the Level 11 1-3-5-3-1 shape.
+- Background: light aqua radial gradient (`#F2FCFA` → `#C6EFEE` → `#93D8DD`), with the target silhouette kept visually distinct.
+- Header: raised teal panel with white Fredoka text; currency and current progress use warm yellow.
+- Current progress node: warm orange/yellow fill with a soft ring. Upcoming nodes: pale aqua/white raised circles with teal outlines and ink labels.
+- Board target cells: one fused, low-contrast silhouette with no visible grid lines. The silhouette is generated level data; do not hardcode the Level 11 shape.
 - Pieces: orange, blue, green, pink; rounded dimensional cells with lighter upper highlights and darker lower shadows. A procedural rounded-cell sprite is the source-authored fallback; replace it with final original art when approved sprites are available. Character faces are optional sprite overlays on the anchor cell.
 - Hint: yellow bulb icon on a circular blue-violet control; red count badge overlaps upper-right edge.
-- Banner: dashed rounded outline and centered reserved-slot label.
+- Banner: pale reserved slot with a rounded outline and centered reserved-slot label.
 - No-ads: floating right-side button, kept outside the board's pointer interaction area.
 
 ## Runtime hookup
@@ -107,7 +107,7 @@ The current official design package is committed under `ai/design/level-mode-scr
 - `Board.dc.html` and `Mascot.dc.html` are shared character/block visual components.
 - `screenshots/` contains the screen previews; use these for visual comparison alongside the source designs.
 
-Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, deep navy/indigo gradient, blue raised HUD panels, Railey mascot, and expressive colored block characters. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces.
+Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, light aqua radial backgrounds, ink text (`#12404F`), orange accents, white raised cards, teal HUD controls, Railey's teal puzzle cap, and expressive colored block characters. Gameplay targets are fused silhouettes without a visible cell grid. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces. The Shop contains only Hints ×5 and Remove Ads; Swap and Bomb are removed product features. Leaderboard mockup names/scores are illustrative only and must not be presented as real player data.
 
 The design canvases are 390 × 844. Use a matching 390 × 844 Canvas Scaler reference resolution for first-pass layout, then validate responsive scaling and safe areas in Unity. The previous 780 × 1688 screenshot dimensions represent approximately the same portrait aspect ratio, but the checked-in design files are the more complete screen-by-screen reference.
 
