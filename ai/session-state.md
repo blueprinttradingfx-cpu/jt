@@ -279,3 +279,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - EditMode coverage now observes the `Changed` event: failed completion writes notify zero times; a successful retry notifies once and the persisted JSON already contains the completion date and reward when the event fires; duplicate completion attempts do not notify again.
 - When a Daily completion save fails, the gameplay status now directs the player to return Home and retry Daily. Reopening today's challenge restores the still-persisted completed board and retries the completion transaction. Choosing Restart remains an explicit board reset, not a save retry.
 - Unity compilation and EditMode execution remain pending.
+
+### Daily completion reload verification coverage
+
+- Added an EditMode regression that completes today's Daily challenge, reloads a fresh `GameProgression` instance from the saved profile, and checks the durable reward balance, completion date, calendar projection, coherent Daily metadata, and cleared active Daily snapshot.
+- This covers profile persistence across service recreation; it does not claim that Unity app lifecycle, scene navigation, or visual UI behavior has been executed. Unity compilation and EditMode execution remain pending.
