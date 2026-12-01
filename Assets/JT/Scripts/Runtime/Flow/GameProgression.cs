@@ -947,16 +947,20 @@ namespace JT.Runtime.Flow
             string latest = canonicalDates.Count == 0
                 ? string.Empty : canonicalDates[canonicalDates.Count - 1];
 
-            _data.completedDailyDates = canonicalDates.ToArray();
+            string[] repairedDates = canonicalDates.ToArray();
+            bool historyChanged = !AreDateArraysEqual(previousDates, repairedDates) ||
+                !string.Equals(previousLastDate ?? string.Empty, latest, StringComparison.Ordinal);
+            _data.completedDailyDates = repairedDates;
             _data.lastDailyCompletedDate = latest;
-            if (!HasCoherentDailySnapshot())
+            bool snapshotChanged = !HasCoherentDailySnapshot();
+            if (snapshotChanged)
             {
                 _data.dailyActiveDateKey = string.Empty;
                 _data.dailyActiveSeed = 0;
                 _data.dailyActivePlacements = new SavedPlacement[0];
             }
 
-            if (HasCoherentDailyMetadata()) return true;
+            if (!historyChanged && !snapshotChanged) return true;
             if (SaveAndNotify()) return true;
 
             _data.completedDailyDates = previousDates;
@@ -1047,6 +1051,15 @@ namespace JT.Runtime.Flow
                 cursor = cursor.AddDays(-1);
             }
             return streak;
+        }
+
+        private static bool AreDateArraysEqual(string[] left, string[] right)
+        {
+            if (ReferenceEquals(left, right)) return true;
+            if (left == null || right == null || left.Length != right.Length) return false;
+            for (int i = 0; i < left.Length; i++)
+                if (!string.Equals(left[i], right[i], StringComparison.Ordinal)) return false;
+            return true;
         }
 
         private bool HasCoherentDailyCompletionHistory()
