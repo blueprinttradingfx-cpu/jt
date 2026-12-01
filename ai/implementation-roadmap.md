@@ -23,7 +23,7 @@ Status: first source implementation committed; Editor verification pending.
 - Award 25 coins per newly completed level.
 - Give one starting hint; consume free hints first, then charge 10 coins per hint.
 - Persist audio/haptic preference values for the Settings phase.
-- Roll back normal and Daily completion rewards, completion guards, and saved state when the profile write fails.
+- Roll back normal and Daily completion rewards, completion guards, saved state, and active-puzzle level/seed/placements when the profile write fails.
 - Expose live coin and hint values to the HUD and navigation screens.
 
 Acceptance:
