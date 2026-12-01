@@ -306,6 +306,11 @@ namespace JT.Runtime.Flow
             Text day = transform.Find("Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
             if (month != null) LocalizedUiText.Bind(month, today.ToString("MMM").ToUpperInvariant());
             if (day != null) LocalizedUiText.Bind(day, today.Day.ToString());
+
+            // A completed prior-day challenge must not remain shown as today's progress.
+            dailyProgress = UiTextCatalog.Format("{0}/{1}", 0, 40);
+            Text progress = transform.Find("Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
+            if (progress != null) LocalizedUiText.BindFormat(progress, "{0}/{1}", 0, 40);
         }
 
         private void BuildPlayButton(RectTransform root)
