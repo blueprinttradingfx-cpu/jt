@@ -342,8 +342,7 @@ namespace JT.Runtime.Flow
         public bool ResetInvalidHardPlacements(int levelNumber, int seed)
         {
             if (_data == null || !_data.currentLevelIsHard ||
-                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed ||
-                IsValidPlacementSnapshot(_data.hardActivePlacements))
+                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed)
                 return false;
 
             SavedPlacement[] previousPlacements = _data.hardActivePlacements;
