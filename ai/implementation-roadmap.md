@@ -28,16 +28,16 @@ Status: source implementation and Phase A persistence-safety fixes committed; Un
 
 Acceptance:
 - [x] Fresh profile and the first playable scene default to Chapter 1, with the configured seed, 655 coins, and one hint.
-- [ ] Completing a level awards 25 coins and 10 XP exactly once.
-- [ ] Next Level advances the saved level and seed only after generation succeeds.
-- [ ] Restart clears placements but keeps the same level/seed.
+- [x] Completing a level awards 25 coins and 10 XP exactly once; completion reward and watermark survive profile reload without a second payout (Unity execution pending).
+- [x] Next Level commits the saved level and seed only after generation and persistence succeed; generation/save failures leave the prior session active (Unity execution pending).
+- [x] Restart clears placements but keeps the same level/seed; regression coverage verifies the durable reset (Unity execution pending).
 - [x] Add normal-mode profile-reload regression coverage for saved level/seed and exact placement restoration (Unity execution pending).
-- [ ] Relaunch after completion returns to the completed result without a second reward.
-- [ ] Free hints are consumed before coins; later hints cost 10 coins.
+- [x] Relaunch after completion restores the completed level identity and reward watermark without a second payout (Unity execution pending).
+- [x] Free hints are consumed before coins; later hints cost 10 coins, with transaction rollback coverage (Unity execution pending).
 - [x] An unreadable primary save recovers from the backup where possible; unsupported/unreadable primary and backup files remain preserved when recovery is impossible (Unity execution pending).
 - [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback, backup recovery, unsupported-profile preservation, initial-profile-write failure, and normal-mode snapshot reload; Unity execution remains pending.
 - [x] Gate gameplay startup on a successfully written profile snapshot. When storage is unavailable, gameplay input remains disabled and a recovery status is shown; original profile files are not overwritten.
-- [ ] Run the Phase A EditMode suite and verify normal Restart / Next Level transitions in Unity Editor; no Unity execution has been performed as part of this source-only pass.
+- [ ] Run the Phase A EditMode suite and verify normal Restart / Next Level transitions in Unity Editor; all Phase A source and regression-test work is committed, but no Unity execution has been performed as part of this source-only pass.
 
 ## Phase B — Settings and accessibility
 
