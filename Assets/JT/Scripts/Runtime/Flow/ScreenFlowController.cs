@@ -219,9 +219,8 @@ namespace JT.Runtime.Flow
             // rebuilding its calendar every frame.
             if (_progression != null)
             {
-                string currentDateKey = GameProgression.GetUtcDateKey(System.DateTime.UtcNow);
-                if (!string.Equals(currentDateKey, _lastDailyRefreshDateKey,
-                    System.StringComparison.Ordinal))
+                if (DailyCalendarDateUtility.HasUtcDateChanged(
+                    _lastDailyRefreshDateKey, System.DateTime.UtcNow))
                     RefreshDailyChallenge();
             }
 
