@@ -255,6 +255,60 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void FreshProfile_DefaultsToChapterOne()
+        {
+            Assert.AreEqual(1, _progression.CurrentLevelNumber);
+        }
+
+        [Test]
+        public void HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress()
+        {
+            const int normalLevel = 31;
+            const int normalSeed = 314159;
+            const int hardSeed = 271828;
+            SetProfileValue("currentLevelNumber", normalLevel);
+            SetProfileValue("currentSeed", normalSeed);
+            SetProfileValue("lastRewardedLevelNumber", 30);
+            SetProfileValue("activePlacements", CreateSavedPlacements("piece-a", 2, 3));
+
+            Assert.IsTrue(_progression.TryBeginHardCatchUp(30, hardSeed));
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(hardSeed, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+
+            object suspended = GetProfileValue<object>(_profile, "suspendedPlacements");
+            Assert.AreEqual(1, ((Array)suspended).Length);
+
+            Assert.IsTrue(_progression.TryRestoreSuspendedNormalProgression(
+                out int restoredLevel, out int restoredSeed));
+            Assert.AreEqual(normalLevel, restoredLevel);
+            Assert.AreEqual(normalSeed, restoredSeed);
+            Assert.AreEqual(normalLevel, _progression.CurrentLevelNumber);
+            Assert.AreEqual(normalSeed, _progression.CurrentSeed);
+            Assert.IsFalse(_progression.CurrentLevelIsHard);
+            Assert.IsFalse(_progression.CurrentHardIsCatchUp);
+
+            Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Assert.AreEqual(1, placements.Length);
+            Assert.AreEqual("piece-a", GetPrivateField(placements.GetValue(0), "pieceId"));
+            Assert.AreEqual(2, GetPrivateField(placements.GetValue(0), "x"));
+            Assert.AreEqual(3, GetPrivateField(placements.GetValue(0), "y"));
+        }
+
+        [Test]
+        public void HardThirtyCatchUp_DoesNotReplayAlreadyRewardedHardLevel()
+        {
+            SetProfileValue("currentLevelNumber", 31);
+            SetProfileValue("lastRewardedLevelNumber", 30);
+            SetProfileValue("lastRewardedHardLevelNumber", 30);
+
+            Assert.IsFalse(_progression.TryBeginHardCatchUp(30, 12345));
+            Assert.AreEqual(31, _progression.CurrentLevelNumber);
+            Assert.IsFalse(_progression.CurrentLevelIsHard);
+        }
+
+        [Test]
         public void RecordHardCompletion_RejectsNonTenthProgressionLevel()
         {
             SetProfileValue("coins", 100);
@@ -270,6 +324,20 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 16));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        private static Array CreateSavedPlacements(string pieceId, int x, int y)
+        {
+            Type placementType = typeof(GameProgression).GetNestedType(
+                "SavedPlacement", BindingFlags.NonPublic);
+            Assert.IsNotNull(placementType);
+            object placement = Activator.CreateInstance(placementType, true);
+            SetPrivateField(placement, "pieceId", pieceId);
+            SetPrivateField(placement, "x", x);
+            SetPrivateField(placement, "y", y);
+            Array placements = Array.CreateInstance(placementType, 1);
+            placements.SetValue(placement, 0);
+            return placements;
         }
 
         private void MakeSavePathUnwritable()
