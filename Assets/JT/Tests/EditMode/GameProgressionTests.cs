@@ -261,6 +261,38 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Normalize_MigratesUntouchedLegacyDefaultToChapterOne()
+        {
+            SetProfileValue("currentLevelNumber", 11);
+            SetProfileValue("currentSeed", 11011);
+            SetProfileValue("lastRewardedLevelNumber", 0);
+            SetProfileValue("activePlacements", Array.CreateInstance(
+                typeof(GameProgression).GetNestedType("SavedPlacement", BindingFlags.NonPublic), 0));
+
+            MethodInfo normalize = typeof(GameProgression).GetMethod("Normalize",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(normalize);
+            normalize.Invoke(_progression, null);
+
+            Assert.AreEqual(1, _progression.CurrentLevelNumber);
+        }
+
+        [Test]
+        public void Normalize_DoesNotRewindLegacyProfileWithProgress()
+        {
+            SetProfileValue("currentLevelNumber", 11);
+            SetProfileValue("currentSeed", 11011);
+            SetProfileValue("lastRewardedLevelNumber", 10);
+
+            MethodInfo normalize = typeof(GameProgression).GetMethod("Normalize",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(normalize);
+            normalize.Invoke(_progression, null);
+
+            Assert.AreEqual(11, _progression.CurrentLevelNumber);
+        }
+
+        [Test]
         public void HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress()
         {
             const int normalLevel = 31;
