@@ -449,10 +449,10 @@ namespace JT.Runtime.Flow
         {
             // Swap and Bomb were explicitly removed from the product. Reflow the two
             // retained offers into the first row instead of leaving their old lower-row slots.
-            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 190f, Hex("FFD43B"),
+            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 110f, Hex("FFD43B"),
                 BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
-            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 190f, Hex("FF79B8"),
+            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 110f, Hex("FF79B8"),
                 BlockFaceKind.Happy, "VIEW", () => RemoveAdsPressed?.Invoke());
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
