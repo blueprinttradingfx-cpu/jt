@@ -822,7 +822,7 @@ namespace JT.Domain.Tests
                 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
                 invariantSeed = GameProgression.GetDailySeed("2026-12-01");
 
-                CultureInfo.CurrentCulture = new CultureInfo("ar-SA");
+                CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
                 Assert.AreEqual(invariantSeed, GameProgression.GetDailySeed("2026-12-01"));
                 Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("01/12/2026"));
                 Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("2026-2-01"));
@@ -831,6 +831,24 @@ namespace JT.Domain.Tests
             {
                 CultureInfo.CurrentCulture = previousCulture;
             }
+        }
+
+        [Test]
+        public void DailyGenerationSettings_AreFixedAndIndependentOfInspectorTuning()
+        {
+            FieldInfo settingsField = typeof(PuzzleGameFlow).GetField(
+                "DailyGenerationSettings", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(settingsField, "Daily generation settings must remain an explicit shared contract.");
+            var settings = settingsField.GetValue(null) as PuzzleGenerationSettings;
+            Assert.IsNotNull(settings);
+            Assert.AreEqual(3, settings.MinimumPieces);
+            Assert.AreEqual(5, settings.MaximumPieces);
+            Assert.AreEqual(2, settings.MinimumCellsPerPiece);
+            Assert.AreEqual(4, settings.MaximumCellsPerPiece);
+            Assert.AreEqual(8, settings.BoardWidth);
+            Assert.AreEqual(8, settings.BoardHeight);
+            Assert.AreEqual(40, settings.GenerationAttemptBudget);
+            Assert.AreEqual(100000, settings.SolverNodeBudget);
         }
 
         [Test]
