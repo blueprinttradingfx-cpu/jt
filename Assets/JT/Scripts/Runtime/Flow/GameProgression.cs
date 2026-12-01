@@ -98,6 +98,16 @@ namespace JT.Runtime.Flow
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
         public bool CurrentLevelIsHard => _data != null && _data.currentLevelIsHard;
         public bool CurrentHardIsCatchUp => _data != null && _data.currentLevelIsHard && _data.isHardCatchUp;
+        public bool HasCoherentProgressionMetadata
+        {
+            get
+            {
+                if (_data == null) return false;
+                bool hasCatchUpMetadata = _data.isHardCatchUp ||
+                    _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata();
+                return !hasCatchUpMetadata || HasValidSuspendedCatchUpState();
+            }
+        }
         public int Coins => _data != null ? _data.coins : 0;
         public int Hints => _data != null ? _data.hints : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
