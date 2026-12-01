@@ -482,8 +482,17 @@ namespace JT.Runtime.Flow
             GenerationResult result = preparedResult ?? _generator.Generate(seed, generationSettings);
             if (!result.Success)
             {
-                SetStatus("LEVEL GENERATION FAILED — RETRY");
-                Debug.LogWarning($"Puzzle generation failed for seed {seed}: {result.FailureReason}", this);
+                SetStatus(_isDailyChallenge
+                    ? "DAILY PUZZLE GENERATION FAILED — RETRY"
+                    : "LEVEL GENERATION FAILED — RETRY");
+                if (_isDailyChallenge)
+                    Debug.LogWarning(
+                        $"Daily puzzle generation failed for {_dailyDateKey} (seed {seed}, generator v{PuzzleGenerator.CurrentGeneratorVersion}): {result.FailureReason}",
+                        this);
+                else
+                    Debug.LogWarning($"Puzzle generation failed for seed {seed}: {result.FailureReason}", this);
+                // Do not substitute a fallback seed or commit a new Daily snapshot.
+                // The same date/seed can be retried without changing the shared puzzle.
                 return false;
             }
 
