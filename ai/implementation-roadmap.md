@@ -73,6 +73,7 @@ Status: local deterministic daily mode, one-time reward, calendar history, strea
 - [x] Extract the UTC date rollover predicate used by ScreenFlowController and cover once-per-date refresh behavior, including year-boundary midnight.
 - [x] Gate Daily calendar refresh notifications on durable completion saves; test failed-save rollback, successful retry notification ordering, and duplicate-notification prevention.
 - [x] Test Daily active-run and completed-run profile reloads, including date/seed/placement restoration, durable reward/history, and clearing the completed active snapshot (Unity execution pending).
+- [x] Verify Daily save/completion preserves normal and Hard catch-up progression snapshots, including suspended normal placements (Unity execution pending).
 - Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
 
 Acceptance:
