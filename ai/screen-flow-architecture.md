@@ -271,3 +271,10 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Verification pending: force generation failure during Hard 30 return; force save failure during normal next-level activation; fail Daily exit restoration; confirm the completion/home UI remains coherent and retry succeeds after recovery.
 
 - Hard-session restoration is staged before replacing the active in-memory mode. If a corrupted Hard snapshot cannot be reset durably, the previous Daily session remains intact and the failed Daily → endless navigation is aborted.
+
+### Corrupt placement snapshot recovery
+
+- Invalid normal, Hard, Daily, and suspended-normal snapshots are detected independently by their owning progression mode. Profile normalization retains malformed arrays until the corresponding mode can save a repair; it no longer silently clears them during load.
+- A normal or Daily snapshot that cannot be replayed is replaced with an empty active session only after its new snapshot is durably saved. Hard recovery clears only the Hard snapshot through `ResetInvalidHardPlacements`, preserving the normal and Daily snapshots.
+- Suspended-normal restoration stages an empty placement set when its saved array is malformed, then clears the suspended state only in the same successful save. If persistence fails, the completed Hard catch-up and original suspended snapshot remain available for retry.
+- Verification pending: run the new `GameProgressionTests` cases for null/duplicate/blank/negative/oversized entries, cross-mode isolation, and failed repair writes; then verify normal, Hard, Daily, and Hard 30 catch-up recovery in Unity Editor.
