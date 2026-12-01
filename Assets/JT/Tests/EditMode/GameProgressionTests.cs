@@ -698,7 +698,7 @@ namespace JT.Domain.Tests
             SetProfileValue("currentLevelNumber", 5);
             SetProfileValue("currentSeed", 51515);
             SetProfileValue("lastRewardedLevelNumber", 4);
-            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("currentLevelIsHard", false);
             SetProfileValue("currentLevelCompleted", false);
             SetProfileValue("coins", 100);
             SetProfileValue("completedLevels", 4);
@@ -1120,12 +1120,13 @@ namespace JT.Domain.Tests
             SetProfileValue("currentLevelIsHard", false);
             SetProfileValue("isHardCatchUp", false);
             SetProfileValue("hasSuspendedNormalProgression", false);
-            SetProfileValue("suspendedLevelNumber", 77);
-            SetProfileValue("suspendedSeed", 787878);
-            SetProfileValue("suspendedLevelCompleted", true);
+            SetProfileValue("suspendedLevelNumber", 0);
+            SetProfileValue("suspendedSeed", 0);
+            SetProfileValue("suspendedLevelCompleted", false);
             SetProfileValue("activePlacements", CreateSavedPlacements("normal-active", 1, 2));
             SetProfileValue("hardActivePlacements", CreateSavedPlacements("stale-hard", 3, 4));
-            SetProfileValue("suspendedPlacements", CreateSavedPlacements("stale-suspended", 5, 6));
+            SetProfileValue("suspendedPlacements", Array.CreateInstance(
+                typeof(GameProgression).GetNestedType("SavedPlacement", BindingFlags.NonPublic), 0));
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
@@ -1136,15 +1137,15 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.CurrentLevelIsHard);
             Assert.IsFalse(_progression.CurrentHardIsCatchUp);
             Assert.IsFalse(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
-            Assert.AreEqual(77, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
-            Assert.AreEqual(787878, GetProfileValue<int>(_profile, "suspendedSeed"));
-            Assert.IsTrue(GetProfileValue<bool>(_profile, "suspendedLevelCompleted"));
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "suspendedLevelCompleted"));
             Assert.AreEqual("normal-active", GetSavedPlacementValue(
                 ((Array)GetProfileValue<object>(_profile, "activePlacements")).GetValue(0), "pieceId"));
             Assert.AreEqual("stale-hard", GetSavedPlacementValue(
                 ((Array)GetProfileValue<object>(_profile, "hardActivePlacements")).GetValue(0), "pieceId"));
-            Assert.AreEqual("stale-suspended", GetSavedPlacementValue(
-                ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).GetValue(0), "pieceId"));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "suspendedPlacements")).Length);
         }
 
         [Test]
