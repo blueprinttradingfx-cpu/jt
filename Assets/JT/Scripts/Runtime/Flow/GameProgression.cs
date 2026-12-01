@@ -339,6 +339,23 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        public bool ResetInvalidNormalPlacements(int levelNumber, int seed)
+        {
+            if (_data == null || _data.currentLevelIsHard ||
+                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed)
+                return false;
+
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+            bool previousCompleted = _data.currentLevelCompleted;
+            _data.activePlacements = new SavedPlacement[0];
+            _data.currentLevelCompleted = false;
+            if (SaveAndNotify()) return true;
+
+            _data.activePlacements = previousPlacements;
+            _data.currentLevelCompleted = previousCompleted;
+            return false;
+        }
+
         public bool ResetInvalidHardPlacements(int levelNumber, int seed)
         {
             if (_data == null || !_data.currentLevelIsHard ||
