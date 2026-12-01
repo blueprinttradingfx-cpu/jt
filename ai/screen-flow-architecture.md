@@ -292,6 +292,7 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Hard 30 catch-up entry rejects contradictory catch-up/current-Hard/suspended-state metadata rather than silently replacing it.
 - Suspended progression preflight and restore require a coherent Hard 30 session and a valid suspended normal identity (level above 30, nonzero seed). Rejection is read-only; persisted snapshots remain available for diagnosis/recovery.
 - Normal/Hard level-switch APIs also refuse to clear orphaned catch-up or suspended metadata; only the dedicated successful suspended-progress restore can consume that snapshot.
+- Startup checks progression metadata coherence before presenting a puzzle. An inconsistent profile is held with input disabled and a preservation status message instead of starting a potentially mismatched mode.
 - PuzzleGameFlow records normal and Hard completion through seed-aware progression methods. Both level number and seed must still identify the active session before rewards or completion flags are persisted.
 - Normal completion no longer accepts a mismatched active level. Existing idempotent reward handling and save-failure rollback remain in place.
 - Source-authored only; Unity compilation, EditMode/PlayMode execution, and device verification remain pending.
