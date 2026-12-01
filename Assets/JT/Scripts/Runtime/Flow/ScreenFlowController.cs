@@ -60,6 +60,7 @@ namespace JT.Runtime.Flow
         private readonly Stack<ModalScreen> _modalStack = new Stack<ModalScreen>();
         private bool _initialized;
         private bool _transitioning;
+        private bool _buttonFeedbackInstalled;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private bool _accessibilityAuditPending;
 #endif
@@ -204,7 +205,6 @@ namespace JT.Runtime.Flow
         {
             if (_isDuplicate) return;
             BindProgression();
-            UiButtonFeedback.AttachToAllButtons();
             Initialize(initialScreen);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _accessibilityAuditPending = true;
@@ -213,6 +213,13 @@ namespace JT.Runtime.Flow
 
         private void LateUpdate()
         {
+            // Start-built layouts (including Remove Ads) are complete before the first LateUpdate.
+            // Install once here so every generated Button receives feedback in all build types.
+            if (!_buttonFeedbackInstalled)
+            {
+                UiButtonFeedback.AttachToAllButtons();
+                _buttonFeedbackInstalled = true;
+            }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!_accessibilityAuditPending) return;
             _accessibilityAuditPending = false;
