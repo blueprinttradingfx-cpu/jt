@@ -234,7 +234,8 @@ namespace JT.Domain.Tests
             Assert.AreEqual(30, _progression.Experience);
             Assert.AreEqual(11, _progression.NextHardLevelNumber);
 
-            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 15));
+            Assert.IsTrue(_progression.RecordHardLevelCompletion(10, 15),
+                "Reprocessing an already-persisted completion must be idempotently successful.");
             Assert.AreEqual(140, _progression.Coins);
             Assert.AreEqual(3, _progression.CompletedLevels);
             Assert.AreEqual(30, _progression.Experience);
@@ -370,6 +371,64 @@ namespace JT.Domain.Tests
 
             Assert.IsTrue(_progression.CurrentLevelIsHard);
             Assert.IsTrue(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+        }
+
+        [Test]
+        public void SetActiveLevel_WhenSaveFails_RestoresPreviousProgressionState()
+        {
+            SetProfileValue("currentLevelNumber", 7);
+            SetProfileValue("currentSeed", 77777);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 31);
+            SetProfileValue("suspendedSeed", 313131);
+            SetProfileValue("suspendedLevelCompleted", true);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 2, 3));
+            SetProfileValue("suspendedPlacements", CreateSavedPlacements("normal-piece", 4, 5));
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SetActiveLevel(8, 88888, true));
+
+            Assert.AreEqual(7, _progression.CurrentLevelNumber);
+            Assert.AreEqual(77777, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(31, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(313131, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "suspendedLevelCompleted"));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.AreEqual("hard-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "activePlacements")).GetValue(0), "pieceId"));
+            Assert.AreEqual("normal-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).GetValue(0), "pieceId"));
+        }
+
+        [Test]
+        public void SetActiveHardLevel_WhenSaveFails_RestoresPreviousProgressionState()
+        {
+            SetProfileValue("currentLevelNumber", 9);
+            SetProfileValue("currentSeed", 99999);
+            SetProfileValue("currentLevelIsHard", false);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("activePlacements", CreateSavedPlacements("normal-piece", 6, 7));
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SetActiveHardLevel(10, 101010));
+
+            Assert.AreEqual(9, _progression.CurrentLevelNumber);
+            Assert.AreEqual(99999, _progression.CurrentSeed);
+            Assert.IsFalse(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Assert.AreEqual(1, placements.Length);
+            Assert.AreEqual("normal-piece", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+            Assert.AreEqual(6, GetSavedPlacementValue(placements.GetValue(0), "x"));
+            Assert.AreEqual(7, GetSavedPlacementValue(placements.GetValue(0), "y"));
         }
 
         [Test]
