@@ -295,3 +295,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Completion routing is selected from the currently committed mode (`Hard`, `Daily`, or normal) and additionally requires the current session to be complete. Durable completion APIs validate their own mode-specific identity (level/seed or Daily date/seed), preventing a mismatched identity from awarding a reward.
 - No asynchronous presenter callback mechanism was found in the inspected flow; placement/completion events are consumed synchronously by the active flow. A delayed external callback carrying a stale mode identity would require an event payload/session token to distinguish, but no such asynchronous source is currently wired.
 - Unity compilation, EditMode execution, and scene-level mode-switch verification remain pending.
+
+
+### Daily completion result navigation audit
+
+- The completed Daily board is only promoted to a success result after `RecordDailyCompletion` has durably saved the completion date and +25 coin reward. The controller also rechecks `IsCompletionPersisted` before showing the modal and immediately before handling its primary action.
+- The Daily result action is `Back to Daily`; it refreshes the calendar from persisted completion history and routes to `PrimaryScreen.Daily`. The calendar's completed-today state disables Play Today. The result presenter only displays `+25` and never mutates currency; `GameProgression` remains the sole reward authority.
+- Android Back cannot dismiss terminal completion results. The explicit action is required, so the completed gameplay screen cannot be accidentally exposed as an unfinished board.
+- Added regression coverage for the durable-completion route predicate and Daily result reward/copy. Unity compilation, EditMode execution, and scene navigation verification remain pending.
