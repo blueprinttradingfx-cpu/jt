@@ -45,12 +45,22 @@ namespace JT.Domain.Tests
             Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("DAILY COMPLETE!"));
             Assert.That(panel.Find("NextLevelButton/NextLevelText").GetComponent<Text>().text,
                 Is.EqualTo("Back to Daily"));
+            Assert.That(panel.Find("Reward").GetComponent<Text>().text, Is.EqualTo("+25"));
 
             layout.SetHardModeReward(15);
             Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("HARD COMPLETE!"));
             Assert.That(panel.Find("NextLevelButton/NextLevelText").GetComponent<Text>().text,
                 Is.EqualTo("Next Hard level"));
             Assert.That(panel.Find("Reward").GetComponent<Text>().text, Is.EqualTo("+25 +15"));
+        }
+
+        [Test]
+        public void DailyCompletionAction_ReturnsToCalendarOnlyAfterDurableDailyCompletion()
+        {
+            Assert.That(ScreenFlowController.ShouldReturnToDailyCalendar(true, true), Is.True);
+            Assert.That(ScreenFlowController.ShouldReturnToDailyCalendar(true, false), Is.False);
+            Assert.That(ScreenFlowController.ShouldReturnToDailyCalendar(false, true), Is.False);
+            Assert.That(ScreenFlowController.ShouldReturnToDailyCalendar(false, false), Is.False);
         }
 
         [Test]
