@@ -1,0 +1,38 @@
+using System;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UI;
+using JT.Runtime.Flow;
+
+namespace JT.Domain.Tests
+{
+    public sealed class HomeScreenLayoutDesignTests
+    {
+        private GameObject _host;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_host != null)
+                UnityEngine.Object.DestroyImmediate(_host);
+        }
+
+        [Test]
+        public void DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress()
+        {
+            _host = new GameObject("HomeScreen", typeof(RectTransform));
+            HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+
+            DateTime today = DateTime.UtcNow.Date;
+            Text month = _host.transform.Find("Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
+            Text day = _host.transform.Find("Content/DailyCard/Date/Day").GetComponentInChildren<Text>();
+            Assert.That(month.text, Is.EqualTo(today.ToString("MMM").ToUpperInvariant()));
+            Assert.That(day.text, Is.EqualTo(today.Day.ToString()));
+
+            layout.SetDailyProgress(40, 40);
+            Text progress = _host.transform.Find("Content/DailyCard/ProgressPill/Progress")
+                .GetComponentInChildren<Text>();
+            Assert.That(progress.text, Is.EqualTo("40/40"));
+        }
+    }
+}
