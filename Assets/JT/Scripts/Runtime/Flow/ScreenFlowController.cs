@@ -333,7 +333,13 @@ namespace JT.Runtime.Flow
 
             if (gameFlow != null && gameFlow.IsCurrentLevelComplete)
             {
-                if (_completeLayout != null) _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+                if (_completeLayout != null)
+                {
+                    if (gameFlow.IsHardMode && gameFlow.CurrentHardSession != null)
+                        _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
+                    else
+                        _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+                }
                 OpenModal(ModalScreen.LevelComplete);
             }
             else if (gameFlow != null)
