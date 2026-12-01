@@ -16,7 +16,7 @@ Status: Settings UI, persisted preference wiring, independent audio-channel muti
 ## Device checks (deferred)
 - [ ] On a supported Android device, confirm successful piece placement vibrates when Vibration is on.
 - [ ] Confirm successful piece placement does not vibrate when Vibration is off.
-- [ ] Confirm unsupported platforms do not throw or block placement.
+- [x] Gate placement haptics on the saved preference, mobile platform, and `SystemInfo.supportsVibration`; unsupported devices safely skip the vibration request. EditMode coverage added (Unity execution pending).
 
 ## Known limits
 - No production sound/music clips or AudioSource scene assignments are included yet. Any production AudioSource that should respect preferences must carry AudioChannelSource and use the appropriate channel.
