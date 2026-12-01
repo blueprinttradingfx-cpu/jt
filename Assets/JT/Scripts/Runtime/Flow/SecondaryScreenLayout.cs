@@ -62,7 +62,7 @@ namespace JT.Runtime.Flow
         public void SetCurrency(int amount)
         {
             _currency = Mathf.Max(0, amount);
-            Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponent<Text>();
+            Text label = transform.Find("SafeAreaRoot/Content/CurrencyChip/Amount")?.GetComponent<Text>();
             if (label != null) LocalizedUiText.BindFormat(label, "{0:N0}", _currency);
         }
 
@@ -71,7 +71,7 @@ namespace JT.Runtime.Flow
             _shopHints = Mathf.Max(0, hints);
             SetShopCount("Hintsx5Card", _shopHints);
             if (status != null) _shopStatus = status;
-            Text notice = transform.Find("Content/ShopNotice")?.GetComponent<Text>();
+            Text notice = transform.Find("SafeAreaRoot/Content/ShopNotice")?.GetComponent<Text>();
             if (notice != null) LocalizedUiText.Bind(notice, _shopStatus);
         }
 
@@ -132,7 +132,7 @@ namespace JT.Runtime.Flow
 
         private void SetShopCount(string cardName, int count)
         {
-            Text label = transform.Find("Content/" + cardName + "/Inventory")?.GetComponent<Text>();
+            Text label = transform.Find("SafeAreaRoot/Content/" + cardName + "/Inventory")?.GetComponent<Text>();
             if (label != null) LocalizedUiText.BindFormat(label, "OWNED: {0}", Mathf.Max(0, count));
         }
 
@@ -179,7 +179,7 @@ namespace JT.Runtime.Flow
 
         private void RefreshSettingToggle(string setting, bool enabled)
         {
-            Transform toggle = transform.Find("Content/SettingsCard/" + setting + "Toggle");
+            Transform toggle = transform.Find("SafeAreaRoot/Content/SettingsCard/" + setting + "Toggle");
             if (toggle == null) return;
             Image track = toggle.GetComponent<Image>();
             if (track != null) track.color = enabled ? Hex("2FC46C") : Hex("A9D4D8");
@@ -204,7 +204,8 @@ namespace JT.Runtime.Flow
         {
             if (_content != null)
             {
-                Rect hostRect = ((RectTransform)transform).rect;
+                RectTransform safeArea = _content.parent as RectTransform;
+                Rect hostRect = safeArea != null ? safeArea.rect : ((RectTransform)transform).rect;
                 Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
                 if (screenSize != _lastScreenSize || hostRect.size != _lastHostSize)
                     FitContent();
@@ -237,7 +238,9 @@ namespace JT.Runtime.Flow
             glow.rectTransform.offsetMin = Vector2.zero;
             glow.rectTransform.offsetMax = Vector2.zero;
 
-            _content = CreateRect("Content", host);
+            RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", host);
+            safeAreaRoot.gameObject.AddComponent<SafeAreaFitter>();
+            _content = CreateRect("Content", safeAreaRoot);
             _content.anchorMin = _content.anchorMax = _content.pivot = new Vector2(0.5f, 0.5f);
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             FitContent();
@@ -649,7 +652,8 @@ namespace JT.Runtime.Flow
         private void FitContent()
         {
             if (_content == null) return;
-            RectTransform host = (RectTransform)transform;
+            RectTransform host = _content.parent as RectTransform;
+            if (host == null) host = (RectTransform)transform;
             float width = host.rect.width > 0f ? host.rect.width : Screen.width;
             float height = host.rect.height > 0f ? host.rect.height : Screen.height;
             float scale = Mathf.Min(width / DesignWidth, height / DesignHeight);
