@@ -309,7 +309,7 @@ namespace JT.Runtime.Flow
 
             if (_currentScreen == PrimaryScreen.Gameplay)
             {
-                if (gameFlow != null && gameFlow.IsCurrentLevelComplete)
+                if (gameFlow != null && gameFlow.IsCompletionPersisted)
                     return;
 
                 OpenModal(ModalScreen.Pause);
@@ -372,7 +372,7 @@ namespace JT.Runtime.Flow
         public void OpenPause()
         {
             if (_currentScreen == PrimaryScreen.Gameplay &&
-                (gameFlow == null || !gameFlow.IsCurrentLevelComplete))
+                (gameFlow == null || !gameFlow.IsCompletionPersisted))
                 OpenModal(ModalScreen.Pause);
         }
 
