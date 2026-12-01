@@ -48,6 +48,9 @@ namespace JT.Runtime.Flow
             public bool vibrationEnabled = true;
             public SavedPlacement[] activePlacements = new SavedPlacement[0];
             public SavedPlacement[] hardActivePlacements = new SavedPlacement[0];
+            public string dailyActiveDateKey = string.Empty;
+            public int dailyActiveSeed;
+            public SavedPlacement[] dailyActivePlacements = new SavedPlacement[0];
             public string[] completedDailyDates = new string[0];
             public string lastDailyCompletedDate = string.Empty;
         }
@@ -534,6 +537,83 @@ namespace JT.Runtime.Flow
             return placements.Count > 0;
         }
 
+        /// <summary>Persists a Daily run separately from endless and Hard progression snapshots.</summary>
+        public bool SaveActiveDailyPuzzle(string dateKey, int seed, PuzzleSession session)
+        {
+            if (_data == null || session == null || !IsValidDateKey(dateKey) ||
+                seed != GetDailySeed(dateKey) || HasCompletedDailyChallenge(dateKey))
+                return false;
+
+            string previousDateKey = _data.dailyActiveDateKey;
+            int previousSeed = _data.dailyActiveSeed;
+            SavedPlacement[] previousPlacements = _data.dailyActivePlacements;
+            IReadOnlyCollection<PiecePlacement> placements = session.Placements;
+            var saved = new SavedPlacement[placements.Count];
+            int index = 0;
+            foreach (PiecePlacement placement in placements)
+            {
+                saved[index++] = new SavedPlacement
+                {
+                    pieceId = placement.PieceId,
+                    x = placement.Translation.X,
+                    y = placement.Translation.Y
+                };
+            }
+
+            _data.dailyActiveDateKey = dateKey;
+            _data.dailyActiveSeed = seed;
+            _data.dailyActivePlacements = saved;
+            if (Save()) return true;
+
+            _data.dailyActiveDateKey = previousDateKey;
+            _data.dailyActiveSeed = previousSeed;
+            _data.dailyActivePlacements = previousPlacements;
+            return false;
+        }
+
+        public bool TryGetSavedDailyPlacements(string dateKey, int seed,
+            out List<PiecePlacement> placements)
+        {
+            placements = new List<PiecePlacement>();
+            if (_data == null || !IsValidDateKey(dateKey) ||
+                !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
+                _data.dailyActiveSeed != seed || _data.dailyActivePlacements == null)
+                return false;
+
+            for (int i = 0; i < _data.dailyActivePlacements.Length; i++)
+            {
+                SavedPlacement item = _data.dailyActivePlacements[i];
+                if (item == null || string.IsNullOrEmpty(item.pieceId))
+                {
+                    placements.Clear();
+                    return false;
+                }
+                placements.Add(new PiecePlacement(item.pieceId, new CellCoord(item.x, item.y)));
+            }
+            return placements.Count > 0;
+        }
+
+        public bool ResetActiveDailyPuzzle(string dateKey, int seed)
+        {
+            if (_data == null || !string.Equals(_data.dailyActiveDateKey, dateKey,
+                StringComparison.Ordinal) || _data.dailyActiveSeed != seed)
+                return _data != null;
+
+            string previousDateKey = _data.dailyActiveDateKey;
+            int previousSeed = _data.dailyActiveSeed;
+            SavedPlacement[] previousPlacements = _data.dailyActivePlacements;
+            _data.dailyActiveDateKey = string.Empty;
+            _data.dailyActiveSeed = 0;
+            _data.dailyActivePlacements = new SavedPlacement[0];
+
+            if (SaveAndNotify()) return true;
+
+            _data.dailyActiveDateKey = previousDateKey;
+            _data.dailyActiveSeed = previousSeed;
+            _data.dailyActivePlacements = previousPlacements;
+            return false;
+        }
+
         public bool TryGetSavedPlacements(int levelNumber, int seed, out List<PiecePlacement> placements)
         {
             placements = new List<PiecePlacement>();
@@ -695,6 +775,9 @@ namespace JT.Runtime.Flow
             string[] previousDates = _data.completedDailyDates;
             string previousLastDailyDate = _data.lastDailyCompletedDate;
             int previousCoins = _data.coins;
+            string previousActiveDateKey = _data.dailyActiveDateKey;
+            int previousActiveSeed = _data.dailyActiveSeed;
+            SavedPlacement[] previousActivePlacements = _data.dailyActivePlacements;
 
             var dates = new List<string>(previousDates ?? new string[0]);
             dates.Add(dateKey);
@@ -703,12 +786,21 @@ namespace JT.Runtime.Flow
             if (string.CompareOrdinal(dateKey, _data.lastDailyCompletedDate) > 0)
                 _data.lastDailyCompletedDate = dateKey;
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
+            if (string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal))
+            {
+                _data.dailyActiveDateKey = string.Empty;
+                _data.dailyActiveSeed = 0;
+                _data.dailyActivePlacements = new SavedPlacement[0];
+            }
 
             if (SaveAndNotify()) return true;
 
             _data.completedDailyDates = previousDates;
             _data.lastDailyCompletedDate = previousLastDailyDate;
             _data.coins = previousCoins;
+            _data.dailyActiveDateKey = previousActiveDateKey;
+            _data.dailyActiveSeed = previousActiveSeed;
+            _data.dailyActivePlacements = previousActivePlacements;
             return false;
         }
 
@@ -812,6 +904,15 @@ namespace JT.Runtime.Flow
                 _data.activePlacements = new SavedPlacement[0];
             if (_data.hardActivePlacements == null)
                 _data.hardActivePlacements = new SavedPlacement[0];
+            if (_data.dailyActivePlacements == null)
+                _data.dailyActivePlacements = new SavedPlacement[0];
+            if (!IsValidDateKey(_data.dailyActiveDateKey) ||
+                _data.dailyActiveSeed != GetDailySeed(_data.dailyActiveDateKey))
+            {
+                _data.dailyActiveDateKey = string.Empty;
+                _data.dailyActiveSeed = 0;
+                _data.dailyActivePlacements = new SavedPlacement[0];
+            }
             if (_data.suspendedPlacements == null)
                 _data.suspendedPlacements = new SavedPlacement[0];
             if (_data.completedDailyDates == null)
