@@ -337,7 +337,7 @@ namespace JT.Runtime.Flow
                 return;
             }
 
-            if (gameFlow != null) gameFlow.GenerateNextLevel();
+            if (gameFlow == null || !gameFlow.GenerateNextLevel()) return;
             HidePause();
         }
 
