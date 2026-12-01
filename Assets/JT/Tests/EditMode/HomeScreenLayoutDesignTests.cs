@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 using JT.Runtime.Flow;
+using JT.Runtime.Presentation;
 
 namespace JT.Domain.Tests
 {
@@ -22,6 +23,10 @@ namespace JT.Domain.Tests
         {
             _host = new GameObject("HomeScreen", typeof(RectTransform));
             HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+
+            Transform safeArea = _host.transform.Find("SafeAreaRoot");
+            Assert.That(safeArea, Is.Not.Null);
+            Assert.That(safeArea.GetComponent<SafeAreaFitter>(), Is.Not.Null);
 
             Transform grid = _host.transform.Find("GridOverlay");
             Assert.That(grid, Is.Not.Null);
