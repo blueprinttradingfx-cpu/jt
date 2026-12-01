@@ -361,6 +361,35 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ResetActiveHardLevel_PreservesCatchUpSuspension()
+        {
+            const int levelNumber = 30;
+            const int seed = 303030;
+            SetProfileValue("currentLevelNumber", levelNumber);
+            SetProfileValue("currentSeed", seed);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 31);
+            SetProfileValue("suspendedSeed", 313131);
+            SetProfileValue("suspendedLevelCompleted", false);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 1, 2));
+            SetProfileValue("suspendedPlacements", CreateSavedPlacements("normal-piece", 3, 4));
+
+            Assert.IsTrue(_progression.ResetActiveHardLevel(levelNumber, seed));
+
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsFalse(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(31, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(313131, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.AreEqual(1, ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).Length);
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(_profile, "activePlacements")).Length);
+        }
+
+        [Test]
         public void RecordHardCompletion_MarksScheduledHardLevelCompleted()
         {
             const int levelNumber = 20;
