@@ -576,7 +576,7 @@ namespace JT.Runtime.Flow
             _data = TryRead(_savePath);
             if (_data == null)
             {
-                string backup = Path.Combine(Application.persistentDataPath, BackupFileName);
+                string backup = Path.Combine(Path.GetDirectoryName(_savePath), BackupFileName);
                 _data = TryRead(backup);
                 _loadedFromBackup = _data != null;
             }
