@@ -105,7 +105,23 @@ namespace JT.Runtime.Flow
                 if (_data == null) return false;
                 bool hasCatchUpMetadata = _data.isHardCatchUp ||
                     _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata();
-                return !hasCatchUpMetadata || HasValidSuspendedCatchUpState();
+                if (hasCatchUpMetadata && !HasValidSuspendedCatchUpState())
+                    return false;
+
+                // A completed active session must have its matching reward watermark.
+                if (_data.currentLevelCompleted)
+                {
+                    if (_data.currentLevelIsHard)
+                    {
+                        if (_data.lastRewardedHardLevelNumber < _data.currentLevelNumber)
+                            return false;
+                    }
+                    else if (_data.lastRewardedLevelNumber < _data.currentLevelNumber)
+                        return false;
+                }
+
+                return _data.lastRewardedHardLevelNumber == 0 ||
+                    _data.lastRewardedHardLevelNumber % 10 == 0;
             }
         }
         public int Coins => _data != null ? _data.coins : 0;
@@ -801,6 +817,8 @@ namespace JT.Runtime.Flow
         {
             if (_data == null || levelNumber < 1 || levelNumber % 10 != 0 || bonusCoins < 0 ||
                 bonusCoins > HardModeLevel.CoinCellCount * HardModeLevel.CoinsPerCell ||
+                (_data.lastRewardedHardLevelNumber > 0 &&
+                 _data.lastRewardedHardLevelNumber % 10 != 0) ||
                 !_data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
                 return false;
 
