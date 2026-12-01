@@ -258,6 +258,32 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements()
+        {
+            SetProfileValue("currentLevelNumber", 4);
+            SetProfileValue("currentSeed", 44444);
+            SetProfileValue("activePlacements", CreateSavedPlacements("old-piece", 1, 1));
+
+            var piece = new JT.Domain.PieceDefinition("new-piece",
+                new JT.Domain.PolyominoShape(new[] { new JT.Domain.CellCoord(0, 0) }));
+            var level = new JT.Domain.PuzzleLevel(1, 1,
+                new[] { new JT.Domain.CellCoord(0, 0) }, new[] { piece });
+            var session = new JT.Domain.PuzzleSession(level);
+            Assert.AreEqual(JT.Domain.PlacementValidity.Valid,
+                session.TryPlace("new-piece", new JT.Domain.CellCoord(0, 0)));
+
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SaveActivePuzzle(5, 55555, session));
+            Assert.AreEqual(4, _progression.CurrentLevelNumber);
+            Assert.AreEqual(44444, _progression.CurrentSeed);
+            Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Assert.AreEqual(1, placements.Length);
+            Assert.AreEqual("old-piece", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+        }
+
+        [Test]
         public void RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState()
         {
             SetProfileValue("currentLevelNumber", 5);
