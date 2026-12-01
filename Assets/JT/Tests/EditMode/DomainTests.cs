@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using JT.Domain;
+using JT.Runtime.Flow;
 
 namespace JT.Domain.Tests
 {
@@ -200,6 +201,49 @@ namespace JT.Domain.Tests
             finally
             {
                 UnityEngine.Random.state = previousState;
+            }
+        }
+
+        [Test]
+        public void DailyDateSeeds_GenerateSolverValidatedPuzzlesAcrossRepresentativeCalendarDates()
+        {
+            string[] dates =
+            {
+                "2024-01-15", "2024-02-15", "2024-02-29", "2024-03-15",
+                "2024-04-15", "2024-05-15", "2024-06-15", "2024-07-15",
+                "2024-08-15", "2024-09-15", "2024-10-15", "2024-11-15",
+                "2024-12-15", "2024-12-31", "2025-01-01", "2025-06-15",
+                "2025-12-31", "2026-01-01", "2026-06-15", "2026-12-01"
+            };
+            var settings = new PuzzleGenerationSettings(
+                minimumPieces: 3, maximumPieces: 5,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 4,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 40, solverNodeBudget: 100000);
+            var generator = new PuzzleGenerator();
+
+            for (int i = 0; i < dates.Length; i++)
+            {
+                int seed = GameProgression.GetDailySeed(dates[i]);
+                GenerationResult result = generator.Generate(seed, settings);
+
+                Assert.IsTrue(result.Success,
+                    "Daily generation failed for " + dates[i] + ": " + result.FailureReason);
+                Assert.AreEqual(PuzzleGenerator.CurrentGeneratorVersion,
+                    result.Level.GeneratorVersion, dates[i]);
+                Assert.AreEqual(SolverStatus.Solved, result.Validation.Status, dates[i]);
+                Assert.AreEqual(result.Level.Pieces.Count, result.Witness.Count, dates[i]);
+
+                var occupied = new HashSet<CellCoord>();
+                for (int pieceIndex = 0; pieceIndex < result.Witness.Count; pieceIndex++)
+                {
+                    PiecePlacement placement = result.Witness[pieceIndex];
+                    PieceDefinition piece = result.Level.Pieces[pieceIndex];
+                    Assert.AreEqual(piece.Id, placement.PieceId, dates[i]);
+                    Assert.IsTrue(PlacementValidator.TryApply(
+                        result.Level, piece, placement.Translation, occupied), dates[i]);
+                }
+                Assert.IsTrue(PlacementValidator.IsComplete(result.Level, occupied), dates[i]);
             }
         }
 
