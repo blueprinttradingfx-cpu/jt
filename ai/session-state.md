@@ -114,3 +114,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - After completing levels 9, 19, 29, etc., Next level opens the Hard introduction dialog. Confirming starts Hard level 10, 20, 30, etc.; completing it advances to the following normal level.
 - Added a schedule helper/EditMode cases and persistence for the active Hard level/mode and completion state. Hard sessions resume after returning from Home or Daily. Existing profiles already beyond level 30 now receive a one-time Hard 30 catch-up when normal level 30 was rewarded but Hard 30 was not; the exact Chapter 31 level, seed, completion flag, and placements are suspended and restored after the catch-up. Fresh profiles and the first playable scene start at Chapter 1; untouched legacy profiles created with the old Chapter 11 default are migrated to Chapter 1 without rewinding progressed profiles.
 - Unity execution and runtime QA remain pending.
+
+
+## Persistence recovery hardening — 2026-12-01
+- Fixed the recovery-save path: when the primary profile is unreadable and the backup is loaded, the next successful save replaces the corrupt primary without rotating it over the known-good backup.
+- Added an EditMode regression test that loads a valid backup beside a corrupt primary, mutates the profile, and verifies both the new primary and preserved backup remain readable.
+- Unity compile and EditMode execution remain pending; no runtime verification is claimed.
