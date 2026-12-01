@@ -286,6 +286,11 @@ namespace JT.Runtime.Flow
             if (_transitioning)
                 return;
 
+            // The Shop purchase confirmation is a transient overlay inside the Shop
+            // screen, so dismiss it before handling the owning screen or modal stack.
+            if (_shopLayout != null && _shopLayout.TryCloseShopConfirmation())
+                return;
+
             if (_currentModal != ModalScreen.None)
             {
                 // Result screens are deliberate terminal states; Back must not
