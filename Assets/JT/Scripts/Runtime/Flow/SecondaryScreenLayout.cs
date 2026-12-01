@@ -276,7 +276,7 @@ namespace JT.Runtime.Flow
             button.targetGraphic = back.GetComponent<Image>();
             button.onClick.AddListener(() => BackPressed?.Invoke());
 
-            string title = screenKind == ScreenKind.Daily ? "Daily challenge" :
+            string title = screenKind == ScreenKind.Daily ? "Daily" :
                 screenKind == ScreenKind.Ranks ? "Ranks" :
                 screenKind == ScreenKind.Shop ? "Shop" : "Settings";
             bool dailyHeader = screenKind == ScreenKind.Daily;
@@ -368,7 +368,7 @@ namespace JT.Runtime.Flow
             if (!_built || screenKind != ScreenKind.Daily || _content == null) return;
 
             Text month = _content.Find("Month")?.GetComponent<Text>();
-            if (month != null) LocalizedUiText.BindFormat(month, "{0:MMMM yyyy}", _dailyUtcDate);
+            if (month != null) LocalizedUiText.BindFormat(month, "{0:MMMM}", _dailyUtcDate);
 
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
             for (int day = 1; day <= days; day++)
