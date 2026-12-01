@@ -30,6 +30,15 @@ namespace JT.Runtime.Flow
         [SerializeField, Min(1)] private int generationAttemptBudget = 40;
         [SerializeField, Min(1)] private int solverNodeBudget = 100000;
 
+        // Daily puzzles are a shared date-based contract, not a reflection of per-device
+        // Inspector tuning. Keep these settings fixed for Daily generator version 1.
+        private static readonly PuzzleGenerationSettings DailyGenerationSettings =
+            new PuzzleGenerationSettings(
+                minimumPieces: 3, maximumPieces: 5,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 4,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 40, solverNodeBudget: 100000);
+
         private PuzzleGenerator _generator;
         private HardPuzzleGenerator _hardGenerator;
         private GameProgression _progression;
@@ -467,7 +476,10 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
-            GenerationResult result = preparedResult ?? _generator.Generate(seed, _settings);
+            PuzzleGenerationSettings generationSettings = _isDailyChallenge
+                ? DailyGenerationSettings
+                : _settings;
+            GenerationResult result = preparedResult ?? _generator.Generate(seed, generationSettings);
             if (!result.Success)
             {
                 SetStatus("LEVEL GENERATION FAILED — RETRY");
