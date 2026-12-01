@@ -247,7 +247,6 @@ namespace JT.Runtime.Flow
         public bool SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
         {
             if (_data == null) return false;
-
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
             bool previousLevelIsHard = _data.currentLevelIsHard;
@@ -497,7 +496,6 @@ namespace JT.Runtime.Flow
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
             SavedPlacement[] previousPlacements = _data.activePlacements;
-
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
 
@@ -757,7 +755,6 @@ namespace JT.Runtime.Flow
             _data.completedLevels = SafeAdd(_data.completedLevels, 1);
             _data.experience = SafeAdd(_data.experience, 10);
             _data.coins = SafeAdd(_data.coins, SafeAdd(DefaultLevelReward, bonusCoins));
-
             if (SaveAndNotify()) return true;
 
             _data.lastRewardedHardLevelNumber = previousLastRewarded;
@@ -935,11 +932,11 @@ namespace JT.Runtime.Flow
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
-            if (_data.activePlacements == null)
+            if (!IsValidPlacementSnapshot(_data.activePlacements))
                 _data.activePlacements = new SavedPlacement[0];
-            if (_data.hardActivePlacements == null)
+            if (!IsValidPlacementSnapshot(_data.hardActivePlacements))
                 _data.hardActivePlacements = new SavedPlacement[0];
-            if (_data.dailyActivePlacements == null)
+            if (!IsValidPlacementSnapshot(_data.dailyActivePlacements))
                 _data.dailyActivePlacements = new SavedPlacement[0];
             if (!IsValidDateKey(_data.dailyActiveDateKey) ||
                 _data.dailyActiveSeed != GetDailySeed(_data.dailyActiveDateKey))
@@ -948,7 +945,7 @@ namespace JT.Runtime.Flow
                 _data.dailyActiveSeed = 0;
                 _data.dailyActivePlacements = new SavedPlacement[0];
             }
-            if (_data.suspendedPlacements == null)
+            if (!IsValidPlacementSnapshot(_data.suspendedPlacements))
                 _data.suspendedPlacements = new SavedPlacement[0];
             if (_data.completedDailyDates == null)
                 _data.completedDailyDates = new string[0];
@@ -997,22 +994,3 @@ namespace JT.Runtime.Flow
                         if (File.Exists(backup)) File.Delete(backup);
                         File.Move(_savePath, backup);
                     }
-
-                    File.Move(temporary, _savePath);
-                }
-                return true;
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("JT save failed: " + exception.Message, this);
-                return false;
-            }
-        }
-
-        private void OnApplicationPause(bool paused)
-        {
-            if (paused) Save();
-        }
-
-        private void OnApplicationQuit()
-        {
