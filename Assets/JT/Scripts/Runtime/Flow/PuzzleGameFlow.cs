@@ -182,6 +182,13 @@ namespace JT.Runtime.Flow
             if (_isHardMode)
             {
                 if (_hardSession == null) return;
+                if (_progression != null &&
+                    !_progression.SetActiveHardLevel(_hardLevelNumber, _currentSeed))
+                {
+                    SetStatus("SAVE FAILED — RESTART TO RETRY");
+                    return;
+                }
+
                 _completionRaised = false;
                 _hardSession.Reset();
                 presenter.Present(_hardSession);
@@ -190,13 +197,15 @@ namespace JT.Runtime.Flow
                 return;
             }
             if (_session == null) return;
+            if (!_isDailyChallenge && _progression != null &&
+                !_progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return;
+            }
+
             _completionRaised = false;
             _session.Reset();
-            if (!_isDailyChallenge && _progression != null)
-            {
-                _progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true);
-                _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
-            }
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
             SetStatus("LEVEL RESTARTED");
@@ -313,16 +322,21 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
+            if (!restoreProgress && _progression != null &&
+                !(_progression.CurrentLevelIsHard &&
+                  _progression.CurrentLevelNumber == _hardLevelNumber) &&
+                !_progression.SetActiveHardLevel(_hardLevelNumber, seed))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return false;
+            }
+
             _completionRaised = false;
             _isHardMode = true;
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
             _currentSeed = seed;
             _currentLevelNumber = _hardLevelNumber;
-            if (!restoreProgress && _progression != null &&
-                !(_progression.CurrentLevelIsHard &&
-                  _progression.CurrentLevelNumber == _hardLevelNumber))
-                _progression.SetActiveHardLevel(_hardLevelNumber, seed);
             _session = null;
             _witness = null;
             _hardSession = new HardModeSession(result.Level);
@@ -370,58 +384,58 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
+            int targetLevelNumber = advanceLevel
+                ? (_currentLevelNumber < int.MaxValue ? _currentLevelNumber + 1 : int.MaxValue)
+                : _currentLevelNumber;
+            var nextSession = new PuzzleSession(result.Level);
+            bool restoredCompletedLevel = restorePlacements && _progression != null &&
+                _progression.IsCurrentLevelCompleted(targetLevelNumber, seed);
+            bool restoreFailed = false;
+
+            if (restoredCompletedLevel)
+            {
+                for (int i = 0; i < result.Witness.Count; i++)
+                {
+                    PiecePlacement placement = result.Witness[i];
+                    if (nextSession.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    {
+                        restoreFailed = true;
+                        break;
+                    }
+                }
+            }
+            else if (restorePlacements && _progression != null &&
+                     _progression.TryGetSavedPlacements(targetLevelNumber, seed, out List<PiecePlacement> saved))
+            {
+                for (int i = 0; i < saved.Count; i++)
+                {
+                    PiecePlacement placement = saved[i];
+                    if (nextSession.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    {
+                        restoreFailed = true;
+                        break;
+                    }
+                }
+            }
+
+            bool mustStartFreshSnapshot = restoreFailed || (!restorePlacements && !_isDailyChallenge);
+            if (mustStartFreshSnapshot && _progression != null &&
+                !_progression.SetActiveLevel(targetLevelNumber, seed, true))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return false;
+            }
+
             _completionRaised = false;
             _isHardMode = false;
             _hardSession = null;
             _hardWitness = null;
             _currentSeed = seed;
-            if (advanceLevel) _currentLevelNumber++;
-            _session = new PuzzleSession(result.Level);
+            _currentLevelNumber = targetLevelNumber;
+            _session = nextSession;
             _witness = result.Witness;
 
-            bool restoredCompletedLevel = restorePlacements &&
-                _progression.IsCurrentLevelCompleted(_currentLevelNumber, seed);
-            bool restoreFailed = false;
-            if (restoredCompletedLevel)
-            {
-                for (int i = 0; i < _witness.Count; i++)
-                {
-                    PiecePlacement placement = _witness[i];
-                    if (_session.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
-                    {
-                        restoreFailed = true;
-                        break;
-                    }
-                }
-            }
-            else if (restorePlacements &&
-                     _progression.TryGetSavedPlacements(_currentLevelNumber, seed, out List<PiecePlacement> saved))
-            {
-                for (int i = 0; i < saved.Count; i++)
-                {
-                    PiecePlacement placement = saved[i];
-                    if (_session.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
-                    {
-                        restoreFailed = true;
-                        break;
-                    }
-                }
-            }
-
-            if (restoreFailed)
-            {
-                _session.Reset();
-                restoredCompletedLevel = false;
-                _progression.SetActiveLevel(_currentLevelNumber, seed, true);
-            }
-            else if (!restorePlacements && !_isDailyChallenge)
-            {
-                _progression.SetActiveLevel(_currentLevelNumber, seed, true);
-            }
-
             presenter.Present(_session);
-            if (!restoredCompletedLevel && !_isDailyChallenge)
-                _progression.SaveActivePuzzle(_currentLevelNumber, seed, _session);
             presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
             LevelChanged?.Invoke(_currentLevelNumber);
