@@ -48,6 +48,20 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Ranks_UsesSelectedTodayTabAndHonestUnavailableState()
+        {
+            Build(SecondaryScreenLayout.ScreenKind.Ranks);
+
+            Transform content = _host.transform.Find("Content");
+            Assert.That(content.Find("RankTabs/TodaySelected"), Is.Not.Null);
+            Assert.That(content.Find("EmptyState"), Is.Not.Null);
+            Assert.That(content.Find("Heading").GetComponent<Text>().text,
+                Is.EqualTo("Leaderboards coming soon"));
+            Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
+                Does.Contain("No sample or fabricated"));
+        }
+
+        [Test]
         public void Shop_OnlyBuildsRetainedOffers_AndUsesTwoColumnLayout()
         {
             Build(SecondaryScreenLayout.ScreenKind.Shop);
