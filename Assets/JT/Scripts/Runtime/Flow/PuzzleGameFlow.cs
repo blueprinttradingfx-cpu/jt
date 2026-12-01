@@ -136,6 +136,14 @@ namespace JT.Runtime.Flow
         private void Start()
         {
             _progression.Initialize(startingLevelNumber, startingSeed);
+            if (!_progression.IsPersistenceReady)
+            {
+                _isPaused = true;
+                if (presenter != null) presenter.SetInteractionEnabled(false);
+                SetStatus("SAVE UNAVAILABLE — STORAGE ERROR; SAVED PROGRESS PRESERVED");
+                return;
+            }
+
             if (!_progression.HasCoherentProgressionMetadata)
             {
                 _isPaused = true;
