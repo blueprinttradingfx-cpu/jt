@@ -49,12 +49,13 @@ Do not commit OAuth secrets, signing credentials, or private account data.
 
 ## Operational limits
 
-- This is a **client-submitted** score integration. A modified client can submit an inflated level; it is not cheat-proof and no trusted backend validation is included in option 1. Enable Play Console leaderboard tamper protection if it is available for the game, but do not treat it as equivalent to server-authoritative gameplay validation.
+- This is a **client-submitted** score integration. A modified client can submit an inflated level; it is not cheat-proof and no trusted backend validation is included in option 1. Google documents leaderboard tamper protection as enabled by default for newly created Android leaderboards; verify that it remains enabled in Play Console. Tamper protection can hide suspected scores but is not equivalent to server-authoritative gameplay validation.
 - Scores are submitted only when the player is authenticated at the time a normal completion is durably saved. There is no offline submission queue. An offline completion remains saved locally but is not backfilled later; in particular, it cannot be guaranteed to appear in the original Daily timeframe if connectivity returns after Google's daily reset.
 - Google controls leaderboard profile visibility and the native UI. Players who do not make their profile/score visible as required by Google may not appear in the public leaderboard.
 - Native UI handles provider loading, empty, offline, and error presentation, and its own pagination. The game does not scrape or mirror player rows.
 - Provider-native tie behavior is accepted. No custom timestamp tie-break, moderation system, or client-side anti-cheat is promised.
 - If authentication or score submission fails, local puzzle completion and rewards remain saved; leaderboard failure must not block gameplay.
+- For players in the Philippines (UTC+8), Google's UTC−7 reset occurs at 3:00 PM local time. This intentionally differs from the game's UTC-midnight Daily Challenge rollover (8:00 AM Philippines time).
 
 ## Acceptance status
 
