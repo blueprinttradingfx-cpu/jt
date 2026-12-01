@@ -251,7 +251,7 @@ namespace JT.EditorTools
             CanvasGroup settings = CreateScreen(canvasRect, "SettingsModal");
             CanvasGroup removeAds = CreateScreen(canvasRect, "RemoveAdsModal");
 
-            Image gameplayBackground = CreateImage("GameplayBackground", gameplay.transform, new Color(0.025f, 0.035f, 0.14f, 1f));
+            Image gameplayBackground = CreateImage("GameplayBackground", gameplay.transform, new Color(0.78f, 0.94f, 0.93f, 1f));
             Stretch((RectTransform)gameplayBackground.transform);
             SafeAreaFitter safeArea = CreateSafeArea(gameplay.transform);
             Text levelLabel = CreateText("LevelLabel", safeArea.transform, "LEVEL 11", 22,
