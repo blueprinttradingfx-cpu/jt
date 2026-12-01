@@ -227,6 +227,7 @@ namespace JT.Domain.Tests
             SetProfileValue("coins", 100);
             SetProfileValue("completedLevels", 2);
             SetProfileValue("experience", 20);
+            Assert.IsTrue(_progression.SetActiveHardLevel(10, 12345));
 
             Assert.IsTrue(_progression.RecordHardLevelCompletion(10, 15));
             Assert.AreEqual(140, _progression.Coins);
