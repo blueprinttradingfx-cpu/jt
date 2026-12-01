@@ -103,6 +103,7 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.CurrentLevelIsHard);
             Assert.IsTrue(GetProfileValue<bool>(_profile, "isHardCatchUp"));
             Assert.IsFalse(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.IsFalse(_progression.HasCoherentProgressionMetadata);
         }
 
         [Test]
@@ -147,6 +148,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(30, _progression.CurrentLevelNumber);
             Assert.IsTrue(_progression.CurrentLevelIsHard);
             Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsFalse(_progression.HasCoherentProgressionMetadata);
             Assert.AreEqual(29, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
             Assert.AreSame(saved, GetProfileValue<object>(_profile, "suspendedPlacements"));
         }
@@ -1185,6 +1187,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(hardSeed, _progression.CurrentSeed);
             Assert.IsTrue(_progression.CurrentLevelIsHard);
             Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(_progression.HasCoherentProgressionMetadata);
 
             object suspended = GetProfileValue<object>(_profile, "suspendedPlacements");
             Assert.AreEqual(1, ((Array)suspended).Length);
@@ -1207,6 +1210,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(normalSeed, _progression.CurrentSeed);
             Assert.IsFalse(_progression.CurrentLevelIsHard);
             Assert.IsFalse(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(_progression.HasCoherentProgressionMetadata);
 
             Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
             Assert.AreEqual(1, placements.Length);
