@@ -316,3 +316,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 
 - Removed the Home layout's independent UTC-midnight polling and local `0/40` reset. The central screen controller now passes the current UTC date and persisted completed-today flag together to `HomeScreenLayout.SetDailyProgress`.
 - Home's month/day badge and `40/40` or `0/40` progress are updated from the same snapshot as the Daily calendar. Added regression coverage across a month boundary. Unity execution remains pending.
+
+
+## Phase A persistence readiness closure — 2026-12-02
+
+- `GameProgression.IsPersistenceReady` becomes true only after `Initialize` successfully writes a durable profile snapshot. This covers both first-run profile creation and existing-profile recovery.
+- `PuzzleGameFlow.Start` now refuses to present a playable board when initialization cannot persist. It pauses the flow, disables board interaction, and displays a storage-unavailable status. Unsupported or unreadable source files remain untouched.
+- Added EditMode regression coverage for unsupported-profile startup, first-profile-write failure, normal incomplete-board profile reload, restart preserving level/seed while clearing placements, and completed-normal-level reload without duplicate rewards.
+- Renamed the old “ReplayAfterRestart” test to describe its actual same-identity replay behavior; it did not recreate the progression service.
+- Phase A source implementation is complete. Unity compilation, EditMode execution, scene-level navigation, and physical-device persistence verification remain pending. GitHub Actions were not run.
