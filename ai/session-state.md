@@ -111,5 +111,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - User clarified that Hard Mode must be every tenth progression level, not a standalone Home mode.
 - Removed the incorrect Home HARD MODE CTA and restored the single full-width PLAY action.
 - After completing levels 9, 19, 29, etc., Next level opens the Hard introduction dialog. Confirming starts Hard level 10, 20, 30, etc.; completing it advances to the following normal level.
-- Added a schedule helper/EditMode cases and persistence for the active Hard level/mode and completion state. Hard sessions resume after returning from Home or Daily.
+- Added a schedule helper/EditMode cases and persistence for the active Hard level/mode and completion state. Hard sessions resume after returning from Home or Daily. Existing profiles already beyond level 30 now receive a one-time Hard 30 catch-up when normal level 30 was rewarded but Hard 30 was not; the exact Chapter 31 level, seed, completion flag, and placements are suspended and restored after the catch-up. Fresh profiles and the first playable scene start at Chapter 1; untouched legacy profiles created with the old Chapter 11 default are migrated to Chapter 1 without rewinding progressed profiles.
 - Unity execution and runtime QA remain pending.
