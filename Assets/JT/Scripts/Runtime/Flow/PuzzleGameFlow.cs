@@ -197,6 +197,12 @@ namespace JT.Runtime.Flow
                 return;
             }
             if (_session == null) return;
+            if (_isDailyChallenge && _progression != null &&
+                !_progression.ResetActiveDailyPuzzle(_dailyDateKey, GameProgression.GetDailySeed(_dailyDateKey)))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return;
+            }
             if (!_isDailyChallenge && _progression != null &&
                 !_progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true))
             {
@@ -222,7 +228,7 @@ namespace JT.Runtime.Flow
             string previousDateKey = _dailyDateKey;
             _isDailyChallenge = true;
             _dailyDateKey = dateKey;
-            if (!GenerateAndPresent(dailySeed, false, false))
+            if (!GenerateAndPresent(dailySeed, false, true))
             {
                 _isDailyChallenge = previousDailyMode;
                 _dailyDateKey = previousDateKey;
@@ -286,6 +292,11 @@ namespace JT.Runtime.Flow
 
         public void RetryCurrentSeed()
         {
+            if (_isDailyChallenge)
+            {
+                RestartLevel();
+                return;
+            }
             if (_isHardMode)
             {
                 // Restart must clear the durable Hard snapshot as well as the live session.
@@ -416,8 +427,9 @@ namespace JT.Runtime.Flow
                     ? (_currentLevelNumber < int.MaxValue ? _currentLevelNumber + 1 : int.MaxValue)
                     : _currentLevelNumber;
             var nextSession = new PuzzleSession(result.Level);
-            bool restoredCompletedLevel = restorePlacements && _progression != null &&
-                _progression.IsCurrentLevelCompleted(targetLevelNumber, seed);
+            bool restoredCompletedLevel = !_isDailyChallenge && restorePlacements &&
+                _progression != null && _progression.IsCurrentLevelCompleted(targetLevelNumber, seed);
+            bool dailySnapshotFound = false;
             bool restoreFailed = false;
 
             if (restoredCompletedLevel)
@@ -432,7 +444,22 @@ namespace JT.Runtime.Flow
                     }
                 }
             }
-            else if (restorePlacements && _progression != null &&
+            else if (_isDailyChallenge && restorePlacements && _progression != null &&
+                     _progression.TryGetSavedDailyPlacements(_dailyDateKey, seed,
+                         out List<PiecePlacement> dailySaved))
+            {
+                dailySnapshotFound = true;
+                for (int i = 0; i < dailySaved.Count; i++)
+                {
+                    PiecePlacement placement = dailySaved[i];
+                    if (nextSession.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    {
+                        restoreFailed = true;
+                        break;
+                    }
+                }
+            }
+            else if (!_isDailyChallenge && restorePlacements && _progression != null &&
                      _progression.TryGetSavedPlacements(targetLevelNumber, seed, out List<PiecePlacement> saved))
             {
                 for (int i = 0; i < saved.Count; i++)
@@ -453,8 +480,15 @@ namespace JT.Runtime.Flow
             }
 
             bool mustStartFreshSnapshot = restoreFailed || (!restorePlacements && !_isDailyChallenge);
-            if (mustStartFreshSnapshot && _progression != null &&
+            if (!_isDailyChallenge && mustStartFreshSnapshot && _progression != null &&
                 !_progression.SetActiveLevel(targetLevelNumber, seed, true))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return false;
+            }
+            if (_isDailyChallenge && _progression != null &&
+                (!dailySnapshotFound || restoreFailed) &&
+                !_progression.SaveActiveDailyPuzzle(_dailyDateKey, seed, nextSession))
             {
                 SetStatus("SAVE FAILED — RESTART TO RETRY");
                 return false;
@@ -493,7 +527,17 @@ namespace JT.Runtime.Flow
                     return;
                 }
             }
-            else if (!_isDailyChallenge && _session != null)
+            else if (_isDailyChallenge && _session != null)
+            {
+                if (!_progression.SaveActiveDailyPuzzle(_dailyDateKey,
+                    GameProgression.GetDailySeed(_dailyDateKey), _session))
+                {
+                    RestoreLastDurableDailySession();
+                    SetStatus("SAVE FAILED — LAST MOVE REVERTED");
+                    return;
+                }
+            }
+            else if (_session != null)
             {
                 if (!_progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session))
                 {
@@ -504,6 +548,37 @@ namespace JT.Runtime.Flow
             }
 
             HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+        }
+
+        private void RestoreLastDurableDailySession()
+        {
+            if (_session == null || presenter == null) return;
+
+            var restoredSession = new PuzzleSession(_session.Level);
+            if (_progression != null &&
+                _progression.TryGetSavedDailyPlacements(_dailyDateKey,
+                    GameProgression.GetDailySeed(_dailyDateKey),
+                    out List<PiecePlacement> savedPlacements))
+            {
+                for (int i = 0; i < savedPlacements.Count; i++)
+                {
+                    PiecePlacement placement = savedPlacements[i];
+                    if (restoredSession.TryPlace(placement.PieceId, placement.Translation) !=
+                        PlacementValidity.Valid)
+                    {
+                        restoredSession.Reset();
+                        Debug.LogError(
+                            $"Saved Daily placement snapshot is invalid for {_dailyDateKey}.",
+                            this);
+                        break;
+                    }
+                }
+            }
+
+            _completionRaised = false;
+            _session = restoredSession;
+            presenter.Present(_session);
+            presenter.SetInteractionEnabled(!_isPaused);
         }
 
         private void RestoreLastDurableHardSession()
