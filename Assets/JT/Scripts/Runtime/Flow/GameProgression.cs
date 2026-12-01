@@ -688,7 +688,8 @@ namespace JT.Runtime.Flow
         public bool RecordHardLevelCompletion(int levelNumber, int bonusCoins)
         {
             if (_data == null || levelNumber < 1 || levelNumber % 10 != 0 || bonusCoins < 0 ||
-                bonusCoins > HardModeLevel.CoinCellCount * HardModeLevel.CoinsPerCell)
+                bonusCoins > HardModeLevel.CoinCellCount * HardModeLevel.CoinsPerCell ||
+                !_data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
                 return false;
 
             if (levelNumber <= _data.lastRewardedHardLevelNumber)
