@@ -219,3 +219,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Normal completion also rejects a level number that is not the active normal level. Reward watermarks are normalized to nonnegative values; no broader inferred migration is performed.
 - Startup also rejects a completed active session whose matching normal/Hard reward watermark is missing, and rejects a Hard reward watermark that is not zero or a multiple of ten. Hard completion writes enforce the same watermark invariant.
 - Verification pending: run the added mismatched-level/seed, orphaned catch-up flag, invalid suspended identity, and existing idempotent reward rollback tests in Unity EditMode.
+
+### Daily completion history and snapshot invariants
+
+- Profile normalization no longer filters, sorts, or rewrites Daily completion history. Malformed entries, duplicate dates, stale last-completed keys, and invalid active-run metadata remain intact until an explicit Daily-owned repair can be persisted.
+- `HasCoherentDailyMetadata` validates that completion dates are valid and unique, the last-completed key matches the latest retained date, and an active Daily snapshot has a valid date-derived seed, is not already completed, and has a structurally valid placement array.
+- Entering Daily first runs `TryRepairDailyMetadata`. It canonicalizes completion history, derives the last-completed date, and clears only an invalid Daily active snapshot. The entire repair is transactional; save failure restores all original Daily fields and blocks Daily entry.
+- Daily completion now requires coherent history and snapshot metadata before awarding coins or clearing the active run. Normal and Hard progression snapshots are not modified by Daily repair.
+- Verification pending: run the new history preservation, transactional repair rollback, mode-isolation, and Daily reward guard EditMode tests in Unity.
