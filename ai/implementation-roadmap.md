@@ -119,7 +119,7 @@ Acceptance:
 
 ## Phase E — Monetization
 
-Status: **provider-neutral integration contract documented; SDK and transaction integration blocked on provider/account/store decisions.** See `ai/phase-e-monetization-contract.md`.
+Status: **skipped by product decision.** No ad SDK, ad placements, billing SDK, purchase flow, or monetization integration will be implemented in this phase. Reopen only if the product decision changes.
 
 - [x] Define banner, rewarded-ad, billing, entitlement, offline, and diagnostics contracts without introducing a speculative SDK.
 - [ ] Select and approve the ad provider and Unity package/version.
@@ -137,19 +137,25 @@ Acceptance:
 
 ## Phase F — Ranks / leaderboard
 
-Status: **provider-neutral integration contract documented; provider integration blocked on ranking and identity decisions.** See `ai/phase-f-leaderboard-contract.md`.
+Status: **ranking rules approved; Ranks placeholder updated; provider integration remains blocked on GPGS approval/configuration and identity/privacy decisions.** See `ai/phase-f-leaderboard-contract.md`.
 
-- [x] Define game-owned submission/result requirements, idempotency, state handling, privacy, and anti-tampering expectations.
-- [ ] Approve ranking metric, tie-breaks, Today/All Time periods, timezone, season/reset, and scope.
-- [ ] Choose provider, identity approach, moderation/privacy policy, and server-side validation strategy.
-- [ ] Implement provider adapter and real Today/All Time data.
-- [ ] Verify offline queue/retry, duplicate submission, empty/error states, and privacy controls.
+- [x] Approve highest normal progression level completed as the ranking metric.
+- [x] Approve global scope, Today as the UTC calendar day, All Time as lifetime with no season reset, and earliest achievement as the tie-break.
+- [x] Exclude Daily Challenge and separate Hard-mode completions from the ranked metric.
+- [x] Update Ranks copy to explain the metric and UTC/lifetime periods without presenting fabricated entries.
+- [x] Recommend Google Play Games Services for the Android-first release; no SDK/package is added until explicitly approved and configured.
+- [ ] Approve provider/package version and configure Play Games Services app linkage, OAuth/client settings, leaderboard IDs, and test accounts.
+- [ ] Confirm player identity/display-name behavior, privacy/deletion requirements, and target-audience restrictions.
+- [ ] Decide trusted-backend validation versus client submission and document tampering limitations.
+- [ ] Implement provider adapter, durable offline submission queue, idempotent retry, and real Today/All Time queries after provider configuration.
+- [ ] Verify loading, success, empty, offline, and error states plus pagination and tie behavior.
 
 Acceptance:
-- [ ] Real provider data populates Today and All Time views.
-- [ ] Empty, offline, loading, and error states are distinct.
-- [ ] Player identity/privacy settings are respected.
-- [ ] No local mock score is presented as a global ranking.
+- [x] Product ranking rules and honest unavailable-state behavior are defined.
+- [ ] Only successfully persisted normal completions are submitted; duplicate retries are idempotent.
+- [ ] Today and All Time views return real provider data with the approved ordering.
+- [ ] Empty, offline, loading, and error states are distinct and recoverable.
+- [ ] Player identity/privacy controls and submission-validation limitations are verified.
 
 ## Phase G — Hard mode and remaining mockup states
 
