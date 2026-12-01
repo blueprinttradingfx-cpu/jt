@@ -289,22 +289,51 @@ namespace JT.Runtime.Flow
             return GenerateHardLevel(GetHardLevelSeed(_hardLevelNumber));
         }
 
-        public void GenerateNextLevel()
+        public bool GenerateNextLevel()
         {
-            if (_isDailyChallenge || IsNextLevelHard) return;
+            if (_isDailyChallenge || IsNextLevelHard || presenter == null)
+                return false;
+
             if (_isHardMode && _progression != null && _progression.CurrentHardIsCatchUp)
             {
+                // Generate before mutating the durable profile. If generation fails,
+                // the completed Hard 30 session and its suspended normal progression
+                // remain intact and the player can retry the transition.
+                if (!_progression.TryGetSuspendedNormalProgression(
+                    out int expectedLevelNumber, out int expectedSeed))
+                    return false;
+
+                GenerationResult preparedResult = _generator.Generate(expectedSeed, _settings);
+                if (!preparedResult.Success)
+                {
+                    SetStatus("LEVEL GENERATION FAILED — RETRY");
+                    Debug.LogWarning(
+                        $"Suspended level generation failed for seed {expectedSeed}: {preparedResult.FailureReason}",
+                        this);
+                    return false;
+                }
+
                 if (!_progression.TryRestoreSuspendedNormalProgression(
                     out int restoredLevelNumber, out int restoredSeed))
-                    return;
+                {
+                    SetStatus("SAVE FAILED — RETRY NEXT LEVEL");
+                    return false;
+                }
 
-                GenerateAndPresent(restoredSeed, false, true, restoredLevelNumber);
-                return;
+                if (restoredLevelNumber != expectedLevelNumber || restoredSeed != expectedSeed)
+                {
+                    SetStatus("PROGRESSION CHANGED — RESTART TO RECOVER");
+                    return false;
+                }
+
+                return GenerateAndPresent(
+                    restoredSeed, false, true, restoredLevelNumber, preparedResult);
             }
 
             int nextSeed = unchecked(_currentSeed + 1);
-            // GenerateAndPresent changes mode only after normal generation succeeds.
-            GenerateAndPresent(nextSeed, true, false);
+            // GenerateAndPresent changes mode only after normal generation succeeds
+            // and its active-level snapshot has been durably saved.
+            return GenerateAndPresent(nextSeed, true, false);
         }
 
         public bool RetryCurrentSeed()
@@ -410,7 +439,8 @@ namespace JT.Runtime.Flow
         }
 
         private bool GenerateAndPresent(
-            int seed, bool advanceLevel, bool restorePlacements, int targetLevelOverride = 0)
+            int seed, bool advanceLevel, bool restorePlacements, int targetLevelOverride = 0,
+            GenerationResult preparedResult = null)
         {
             if (presenter == null)
             {
@@ -418,7 +448,7 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
-            GenerationResult result = _generator.Generate(seed, _settings);
+            GenerationResult result = preparedResult ?? _generator.Generate(seed, _settings);
             if (!result.Success)
             {
                 SetStatus("LEVEL GENERATION FAILED — RETRY");
