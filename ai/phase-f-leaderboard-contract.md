@@ -1,55 +1,73 @@
-# Phase F — Ranks / leaderboard integration contract
+# Phase F — Ranks / Google Play Games leaderboard contract
 
-Status: **ranking product rules are approved and documented; provider integration remains blocked on provider/account, identity, and server-validation configuration.** The Ranks screen must show an honest unavailable state until real provider data is connected. Never seed illustrative names, scores, or ranks.
+Status: **GPGS provider approved; source integration and Ranks UI wiring are committed. Live service activation remains gated on Play Console resources, Unity plugin import, scene configuration, and Android verification.** Do not show fabricated ranks or local scores as global results.
 
 ## Approved ranking rules
 
 1. **Primary metric:** highest normal progression level completed.
-2. **Scope:** global leaderboard.
-3. **Today:** highest normal progression level completed during the current UTC calendar day (00:00–23:59:59 UTC).
-4. **All Time:** highest normal progression level completed across the player's lifetime; no seasonal reset.
-5. **Tie-break:** the player who first achieved that level earlier ranks higher. If provider timestamps are equal or unavailable, players share the same rank; do not invent a secondary ordering.
-6. **Eligible runs:** only successfully persisted normal progression completions. Daily Challenge and separate Hard-mode completions do not affect this metric.
-7. **Submission identity:** one provider-authenticated player identity per account. Prefer the platform/provider identity and its display name; do not introduce custom free-text names unless a moderation and privacy workflow is separately approved.
-8. **No seasons:** All Time is permanent. Today rolls over at 00:00 UTC.
+2. **Scope:** public global leaderboard, using the player's Google Play Games identity and provider-controlled profile visibility.
+3. **Today:** Google Play Games native Daily timeframe. It resets at midnight UTC−7 year-round (midnight Pacific Daylight Time), not UTC midnight.
+4. **All Time:** Google Play Games native All Time timeframe; lifetime score with no seasonal reset.
+5. **Tie behavior:** use Google Play Games' native score/rank behavior. The provider integration does not promise the previously proposed first-achievement timestamp tie-break.
+6. **Eligible runs:** only successfully persisted normal progression completions. Daily Challenge and separate Hard-mode completions are excluded.
+7. **Score:** completed normal level number; larger scores are better. Google Play Games retains the player's best score for each timeframe.
+8. **Leaderboard resource:** create one Play Console leaderboard. Google automatically provides Daily, Weekly, and All Time timeframes for that resource. The game exposes Today and All Time buttons and opens the selected native timeframe.
+9. **Identity:** use the authenticated Google Play Games player identity and native leaderboard UI. No custom free-text names or in-game player directory.
+10. **No seasons:** All Time is permanent. Today rolls over according to Google's native UTC−7 reset.
 
-## Provider decision and implementation gate
+## Provider decision
 
-Recommended first provider for this Android-first Unity release: **Google Play Games Services (GPGS) leaderboards**. It offers platform player identity and leaderboard functionality without inventing a separate username system. This is a recommendation, not authorization to add a package or configure a production service.
+**Approved provider: Google Play Games Services (GPGS), Android only.** Option 1 was selected: use native GPGS Daily and All Time timeframes without a custom leaderboard backend.
 
-Before integration:
-- Approve GPGS and the exact Unity plugin/package version.
-- Create/configure the Play Games Services project, Android app linkage, OAuth/client configuration, leaderboard IDs, and test accounts.
-- Confirm the package/application ID and signing certificate configuration.
-- Decide whether submissions are client-submitted or validated through a trusted backend. GPGS client submissions alone are not cheat-proof; a client can be modified to submit an inflated level.
-- Confirm Google Play Games player identity/display-name behavior and privacy/deletion requirements for the target audience.
+Official references:
+- Google Unity setup and authentication: https://developer.android.com/games/pgs/unity/unity-start
+- GPGS Unity plugin: https://github.com/playgameservices/play-games-plugin-for-unity
+- Leaderboard timeframe behavior: https://developer.android.com/games/pgs/leaderboards
 
-If GPGS cannot provide the exact UTC Today semantics required, retain the product rule and use a trusted backend or provider feature that can enforce it. Do not silently substitute a rolling 24-hour window or a provider-local timezone.
+Google documents that each leaderboard resource has Daily, Weekly, and All Time timeframes; Daily resets at UTC−7 year-round. One score report updates the relevant timeframe records. The Unity adapter therefore uses one leaderboard ID and chooses the Daily or AllTime UI timeframe.
 
-## Game-owned integration contract
+## Source integration
 
-Keep provider SDK types out of JT.Domain and presentation code.
+- `GameProgression.NormalLevelCompleted` is raised only after a normal completion is durably saved. Event handlers are isolated so an external platform exception cannot undo or interrupt the saved completion.
+- Hard and Daily completion paths do not raise the normal leaderboard event.
+- `GooglePlayGamesLeaderboardService` activates the imported GPGS plugin by reflection, authenticates through Unity's Social interface, submits the normal level score to the single configured leaderboard, and opens the native Daily or All Time UI timeframe.
+- Reflection keeps the core `JT.Runtime` assembly independent of a compile-time GPGS assembly reference before the optional Unity package is imported.
+- The Ranks screen's Today and All Time controls are active and call the service through `ScreenFlowController`.
+- No custom leaderboard rows, fabricated player names, or local-only scores are displayed.
 
-- A submission can only be created from a successfully persisted normal progression completion; never accept arbitrary UI-entered scores.
-- Submission metric is the completed normal level number. Reject values below 1.
-- Include a stable run/session identifier and idempotency key so retries cannot create duplicate records.
-- Capture the completion timestamp in UTC at the durable completion boundary. The provider/backend must enforce UTC Today membership; client timestamps alone are not authoritative.
-- Provider adapter reports loading, success, offline, empty, and error states distinctly.
-- Results are sorted by level descending, then first-achieved timestamp ascending; provider rank ties are preserved.
-- Results are paginated; UI must not assume a fixed leaderboard size.
-- Player identity and display names follow the approved provider policy. Do not expose secrets or privileged credentials in the client.
-- Queue transient offline submissions durably and retry idempotently; never lose a completion because the network is unavailable.
-- If the provider cannot validate gameplay records server-side, document the tampering limitation and do not describe client submissions as cheat-proof.
+## Configuration required in Unity / Play Console
 
-## Acceptance gate
+1. Create or select the Play Games Services project in Play Console and link the Android app using the exact Unity application/package ID and signing certificate SHA-1 fingerprints used for testing and release.
+2. Create one public leaderboard named **Highest Level Completed** (or an equivalent approved label), use an integer score, and set **Larger is better**.
+3. Publish the Play Games Services configuration/leaderboard so tester accounts can access it.
+4. Download the official Google Play Games plugin for Unity package from its release page and import the `.unitypackage` through **Assets → Import Package → Custom Package**. Use the current supported plugin release and verify import in the project's Unity version before building.
+5. In **Window → Google Play Games → Setup → Android Setup**, paste the Android resources XML from Play Console. Generate the constants class. A web OAuth client ID is not required for this client-only leaderboard path.
+6. Add `GooglePlayGamesLeaderboardService` to the GameRoot object, assign the active `GameProgression` component, and set its `leaderboardId` to the generated Play Console leaderboard ID. Assign that component to the `ScreenFlowController.leaderboardService` field.
+7. Add test Google accounts to the Play Games Services tester list and test using an Android build installed through the intended Google Play testing track.
 
-- [x] Ranking metric, scope, tie-break, Today UTC boundary, All Time retention, season policy, and eligible modes are approved.
-- [ ] Provider account, app registration, package/version, leaderboard IDs, and required configuration are available.
-- [ ] Player identity, display-name behavior, privacy/deletion expectations, and age-related requirements are approved.
-- [ ] Only persisted normal completions are submitted; duplicate retries are idempotent.
-- [ ] Today and All Time queries return real provider data with the approved ordering.
-- [ ] Empty, offline, loading, and error states are distinct and recoverable.
-- [ ] Offline queue survives app restart and safely reconciles retries.
-- [ ] Submission validation and client-tampering limitations are documented and tested.
+Do not commit OAuth secrets, signing credentials, or private account data.
 
-Until the provider and identity gate is approved, keep Ranks informational. No fabricated entries, local-only scores presented as global ranks, or speculative SDKs.
+## Operational limits
+
+- This is a **client-submitted** score integration. A modified client can submit an inflated level; it is not cheat-proof and no trusted backend validation is included in option 1. Enable Play Console leaderboard tamper protection if it is available for the game, but do not treat it as equivalent to server-authoritative gameplay validation.
+- Scores are submitted only when the player is authenticated at the time a normal completion is durably saved. There is no offline submission queue. An offline completion remains saved locally but is not backfilled later; in particular, it cannot be guaranteed to appear in the original Daily timeframe if connectivity returns after Google's daily reset.
+- Google controls leaderboard profile visibility and the native UI. Players who do not make their profile/score visible as required by Google may not appear in the public leaderboard.
+- Native UI handles provider loading, empty, offline, and error presentation, and its own pagination. The game does not scrape or mirror player rows.
+- Provider-native tie behavior is accepted. No custom timestamp tie-break, moderation system, or client-side anti-cheat is promised.
+- If authentication or score submission fails, local puzzle completion and rewards remain saved; leaderboard failure must not block gameplay.
+
+## Acceptance status
+
+- [x] Provider decision approved: Google Play Games Services.
+- [x] Native Daily and All Time periods selected; UTC−7 year-round Daily reset accepted.
+- [x] One leaderboard resource / one score submission / native timeframe UI contract documented.
+- [x] Normal completion event is emitted only after durable save; failure and Hard/Daily paths are excluded.
+- [x] Ranks Today and All Time buttons are wired to the provider service.
+- [x] EditMode regression coverage added for durable completion event timing and Ranks tab actions (Unity execution pending).
+- [ ] Import and verify the official GPGS Unity plugin in the target Unity Editor.
+- [ ] Create/publish the Play Console leaderboard and configure app linkage, package ID, signing SHA-1, and tester accounts.
+- [ ] Add/configure `GooglePlayGamesLeaderboardService` on GameRoot and assign the generated leaderboard ID.
+- [ ] Verify authentication, score submission, Daily and All Time native UI, offline behavior, and score exclusion for Daily/Hard on Android.
+- [ ] Review public leaderboard visibility, privacy, and age-related requirements for the release audience.
+
+Phase F source integration is ready for Unity/Play Console configuration. It is **not live or release-verified** until the remaining external configuration and Android tests are complete.
