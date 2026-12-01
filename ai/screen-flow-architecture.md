@@ -37,7 +37,7 @@ Use `ai/design/level-mode-screens/` as the canonical visual reference. It contai
 | Complete | `LevelCompleteLayout` | Normal, Daily, and Hard result labels/rewards |
 | HardDialog | `HardDialogLayout` | Opens from the Level Complete Next level action when the upcoming progression level is divisible by 10 |
 | GameOver | `GameOverLayout` | Prepared for a future mode with a real failure condition; not triggered by current untimed modes |
-| Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, honest leaderboard unavailable state, Hint-only and Remove Ads offers |
+| Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, native GPGS Daily/All Time leaderboard actions, Hint-only and Remove Ads offers |
 | Settings | `SecondaryScreenLayout` (modal kind) | Modal over the current screen; persisted Sound/Music/Vibration; English is display-only until locale UX is approved |
 | RemoveAds | `RemoveAdsLayout` | Store purchase/restore remain unavailable until billing and entitlement verification exist |
 | Mascot / Board | `RaileyAvatarView`, `BlockFaceView`, `BoardView` | Shared original runtime presentation components |
