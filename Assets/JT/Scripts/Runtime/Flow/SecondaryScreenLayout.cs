@@ -28,6 +28,7 @@ namespace JT.Runtime.Flow
         public event Action DailyPressed;
         public event Action PlayDailyPressed;
         public event Action RanksPressed;
+        public event Action<LeaderboardPeriod> LeaderboardSelected;
         public event Action ShopPressed;
         public event Action<PowerUpKind> ShopPurchasePressed;
         public event Action<PowerUpKind> ShopPurchaseConfirmed;
@@ -488,23 +489,44 @@ namespace JT.Runtime.Flow
         {
             RectTransform tabs = Panel("RankTabs", root, 60f, 92f, 270f, 44f,
                 Hex("D5F0F0"), Hex("A9D4D8"));
-            Panel("TodaySelected", tabs, 4f, 4f, 131f, 36f,
+
+            RectTransform today = Panel("TodayButton", tabs, 4f, 4f, 131f, 36f,
                 Hex("1B8A93"), Hex("A9D4D8"));
-            Label("Today", tabs, "TODAY", 0f, 0f, 135f, 44f, 14, Color.white,
+            Label("Label", today, "TODAY", 0f, 0f, 131f, 36f, 14, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("AllTime", tabs, "ALL TIME", 135f, 0f, 135f, 44f, 14, Muted,
+            Button todayButton = today.gameObject.AddComponent<Button>();
+            todayButton.targetGraphic = today.GetComponent<Image>();
+            todayButton.onClick.AddListener(() =>
+                LeaderboardSelected?.Invoke(LeaderboardPeriod.Today));
+
+            RectTransform allTime = Panel("AllTimeButton", tabs, 135f, 4f, 131f, 36f,
+                Hex("D5F0F0"), Hex("A9D4D8"));
+            Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, Muted,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
+            Button allTimeButton = allTime.gameObject.AddComponent<Button>();
+            allTimeButton.targetGraphic = allTime.GetComponent<Image>();
+            allTimeButton.onClick.AddListener(() =>
+                LeaderboardSelected?.Invoke(LeaderboardPeriod.AllTime));
 
             Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("A9D4D8"));
             Label("Trophy", root, "★", 40f, 198f, 310f, 76f, 58, Gold,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Heading", root, "Online Ranks coming soon", 42f, 282f, 306f, 42f,
+            Label("Heading", root, "Global Leaderboards", 42f, 282f, 306f, 42f,
                 21, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", root,
-                "Ranked by highest level completed. Today uses UTC; All Time keeps your best level.",
+                "Ranked by highest normal level completed. Today resets daily on Pacific time; All Time keeps your lifetime best.",
                 52f, 330f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Label("NoFakeScores", root, "Real global rankings appear after player accounts are connected.",
+            Label("NoFakeScores", root,
+                "Sign in with Google Play Games to view global rankings.",
                 30f, 420f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Label("LeaderboardStatus", root, string.Empty, 24f, 520f, 342f, 42f,
+                12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+        }
+
+        public void SetLeaderboardStatus(string status)
+        {
+            Text label = transform.Find("SafeAreaRoot/Content/LeaderboardStatus")?.GetComponent<Text>();
+            if (label != null) LocalizedUiText.Bind(label, status ?? string.Empty);
         }
 
         private void BuildShop(RectTransform root)
