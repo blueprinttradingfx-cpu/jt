@@ -418,7 +418,7 @@ namespace JT.Runtime.Flow
             }
 
             if (restoreHardPlacementsFailed && _progression != null &&
-                !_progression.ResetActiveHardLevel(_hardLevelNumber, seed))
+                !_progression.ResetInvalidHardPlacements(_hardLevelNumber, seed))
             {
                 SetStatus("SAVE FAILED — RESTART TO RETRY");
                 return false;
