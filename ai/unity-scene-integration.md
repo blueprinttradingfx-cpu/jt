@@ -33,7 +33,7 @@ Canvas (Screen Space - Overlay, GraphicRaycaster)
 PieceViewPrefab (separate prefab asset)
 ```
 
-`HomeScreenLayout` and `SecondaryScreenLayout` create a nested `SafeAreaRoot` with `SafeAreaFitter` at runtime. Full-screen backgrounds/dimmers remain outside that root; the 390 × 844 content is fitted inside the device safe area. Gameplay's `SafeAreaRoot` is created by the scene builder. Modal dimmers cover the full screen while modal panels remain within safe-area content bounds.
+`HomeScreenLayout` and `SecondaryScreenLayout` create a nested `SafeAreaRoot` with `SafeAreaFitter` at runtime. Full-screen backgrounds/dimmers remain outside that root; the 390 × 844 content is fitted inside the device safe area. Gameplay's `SafeAreaRoot` is created by the scene builder. Settings and Shop-purchase dialogs use safe-area content roots. Other centered modal panels retain the 390 × 844 composition and must be checked against device safe areas during visual QA; their dimmers cover the full screen.
 
 The runtime layout components for Home, Pause, Complete, Daily, Ranks, Shop, Settings, and Remove Ads are attached automatically by `ScreenFlowController` when the corresponding configured CanvasGroup has a RectTransform. Do not add a second copy unless intentionally configuring a component before play.
 
