@@ -23,6 +23,7 @@ Status: first source implementation committed; Editor verification pending.
 - Award 25 coins per newly completed level.
 - Give one starting hint; consume free hints first, then charge 10 coins per hint.
 - Persist audio/haptic preference values for the Settings phase.
+- Roll back normal and Daily completion rewards, completion guards, and saved state when the profile write fails.
 - Expose live coin and hint values to the HUD and navigation screens.
 
 Acceptance:
@@ -34,6 +35,7 @@ Acceptance:
 - [ ] Relaunch after completion returns to the completed result without a second reward.
 - [ ] Free hints are consumed before coins; later hints cost 10 coins.
 - [ ] An unreadable primary save recovers from the backup where possible.
+- [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback; Unity execution remains pending.
 
 ## Phase B — Settings and accessibility
 
