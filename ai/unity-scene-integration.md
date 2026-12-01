@@ -1,6 +1,6 @@
 # Unity Scene Integration — Phase 1
 
-Status: Editor bootstrap source is committed; generated scene and prefab remain pending. Use the menu command in `Assets/JT/Editor/README.md` to create the hierarchy in Unity 6000.5.1f1 so Unity owns scene/prefab serialization and `.meta` generation. The manual hierarchy below remains the expected result and fallback reference.
+Status: Editor bootstrap source, `JT_FirstPlayable.unity`, and `PieceView.prefab` are committed. Regenerate them only through the Unity Editor menu in `Assets/JT/Editor/README.md`; Unity must own scene/prefab serialization and `.meta` generation. The manual hierarchy below remains the expected result and fallback reference.
 
 ## 1. Scene and persistent ownership
 
@@ -147,7 +147,7 @@ If PlayerInput's generated UnityEvent signature in the installed package does no
 
 ## 5. First Editor verification pass
 
-Run **Tools → JigaBlox → Create First Playable Scene** first. The builder creates the scene, PieceView prefab, CanvasGroups, EventSystem, gameplay viewport/tray, and serialized references. Inspect its output against the hierarchy above before entering Play Mode.
+Run **Tools → Railey's Jigsaw Blocks → Create First Playable Scene** first. The builder creates the scene, PieceView prefab, CanvasGroups, EventSystem, gameplay viewport/tray, and serialized references. Inspect its output against the hierarchy above before entering Play Mode.
 
 1. Create the scene and hierarchy above. Add CanvasGroup to each screen/modal root.
 2. Create the PieceView prefab in the Editor; assign its required UI components.
