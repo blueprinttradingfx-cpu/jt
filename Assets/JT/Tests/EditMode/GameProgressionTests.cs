@@ -224,6 +224,33 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SetActiveHardLevel_PersistsScheduledLevelAndMode()
+        {
+            const int levelNumber = 20;
+            const int seed = 158380;
+
+            _progression.SetActiveHardLevel(levelNumber, seed);
+
+            Assert.AreEqual(levelNumber, _progression.CurrentLevelNumber);
+            Assert.AreEqual(seed, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsFalse(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+        }
+
+        [Test]
+        public void RecordHardCompletion_MarksScheduledHardLevelCompleted()
+        {
+            const int levelNumber = 20;
+            const int seed = 158380;
+            _progression.SetActiveHardLevel(levelNumber, seed);
+
+            Assert.IsTrue(_progression.RecordHardLevelCompletion(levelNumber, 5));
+
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+        }
+
+        [Test]
         public void RecordHardCompletion_RejectsBonusAboveApprovedMaximum()
         {
             SetProfileValue("coins", 100);
