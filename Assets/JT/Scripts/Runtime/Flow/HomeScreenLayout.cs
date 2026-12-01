@@ -33,6 +33,7 @@ namespace JT.Runtime.Flow
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
+        private DateTime _lastDailyUtcDate = DateTime.MinValue;
 
         // Light theme (see ai/design/level-mode-screens/Home.dc.html)
         private static readonly Color Ink = Hex("12404F");
@@ -48,11 +49,15 @@ namespace JT.Runtime.Flow
 
         private void Update()
         {
-            if (_content == null) return;
-            Rect hostRect = ((RectTransform)transform).rect;
-            Vector2Int size = new Vector2Int(Screen.width, Screen.height);
-            if (size != _lastScreenSize || hostRect.size != _lastHostSize)
-                FitContent();
+            if (_content != null)
+            {
+                Rect hostRect = ((RectTransform)transform).rect;
+                Vector2Int size = new Vector2Int(Screen.width, Screen.height);
+                if (size != _lastScreenSize || hostRect.size != _lastHostSize)
+                    FitContent();
+            }
+
+            RefreshDailyDate();
         }
 
         private void Start()
@@ -270,10 +275,11 @@ namespace JT.Runtime.Flow
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
                 Color.white, Hex("DCE9EA"), 12f);
             date.GetComponent<Image>().raycastTarget = false;
-            Label("Month", date, DateTime.UtcNow.ToString("MMM").ToUpperInvariant(),
+            _lastDailyUtcDate = DateTime.UtcNow.Date;
+            Label("Month", date, _lastDailyUtcDate.ToString("MMM").ToUpperInvariant(),
                 0f, 0f, 58f, 22f, 12, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter,
                 Hex("FF5C7A"));
-            Label("Day", date, DateTime.UtcNow.Day.ToString(), 0f, 22f, 58f, 42f, 27,
+            Label("Day", date, _lastDailyUtcDate.Day.ToString(), 0f, 22f, 58f, 42f, 27,
                 Hex("1B1F3B"), FontStyle.Bold, TextAnchor.MiddleCenter);
 
             Label("Title", card, "Daily challenge", 88f, 15f, 160f, 30f, 20,
@@ -288,6 +294,18 @@ namespace JT.Runtime.Flow
             Button button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
             button.onClick.AddListener(() => DailyPressed?.Invoke());
+        }
+
+        private void RefreshDailyDate()
+        {
+            DateTime today = DateTime.UtcNow.Date;
+            if (today == _lastDailyUtcDate) return;
+            _lastDailyUtcDate = today;
+
+            Text month = transform.Find("Content/DailyCard/Date/Month")?.GetComponentInChildren<Text>();
+            Text day = transform.Find("Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
+            if (month != null) LocalizedUiText.Bind(month, today.ToString("MMM").ToUpperInvariant());
+            if (day != null) LocalizedUiText.Bind(day, today.Day.ToString());
         }
 
         private void BuildPlayButton(RectTransform root)
