@@ -20,6 +20,6 @@ Design canvas: https://claude.ai/artifact/H4cBfnbzAdy7RshStf4esd (private to the
 To view a screen, serve this folder (for example `python3 -m http.server`) and open the `.dc.html` file.
 `support.js` and `vendor/` are the viewer runtime, not part of the design.
 
-## Light theme and Jigsaw identity (latest)
+## Light theme and Jigsaw identity (current)
 
-All boards use the light aqua theme (ink text `#12404F`, orange accents, white cards) and no cell grid on gameplay (the target is a fused silhouette). Home uses a freestyle cluster of faced blocks and `JigsawMascot` (Railey in a teal puzzle cap). Unity currently implements only Home in this theme; the other screens still use the earlier navy theme.
+The complete screen set uses the light aqua Jigsaw theme: radial aqua backgrounds (`#F2FCFA` → `#C6EFEE` → `#93D8DD`), ink text (`#12404F`), orange accents, white raised cards, teal controls, and Fredoka typography. Gameplay uses a fused target silhouette with no visible cell grid. Home uses a freestyle cluster of faced blocks and `JigsawMascot` (Railey in a teal puzzle cap). The HTML files are the visual source of truth for Home, Main, Hard, Progress, Complete, HardDialog, RemoveAds, Settings, GameOver, Daily, Ranks, and Shop. Runtime implementations must preserve approved gameplay/product decisions where mockup placeholder content is intentionally excluded (for example, removed Swap/Bomb offers and fabricated leaderboard entries).
