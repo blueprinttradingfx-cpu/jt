@@ -229,7 +229,10 @@ namespace JT.Runtime.Flow
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             FitContent();
 
-            BuildHeader(_content);
+            // Settings is a modal over the current screen, not a secondary destination:
+            // its mockup intentionally leaves the gameplay HUD visible behind the dimmer.
+            if (screenKind != ScreenKind.Settings)
+                BuildHeader(_content);
             switch (screenKind)
             {
                 case ScreenKind.Daily: BuildDaily(_content); break;
@@ -449,10 +452,12 @@ namespace JT.Runtime.Flow
 
         private void BuildShop(RectTransform root)
         {
-            BuildShopCard(root, "Hints ×5", "Show a good move", 112.5f, 110f, Hex("FFD43B"),
+            // Swap and Bomb were explicitly removed from the product. Reflow the two
+            // retained offers into the first row instead of leaving their old lower-row slots.
+            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 190f, Hex("FFD43B"),
                 BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0") + " COINS",
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
-            BuildShopCard(root, "Remove ads", "One-time purchase", 112.5f, 342f, Hex("FF79B8"),
+            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 190f, Hex("FF79B8"),
                 BlockFaceKind.Happy, "VIEW", () => RemoveAdsPressed?.Invoke());
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
@@ -487,26 +492,40 @@ namespace JT.Runtime.Flow
 
         private void BuildSettings(RectTransform root)
         {
-            Panel("SettingsCard", root, 20f, 170f, 350f, 370f, Card, Hex("A9D4D8"));
-            Label("SettingsHeading", root, "SETTINGS", 42f, 190f, 306f, 42f, 25,
+            // Modal composition from Settings.dc.html: dim the owning screen, then
+            // present one centered card with the three persisted device preferences.
+            RectTransform card = Panel("SettingsCard", root, 30f, 190f, 330f, 440f,
+                Card, Hex("A9D4D8"));
+            Label("SettingsHeading", card, "SETTINGS", 0f, 20f, 330f, 42f, 28,
                 Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
 
-            BuildSettingToggle(root, "Sound", 252f, _soundEnabled, ToggleSound);
-            BuildSettingToggle(root, "Music", 324f, _musicEnabled, ToggleMusic);
-            BuildSettingToggle(root, "Vibration", 396f, _vibrationEnabled, ToggleVibration);
+            BuildSettingToggle(card, "Sound", 82f, _soundEnabled, ToggleSound);
+            BuildSettingToggle(card, "Music", 136f, _musicEnabled, ToggleMusic);
+            BuildSettingToggle(card, "Vibration", 190f, _vibrationEnabled, ToggleVibration);
 
-            Label("SettingsNotice", root,
-                "Preferences are saved on this device. AudioSources can opt into Sound or Music; vibration is used on supported devices.",
-                38f, 480f, 314f, 54f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            // Language is intentionally display-only until a supported locale set and
+            // selection/persistence behavior are approved.
+            Label("Language", card, "Language", 24f, 250f, 145f, 54f, 19,
+                Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
+            Label("LanguageValue", card, "English", 170f, 250f, 136f, 54f, 16,
+                Muted, FontStyle.Normal, TextAnchor.MiddleRight);
+
+            RectTransform close = Panel("CloseButton", card, 85f, 360f, 160f, 54f,
+                Hex("1B8A93"), Hex("A9D4D8"));
+            Label("CloseLabel", close, "CLOSE", 0f, 0f, 160f, 54f, 20,
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Button closeButton = close.gameObject.AddComponent<Button>();
+            closeButton.targetGraphic = close.GetComponent<Image>();
+            closeButton.onClick.AddListener(() => BackPressed?.Invoke());
         }
 
         private void BuildSettingToggle(RectTransform root, string setting, float y,
             bool enabled, Action onClick)
         {
-            Label(setting, root, setting, 48f, y, 210f, 48f, 20,
+            Label(setting, root, setting, 24f, y, 210f, 48f, 19,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
 
-            RectTransform track = Panel(setting + "Toggle", root, 278f, y + 9f, 56f, 30f,
+            RectTransform track = Panel(setting + "Toggle", root, 250f, y + 9f, 56f, 30f,
                 enabled ? Hex("2FC46C") : Hex("A9D4D8"),
                 Hex("A9D4D8"));
             RectTransform knob = CreateRect("Knob", track);
