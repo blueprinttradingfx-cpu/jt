@@ -133,10 +133,17 @@ namespace JT.Runtime.Flow
         public void Initialize(int defaultLevel, int defaultSeed)
         {
             if (!_initialized) Load();
-            if (_data.currentLevelNumber < 1)
-                _data.currentLevelNumber = Mathf.Max(1, defaultLevel);
-            if (_data.currentSeed == 0)
-                _data.currentSeed = defaultSeed;
+            bool hasCatchUpMetadata = _data.isHardCatchUp ||
+                _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata();
+            // Do not synthesize replacement identity values for a profile whose
+            // suspended/catch-up metadata needs explicit recovery.
+            if (!hasCatchUpMetadata)
+            {
+                if (_data.currentLevelNumber < 1)
+                    _data.currentLevelNumber = Mathf.Max(1, defaultLevel);
+                if (_data.currentSeed == 0)
+                    _data.currentSeed = defaultSeed;
+            }
             Save();
         }
 
