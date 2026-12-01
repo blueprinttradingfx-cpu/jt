@@ -336,3 +336,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Sound and Music routing tests and Vibration platform-support guards already exist. Accessibility diagnostics and calculation tests already exist; the audit is diagnostic-only and does not alter approved mockup layout.
 - Settings Language remains display-only (English); explicit locale selection and persistence require a product decision. Reduced-motion remains internal because no control is specified in the official mockup.
 - Phase B source work is complete after this fix. Unity EditMode execution, runtime toggle interaction, actual scene audio source assignments, device haptic behavior, and visual accessibility review remain pending.
+
+- Added GameAudioService EditMode regression coverage for preference propagation to registered channels and channels registered after service startup. Unity execution remains pending.
