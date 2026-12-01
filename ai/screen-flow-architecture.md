@@ -306,3 +306,10 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Invalid active Daily metadata (bad date/seed pairing, completed date still marked active, or malformed placements) is cleared transactionally. Endless and Hard snapshots remain untouched.
 - Daily completion reward writes reject incoherent history or active-run metadata.
 - Unity compilation and EditMode/PlayMode execution remain pending.
+
+### Daily lifecycle recovery
+
+- Daily entry now repairs Daily metadata before the screen controller checks whether today's challenge is already complete. The flow-level entry point retains its own preflight for non-UI callers.
+- A saved empty Daily board is treated as an existing snapshot, not as a missing snapshot. Restoring it does not trigger unnecessary rewrites.
+- Daily completion persistence failure keeps the complete board and active snapshot. Re-entering the same Daily challenge restores that board and retries the atomic completion/reward write; duplicate completion attempts cannot award coins twice.
+- Daily snapshot reads/writes validate the date-derived seed and completion-history consistency. A malformed history cannot be overwritten by an ordinary placement save.
