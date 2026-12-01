@@ -98,6 +98,14 @@ namespace JT.Runtime.Flow
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
         public bool CurrentLevelIsHard => _data != null && _data.currentLevelIsHard;
         public bool CurrentHardIsCatchUp => _data != null && _data.currentLevelIsHard && _data.isHardCatchUp;
+        public bool HasCoherentDailyMetadata
+        {
+            get
+            {
+                return HasCoherentDailyCompletionHistory() && HasCoherentDailySnapshot();
+            }
+        }
+
         public bool HasCoherentProgressionMetadata
         {
             get
@@ -908,6 +916,57 @@ namespace JT.Runtime.Flow
             }
         }
 
+        /// <summary>
+        /// Repairs only Daily-owned metadata. Invalid history entries are removed,
+        /// duplicates are collapsed, and the last-completed key is derived from the
+        /// retained history. An invalid active Daily snapshot is cleared independently.
+        /// All changes are committed together or rolled back together.
+        /// </summary>
+        public bool TryRepairDailyMetadata()
+        {
+            if (_data == null) return false;
+
+            string[] previousDates = _data.completedDailyDates;
+            string previousLastDate = _data.lastDailyCompletedDate;
+            string previousActiveDate = _data.dailyActiveDateKey;
+            int previousActiveSeed = _data.dailyActiveSeed;
+            SavedPlacement[] previousActivePlacements = _data.dailyActivePlacements;
+
+            var canonicalDates = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            if (previousDates != null)
+            {
+                for (int i = 0; i < previousDates.Length; i++)
+                {
+                    string value = previousDates[i];
+                    if (IsValidDateKey(value) && seen.Add(value))
+                        canonicalDates.Add(value);
+                }
+            }
+            canonicalDates.Sort(StringComparer.Ordinal);
+            string latest = canonicalDates.Count == 0
+                ? string.Empty : canonicalDates[canonicalDates.Count - 1];
+
+            _data.completedDailyDates = canonicalDates.ToArray();
+            _data.lastDailyCompletedDate = latest;
+            if (!HasCoherentDailySnapshot())
+            {
+                _data.dailyActiveDateKey = string.Empty;
+                _data.dailyActiveSeed = 0;
+                _data.dailyActivePlacements = new SavedPlacement[0];
+            }
+
+            if (HasCoherentDailyMetadata()) return true;
+            if (SaveAndNotify()) return true;
+
+            _data.completedDailyDates = previousDates;
+            _data.lastDailyCompletedDate = previousLastDate;
+            _data.dailyActiveDateKey = previousActiveDate;
+            _data.dailyActiveSeed = previousActiveSeed;
+            _data.dailyActivePlacements = previousActivePlacements;
+            return false;
+        }
+
         public bool HasCompletedDailyChallenge(string dateKey)
         {
             if (_data == null || string.IsNullOrEmpty(dateKey) || _data.completedDailyDates == null)
@@ -920,9 +979,11 @@ namespace JT.Runtime.Flow
 
         public bool RecordDailyCompletion(string dateKey, int reward = DefaultDailyReward)
         {
-            if (_data == null || !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey) ||
+            if (_data == null || !HasCoherentDailyMetadata() ||
+                !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey) ||
                 !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
-                _data.dailyActiveSeed != GetDailySeed(dateKey))
+                _data.dailyActiveSeed != GetDailySeed(dateKey) ||
+                !IsValidPlacementSnapshot(_data.dailyActivePlacements))
                 return false;
 
             string[] previousDates = _data.completedDailyDates;
@@ -986,6 +1047,32 @@ namespace JT.Runtime.Flow
                 cursor = cursor.AddDays(-1);
             }
             return streak;
+        }
+
+        private bool HasCoherentDailyCompletionHistory()
+        {
+            if (_data == null || _data.completedDailyDates == null) return false;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            string latest = string.Empty;
+            for (int i = 0; i < _data.completedDailyDates.Length; i++)
+            {
+                string value = _data.completedDailyDates[i];
+                if (!IsValidDateKey(value) || !seen.Add(value)) return false;
+                if (string.CompareOrdinal(value, latest) > 0) latest = value;
+            }
+            return string.Equals(_data.lastDailyCompletedDate ?? string.Empty,
+                latest, StringComparison.Ordinal);
+        }
+
+        private bool HasCoherentDailySnapshot()
+        {
+            if (_data == null || !IsValidPlacementSnapshot(_data.dailyActivePlacements))
+                return false;
+            string dateKey = _data.dailyActiveDateKey ?? string.Empty;
+            if (dateKey.Length == 0)
+                return _data.dailyActiveSeed == 0 && _data.dailyActivePlacements.Length == 0;
+            return IsValidDateKey(dateKey) && _data.dailyActiveSeed == GetDailySeed(dateKey) &&
+                !HasCompletedDailyChallenge(dateKey);
         }
 
         private static bool IsValidDateKey(string dateKey)
@@ -1080,16 +1167,8 @@ namespace JT.Runtime.Flow
             _data.experience = Mathf.Max(0, _data.experience);
             _data.lastRewardedLevelNumber = Mathf.Max(0, _data.lastRewardedLevelNumber);
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
-            // Keep invalid snapshots intact in memory until the owning mode can persist
-            // a transactional reset. Clearing them here would make recovery non-durable and
-            // could silently discard the only recoverable copy if the next save fails.
-            if (_data.completedDailyDates == null)
-                _data.completedDailyDates = new string[0];
-            _data.completedDailyDates = Array.FindAll(_data.completedDailyDates, IsValidDateKey);
-            Array.Sort(_data.completedDailyDates, StringComparer.Ordinal);
-            if (!IsValidDateKey(_data.lastDailyCompletedDate))
-                _data.lastDailyCompletedDate = _data.completedDailyDates.Length > 0
-                    ? _data.completedDailyDates[_data.completedDailyDates.Length - 1] : string.Empty;
+            // Daily history and active-run metadata are mode-owned. Preserve malformed
+            // values until TryRepairDailyMetadata can commit a durable, isolated repair.
         }
 
         private bool SaveAndNotify()
