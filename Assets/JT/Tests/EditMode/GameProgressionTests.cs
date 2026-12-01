@@ -395,6 +395,63 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SaveActiveHardPuzzle_PersistsPlacementsWithoutTouchingNormalSnapshot()
+        {
+            const int levelNumber = 10;
+            const int seed = 424242;
+            Assert.IsTrue(_progression.SetActiveHardLevel(levelNumber, seed));
+
+            HardGenerationResult generated = new HardPuzzleGenerator().Generate(
+                seed, CreateHardGenerationSettings());
+            Assert.IsTrue(generated.Success, generated.FailureReason);
+            var session = new HardModeSession(generated.Level);
+            PiecePlacement placement = generated.Witness[0];
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace(placement.PieceId, placement.Translation));
+
+            Assert.IsTrue(_progression.SaveActiveHardPuzzle(levelNumber, seed, session));
+            Assert.IsTrue(_progression.TryGetSavedHardPlacements(
+                levelNumber, seed, out var saved));
+            Assert.AreEqual(1, saved.Count);
+            Assert.AreEqual(placement.PieceId, saved[0].PieceId);
+            Assert.AreEqual(placement.Translation, saved[0].Translation);
+
+            object persisted = ReadProfile(GetSavePath());
+            Assert.AreEqual(1, ((Array)GetProfileValue<object>(
+                persisted, "hardActivePlacements")).Length);
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                persisted, "activePlacements")).Length);
+        }
+
+        [Test]
+        public void SaveActiveHardPuzzle_WhenSaveFails_RestoresLastDurableHardPlacements()
+        {
+            const int levelNumber = 20;
+            const int seed = 525252;
+            Assert.IsTrue(_progression.SetActiveHardLevel(levelNumber, seed));
+            SetProfileValue("hardActivePlacements",
+                CreateSavedPlacements("durable-hard-piece", 4, 5));
+
+            HardGenerationResult generated = new HardPuzzleGenerator().Generate(
+                seed, CreateHardGenerationSettings());
+            Assert.IsTrue(generated.Success, generated.FailureReason);
+            var session = new HardModeSession(generated.Level);
+            PiecePlacement placement = generated.Witness[0];
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace(placement.PieceId, placement.Translation));
+
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SaveActiveHardPuzzle(levelNumber, seed, session));
+            Assert.IsTrue(_progression.TryGetSavedHardPlacements(
+                levelNumber, seed, out var durable));
+            Assert.AreEqual(1, durable.Count);
+            Assert.AreEqual("durable-hard-piece", durable[0].PieceId);
+            Assert.AreEqual(new CellCoord(4, 5), durable[0].Translation);
+        }
+
+        [Test]
         public void ResetActiveHardLevel_PreservesCatchUpSuspension()
         {
             const int levelNumber = 30;
@@ -409,6 +466,7 @@ namespace JT.Domain.Tests
             SetProfileValue("suspendedLevelCompleted", false);
             SetProfileValue("currentLevelCompleted", true);
             SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 1, 2));
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("hard-session-piece", 5, 6));
             SetProfileValue("suspendedPlacements", CreateSavedPlacements("normal-piece", 3, 4));
 
             Assert.IsTrue(_progression.ResetActiveHardLevel(levelNumber, seed));
@@ -421,6 +479,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(313131, GetProfileValue<int>(_profile, "suspendedSeed"));
             Assert.AreEqual(1, ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).Length);
             Assert.AreEqual(0, ((Array)GetProfileValue<object>(_profile, "activePlacements")).Length);
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(_profile, "hardActivePlacements")).Length);
         }
 
         [Test]
@@ -621,6 +680,11 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 16));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        private static PuzzleGenerationSettings CreateHardGenerationSettings()
+        {
+            return new PuzzleGenerationSettings(2, 2, 6, 6, 8, 8, 40, 100000);
         }
 
         private static Array CreateSavedPlacements(string pieceId, int x, int y)
