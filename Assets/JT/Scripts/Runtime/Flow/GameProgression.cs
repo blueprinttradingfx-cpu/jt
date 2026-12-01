@@ -27,7 +27,7 @@ namespace JT.Runtime.Flow
         private sealed class SaveData
         {
             public int schemaVersion = 1;
-            public int currentLevelNumber = 11;
+            public int currentLevelNumber = 1;
             public int currentSeed = 11011;
             public int coins = 655;
             public int hints = 1;
@@ -37,6 +37,12 @@ namespace JT.Runtime.Flow
             public int lastRewardedHardLevelNumber;
             public bool currentLevelCompleted;
             public bool currentLevelIsHard;
+            public bool isHardCatchUp;
+            public bool hasSuspendedNormalProgression;
+            public int suspendedLevelNumber;
+            public int suspendedSeed;
+            public bool suspendedLevelCompleted;
+            public SavedPlacement[] suspendedPlacements = new SavedPlacement[0];
             public bool soundEnabled = true;
             public bool musicEnabled = true;
             public bool vibrationEnabled = true;
@@ -62,9 +68,10 @@ namespace JT.Runtime.Flow
 
         public event Action Changed;
 
-        public int CurrentLevelNumber => _data != null ? _data.currentLevelNumber : 11;
+        public int CurrentLevelNumber => _data != null ? _data.currentLevelNumber : 1;
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
         public bool CurrentLevelIsHard => _data != null && _data.currentLevelIsHard;
+        public bool CurrentHardIsCatchUp => _data != null && _data.currentLevelIsHard && _data.isHardCatchUp;
         public int Coins => _data != null ? _data.coins : 0;
         public int Hints => _data != null ? _data.hints : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
@@ -218,6 +225,7 @@ namespace JT.Runtime.Flow
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
             _data.currentLevelIsHard = false;
+            _data.isHardCatchUp = false;
             if (clearPlacements)
             {
                 _data.activePlacements = new SavedPlacement[0];
@@ -232,9 +240,110 @@ namespace JT.Runtime.Flow
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
             _data.currentLevelIsHard = true;
+            _data.isHardCatchUp = false;
+            _data.hasSuspendedNormalProgression = false;
+            _data.suspendedPlacements = new SavedPlacement[0];
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
             SaveAndNotify();
+        }
+
+        /// <summary>
+        /// Starts the one-time Hard 30 catch-up for profiles already beyond level 30.
+        /// The in-progress normal level snapshot is retained so it can be resumed exactly.
+        /// </summary>
+        public bool TryBeginHardCatchUp(int levelNumber, int seed)
+        {
+            if (_data == null || levelNumber != 30 || _data.currentLevelIsHard ||
+                _data.currentLevelNumber <= levelNumber ||
+                _data.lastRewardedLevelNumber < levelNumber ||
+                _data.lastRewardedHardLevelNumber >= levelNumber)
+                return false;
+
+            int previousLevel = _data.currentLevelNumber;
+            int previousSeed = _data.currentSeed;
+            bool previousCompleted = _data.currentLevelCompleted;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+
+            _data.hasSuspendedNormalProgression = true;
+            _data.suspendedLevelNumber = previousLevel;
+            _data.suspendedSeed = previousSeed;
+            _data.suspendedLevelCompleted = previousCompleted;
+            _data.suspendedPlacements = previousPlacements ?? new SavedPlacement[0];
+            _data.currentLevelNumber = levelNumber;
+            _data.currentSeed = seed;
+            _data.currentLevelIsHard = true;
+            _data.isHardCatchUp = true;
+            _data.currentLevelCompleted = false;
+            _data.activePlacements = new SavedPlacement[0];
+
+            if (SaveAndNotify()) return true;
+
+            _data.currentLevelNumber = previousLevel;
+            _data.currentSeed = previousSeed;
+            _data.currentLevelIsHard = false;
+            _data.isHardCatchUp = false;
+            _data.hasSuspendedNormalProgression = false;
+            _data.suspendedLevelNumber = 0;
+            _data.suspendedSeed = 0;
+            _data.suspendedLevelCompleted = false;
+            _data.suspendedPlacements = new SavedPlacement[0];
+            _data.currentLevelCompleted = previousCompleted;
+            _data.activePlacements = previousPlacements;
+            return false;
+        }
+
+        /// <summary>
+        /// Restores the exact normal level suspended for the one-time Hard 30 catch-up.
+        /// </summary>
+        public bool TryRestoreSuspendedNormalProgression(out int levelNumber, out int seed)
+        {
+            levelNumber = 0;
+            seed = 0;
+            if (_data == null || !_data.currentLevelIsHard || !_data.isHardCatchUp ||
+                !_data.hasSuspendedNormalProgression)
+                return false;
+
+            int hardLevel = _data.currentLevelNumber;
+            int hardSeed = _data.currentSeed;
+            bool hardCompleted = _data.currentLevelCompleted;
+            int suspendedLevel = _data.suspendedLevelNumber;
+            int suspendedSeed = _data.suspendedSeed;
+            bool suspendedCompleted = _data.suspendedLevelCompleted;
+            SavedPlacement[] suspendedPlacements = _data.suspendedPlacements ?? new SavedPlacement[0];
+            SavedPlacement[] hardPlacements = _data.activePlacements;
+
+            _data.currentLevelNumber = suspendedLevel;
+            _data.currentSeed = suspendedSeed;
+            _data.currentLevelIsHard = false;
+            _data.isHardCatchUp = false;
+            _data.currentLevelCompleted = suspendedCompleted;
+            _data.activePlacements = suspendedPlacements;
+            _data.hasSuspendedNormalProgression = false;
+            _data.suspendedLevelNumber = 0;
+            _data.suspendedSeed = 0;
+            _data.suspendedLevelCompleted = false;
+            _data.suspendedPlacements = new SavedPlacement[0];
+
+            if (!SaveAndNotify())
+            {
+                _data.currentLevelNumber = hardLevel;
+                _data.currentSeed = hardSeed;
+                _data.currentLevelIsHard = true;
+                _data.isHardCatchUp = true;
+                _data.currentLevelCompleted = hardCompleted;
+                _data.activePlacements = hardPlacements;
+                _data.hasSuspendedNormalProgression = true;
+                _data.suspendedLevelNumber = suspendedLevel;
+                _data.suspendedSeed = suspendedSeed;
+                _data.suspendedLevelCompleted = suspendedCompleted;
+                _data.suspendedPlacements = suspendedPlacements;
+                return false;
+            }
+
+            levelNumber = suspendedLevel;
+            seed = suspendedSeed;
+            return true;
         }
 
         public void SaveActivePuzzle(int levelNumber, int seed, PuzzleSession session)
@@ -467,6 +576,8 @@ namespace JT.Runtime.Flow
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
             if (_data.activePlacements == null)
                 _data.activePlacements = new SavedPlacement[0];
+            if (_data.suspendedPlacements == null)
+                _data.suspendedPlacements = new SavedPlacement[0];
             if (_data.completedDailyDates == null)
                 _data.completedDailyDates = new string[0];
             _data.completedDailyDates = Array.FindAll(_data.completedDailyDates, IsValidDateKey);
