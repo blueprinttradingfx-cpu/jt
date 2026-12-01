@@ -596,6 +596,66 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RestartingNormalLevel_KeepsIdentityAndDurablyClearsPlacements()
+        {
+            SetProfileValue("currentLevelNumber", 8);
+            SetProfileValue("currentSeed", 80808);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("activePlacements", CreateSavedPlacements("piece-before-restart", 4, 5));
+
+            Assert.IsTrue(_progression.SetActiveLevel(8, 80808, true));
+
+            Assert.AreEqual(8, _progression.CurrentLevelNumber);
+            Assert.AreEqual(80808, _progression.CurrentSeed);
+            Assert.IsFalse(_progression.IsCurrentLevelCompleted(8, 80808));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                GetPrivateField(_progression, "_data"), "activePlacements")).Length);
+            Assert.IsTrue(File.Exists(GetSavePath()));
+            object persisted = ReadProfile(GetSavePath());
+            Assert.AreEqual(8, GetProfileValue<int>(persisted, "currentLevelNumber"));
+            Assert.AreEqual(80808, GetProfileValue<int>(persisted, "currentSeed"));
+            Assert.IsFalse(GetProfileValue<bool>(persisted, "currentLevelCompleted"));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(persisted, "activePlacements")).Length);
+        }
+
+        [Test]
+        public void CompletedNormalLevel_ReloadRestoresResultWithoutPayingRewardTwice()
+        {
+            const int levelNumber = 9;
+            const int seed = 90909;
+            Assert.IsTrue(_progression.SetActiveLevel(levelNumber, seed, true));
+            Assert.IsTrue(_progression.RecordLevelCompletion(levelNumber, 25));
+            int rewardedCoins = _progression.Coins;
+            int completedLevels = _progression.CompletedLevels;
+            int experience = _progression.Experience;
+
+            var reloadHost = new GameObject("NormalCompletionReloadTests");
+            try
+            {
+                GameProgression reloaded = reloadHost.AddComponent<GameProgression>();
+                SetPrivateField(reloaded, "_initialized", false);
+                SetPrivateField(reloaded, "_data", null);
+                SetPrivateField(reloaded, "_savePath", GetSavePath());
+                typeof(GameProgression).GetMethod("Load",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(reloaded, null);
+
+                Assert.IsTrue(reloaded.HasCoherentProgressionMetadata);
+                Assert.IsTrue(reloaded.IsCurrentLevelCompleted(levelNumber, seed));
+                Assert.AreEqual(rewardedCoins, reloaded.Coins);
+                Assert.AreEqual(completedLevels, reloaded.CompletedLevels);
+                Assert.AreEqual(experience, reloaded.Experience);
+                Assert.IsTrue(reloaded.RecordLevelCompletion(levelNumber, 25));
+                Assert.AreEqual(rewardedCoins, reloaded.Coins);
+                Assert.AreEqual(completedLevels, reloaded.CompletedLevels);
+                Assert.AreEqual(experience, reloaded.Experience);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reloadHost);
+            }
+        }
+
+        [Test]
         public void NormalPuzzleSnapshot_ReloadRestoresLevelSeedAndExactPlacements()
         {
             SetProfileValue("currentLevelNumber", 7);
