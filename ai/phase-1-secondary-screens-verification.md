@@ -1,29 +1,57 @@
-# Phase 1 — Secondary Screens Verification
+# Secondary Screens — Current Verification Checklist
 
-Status: source-authored; Unity Editor verification pending.
+Status: source implementation updated to the current screen designs; Unity Editor verification is pending.
+
+The canonical visual references are the 390 × 844 designs in `ai/design/level-mode-screens/`. The older Phase 1 scaffold checklist is superseded by this document and the current runtime behavior.
 
 ## Scene setup
 
-Assign full-screen CanvasGroups under the persistent Canvas to the Daily, Ranks, and Shop primary screen fields, plus Settings and Remove Ads modal fields in `ScreenFlowController`. The controller attaches the matching layout components automatically.
+Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and Shop primary screens, plus Settings and Remove Ads modal groups in `ScreenFlowController`. The controller attaches the corresponding layout components automatically.
 
-## Acceptance checks
+## Daily
 
-- [ ] Daily, Ranks, and Shop open from their intended navigation actions.\n- [ ] Settings opens as a modal over its current owner screen.
-- [ ] Daily, Ranks, and Shop Back buttons return to Home.\n- [ ] Settings Back closes the modal and restores its previous owner screen.
-- [ ] Navigating to a secondary screen preserves the active puzzle session and pauses gameplay.
-- [ ] Returning Home and selecting Play resumes the same incomplete session.
-- [ ] Daily calendar uses the device's current month/day but does not imply a completed challenge or persistent streak.
-- [ ] Daily Play Today is visibly unavailable until daily-run services exist.
-- [ ] Ranks displays no fabricated player identities or scores.
-- [ ] Shop power-up cards do not grant inventory or trigger purchases.
-- [ ] Shop Remove Ads opens the Remove Ads modal.
-- [ ] Remove Ads blocks the underlying screen; Close restores the previous screen.
-- [ ] Purchase and Restore are unavailable until billing/product configuration is implemented.
-- [ ] Settings clearly indicates that Sound, Music, and Vibration services are not connected.
-- [ ] All screens remain legible at the 390 × 844 reference size and narrow/short portrait sizes.
+- [ ] Daily opens from Home and the bottom navigation; Back returns to Home.
+- [ ] Header title reads Daily and the calendar month uses UTC.
+- [ ] The seven-column calendar has no weekday header and matches the mockup's 390 × 844 positions.
+- [ ] Completed dates, today's state, and streak reflect persisted progression data.
+- [ ] The calendar and Home Daily card refresh across UTC day/month boundaries.
+- [ ] Play Today starts the deterministic daily challenge; it is disabled after today's completion.
+- [ ] Completing a Daily challenge records the UTC date once and the result action returns to Daily.
 
-## Known limitations
+## Ranks
 
-- These screens are UI scaffolds, not completed feature implementations.
-- Fredoka font and final mascot/art assets remain pending.
-- No Unity import, compilation, EditMode/PlayMode tests, Android build, or device verification has been performed.
+- [ ] Ranks opens from Home and the bottom navigation; Back returns to Home.
+- [ ] Today is visibly selected in the tab strip.
+- [ ] Until the leaderboard provider and player identity are configured, the screen shows an honest coming-soon state.
+- [ ] No illustrative mockup names, ranks, or scores are presented as live player data.
+
+## Shop
+
+- [ ] Shop opens from Home and the bottom navigation; Back returns to Home.
+- [ ] Only Hints ×5 and Remove Ads are shown. Swap and Bomb are absent.
+- [ ] Hints ×5 costs 150 coins and grants five hints only after confirmation and a successful persisted purchase.
+- [ ] Insufficient balance and save failures do not grant hints or mutate the balance.
+- [ ] Hint inventory displays the current persisted count.
+- [ ] Remove Ads opens the Remove Ads modal.
+- [ ] Remove Ads purchase and Restore remain unavailable until billing/product configuration and entitlement verification exist.
+
+## Settings
+
+- [ ] Settings opens as a modal over its current owner screen, with no secondary-page header or bottom navigation.
+- [ ] The centered card contains Sound, Music, Vibration, display-only English, and Close.
+- [ ] Sound, Music, and Vibration changes persist on device.
+- [ ] Sound and Music route independently to their respective opted-in AudioSource channels.
+- [ ] Vibration is invoked only on supported mobile platforms when enabled.
+- [ ] Close and Android Back dismiss Settings and restore the previous screen/modal.
+
+## Shared behavior and responsive layout
+
+- [ ] Opening any secondary screen preserves the active puzzle session.
+- [ ] Modal dimmers block input beneath the modal and use the approved 45% teal treatment.
+- [ ] Remove Ads opened over another modal restores the underlying modal when closed.
+- [ ] All screens remain legible at 390 × 844 and narrow/short portrait sizes.
+- [ ] Accessibility audit reports are reviewed in Unity; no critical touch-target, clipping, or contrast issues remain.
+
+## Verification rule
+
+Do not mark a check complete based only on source inspection. Run the relevant Unity compile, EditMode/PlayMode tests, and visual comparison. Current design regression tests include `SecondaryScreenLayoutDesignTests` and `HomeScreenLayoutDesignTests`; execution remains pending.
