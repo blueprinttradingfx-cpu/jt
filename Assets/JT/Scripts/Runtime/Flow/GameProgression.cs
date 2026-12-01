@@ -226,6 +226,11 @@ namespace JT.Runtime.Flow
             _data.currentSeed = seed;
             _data.currentLevelIsHard = false;
             _data.isHardCatchUp = false;
+            _data.hasSuspendedNormalProgression = false;
+            _data.suspendedLevelNumber = 0;
+            _data.suspendedSeed = 0;
+            _data.suspendedLevelCompleted = false;
+            _data.suspendedPlacements = new SavedPlacement[0];
             if (clearPlacements)
             {
                 _data.activePlacements = new SavedPlacement[0];
@@ -256,7 +261,6 @@ namespace JT.Runtime.Flow
         {
             if (_data == null || levelNumber != 30 || _data.currentLevelIsHard ||
                 _data.currentLevelNumber <= levelNumber ||
-                _data.lastRewardedLevelNumber < levelNumber ||
                 _data.lastRewardedHardLevelNumber >= levelNumber)
                 return false;
 
