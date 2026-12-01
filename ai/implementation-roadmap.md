@@ -191,6 +191,7 @@ Status: runtime polish, localization-ready labels, accessibility diagnostics, fo
 
 Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion and provider configuration.
 
+- [x] Add Daily completion profile-reload regression coverage for persisted reward, completion history, calendar projection, and cleared active snapshot (Unity execution pending).
 - [ ] Unity Editor compile and full EditMode/PlayMode regression suite.
 - [ ] Android build using the final package/settings configuration.
 - [ ] Physical-device touch, safe-area, lifecycle, audio, ad, purchase, and persistence checks.
