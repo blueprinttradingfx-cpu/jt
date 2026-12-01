@@ -254,11 +254,11 @@ namespace JT.Runtime.Flow
             return true;
         }
 
-        public void ResumeEndlessProgression()
+        public bool ResumeEndlessProgression()
         {
             // Hard Mode is part of the endless progression. Returning from Home
             // must resume that scheduled Hard level, not skip it.
-            if (!_isDailyChallenge) return;
+            if (!_isDailyChallenge) return true;
 
             string previousDateKey = _dailyDateKey;
             _isDailyChallenge = false;
@@ -277,9 +277,11 @@ namespace JT.Runtime.Flow
                     false, true);
             }
 
-            if (restored) return;
+            if (restored) return true;
             _isDailyChallenge = true;
             _dailyDateKey = previousDateKey;
+            SetStatus("PROGRESSION RESTORE FAILED — RETRY");
+            return false;
         }
 
         public bool StartHardMode()
