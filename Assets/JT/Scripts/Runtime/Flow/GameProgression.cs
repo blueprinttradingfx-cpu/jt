@@ -456,6 +456,7 @@ namespace JT.Runtime.Flow
             int previousExperience = _data.experience;
             int previousCoins = _data.coins;
             bool previousLevelCompleted = _data.currentLevelCompleted;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
 
             _data.lastRewardedHardLevelNumber = levelNumber;
             _data.currentLevelCompleted = true;
