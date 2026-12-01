@@ -356,3 +356,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - A failed save rolls the staged completion fields back and emits no `Changed` event, so the calendar and Play Today button cannot display an unsaved completion. A retry after storage recovers persists once and emits one refresh; duplicate retries are rejected without another notification.
 - The failed-save gameplay status distinguishes Daily from endless progression: Daily instructs the player to return Home and reopen Daily to retry. Restart is still available as an explicit reset of the Daily board, not as a completion-save retry.
 - EditMode coverage verifies notification ordering against the on-disk profile, no notification on failed save, and no duplicate notification. Unity Editor execution remains pending.
+
+## Daily completion result and calendar return
+
+- `PuzzleGameFlow.HandleLevelCompleted` commits the Daily completion transaction before raising `LevelCompleted`. A failed profile write leaves the completed board in gameplay, pauses interaction, and shows recovery guidance; the success modal is not raised.
+- `ScreenFlowController.HandleLevelCompleted` independently requires `IsCompletionPersisted` before configuring or opening the result modal. The Daily variant displays `DAILY COMPLETE!`, `+25`, and `Back to Daily`.
+- The result action is guarded again at navigation time: it only routes to the Daily calendar when the active mode is Daily and completion is still durably recorded. The calendar refresh reads saved completion history; it does not grant currency.
+- Android Back intentionally cannot dismiss a terminal completion modal. The explicit Daily result action is the route to the calendar, preventing a completed board from being left hidden beneath an unrelated screen.
+- EditMode coverage exercises the Daily return predicate and checks the Daily-specific result label, action, and +25 display. Unity execution remains pending.
