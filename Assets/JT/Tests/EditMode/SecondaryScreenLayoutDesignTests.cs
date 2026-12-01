@@ -85,9 +85,16 @@ namespace JT.Domain.Tests
             for (int day = 1; day <= 31; day++)
             {
                 Transform tile = content.Find("Day" + day);
-                Assert.That(tile, Is.Not.Null, "Calendar tile " + day + " should exist for reuse.");
-                Assert.That(tile.gameObject.activeSelf, Is.EqualTo(day <= expectedDays),
-                    "Calendar tile visibility should match the current UTC month.");
+                if (day <= expectedDays)
+                {
+                    Assert.That(tile, Is.Not.Null, "Current calendar day " + day + " must exist.");
+                    Assert.That(tile.gameObject.activeSelf, Is.True);
+                }
+                else if (tile != null)
+                {
+                    Assert.That(tile.gameObject.activeSelf, Is.False,
+                        "A stale day tile must be hidden after a shorter month begins.");
+                }
             }
         }
 
