@@ -177,16 +177,16 @@ namespace JT.Runtime.Flow
             if (presenter != null) presenter.SetInteractionEnabled(!paused);
         }
 
-        public void RestartLevel()
+        public bool RestartLevel()
         {
             if (_isHardMode)
             {
-                if (_hardSession == null) return;
+                if (_hardSession == null) return false;
                 if (_progression != null &&
                     !_progression.ResetActiveHardLevel(_hardLevelNumber, _currentSeed))
                 {
                     SetStatus("SAVE FAILED — RESTART TO RETRY");
-                    return;
+                    return false;
                 }
 
                 _completionRaised = false;
@@ -194,20 +194,20 @@ namespace JT.Runtime.Flow
                 presenter.Present(_hardSession);
                 presenter.SetInteractionEnabled(!_isPaused);
                 SetStatus("LEVEL RESTARTED");
-                return;
+                return true;
             }
-            if (_session == null) return;
+            if (_session == null) return false;
             if (_isDailyChallenge && _progression != null &&
                 !_progression.ResetActiveDailyPuzzle(_dailyDateKey, GameProgression.GetDailySeed(_dailyDateKey)))
             {
                 SetStatus("SAVE FAILED — RESTART TO RETRY");
-                return;
+                return false;
             }
             if (!_isDailyChallenge && _progression != null &&
                 !_progression.SetActiveLevel(_currentLevelNumber, _currentSeed, true))
             {
                 SetStatus("SAVE FAILED — RESTART TO RETRY");
-                return;
+                return false;
             }
 
             _completionRaised = false;
@@ -215,6 +215,7 @@ namespace JT.Runtime.Flow
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
             SetStatus("LEVEL RESTARTED");
+            return true;
         }
 
         public bool StartDailyChallenge()
@@ -290,26 +291,14 @@ namespace JT.Runtime.Flow
             GenerateAndPresent(nextSeed, true, false);
         }
 
-        public void RetryCurrentSeed()
+        public bool RetryCurrentSeed()
         {
-            if (_isDailyChallenge)
-            {
-                RestartLevel();
-                return;
-            }
-            if (_isHardMode)
-            {
-                // Restart must clear the durable Hard snapshot as well as the live session.
-                RestartLevel();
-                return;
-            }
+            if (_isDailyChallenge || _isHardMode)
+                return RestartLevel();
             if (_session == null)
-            {
-                GenerateAndPresent(startingSeed, false, false);
-                return;
-            }
+                return GenerateAndPresent(startingSeed, false, false);
 
-            GenerateAndPresent(_currentSeed, false, false);
+            return GenerateAndPresent(_currentSeed, false, false);
         }
 
         private static int GetHardLevelSeed(int levelNumber)
