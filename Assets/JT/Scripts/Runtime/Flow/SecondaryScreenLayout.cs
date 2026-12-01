@@ -81,14 +81,23 @@ namespace JT.Runtime.Flow
             CloseShopConfirmation();
             _pendingShopKind = kind;
 
-            RectTransform overlay = CreateRect("ShopPurchaseConfirmation", _content);
+            // Keep the purchase dimmer full-screen while the dialog itself respects
+            // the same safe-area scale as the owning Shop screen.
+            RectTransform overlay = CreateRect("ShopPurchaseConfirmation", (RectTransform)transform);
             _shopConfirmation = overlay;
             Stretch(overlay);
             Image backdrop = overlay.gameObject.AddComponent<Image>();
             backdrop.color = new Color(0.07f, 0.25f, 0.31f, 0.45f);
             backdrop.raycastTarget = true;
 
-            RectTransform dialog = Panel("Dialog", overlay, 35f, 300f, 320f, 220f, Indigo, Edge);
+            RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", overlay);
+            safeAreaRoot.gameObject.AddComponent<SafeAreaFitter>();
+            RectTransform dialogContent = CreateRect("Content", safeAreaRoot);
+            dialogContent.anchorMin = dialogContent.anchorMax = dialogContent.pivot = new Vector2(0.5f, 0.5f);
+            dialogContent.sizeDelta = new Vector2(DesignWidth, DesignHeight);
+            dialogContent.localScale = _content.localScale;
+
+            RectTransform dialog = Panel("Dialog", dialogContent, 35f, 300f, 320f, 220f, Indigo, Edge);
             Label("ConfirmTitle", dialog, "CONFIRM PURCHASE", 10f, 18f, 300f, 36f,
                 20, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Text confirmationMessage = Label("ConfirmMessage", dialog,
