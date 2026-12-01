@@ -310,6 +310,16 @@ namespace JT.Domain.Tests
             object suspended = GetProfileValue<object>(_profile, "suspendedPlacements");
             Assert.AreEqual(1, ((Array)suspended).Length);
 
+            object persistedCatchUp = ReadProfile(GetSavePath());
+            Assert.IsNotNull(persistedCatchUp);
+            Assert.IsTrue(GetProfileValue<bool>(persistedCatchUp, "currentLevelIsHard"));
+            Assert.IsTrue(GetProfileValue<bool>(persistedCatchUp, "isHardCatchUp"));
+            Assert.IsTrue(GetProfileValue<bool>(persistedCatchUp, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(normalLevel, GetProfileValue<int>(persistedCatchUp, "suspendedLevelNumber"));
+            Assert.AreEqual(normalSeed, GetProfileValue<int>(persistedCatchUp, "suspendedSeed"));
+            Assert.AreEqual(1, ((Array)GetProfileValue<object>(
+                persistedCatchUp, "suspendedPlacements")).Length);
+
             Assert.IsTrue(_progression.TryRestoreSuspendedNormalProgression(
                 out int restoredLevel, out int restoredSeed));
             Assert.AreEqual(normalLevel, restoredLevel);
