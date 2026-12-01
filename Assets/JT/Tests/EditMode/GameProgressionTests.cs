@@ -400,7 +400,7 @@ namespace JT.Domain.Tests
         public void SaveActiveHardPuzzle_PersistsPlacementsWithoutTouchingNormalSnapshot()
         {
             const int levelNumber = 10;
-            const int seed = 424242;
+            const int seed = 73129;
             Assert.IsTrue(_progression.SetActiveHardLevel(levelNumber, seed));
 
             HardGenerationResult generated = new HardPuzzleGenerator().Generate(
@@ -429,7 +429,7 @@ namespace JT.Domain.Tests
         public void SaveActiveHardPuzzle_WhenSaveFails_RestoresLastDurableHardPlacements()
         {
             const int levelNumber = 20;
-            const int seed = 525252;
+            const int seed = 73129;
             Assert.IsTrue(_progression.SetActiveHardLevel(levelNumber, seed));
             SetProfileValue("hardActivePlacements",
                 CreateSavedPlacements("durable-hard-piece", 4, 5));
@@ -686,7 +686,7 @@ namespace JT.Domain.Tests
 
         private static PuzzleGenerationSettings CreateHardGenerationSettings()
         {
-            return new PuzzleGenerationSettings(2, 2, 6, 6, 8, 8, 40, 100000);
+            return new PuzzleGenerationSettings(4, 5, 3, 4, 8, 8, 100, 100000);
         }
 
         private static Array CreateSavedPlacements(string pieceId, int x, int y)
