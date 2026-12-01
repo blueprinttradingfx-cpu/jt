@@ -13,7 +13,7 @@ Status: **deferred until Phases A–H are feature-complete and all external inte
 
 ## 2. Automated and Editor verification
 
-- [ ] Run all EditMode tests, including domain/generator, progression persistence, daily challenge, Hint economy, Hard mode, UI transition, localization/accessibility, and independent audio-channel tests.
+- [ ] Run all EditMode tests, including domain/generator, progression persistence, daily challenge, Hint economy, Hard mode, UI transition, button-feedback installation, localization/accessibility, and independent audio-channel tests.
 - [ ] Run all PlayMode tests and smoke-test generated UI, drag/drop, screen/modal navigation, pause/resume, restart, and completion.
 - [ ] Verify normal, Daily, and Hard sessions remain isolated and deterministic under their documented rules.
 - [ ] Verify local-save migration, backup recovery, interrupted writes, duplicate reward protection, and relaunch restoration.
