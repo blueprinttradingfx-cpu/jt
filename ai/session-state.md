@@ -310,3 +310,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - The screen controller now owns all UTC rollover refreshes and supplies date, current streak, month-scoped completion history, and today's completed flag together. The layout no longer changes the highlighted date independently in `Update`, avoiding a mixed old-history/new-date frame.
 - `SetDailyChallengeState` now rebuilds/repositions its reusable 31 day tiles when the supplied month/year changes, then refreshes completion markers, today's highlight, streak message, and Play Today state from the same snapshot.
 - Added presentation tests for saved completed-day markers, Play Today enabled/disabled states, streak copy, and February month-length cleanup. Existing progression tests already cover valid unique month-filtered completion keys and UTC streak expiration. Unity execution remains pending.
+
+
+### Home Daily card rollover audit
+
+- Removed the Home layout's independent UTC-midnight polling and local `0/40` reset. The central screen controller now passes the current UTC date and persisted completed-today flag together to `HomeScreenLayout.SetDailyProgress`.
+- Home's month/day badge and `40/40` or `0/40` progress are updated from the same snapshot as the Daily calendar. Added regression coverage across a month boundary. Unity execution remains pending.
