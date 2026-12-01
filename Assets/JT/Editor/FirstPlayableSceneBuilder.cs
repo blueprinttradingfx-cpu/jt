@@ -17,14 +17,14 @@ namespace JT.EditorTools
 {
     /// <summary>
     /// Creates a reproducible first-playable scene using Unity's own serializers.
-    /// Run from Tools/JigaBlox/Create First Playable Scene.
+    /// Run from Tools/Railey's Jigsaw Blocks/Create First Playable Scene.
     /// </summary>
     public static class FirstPlayableSceneBuilder
     {
         private const string ScenePath = "Assets/JT/Scenes/JT_FirstPlayable.unity";
         private const string PiecePrefabPath = "Assets/JT/Prefabs/PieceView.prefab";
 
-        [MenuItem("Tools/JigaBlox/Validate First Playable Scene")]
+        [MenuItem("Tools/Railey's Jigsaw Blocks/Validate First Playable Scene")]
         public static void ValidateFirstPlayableScene()
         {
             var errors = new List<string>();
@@ -148,7 +148,7 @@ namespace JT.EditorTools
                     errors.Add("StandaloneInputModule is not supported by the selected Input System-only baseline.");
             }
 
-            string report = "JigaBlox scene validation: " + errors.Count + " error(s), " +
+            string report = "Railey's Jigsaw Blocks scene validation: " + errors.Count + " error(s), " +
                 warnings.Count + " warning(s).";
             if (errors.Count > 0)
             {
@@ -160,13 +160,13 @@ namespace JT.EditorTools
             }
 
             if (warnings.Count > 0)
-                Debug.LogWarning("JigaBlox scene validation warnings:\n- " + string.Join("\n- ", warnings));
+                Debug.LogWarning("Railey's Jigsaw Blocks scene validation warnings:\n- " + string.Join("\n- ", warnings));
 
             if (errors.Count == 0)
-                EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
+                EditorUtility.DisplayDialog("Railey's Jigsaw Blocks Scene Validation", report +
                     (warnings.Count > 0 ? "\nSee Console for warnings." : ""), "OK");
             else
-                EditorUtility.DisplayDialog("JigaBlox Scene Validation", report +
+                EditorUtility.DisplayDialog("Railey's Jigsaw Blocks Scene Validation", report +
                     "\nSee Console for details.", "OK");
         }
 
@@ -202,7 +202,7 @@ namespace JT.EditorTools
             return property != null ? property.objectReferenceValue as T : null;
         }
 
-        [MenuItem("Tools/JigaBlox/Create First Playable Scene")]
+        [MenuItem("Tools/Railey's Jigsaw Blocks/Create First Playable Scene")]
         public static void CreateFirstPlayableScene()
         {
             Type inputModuleType = Type.GetType(
@@ -217,7 +217,7 @@ namespace JT.EditorTools
             }
 
             if (!EditorUtility.DisplayDialog(
-                    "Create JigaBlox First Playable",
+                    "Create Railey's Jigsaw Blocks First Playable",
                     "This creates or replaces JT_FirstPlayable.unity and PieceView.prefab. Continue?",
                     "Create", "Cancel"))
                 return;
@@ -382,7 +382,7 @@ namespace JT.EditorTools
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = gameRoot;
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
-            Debug.Log("JigaBlox first-playable scene created. Add PlayerInput, configure its Back action and relay event, then run Tools/JigaBlox/Validate First Playable Scene.");
+            Debug.Log("Railey's Jigsaw Blocks first-playable scene created. Add PlayerInput, configure its Back action and relay event, then run Tools/Railey's Jigsaw Blocks/Validate First Playable Scene.");
         }
 
         private static GameObject CreatePiecePrefab()
