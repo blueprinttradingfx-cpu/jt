@@ -188,6 +188,7 @@ namespace JT.Runtime.Flow
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed += ShowGameplay;
+                _homeLayout.HardPressed += OpenHardDialog;
                 _homeLayout.DailyPressed += ShowDaily;
                 _homeLayout.RanksPressed += ShowRanks;
                 _homeLayout.ShopPressed += ShowShop;
@@ -265,6 +266,7 @@ namespace JT.Runtime.Flow
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed -= ShowGameplay;
+                _homeLayout.HardPressed -= OpenHardDialog;
                 _homeLayout.DailyPressed -= ShowDaily;
                 _homeLayout.RanksPressed -= ShowRanks;
                 _homeLayout.ShopPressed -= ShowShop;
