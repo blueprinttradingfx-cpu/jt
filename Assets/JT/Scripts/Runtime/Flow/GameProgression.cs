@@ -966,12 +966,15 @@ namespace JT.Runtime.Flow
             try
             {
                 if (!File.Exists(path)) return null;
+                string json = File.ReadAllText(path);
+                SaveData parsed = JsonUtility.FromJson<SaveData>(json);
+                if (parsed == null || parsed.schemaVersion != 1) return null;
+
                 // Populate a default instance so fields omitted by older version-1
                 // writers retain their declared defaults instead of becoming CLR zeros.
                 SaveData loaded = new SaveData();
-                JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
-                if (loaded.schemaVersion != 1) return null;
-                return loaded;
+                JsonUtility.FromJsonOverwrite(json, loaded);
+                return loaded.schemaVersion == 1 ? loaded : null;
             }
             catch (Exception exception)
             {
