@@ -199,3 +199,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `PuzzleGameFlow` routes malformed snapshots through the corresponding transactional repair path before presenting the recovered session. It does not present a partially restored board.
 - EditMode regression coverage now includes null arrays/entries, blank IDs, negative coordinates, duplicate IDs, oversized snapshots, mode isolation, and save-failure rollback for normal, Hard, Daily, and suspended-normal recovery.
 - Unity compilation and EditMode/PlayMode execution remain pending.
+
+## Profile schema and missing-field safety — 2026-12-01
+
+- Version-1 JSON is now applied over a freshly initialized `SaveData` instance so fields omitted by older version-1 saves retain declared defaults rather than being overwritten with CLR zero values.
+- When neither the primary nor backup profile can be read with the supported schema, the service initializes a temporary in-memory default profile but blocks disk writes. Unsupported or unreadable source files are preserved instead of being rotated over by a new default save.
+- If the primary is unsupported but the backup is valid, the backup is loaded and the next successful save replaces the primary while retaining the known-good backup.
+- EditMode coverage added for missing-field defaults, unsupported-schema preservation, and recovery from a valid backup beside an unsupported primary. Unity execution remains pending.
