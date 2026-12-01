@@ -41,7 +41,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - Hard completion calls `GameProgression.RecordHardLevelCompletion` once and changes the result modal to HARD COMPLETE with the base +25 and collected coin bonus. Next Hard level uses a separate persisted reward sequence.
 - Restart and retry reset placements and coin collection; no retry limit, timer, move cap, or Game Over state was added.
 - Leaving Hard/Daily for endless progression now restores the prior mode flags and active session if normal-level generation fails, avoiding a mode/session mismatch.
-- Entry point: the Home screen now presents a dedicated red `HARD MODE` button beside the normal `PLAY` button. It opens the existing Hard introduction dialog; `Let's go!` starts the separate Hard session. `ScreenFlowController.OpenHardDialog()` remains available for other navigation surfaces and Editor QA.
+- Progression rule: Hard Mode replaces every tenth normal progression level (10, 20, 30, ...). After completing level 9/19/29, the Level Complete `Next level` action opens the Hard introduction dialog; `Let's go!` starts that scheduled Hard level. Completing it advances to the following normal level. There is no standalone Home mode button. `ScreenFlowController.OpenHardDialog()` remains available through the Inspector context menu for Editor QA.
 
 ## Remaining work
 
@@ -67,3 +67,10 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - Restart/retry clears all placements and pending coin collection; retries remain unlimited.
 - No timer, move limit, or Game Over condition appears.
 - Hard HUD/dialog match the official mockup hierarchy and remain legible at supported portrait aspect ratios.
+
+
+## Scheduled progression integration — 2026-12-01
+- Hard Mode is no longer a standalone Home destination. It occupies progression levels divisible by 10 (10, 20, 30, ...).
+- `PuzzleGameFlow.IsNextLevelHard` identifies the upcoming milestone. `ScreenFlowController.NextLevel()` opens the Hard intro over the completed normal-level result; Back returns to that result, while Let's go starts the scheduled Hard session.
+- Hard completion's Next level action advances to the next normal level. The active Hard level number/mode and completion state are persisted so relaunch can restore an unfinished or completed milestone.
+- EditMode coverage includes the tenth-level schedule and saved Hard-mode state. Unity execution remains pending.
