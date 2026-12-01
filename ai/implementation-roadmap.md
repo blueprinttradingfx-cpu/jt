@@ -72,6 +72,7 @@ Status: local deterministic daily mode, one-time reward, calendar history, strea
 - [x] Extract Sunday-first calendar cell calculations and add EditMode coverage for leap dates, six-row months, and date normalization.
 - [x] Extract the UTC date rollover predicate used by ScreenFlowController and cover once-per-date refresh behavior, including year-boundary midnight.
 - [x] Gate Daily calendar refresh notifications on durable completion saves; test failed-save rollback, successful retry notification ordering, and duplicate-notification prevention.
+- [x] Require durable completion again when opening the result and when invoking its action; Daily completion routes through `Back to Daily`, refreshes persisted calendar state, and displays +25 without a second wallet mutation (Unity execution pending).
 - [x] Test Daily active-run and completed-run profile reloads, including date/seed/placement restoration, durable reward/history, and clearing the completed active snapshot (Unity execution pending).
 - [x] Verify Daily save/completion preserves normal and Hard catch-up progression snapshots, including suspended normal placements (Unity execution pending).
 - Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
@@ -82,7 +83,7 @@ Acceptance:
 - [ ] A daily reward can be claimed once per date, including after app relaunch.
 - [ ] Streak increments only for consecutive UTC dates and resets after a missed date.
 - [ ] Calendar and streak UI reflect persisted records, never fabricated history.
-- [ ] Completing today's challenge returns to the Daily screen; replay is disabled for that UTC date.
+- [x] Completing today's challenge returns to the Daily screen through the Daily-specific result action; replay is disabled for that UTC date (Unity scene navigation verification pending).
 - [x] Daily generation uses a fixed settings contract independent of per-device Inspector tuning; algorithm/settings changes require a versioned Daily seed namespace update.
 - [x] Generation failures remain bounded, return no partial level, and never substitute a different Daily seed or overwrite the active snapshot.
 - [ ] Run the 20-date generation reliability sweep, deterministic-generation checks, and full EditMode suite in Unity.
