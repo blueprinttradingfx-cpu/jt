@@ -91,8 +91,12 @@ namespace JT.Runtime.Flow
         private bool _initialized;
         private bool _loadedFromBackup;
         private bool _saveBlocked;
+        private bool _persistenceReady;
 
         public event Action Changed;
+
+        /// <summary>True only after initialization has produced a durable profile snapshot.</summary>
+        public bool IsPersistenceReady => _persistenceReady;
 
         public int CurrentLevelNumber => _data != null ? _data.currentLevelNumber : 1;
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
@@ -169,7 +173,7 @@ namespace JT.Runtime.Flow
                 if (_data.currentSeed == 0)
                     _data.currentSeed = defaultSeed;
             }
-            Save();
+            _persistenceReady = Save();
         }
 
         public bool CanUseHint(int coinCost = DefaultHintCost)
