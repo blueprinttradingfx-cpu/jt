@@ -410,6 +410,74 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites()
+        {
+            string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
+            string unsupportedJson = "{\\"schemaVersion\\":99,\\"coins\\":12345}";
+            File.WriteAllText(primaryPath, unsupportedJson);
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            SetPrivateField(_progression, "_savePath", primaryPath);
+
+            MethodInfo load = typeof(GameProgression).GetMethod("Load",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(load);
+            load.Invoke(_progression, null);
+
+            Assert.IsTrue((bool)GetPrivateField(_progression, "_saveBlocked"));
+            LogAssert.Expect(LogType.Error, new Regex("^JT save blocked: .*"));
+            _progression.SaveNow();
+
+            Assert.AreEqual(unsupportedJson, File.ReadAllText(primaryPath));
+            Assert.IsFalse(File.Exists(Path.Combine(
+                _temporaryDirectory, "jt-profile-v1.backup.json")));
+        }
+
+        [Test]
+        public void Load_UnsupportedPrimaryWithValidBackup_RecoversWithoutLosingBackup()
+        {
+            string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
+            string backupPath = Path.Combine(_temporaryDirectory, "jt-profile-v1.backup.json");
+            File.WriteAllText(primaryPath, "{\\"schemaVersion\\":99,\\"coins\\":99999}");
+            SetProfileValue("coins", 80);
+            File.WriteAllText(backupPath, JsonUtility.ToJson(_profile));
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            SetPrivateField(_progression, "_savePath", primaryPath);
+
+            MethodInfo load = typeof(GameProgression).GetMethod("Load",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(load);
+            load.Invoke(_progression, null);
+
+            Assert.AreEqual(80, _progression.Coins);
+            _progression.GrantCoins(1);
+
+            Assert.AreEqual(81, GetProfileValue<int>(ReadProfile(primaryPath), "coins"));
+            Assert.AreEqual(80, GetProfileValue<int>(ReadProfile(backupPath), "coins"));
+            Assert.IsFalse((bool)GetPrivateField(_progression, "_saveBlocked"));
+        }
+
+        [Test]
+        public void TryRead_LegacyVersionOneMissingFieldsRetainsDeclaredDefaults()
+        {
+            string legacyPath = Path.Combine(_temporaryDirectory, "missing-fields.json");
+            File.WriteAllText(legacyPath, "{\\"schemaVersion\\":1,\\"coins\\":321}");
+
+            object loaded = ReadProfile(legacyPath);
+
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual(321, GetProfileValue<int>(loaded, "coins"));
+            Assert.AreEqual(1, GetProfileValue<int>(loaded, "currentLevelNumber"));
+            Assert.IsTrue(GetProfileValue<bool>(loaded, "soundEnabled"));
+            Assert.IsTrue(GetProfileValue<bool>(loaded, "musicEnabled"));
+            Assert.IsTrue(GetProfileValue<bool>(loaded, "vibrationEnabled"));
+            Assert.IsNotNull(GetProfileValue<object>(loaded, "activePlacements"));
+            Assert.IsNotNull(GetProfileValue<object>(loaded, "hardActivePlacements"));
+            Assert.IsNotNull(GetProfileValue<object>(loaded, "dailyActivePlacements"));
+        }
+
+        [Test]
         public void LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable()
         {
             string legacyPath = Path.Combine(_temporaryDirectory, "legacy.json");
