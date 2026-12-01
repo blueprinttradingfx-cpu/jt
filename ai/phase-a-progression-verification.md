@@ -25,6 +25,7 @@ Status: source implementation committed; run these checks in Unity Editor after 
 - [ ] Confirm the completed result is restored and the reward is not granted again.
 
 ## Save recovery
+- Source-level regression tests now cover failed normal-level and Daily completion writes: rewards, completion guards, and in-memory profile state must roll back. Unity execution remains pending.
 - [ ] Confirm the profile is written under `Application.persistentDataPath`.
 - [ ] Confirm a previous valid save is retained as `jt-profile-v1.backup.json` after subsequent writes.
 - [ ] Do not manually corrupt production profile data; recovery can be tested with a disposable Editor profile only.
