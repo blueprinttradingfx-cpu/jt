@@ -155,10 +155,18 @@ namespace JT.Runtime.Flow
         public void SetDailyChallengeState(DateTime utcDate, int streak,
             string[] completedDates, bool todayCompleted)
         {
-            _dailyUtcDate = DailyCalendarDateUtility.NormalizeUtcDate(utcDate);
+            DateTime nextDate = DailyCalendarDateUtility.NormalizeUtcDate(utcDate);
+            bool monthChanged = nextDate.Year != _dailyUtcDate.Year ||
+                nextDate.Month != _dailyUtcDate.Month;
+            _dailyUtcDate = nextDate;
             _dailyStreak = Mathf.Max(0, streak);
             _completedDailyDates = completedDates ?? new string[0];
             _todayDailyCompleted = todayCompleted;
+
+            // Apply the incoming date, history, streak, and completion state as one
+            // snapshot. The screen controller is the single UTC-rollover authority.
+            if (_built && monthChanged && _content != null)
+                BuildDailyCalendar(_content);
             RefreshDailyChallengeUi();
         }
 
@@ -227,16 +235,6 @@ namespace JT.Runtime.Flow
                     FitContent();
             }
 
-            // Keep an open Daily screen aligned with the UTC challenge boundary.
-            DateTime today = DateTime.UtcNow.Date;
-            if (screenKind == ScreenKind.Daily && _content != null && today != _dailyUtcDate.Date)
-            {
-                bool monthChanged = today.Year != _dailyUtcDate.Year || today.Month != _dailyUtcDate.Month;
-                _dailyUtcDate = today;
-                if (monthChanged) BuildDailyCalendar(_content);
-                _todayDailyCompleted = IsDailyDateCompleted(today);
-                RefreshDailyChallengeUi();
-            }
         }
 
         public void Build()
