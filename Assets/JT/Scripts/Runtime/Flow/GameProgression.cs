@@ -918,7 +918,10 @@ namespace JT.Runtime.Flow
                     hash ^= input[i];
                     hash *= 16777619;
                 }
-                return (int)(hash & 0x7fffffff);
+                // Zero is reserved by the save layer to mean "no active seed". Keep
+                // the date hash in the valid positive seed domain.
+                int seed = (int)(hash & 0x7fffffff);
+                return seed == 0 ? 1 : seed;
             }
         }
 
