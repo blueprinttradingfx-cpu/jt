@@ -1,8 +1,7 @@
 # Railey's Jigsaw Blocks Puzzle — level-mode screen designs
 
 Design reference mockups (not production code). Branding follows Railey Games / Railey Block Pals:
-Fredoka type, navy gradient, the Block Pals top HUD (blue panel, Railey avatar, inset score box, round pause button),
-and the real Railey and block-character components.
+Fredoka type, light aqua gradients, teal raised HUD surfaces, ink typography, orange accents, Railey's teal puzzle cap, and expressive block-character pieces.
 
 Design canvas: https://claude.ai/artifact/H4cBfnbzAdy7RshStf4esd (private to the owner).
 
