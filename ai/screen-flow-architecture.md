@@ -269,3 +269,5 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Hard 30 catch-up now pre-generates the suspended normal level before the profile is switched back from Hard to normal progression. A failed generation leaves the Hard completion and suspended save intact.
 - Daily → endless restoration returns success/failure. Home → Play does not change screens if the previous endless/Hard session could not be restored.
 - Verification pending: force generation failure during Hard 30 return; force save failure during normal next-level activation; fail Daily exit restoration; confirm the completion/home UI remains coherent and retry succeeds after recovery.
+
+- Hard-session restoration is staged before replacing the active in-memory mode. If a corrupted Hard snapshot cannot be reset durably, the previous Daily session remains intact and the failed Daily → endless navigation is aborted.
