@@ -214,7 +214,9 @@ namespace JT.Runtime.Flow
             DateTime today = DateTime.UtcNow.Date;
             if (screenKind == ScreenKind.Daily && today != _dailyUtcDate.Date)
             {
+                bool monthChanged = today.Year != _dailyUtcDate.Year || today.Month != _dailyUtcDate.Month;
                 _dailyUtcDate = today;
+                if (monthChanged) BuildDailyCalendar(_content);
                 _todayDailyCompleted = IsDailyDateCompleted(today);
                 RefreshDailyChallengeUi();
             }
@@ -341,18 +343,7 @@ namespace JT.Runtime.Flow
             Label("Month", root, _dailyUtcDate.ToString("MMMM"), 20f, 96f, 350f, 38f,
                 26, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
 
-            int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
-            int offset = (int)new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, 1).DayOfWeek;
-            for (int day = 1; day <= days; day++)
-            {
-                int index = offset + day - 1;
-                int col = index % 7;
-                int row = index / 7;
-                RectTransform tile = Panel("Day" + day, root, 23f + col * 50f,
-                    146f + row * 46f, 44f, 40f, Card, Hex("A9D4D8"));
-                Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 16,
-                    Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
-            }
+            BuildDailyCalendar(root);
 
             Panel("StreakCard", root, 20f, 440f, 350f, 150f, Indigo, Hex("A9D4D8"));
             Label("StreakTitle", root, "Today's streak", 40f, 458f, 310f, 30f, 20,
@@ -372,6 +363,44 @@ namespace JT.Runtime.Flow
             playButton.onClick.AddListener(() => PlayDailyPressed?.Invoke());
 
             RefreshDailyChallengeUi();
+        }
+
+        private void BuildDailyCalendar(RectTransform root)
+        {
+            int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
+            int offset = (int)new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, 1).DayOfWeek;
+
+            // Reuse the 31 day objects so a UTC month rollover can update the calendar
+            // without rebuilding the entire screen or leaving stale dates visible.
+            for (int day = 1; day <= 31; day++)
+            {
+                Transform existing = root.Find("Day" + day);
+                if (day > days)
+                {
+                    if (existing != null) existing.gameObject.SetActive(false);
+                    continue;
+                }
+
+                int index = offset + day - 1;
+                int col = index % 7;
+                int row = index / 7;
+                RectTransform tile;
+                if (existing == null)
+                {
+                    tile = Panel("Day" + day, root, 23f + col * 50f,
+                        146f + row * 46f, 44f, 40f, Card, Hex("A9D4D8"));
+                    Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 16,
+                        Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+                }
+                else
+                {
+                    tile = (RectTransform)existing;
+                    tile.gameObject.SetActive(true);
+                    Place(tile, 23f + col * 50f, 146f + row * 46f, 44f, 40f);
+                    Text number = tile.Find("Number")?.GetComponent<Text>();
+                    if (number != null) LocalizedUiText.Bind(number, day.ToString());
+                }
+            }
         }
 
         private void RefreshDailyChallengeUi()
