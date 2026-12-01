@@ -23,9 +23,19 @@ namespace JT.Runtime.Presentation
         private void Update()
         {
             Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
-            Rect safeArea = Screen.safeArea;
+            Rect safeArea = GetSafeArea();
             if (screenSize != _lastScreenSize || safeArea != _lastSafeArea)
                 ApplySafeArea();
+        }
+
+        private static Rect GetSafeArea()
+        {
+            float width = Mathf.Max(1f, Screen.width);
+            float height = Mathf.Max(1f, Screen.height);
+            Rect safeArea = Screen.safeArea;
+            return safeArea.width > 0f && safeArea.height > 0f
+                ? safeArea
+                : new Rect(0f, 0f, width, height);
         }
 
         private void ApplySafeArea()
@@ -34,9 +44,7 @@ namespace JT.Runtime.Presentation
 
             float width = Mathf.Max(1f, Screen.width);
             float height = Mathf.Max(1f, Screen.height);
-            Rect safeArea = Screen.safeArea;
-            if (safeArea.width <= 0f || safeArea.height <= 0f)
-                safeArea = new Rect(0f, 0f, width, height);
+            Rect safeArea = GetSafeArea();
 
             _rectTransform.anchorMin = new Vector2(safeArea.xMin / width, safeArea.yMin / height);
             _rectTransform.anchorMax = new Vector2(safeArea.xMax / width, safeArea.yMax / height);
