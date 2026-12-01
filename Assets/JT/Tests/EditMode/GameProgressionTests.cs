@@ -143,6 +143,37 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HardLevelCompletion_DoesNotRaiseNormalLeaderboardEvent()
+        {
+            SetProfileValue("currentLevelNumber", 10);
+            SetProfileValue("currentSeed", 101010);
+            SetProfileValue("currentLevelIsHard", true);
+            bool raised = false;
+            _progression.NormalLevelCompleted += level => raised = true;
+
+            Assert.IsTrue(_progression.RecordHardLevelCompletionForSession(10, 101010, 0));
+
+            Assert.IsFalse(raised);
+        }
+
+        [Test]
+        public void DailyCompletion_DoesNotRaiseNormalLeaderboardEvent()
+        {
+            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            Type placementType = typeof(GameProgression).GetNestedType(
+                "SavedPlacement", BindingFlags.NonPublic);
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
+            SetProfileValue("dailyActivePlacements", Array.CreateInstance(placementType, 0));
+            bool raised = false;
+            _progression.NormalLevelCompleted += level => raised = true;
+
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey));
+
+            Assert.IsFalse(raised);
+        }
+
+        [Test]
         public void RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation()
         {
             SetProfileValue("currentLevelNumber", 4);
