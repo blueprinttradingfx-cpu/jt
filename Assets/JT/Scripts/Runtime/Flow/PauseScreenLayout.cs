@@ -6,8 +6,8 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Builds an original Pause overlay consistent with the approved JigaBlox
-    /// visual language. The official design package does not include a Pause
+    /// Builds an original Pause overlay consistent with the current light aqua
+    /// Jigsaw screen language. The official design package does not include a Pause
     /// screen, so this is an explicitly inferred extension.
     /// </summary>
     [DisallowMultipleComponent]
@@ -28,7 +28,6 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Navy = Hex("C6EFEE");
         private static readonly Color PanelFace = Hex("FFFFFF");
         private static readonly Color PanelShadow = Hex("A9D4D8");
         private static readonly Color Gold = Hex("FF8E3A");
@@ -138,7 +137,7 @@ namespace JT.Runtime.Flow
             UiFont.Apply(text, displayFont, style);
             LocalizedUiText.Bind(text, value);
             text.fontSize = size;
-                        text.color = color;
+            text.color = color;
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
