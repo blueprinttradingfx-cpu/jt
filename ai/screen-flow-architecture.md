@@ -260,3 +260,12 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Startup restoration, Home → Play, and the completion event handler all use the durable gate and share one completion-modal configuration path.
 - A completion-save failure leaves the board paused and suppresses celebration/reward UI. Back/Pause remains available for recovery; closing Pause cannot resume the unsaved completed board.
 - Verification pending: test normal, Hard, and Daily completion; force completion-save failure; navigate Home and back; relaunch from a completed durable snapshot; verify one overlay and one reward only.
+
+
+### Next-level and Daily-exit transition guards
+
+- `ScreenFlowController.NextLevel` closes Level Complete only when `PuzzleGameFlow.GenerateNextLevel` reports that the next session and its durable active-level state are ready.
+- The standalone HUD fallback follows the same result check and keeps its current UI open on failure.
+- Hard 30 catch-up now pre-generates the suspended normal level before the profile is switched back from Hard to normal progression. A failed generation leaves the Hard completion and suspended save intact.
+- Daily → endless restoration returns success/failure. Home → Play does not change screens if the previous endless/Hard session could not be restored.
+- Verification pending: force generation failure during Hard 30 return; force save failure during normal next-level activation; fail Daily exit restoration; confirm the completion/home UI remains coherent and retry succeeds after recovery.
