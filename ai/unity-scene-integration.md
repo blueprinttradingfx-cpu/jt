@@ -44,6 +44,8 @@ JT_Game
 └── PieceViewPrefab (prefab asset; not a scene child)
 ```
 
+`HomeScreenLayout` and `SecondaryScreenLayout` create a nested `SafeAreaRoot` with `SafeAreaFitter` at runtime. Full-screen backgrounds/dimmers remain outside that root; the 390 × 844 content is fitted inside the device safe area. Gameplay's `SafeAreaRoot` is created by the scene builder. Modal dimmers cover the full screen while modal panels remain within safe-area content bounds.
+
 The runtime layout components for Home, Pause, Complete, Daily, Ranks, Shop, Settings, and Remove Ads are attached automatically by `ScreenFlowController` when the corresponding configured CanvasGroup has a RectTransform. Do not add a second copy unless intentionally configuring a component before play.
 
 The EventSystem must use the Input System UI module matching the package version Unity installs. The drag controller uses uGUI EventSystem pointer interfaces; do not add a second competing input path.
