@@ -52,6 +52,24 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ShopConfirmation_UsesFullScreenDimmerAndCanBeDismissed()
+        {
+            Build(SecondaryScreenLayout.ScreenKind.Shop);
+            _layout.ShowShopConfirmation(PowerUpKind.Hint, 150, 5);
+
+            Transform overlay = _host.transform.Find("ShopPurchaseConfirmation");
+            Assert.That(overlay, Is.Not.Null);
+            Assert.That(overlay.Find("SafeAreaRoot/Content/Dialog"), Is.Not.Null);
+
+            RectTransform backdrop = overlay.GetComponent<RectTransform>();
+            Assert.That(backdrop.anchorMin, Is.EqualTo(Vector2.zero));
+            Assert.That(backdrop.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(_layout.TryCloseShopConfirmation(), Is.True);
+            Assert.That(_host.transform.Find("ShopPurchaseConfirmation"), Is.Null);
+            Assert.That(_layout.TryCloseShopConfirmation(), Is.False);
+        }
+
+        [Test]
         public void Ranks_UsesSelectedTodayTabAndHonestUnavailableState()
         {
             Build(SecondaryScreenLayout.ScreenKind.Ranks);
