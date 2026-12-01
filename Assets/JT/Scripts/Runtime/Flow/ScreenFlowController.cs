@@ -394,7 +394,7 @@ namespace JT.Runtime.Flow
             if (leaderboardService == null)
             {
                 _ranksLayout.SetLeaderboardStatus(
-                    "Add GooglePlayGamesLeaderboardService to GameRoot and configure both leaderboard IDs.");
+                    "Add GooglePlayGamesLeaderboardService to GameRoot and configure the leaderboard ID.");
                 return;
             }
 
