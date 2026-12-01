@@ -750,7 +750,9 @@ namespace JT.Runtime.Flow
             {
                 _completionRaised = false;
                 SetPaused(true);
-                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                SetStatus(_isDailyChallenge
+                    ? "SAVE FAILED — HOME, THEN RETRY DAILY"
+                    : "SAVE FAILED — RESTART TO RETRY");
                 return;
             }
 
