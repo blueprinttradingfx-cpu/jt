@@ -1240,3 +1240,31 @@ namespace JT.Runtime.Flow
                         if (File.Exists(backup)) File.Delete(backup);
                         File.Move(_savePath, backup);
                     }
+                    File.Move(temporary, _savePath);
+                }
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("JT save failed: " + exception.Message, this);
+                return false;
+            }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Save();
+        }
+
+        private void OnApplicationQuit()
+        {
+            Save();
+        }
+
+        private static int SafeAdd(int value, int amount)
+        {
+            long total = (long)value + amount;
+            return total > int.MaxValue ? int.MaxValue : (int)total;
+        }
+    }
+}
