@@ -23,7 +23,6 @@ namespace JT.Runtime.Flow
         [SerializeField] private string dailyProgress = "0/40";
 
         public event Action PlayPressed;
-        public event Action HardPressed;
         public event Action DailyPressed;
         public event Action RanksPressed;
         public event Action ShopPressed;
@@ -349,23 +348,13 @@ namespace JT.Runtime.Flow
 
         private void BuildPlayButton(RectTransform root)
         {
-            // Keep the normal path prominent while exposing the separately implemented
-            // Hard mode directly from Home; both actions share the existing CTA row.
-            RectTransform play = Panel("PlayButton", root, 20f, 604f, 170f, 78f,
-                Hex("FF8E3A"), Hex("A84A10"), 26f);
-            Label("Text", play, "PLAY", 0f, 0f, 170f, 78f, 32,
+            RectTransform play = Panel("PlayButton", root, 20f, 604f, 350f, 78f,
+                Hex("FF8E3A"), Hex("A84A10"), 28f);
+            Label("Text", play, "PLAY", 0f, 0f, 350f, 78f, 37,
                 Hex("3A1A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
-            Button playButton = play.gameObject.AddComponent<Button>();
-            playButton.targetGraphic = play.GetComponent<Image>();
-            playButton.onClick.AddListener(() => PlayPressed?.Invoke());
-
-            RectTransform hard = Panel("HardButton", root, 200f, 604f, 170f, 78f,
-                Hex("E5484D"), Hex("A92F35"), 26f);
-            Label("Text", hard, "HARD MODE", 0f, 0f, 170f, 78f, 22,
-                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Button hardButton = hard.gameObject.AddComponent<Button>();
-            hardButton.targetGraphic = hard.GetComponent<Image>();
-            hardButton.onClick.AddListener(() => HardPressed?.Invoke());
+            Button button = play.gameObject.AddComponent<Button>();
+            button.targetGraphic = play.GetComponent<Image>();
+            button.onClick.AddListener(() => PlayPressed?.Invoke());
         }
 
         private void BuildNavigation(RectTransform root)
