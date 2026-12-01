@@ -298,3 +298,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Normal completion no longer accepts a mismatched active level. Existing idempotent reward handling and save-failure rollback remain in place.
 - Startup rejects a completed active session without its matching normal/Hard reward watermark, and rejects a Hard reward watermark that is not zero or a multiple of ten. Hard completion writes enforce the same invariant.
 - Source-authored only; Unity compilation, EditMode/PlayMode execution, and device verification remain pending.
+
+### Daily metadata integrity
+
+- Daily entry now performs a durable metadata preflight before generating or presenting the challenge. If history or the active Daily snapshot is inconsistent, repair is isolated to Daily-owned fields; a failed save prevents entry and restores the original metadata.
+- Completion history is canonicalized by retaining valid unique `yyyy-MM-dd` dates in ascending order and deriving `lastDailyCompletedDate` from the latest retained entry.
+- Invalid active Daily metadata (bad date/seed pairing, completed date still marked active, or malformed placements) is cleared transactionally. Endless and Hard snapshots remain untouched.
+- Daily completion reward writes reject incoherent history or active-run metadata.
+- Unity compilation and EditMode/PlayMode execution remain pending.
