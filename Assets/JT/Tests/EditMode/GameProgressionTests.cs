@@ -804,6 +804,22 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void DailyCalendarDateUtility_DetectsUtcDateRolloverOnlyOncePerDateKey()
+        {
+            DateTime beforeMidnight = new DateTime(
+                2026, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+            DateTime afterMidnight = beforeMidnight.AddSeconds(1);
+
+            Assert.IsTrue(DailyCalendarDateUtility.HasUtcDateChanged(string.Empty, beforeMidnight));
+            Assert.IsFalse(DailyCalendarDateUtility.HasUtcDateChanged(
+                "2026-12-31", beforeMidnight.AddMinutes(-5)));
+            Assert.IsTrue(DailyCalendarDateUtility.HasUtcDateChanged(
+                "2026-12-31", afterMidnight));
+            Assert.IsFalse(DailyCalendarDateUtility.HasUtcDateChanged(
+                "2027-01-01", afterMidnight.AddHours(12)));
+        }
+
+        [Test]
         public void DailyCalendarDateUtility_NormalizesDateWithoutChangingItsCalendarDay()
         {
             DateTime unspecified = new DateTime(2026, 12, 1, 23, 30, 0, DateTimeKind.Unspecified);
