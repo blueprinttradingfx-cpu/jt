@@ -4,7 +4,7 @@ Status: source-authored; Unity Editor verification pending.
 
 ## Scope
 
-Verify the Pause overlay and its three actions. The supplied design package has no dedicated Pause screen, so the runtime layout is an inferred extension of the approved JigaBlox visual language.
+Verify the Pause overlay and its three actions. The supplied design package has no dedicated Pause screen, so the runtime layout is an inferred extension of the current light aqua Jigsaw screen language.
 
 ## Scene setup
 
