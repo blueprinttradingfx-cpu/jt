@@ -92,7 +92,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
 10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
 11. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
-12. Daily, Ranks, Shop, Settings, and Remove Ads may initially be navigation/UI placeholders. Hard mode has a dedicated domain/runtime path and reward handling; its public entry point is `ScreenFlowController.OpenHardDialog()`. Do not invent an unmocked mode-selector control.
+12. Daily uses the deterministic UTC challenge, persisted completion dates, and streak; Shop supports the local Hints ×5 coin purchase; Settings persists Sound/Music/Vibration preferences. Ranks remains an honest provider-gated unavailable state, and Remove Ads purchase/restore remain unavailable until billing and entitlement verification exist. Hard mode has a dedicated domain/runtime path and reward handling; its public entry point is `ScreenFlowController.OpenHardDialog()`. Do not invent an unmocked mode-selector control.
 
 ## First implementation slice
 
