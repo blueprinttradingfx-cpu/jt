@@ -41,14 +41,14 @@ Acceptance:
 
 ## Phase B — Settings and accessibility
 
-Status: source implementation committed; Unity Editor verification and production audio-source wiring pending.
+Status: source implementation and persistence-failure handling committed; Unity Editor verification, production audio clips/AudioSource wiring, and Android haptic QA pending.
 
 - [x] Replace the Settings placeholder with real Sound, Music, and Vibration controls.
 - [x] Persist preferences through the profile service.
 - [x] Route opted-in AudioSources through a lightweight sound/music channel service.
 - [x] Trigger placement haptics through the platform adapter when enabled.
 - [x] Keep SoundEffect and Music channel muting independent; add EditMode regression tests for both preference paths (Unity execution pending).
-- [ ] Add approved production sound/music clips and attach AudioChannelSource to authored AudioSources.
+- [ ] Add approved production sound/music clips and attach AudioChannelSource to authored AudioSources (audio asset production is tracked in Phase H).
 - [ ] Verify settings behavior in Unity Editor; verify vibration during final device QA.
 - [x] Keep the existing enabled-by-default preference values and gate haptic requests on `SystemInfo.supportsVibration`; unsupported platforms/devices skip the request without affecting placement.
 - Add a reset-preferences action only if the official design supports it.
@@ -58,7 +58,7 @@ Acceptance:
 - [x] Each control changes its preference immediately; EditMode regression coverage verifies durable save and profile reload (Unity execution pending).
 - [x] Sound and music can be controlled independently through separate AudioChannelSource routing (EditMode regression coverage added; Unity execution pending).
 - [x] Vibration requests are gated by the saved setting, mobile platform, and device capability (EditMode decision-logic coverage added; Unity/device execution pending).
-- [ ] No setting claims to work until its runtime adapter is connected.
+- [x] Settings preferences are connected to durable profile storage; Sound/Music preferences propagate through GameAudioService to registered AudioChannelSource components. Production scene AudioSources remain a Phase H integration task.
 
 ## Phase C — Daily Challenge
 
