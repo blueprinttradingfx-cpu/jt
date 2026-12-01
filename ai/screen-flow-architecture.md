@@ -296,4 +296,5 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Initialization does not synthesize default level/seed identity values when catch-up or suspended metadata is present; malformed identities remain visible to the startup guard rather than being silently converted into a different session.
 - PuzzleGameFlow records normal and Hard completion through seed-aware progression methods. Both level number and seed must still identify the active session before rewards or completion flags are persisted.
 - Normal completion no longer accepts a mismatched active level. Existing idempotent reward handling and save-failure rollback remain in place.
+- Startup rejects a completed active session without its matching normal/Hard reward watermark, and rejects a Hard reward watermark that is not zero or a multiple of ten. Hard completion writes enforce the same invariant.
 - Source-authored only; Unity compilation, EditMode/PlayMode execution, and device verification remain pending.
