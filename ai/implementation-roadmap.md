@@ -121,20 +121,6 @@ Acceptance:
 
 Status: **skipped by product decision.** No ad SDK, ad placements, billing SDK, purchase flow, or monetization integration will be implemented in this phase. Reopen only if the product decision changes.
 
-- [x] Define banner, rewarded-ad, billing, entitlement, offline, and diagnostics contracts without introducing a speculative SDK.
-- [ ] Select and approve the ad provider and Unity package/version.
-- [ ] Configure publisher account, app approval, test/production placement IDs, and consent approach.
-- [ ] Confirm Google Play Remove Ads product ID, price, one-time purchase behavior, and receipt/entitlement verification.
-- [ ] Implement banner/rewarded adapters and verified purchase/restore flow after configuration.
-- [ ] Test reward callbacks, pending/cancel/failure/restore/offline cases and ad suppression after entitlement.
-- [ ] Complete privacy, consent, Data safety, and store listing review.
-
-Acceptance:
-- [ ] Ads appear only in approved placements and are suppressed by a verified Remove Ads entitlement.
-- [ ] Rewarded ads grant a reward only after a verified reward callback.
-- [ ] Purchase and restore work with store test accounts.
-- [ ] No real-money purchase can be triggered by a placeholder control.
-
 ## Phase F — Ranks / leaderboard
 
 Status: **ranking rules approved; Ranks placeholder updated; provider integration remains blocked on GPGS approval/configuration and identity/privacy decisions.** See `ai/phase-f-leaderboard-contract.md`.
