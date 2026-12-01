@@ -31,11 +31,11 @@ Use `ai/design/level-mode-screens/` as the canonical visual reference. It contai
 
 | Design | Runtime implementation | Notes |
 |---|---|---|
-| Home | `HomeScreenLayout` | Play, Daily, Ranks, Shop, Settings navigation; UTC Daily card |
+| Home | `HomeScreenLayout` | Play, Hard Mode, Daily, Ranks, Shop, Settings navigation; UTC Daily card |
 | Main / Progress | `GameplayHudLayout`, `BoardView`, `PuzzleLevelPresenter` | Same normal-mode screen with level/progress data; Progress is a state variant, not a separate scene |
 | Hard | `GameplayHudLayout`, `BoardView`, `PuzzleLevelPresenter` | Reuses gameplay chrome with Hard badge, numbered targets, coin markers, and Hard session rules |
 | Complete | `LevelCompleteLayout` | Normal, Daily, and Hard result labels/rewards |
-| HardDialog | `HardDialogLayout` | Opens through the approved public entry API; no unmocked mode selector is added |
+| HardDialog | `HardDialogLayout` | Opens from the Home HARD MODE CTA through the public entry API |
 | GameOver | `GameOverLayout` | Prepared for a future mode with a real failure condition; not triggered by current untimed modes |
 | Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, honest leaderboard unavailable state, Hint-only and Remove Ads offers |
 | Settings | `SecondaryScreenLayout` (modal kind) | Modal over the current screen; persisted Sound/Music/Vibration; English is display-only until locale UX is approved |
@@ -59,7 +59,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 
 | Screen | Entry | Primary actions | Exit |
 |---|---|---|---|
-| Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
+| Home | App launch / return home | Play, Hard Mode, Daily, Ranks, Shop, Settings | Gameplay, Hard dialog, or selected destination |
 | Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
 | Hard Gameplay | Hard dialog confirmation | Drag/stack pieces under Hard hit-count rules, collect coin cells, Hint, Pause | Hard Complete or Pause |
 | Daily | Home Daily action | Persisted calendar history, streak, Play Today, Back | Home or Daily gameplay |
@@ -92,7 +92,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
 10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
 11. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
-12. Daily uses the deterministic UTC challenge, persisted completion dates, and streak; Shop supports the local Hints ×5 coin purchase; Settings persists Sound/Music/Vibration preferences. Ranks remains an honest provider-gated unavailable state, and Remove Ads purchase/restore remain unavailable until billing and entitlement verification exist. Hard mode has a dedicated domain/runtime path and reward handling; its public entry point is `ScreenFlowController.OpenHardDialog()`. Do not invent an unmocked mode-selector control.
+12. Daily uses the deterministic UTC challenge, persisted completion dates, and streak; Shop supports the local Hints ×5 coin purchase; Settings persists Sound/Music/Vibration preferences. Ranks remains an honest provider-gated unavailable state, and Remove Ads purchase/restore remain unavailable until billing and entitlement verification exist. Hard mode has a dedicated domain/runtime path and reward handling; Home exposes it through a red HARD MODE CTA beside PLAY, routed to `ScreenFlowController.OpenHardDialog()`.
 
 ## First implementation slice
 
@@ -136,7 +136,7 @@ This is source-authored only. The repository still has no Unity-generated scene/
 ## Home screen implementation slice
 
 - `Assets/JT/Scripts/Runtime/Flow/HomeScreenLayout.cs` builds the first runtime Home screen composition from the official `Home.dc.html` reference using uGUI primitives at a 390 × 844 design coordinate space.
-- The layout includes the title treatment, currency chip, character stage, daily challenge card, Play CTA, and Ranks/Shop/Settings navigation.
+- The layout includes the title treatment, currency chip, character stage, daily challenge card, side-by-side Play and Hard Mode CTAs, and Ranks/Shop/Settings navigation.
 - `ScreenFlowController` attaches the layout to the configured Home CanvasGroup if one is not already present, and binds the layout events to the central navigation methods.
 - Layout fitting responds to host size and screen-size changes. Button child graphics are configured not to intercept the parent button's pointer target.
 
