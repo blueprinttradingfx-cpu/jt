@@ -563,6 +563,73 @@ namespace JT.Domain.Tests
             Assert.AreEqual(101, GetProfileValue<int>(updatedPrimary, "coins"));
         }
 
+
+        [Test]
+        public void Initialize_WhenExistingProfileIsUnsupported_BlocksGameplayReadinessAndPreservesFile()
+        {
+            string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
+            string unsupportedJson = "{\\\"schemaVersion\\\":99,\\\"coins\\\":12345}";
+            File.WriteAllText(primaryPath, unsupportedJson);
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            SetPrivateField(_progression, "_savePath", primaryPath);
+
+            LogAssert.Expect(LogType.Error, new Regex("^JT save blocked: .*"));
+            _progression.Initialize(1, 11011);
+
+            Assert.IsFalse(_progression.IsPersistenceReady);
+            Assert.AreEqual(unsupportedJson, File.ReadAllText(primaryPath));
+        }
+
+        [Test]
+        public void Initialize_WhenFirstProfileWriteFails_DoesNotReportPersistenceReady()
+        {
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            _progression.Initialize(1, 11011);
+
+            Assert.IsFalse(_progression.IsPersistenceReady);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
+        public void NormalPuzzleSnapshot_ReloadRestoresLevelSeedAndExactPlacements()
+        {
+            SetProfileValue("currentLevelNumber", 7);
+            SetProfileValue("currentSeed", 70707);
+            SetProfileValue("activePlacements", CreateSavedPlacements("piece-alpha", 2, 3));
+            MethodInfo save = typeof(GameProgression).GetMethod("Save",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(save);
+            Assert.IsTrue((bool)save.Invoke(_progression, null));
+
+            var reloadHost = new GameObject("NormalPuzzleSnapshotReloadTests");
+            try
+            {
+                GameProgression reloaded = reloadHost.AddComponent<GameProgression>();
+                SetPrivateField(reloaded, "_initialized", false);
+                SetPrivateField(reloaded, "_data", null);
+                SetPrivateField(reloaded, "_savePath", GetSavePath());
+                typeof(GameProgression).GetMethod("Load",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(reloaded, null);
+
+                Assert.AreEqual(7, reloaded.CurrentLevelNumber);
+                Assert.AreEqual(70707, reloaded.CurrentSeed);
+                Assert.IsTrue(reloaded.TryGetSavedPlacements(7, 70707, out var placements));
+                Assert.AreEqual(1, placements.Count);
+                Assert.AreEqual("piece-alpha", placements[0].PieceId);
+                Assert.AreEqual(2, placements[0].Translation.X);
+                Assert.AreEqual(3, placements[0].Translation.Y);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reloadHost);
+            }
+        }
+
         [Test]
         public void Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites()
         {
@@ -679,7 +746,7 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void RecordLevelCompletion_ReplayAfterRestartCompletesWithoutDuplicateReward()
+        public void RecordLevelCompletion_ReapplyingSameLevelIdentityDoesNotDuplicateReward()
         {
             const int levelNumber = 5;
             const int seed = 51515;
