@@ -194,7 +194,7 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 ## Transactional placement snapshot recovery — 2026-12-01
 
 - Profile normalization no longer silently replaces malformed normal, Hard, Daily, or suspended-normal placement arrays with empty arrays. Invalid data remains available until the owning mode can commit a durable repair.
-- Added mode/identity-scoped invalid-snapshot checks. Normal and Daily recovery replace only their own active snapshot; Hard recovery uses `ResetInvalidHardPlacements`, which clears only the Hard snapshot and preserves normal and Daily data.
+- Added mode/identity-scoped invalid-snapshot checks. Normal recovery uses `ResetInvalidNormalPlacements`, Daily recovery replaces only its own active snapshot, and Hard recovery uses `ResetInvalidHardPlacements`; each repair preserves the other modes' snapshots.
 - Hard and suspended-normal restoration now stage the repaired state and commit it only after the save succeeds. A failed repair save restores the previous in-memory state, including the malformed snapshot, so the player can retry after storage recovers.
 - `PuzzleGameFlow` routes malformed snapshots through the corresponding transactional repair path before presenting the recovered session. It does not present a partially restored board.
 - EditMode regression coverage now includes null arrays/entries, blank IDs, negative coordinates, duplicate IDs, oversized snapshots, mode isolation, and save-failure rollback for normal, Hard, Daily, and suspended-normal recovery.
