@@ -804,6 +804,8 @@ namespace JT.Domain.Tests
             int leapDaySeed = GameProgression.GetDailySeed("2024-02-29");
 
             Assert.AreEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-29"));
+            Assert.AreEqual(1934183236, GameProgression.GetDailySeed("2026-12-01"),
+                "The Daily seed namespace/hash is a versioned cross-device contract.");
             Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-28"));
             Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-03-01"));
             Assert.Greater(leapDaySeed, 0);
