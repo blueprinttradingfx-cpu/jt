@@ -261,3 +261,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Added a bounded-budget failure contract test: generation must return an explicit failed result with no partial level or witness when solver validation cannot complete within its budget.
 - Daily generation failure now has a mode-specific status and logs the date key, seed, generator version, and reason. It does not substitute another seed, mutate the active mode/session, or commit a replacement Daily snapshot; retry uses the same date-derived seed.
 - Unity EditMode execution is still pending; the date sweep is test coverage, not a claim that all 20 dates have already passed in Unity.
+
+
+### Daily calendar / streak presentation follow-up
+
+- Daily month headings now show the localized month and year with an explicit `UTC` suffix; the streak card is labelled `Daily streak · UTC`.
+- Streak copy now distinguishes a streak already maintained today from one that still needs today's completion.
+- `DailyCalendarDateUtility` centralizes Sunday-first cell placement and UTC date-kind normalization. EditMode tests cover representative month offsets, leap day, a six-row month, invalid dates, and month-label culture.
+- The controller's existing UTC date-key `LateUpdate` refresh remains the rollover mechanism; it refreshes once per changed date and catches up on resume without rebuilding the calendar each frame.
+- New source and EditMode coverage are committed; Unity compilation and test execution remain pending.
