@@ -90,6 +90,7 @@ namespace JT.Runtime.Flow
         private string _savePath;
         private bool _initialized;
         private bool _loadedFromBackup;
+        private bool _saveBlocked;
 
         public event Action Changed;
 
@@ -940,15 +941,22 @@ namespace JT.Runtime.Flow
             if (_initialized) return;
             _initialized = true;
             _savePath = Path.Combine(Application.persistentDataPath, SaveFileName);
+            string backup = Path.Combine(Path.GetDirectoryName(_savePath), BackupFileName);
+            bool primaryExists = File.Exists(_savePath);
+            bool backupExists = File.Exists(backup);
             _data = TryRead(_savePath);
             if (_data == null)
             {
-                string backup = Path.Combine(Path.GetDirectoryName(_savePath), BackupFileName);
                 _data = TryRead(backup);
                 _loadedFromBackup = _data != null;
             }
             if (_data == null)
+            {
+                // Preserve unknown/corrupt files rather than replacing a potentially
+                // newer profile with defaults when neither copy can be read safely.
+                _saveBlocked = primaryExists || backupExists;
                 _data = new SaveData();
+            }
 
             Normalize();
         }
@@ -958,8 +966,11 @@ namespace JT.Runtime.Flow
             try
             {
                 if (!File.Exists(path)) return null;
-                SaveData loaded = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (loaded == null || loaded.schemaVersion != 1) return null;
+                // Populate a default instance so fields omitted by older version-1
+                // writers retain their declared defaults instead of becoming CLR zeros.
+                SaveData loaded = new SaveData();
+                JsonUtility.FromJsonOverwrite(File.ReadAllText(path), loaded);
+                if (loaded.schemaVersion != 1) return null;
                 return loaded;
             }
             catch (Exception exception)
@@ -1008,6 +1019,13 @@ namespace JT.Runtime.Flow
         private bool Save()
         {
             if (_data == null) return false;
+            if (_saveBlocked)
+            {
+                Debug.LogError(
+                    "JT save blocked: existing profile files are unreadable or use an unsupported schema; original files were preserved.",
+                    this);
+                return false;
+            }
             try
             {
                 if (string.IsNullOrEmpty(_savePath))
