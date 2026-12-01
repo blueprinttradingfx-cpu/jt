@@ -47,6 +47,50 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences()
+        {
+            SetPrivateField(_progression, "_persistenceReady", true);
+
+            Assert.IsTrue(_progression.SetAudioSettings(false, false, false));
+
+            Assert.IsFalse(_progression.SoundEnabled);
+            Assert.IsFalse(_progression.MusicEnabled);
+            Assert.IsFalse(_progression.VibrationEnabled);
+            Assert.IsTrue(File.Exists(GetSavePath()));
+            object persisted = ReadProfile(GetSavePath());
+            Assert.IsFalse(GetProfileValue<bool>(persisted, "soundEnabled"));
+            Assert.IsFalse(GetProfileValue<bool>(persisted, "musicEnabled"));
+            Assert.IsFalse(GetProfileValue<bool>(persisted, "vibrationEnabled"));
+        }
+
+        [Test]
+        public void SetAudioSettings_WhenSaveFails_RollsBackAllPreferences()
+        {
+            SetPrivateField(_progression, "_persistenceReady", true);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SetAudioSettings(false, false, false));
+
+            Assert.IsTrue(_progression.SoundEnabled);
+            Assert.IsTrue(_progression.MusicEnabled);
+            Assert.IsTrue(_progression.VibrationEnabled);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
+        public void SetAudioSettings_WhenPersistenceIsNotReady_RejectsChange()
+        {
+            SetPrivateField(_progression, "_persistenceReady", false);
+
+            Assert.IsFalse(_progression.SetAudioSettings(false, false, false));
+
+            Assert.IsTrue(_progression.SoundEnabled);
+            Assert.IsTrue(_progression.MusicEnabled);
+            Assert.IsTrue(_progression.VibrationEnabled);
+        }
+
+        [Test]
         public void RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation()
         {
             SetProfileValue("currentLevelNumber", 4);
