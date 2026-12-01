@@ -61,6 +61,25 @@ namespace JT.Domain.Tests
             Assert.IsFalse(GetProfileValue<bool>(persisted, "soundEnabled"));
             Assert.IsFalse(GetProfileValue<bool>(persisted, "musicEnabled"));
             Assert.IsFalse(GetProfileValue<bool>(persisted, "vibrationEnabled"));
+
+            var reloadHost = new GameObject("SettingsReloadTests");
+            try
+            {
+                GameProgression reloaded = reloadHost.AddComponent<GameProgression>();
+                SetPrivateField(reloaded, "_initialized", false);
+                SetPrivateField(reloaded, "_data", null);
+                SetPrivateField(reloaded, "_savePath", GetSavePath());
+                typeof(GameProgression).GetMethod("Load",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(reloaded, null);
+
+                Assert.IsFalse(reloaded.SoundEnabled);
+                Assert.IsFalse(reloaded.MusicEnabled);
+                Assert.IsFalse(reloaded.VibrationEnabled);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reloadHost);
+            }
         }
 
         [Test]
