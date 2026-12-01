@@ -1400,6 +1400,49 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ActiveDailySnapshot_ReloadPreservesDateSeedAndPlacements()
+        {
+            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            int seed = GameProgression.GetDailySeed(dateKey);
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", seed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-piece", 3, 4));
+
+            bool saved = (bool)typeof(GameProgression).GetMethod("Save",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_progression, null);
+            Assert.IsTrue(saved);
+
+            var reloadHost = new GameObject("ActiveDailySnapshotReloadTests");
+            try
+            {
+                GameProgression reloaded = reloadHost.AddComponent<GameProgression>();
+                SetPrivateField(reloaded, "_initialized", false);
+                SetPrivateField(reloaded, "_savePath", GetSavePath());
+                typeof(GameProgression).GetMethod("Load",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(reloaded, null);
+
+                Assert.IsTrue(reloaded.HasCoherentDailyMetadata);
+                object reloadedProfile = GetPrivateField(reloaded, "_data");
+                Assert.AreEqual(dateKey,
+                    GetProfileValue<string>(reloadedProfile, "dailyActiveDateKey"));
+                Assert.AreEqual(seed,
+                    GetProfileValue<int>(reloadedProfile, "dailyActiveSeed"));
+                Array placements = (Array)GetProfileValue<object>(
+                    reloadedProfile, "dailyActivePlacements");
+                Assert.AreEqual(1, placements.Length);
+                Assert.AreEqual("daily-piece",
+                    GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+                Assert.AreEqual(3, GetSavedPlacementValue(placements.GetValue(0), "x"));
+                Assert.AreEqual(4, GetSavedPlacementValue(placements.GetValue(0), "y"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reloadHost);
+            }
+        }
+
+        [Test]
         public void RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice()
         {
             const string dateKey = "2026-12-05";
