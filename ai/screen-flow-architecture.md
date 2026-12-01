@@ -321,3 +321,13 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - A stale completion callback cannot reward the previous date after the active snapshot has moved to the new date.
 - ScreenFlowController.LateUpdate compares the UTC date key and refreshes the Home/Daily calendar once when it changes. This also catches date rollover after the application resumes from background without per-frame calendar rebuilding.
 - EditMode regression coverage includes UTC year rollover, leap-day seed stability, streak expiry, new-day snapshot replacement, and rejection of stale previous-day completion.
+
+
+### Daily generation determinism and compatibility
+
+- Daily seed derivation is culture-independent FNV-1a over the explicit `jt-daily-generator-v1-yyyyMMdd` namespace. It avoids `string.GetHashCode()`; the zero hash is mapped to seed 1 because zero denotes an unset save identity.
+- The normal puzzle generator owns a local xorshift32 PRNG seeded from the supplied integer. Daily generation does not depend on Unity's global random stream, wall-clock time, locale, or device state.
+- Daily mode deliberately supplies fixed generation settings (3–5 pieces, 2–4 cells per piece, 8×8 board, 40 attempts, 100,000 solver nodes) rather than using Inspector-tunable normal progression settings. Solver traversal uses sorted target coordinates and ordered piece/shape arrays.
+- The generated level carries `PuzzleGenerator.CurrentGeneratorVersion` (currently 1). The Daily seed namespace is separately versioned. Any future Daily generation algorithm or settings change must bump the Daily namespace/version; this changes the date-derived seed, invalidating an old active Daily snapshot through the existing date/seed coherence check while leaving completed-date history intact.
+- The determinism guarantee is scoped to the same date, namespace, fixed settings, and compatible generator/solver build. It does not promise identical output across deliberately different generation versions.
+- Regression coverage now checks full target/piece/shape/witness equality across generator recreation and differing Unity random states, plus culture-invariant and golden Daily seed behavior. Unity test execution remains pending.
