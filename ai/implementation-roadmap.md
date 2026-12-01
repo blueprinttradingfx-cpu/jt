@@ -72,6 +72,7 @@ Status: local deterministic daily mode, one-time reward, calendar history, strea
 - [x] Extract Sunday-first calendar cell calculations and add EditMode coverage for leap dates, six-row months, and date normalization.
 - [x] Extract the UTC date rollover predicate used by ScreenFlowController and cover once-per-date refresh behavior, including year-boundary midnight.
 - [x] Gate Daily calendar refresh notifications on durable completion saves; test failed-save rollback, successful retry notification ordering, and duplicate-notification prevention.
+- [x] Test Daily active-run and completed-run profile reloads, including date/seed/placement restoration, durable reward/history, and clearing the completed active snapshot (Unity execution pending).
 - Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
 
 Acceptance:
@@ -191,7 +192,6 @@ Status: runtime polish, localization-ready labels, accessibility diagnostics, fo
 
 Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion and provider configuration.
 
-- [x] Add Daily completion profile-reload regression coverage for persisted reward, completion history, calendar projection, and cleared active snapshot (Unity execution pending).
 - [ ] Unity Editor compile and full EditMode/PlayMode regression suite.
 - [ ] Android build using the final package/settings configuration.
 - [ ] Physical-device touch, safe-area, lifecycle, audio, ad, purchase, and persistence checks.
