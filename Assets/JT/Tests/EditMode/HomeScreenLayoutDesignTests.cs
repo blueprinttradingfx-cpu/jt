@@ -23,6 +23,10 @@ namespace JT.Domain.Tests
             _host = new GameObject("HomeScreen", typeof(RectTransform));
             HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
 
+            Transform grid = _host.transform.Find("GridOverlay");
+            Assert.That(grid, Is.Not.Null);
+            Assert.That(grid.childCount, Is.EqualTo(29));
+
             DateTime today = DateTime.UtcNow.Date;
             Text month = _host.transform.Find("Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
             Text day = _host.transform.Find("Content/DailyCard/Date/Day").GetComponentInChildren<Text>();
