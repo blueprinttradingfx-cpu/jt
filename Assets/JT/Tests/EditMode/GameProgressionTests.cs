@@ -264,6 +264,13 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordHardCompletion_WhenSaveSucceeds_ReturnsSuccess()
+        {
+            _progression.SetActiveHardLevel(10, 12345);
+            Assert.IsTrue(_progression.RecordHardLevelCompletion(10, 0));
+        }
+
+        [Test]
         public void SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements()
         {
             SetProfileValue("currentLevelNumber", 4);
@@ -304,7 +311,7 @@ namespace JT.Domain.Tests
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
-            _progression.RecordLevelCompletion(5, 25);
+            Assert.IsFalse(_progression.RecordLevelCompletion(5, 25));
 
             Assert.AreEqual(4, GetProfileValue<int>(_profile, "lastRewardedLevelNumber"));
             Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelIsHard"));
