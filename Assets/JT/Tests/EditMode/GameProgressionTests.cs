@@ -823,6 +823,7 @@ namespace JT.Domain.Tests
                 CultureInfo.CurrentCulture = previousCulture;
             }
         }
+
         [Test]
         public void GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary()
         {
