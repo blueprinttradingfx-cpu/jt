@@ -62,6 +62,22 @@ namespace JT.Runtime.Flow
         public bool IsCurrentLevelComplete => _isHardMode
             ? _hardSession != null && _hardSession.IsComplete
             : _session != null && _session.IsComplete;
+        /// <summary>
+        /// True only when the completed session has a durable progression record.
+        /// UI result screens must use this instead of the in-memory board state.
+        /// </summary>
+        public bool IsCompletionPersisted
+        {
+            get
+            {
+                if (!IsCurrentLevelComplete || _progression == null) return false;
+                if (_isHardMode)
+                    return _progression.IsCurrentLevelCompleted(_hardLevelNumber, _currentSeed);
+                if (_isDailyChallenge)
+                    return _progression.HasCompletedDailyChallenge(_dailyDateKey);
+                return _progression.IsCurrentLevelCompleted(_currentLevelNumber, _currentSeed);
+            }
+        }
         public int CurrentSeed => _currentSeed;
         public int CurrentLevelNumber => _currentLevelNumber;
         public int CurrentModeLevelNumber => _isHardMode ? _hardLevelNumber : _currentLevelNumber;
