@@ -25,7 +25,23 @@ Tetra Blocks' existing implementation is a reference for the navigation lifecycl
 
 ## JigaBlox design source of truth
 
-Use `ai/design/level-mode-screens/` as the canonical visual reference. It contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844. Product decisions may explicitly remove individual mockup items; Bomb is excluded from the runtime Shop.
+Use `ai/design/level-mode-screens/` as the canonical visual reference. It contains Home, Main gameplay, Complete, GameOver, Daily, Ranks, Shop, Settings, RemoveAds, Hard, HardDialog, and Progress screens plus shared Mascot and Board components. Design canvas: 390 × 844. Product decisions may explicitly remove individual mockup items; Swap and Bomb are excluded from the runtime Shop, and illustrative leaderboard identities/scores are never shown as live data.
+
+### Design-to-runtime screen mapping
+
+| Design | Runtime implementation | Notes |
+|---|---|---|
+| Home | `HomeScreenLayout` | Play, Daily, Ranks, Shop, Settings navigation; UTC Daily card |
+| Main / Progress | `GameplayHudLayout`, `BoardView`, `PuzzleLevelPresenter` | Same normal-mode screen with level/progress data; Progress is a state variant, not a separate scene |
+| Hard | `GameplayHudLayout`, `BoardView`, `PuzzleLevelPresenter` | Reuses gameplay chrome with Hard badge, numbered targets, coin markers, and Hard session rules |
+| Complete | `LevelCompleteLayout` | Normal, Daily, and Hard result labels/rewards |
+| HardDialog | `HardDialogLayout` | Opens through the approved public entry API; no unmocked mode selector is added |
+| GameOver | `GameOverLayout` | Prepared for a future mode with a real failure condition; not triggered by current untimed modes |
+| Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, honest leaderboard unavailable state, Hint-only and Remove Ads offers |
+| Settings | `SecondaryScreenLayout` (modal kind) | Modal over the current screen; persisted Sound/Music/Vibration; English is display-only until locale UX is approved |
+| RemoveAds | `RemoveAdsLayout` | Store purchase/restore remain unavailable until billing and entitlement verification exist |
+| Mascot / Board | `RaileyAvatarView`, `BlockFaceView`, `BoardView` | Shared original runtime presentation components |
+| Pause | `PauseScreenLayout` | Deliberate inferred extension; no official Pause mockup exists |
 
 Do not treat the HTML mockup viewer runtime (`support.js`, `vendor/`) as Unity runtime dependencies. Rebuild the approved visual design with native Unity uGUI and original project assets.
 
