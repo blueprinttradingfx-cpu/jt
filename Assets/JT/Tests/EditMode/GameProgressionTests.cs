@@ -72,17 +72,42 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void SetActiveLevel_WhenRepairSaveFails_PreservesMalformedNormalSnapshot()
+        public void ResetInvalidNormalPlacements_WhenSaveFails_PreservesMalformedSnapshot()
         {
             Array malformed = CreateMalformedDuplicatePlacements();
             SetProfileValue("activePlacements", malformed);
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
-            Assert.IsFalse(_progression.SetActiveLevel(
-                _progression.CurrentLevelNumber, _progression.CurrentSeed, true));
+            Assert.IsFalse(_progression.ResetInvalidNormalPlacements(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed));
 
             Assert.AreSame(malformed, GetProfileValue<object>(_profile, "activePlacements"));
+        }
+
+        [Test]
+        public void ResetInvalidNormalPlacements_ClearsOnlyNormalSnapshot()
+        {
+            const int level = 7;
+            const int seed = 70707;
+            SetProfileValue("currentLevelNumber", level);
+            SetProfileValue("currentSeed", seed);
+            Array malformed = CreateMalformedDuplicatePlacements();
+            Array hard = CreateSavedPlacements("hard-piece", 3, 4);
+            Array daily = CreateSavedPlacements("daily-piece", 5, 6);
+            Array suspended = CreateSavedPlacements("suspended-piece", 7, 8);
+            SetProfileValue("activePlacements", malformed);
+            SetProfileValue("hardActivePlacements", hard);
+            SetProfileValue("dailyActivePlacements", daily);
+            SetProfileValue("suspendedPlacements", suspended);
+
+            Assert.IsTrue(_progression.ResetInvalidNormalPlacements(level, seed));
+
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "activePlacements")).Length);
+            Assert.AreSame(hard, GetProfileValue<object>(_profile, "hardActivePlacements"));
+            Assert.AreSame(daily, GetProfileValue<object>(_profile, "dailyActivePlacements"));
+            Assert.AreSame(suspended, GetProfileValue<object>(_profile, "suspendedPlacements"));
         }
 
         [Test]
