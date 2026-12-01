@@ -46,6 +46,91 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation()
+        {
+            SetProfileValue("currentLevelNumber", 4);
+            SetProfileValue("currentSeed", 40404);
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedLevels", 3);
+
+            Assert.IsFalse(_progression.RecordLevelCompletion(5));
+
+            Assert.AreEqual(4, _progression.CurrentLevelNumber);
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(3, _progression.CompletedLevels);
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "lastRewardedLevelNumber"));
+        }
+
+        [Test]
+        public void RecordLevelCompletionForSession_RejectsStaleSeed()
+        {
+            SetProfileValue("currentLevelNumber", 4);
+            SetProfileValue("currentSeed", 40404);
+            SetProfileValue("coins", 100);
+
+            Assert.IsFalse(_progression.RecordLevelCompletionForSession(4, 99999));
+
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "lastRewardedLevelNumber"));
+        }
+
+        [Test]
+        public void RecordHardLevelCompletionForSession_RejectsStaleSeed()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("coins", 100);
+
+            Assert.IsFalse(_progression.RecordHardLevelCompletionForSession(30, 303031, 0));
+
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "lastRewardedHardLevelNumber"));
+        }
+
+        [Test]
+        public void TryBeginHardCatchUp_RejectsOrphanCatchUpFlagWithoutMutation()
+        {
+            SetProfileValue("currentLevelNumber", 45);
+            SetProfileValue("currentSeed", 454545);
+            SetProfileValue("isHardCatchUp", true);
+
+            Assert.IsFalse(_progression.TryBeginHardCatchUp(30, 303030));
+
+            Assert.AreEqual(45, _progression.CurrentLevelNumber);
+            Assert.IsFalse(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "isHardCatchUp"));
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+        }
+
+        [Test]
+        public void TryRestoreSuspendedProgression_RejectsInvalidSuspendedIdentityWithoutMutation()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 29);
+            SetProfileValue("suspendedSeed", 292929);
+            Array saved = CreateSavedPlacements("suspended", 1, 2);
+            SetProfileValue("suspendedPlacements", saved);
+
+            Assert.IsFalse(_progression.TryRestoreSuspendedNormalProgression(
+                out int level, out int seed));
+
+            Assert.AreEqual(0, level);
+            Assert.AreEqual(0, seed);
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.AreEqual(29, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreSame(saved, GetProfileValue<object>(_profile, "suspendedPlacements"));
+        }
+
+        [Test]
         public void PlacementSnapshotValidation_RejectsMalformedEntryShapes()
         {
             MethodInfo validate = typeof(GameProgression).GetMethod(
