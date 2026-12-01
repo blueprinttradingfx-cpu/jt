@@ -29,6 +29,6 @@ Verify the Pause overlay and its three actions. The supplied design package has 
 
 ## Limitations
 
-- Typography currently uses Unity's built-in Arial fallback; Fredoka import and assignment remain pending.
+- Fredoka static faces 500/600/700 and the OFL notice are committed and wired through `UiFont`; Unity-generated `.meta` files, import checks, and visual verification remain pending.
 - Mascot and decorative art are not part of this inferred Pause layout.
 - No Unity import, compilation, EditMode/PlayMode test, Android build, or device verification has been performed.
