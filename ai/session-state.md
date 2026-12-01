@@ -227,3 +227,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Entering Daily first runs `TryRepairDailyMetadata`. It canonicalizes completion history, derives the last-completed date, and clears only an invalid Daily active snapshot. The entire repair is transactional; save failure restores all original Daily fields and blocks Daily entry.
 - Daily completion now requires coherent history and snapshot metadata before awarding coins or clearing the active run. Normal and Hard progression snapshots are not modified by Daily repair. The Home-facing streak reports zero rather than deriving a streak from inconsistent history, and month-calendar projection filters invalid/duplicate dates without mutating the stored history.
 - Verification pending: run the new history preservation, transactional repair rollback, mode-isolation, and Daily reward guard EditMode tests in Unity.
+
+### Daily runtime resume and completion retry
+
+- Daily snapshot reads now distinguish a persisted empty run from a missing snapshot. A fresh Daily run with zero placements can be restored without repeatedly rewriting its initial snapshot.
+- Daily snapshot reads require a canonical date-derived seed and coherent completion history. Daily writes reject incoherent completion history and invalid placement arrays before replacing the prior snapshot.
+- Screen-level Daily entry repairs metadata before short-circuiting on an already-completed date, so malformed history cannot bypass the durable repair path.
+- A Daily completion save failure leaves the completed board and active snapshot intact. Returning to Daily restores that completed board and retries the completion transaction; reward and completion history remain idempotent.
