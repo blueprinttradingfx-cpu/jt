@@ -7,41 +7,30 @@ Status: Editor bootstrap source, `JT_FirstPlayable.unity`, and `PieceView.prefab
 Use one scene for the first playable. Keep state-owning components on stable GameObjects; do not put them on UI children that are rebuilt or hidden.
 
 ```text
-JT_Game
-├── GameRoot
-│   ├── PuzzleGameFlow
-│   ├── PuzzleLevelPresenter
-│   ├── ScreenFlowController
-│   ├── MockupHudController
-│   └── AndroidBackNavigationRelay
-├── Canvas (Screen Space - Overlay)
-│   ├── HomeScreen [CanvasGroup]
-│   │   └── HomeScreenLayout (auto-attached)
-│   ├── GameplayScreen [CanvasGroup]
-│   │   └── SafeAreaRoot [SafeAreaFitter]
-│   │       ├── Header
-│   │       │   ├── ProfileButton
-│   │       │   ├── PauseButton
-│   │       │   ├── LevelLabel
-│   │       │   └── CurrencyPill
-│   │       ├── ProgressStrip
-│   │       ├── NoAdsButton
-│   │       ├── BoardViewport
-│   │       │   └── BoardRoot [BoardView]
-│   │       ├── PieceTray [PieceTrayLayout]
-│   │       ├── HintButton
-│   │       └── BannerReservation
-│   ├── DailyScreen [CanvasGroup]
-│   ├── RanksScreen [CanvasGroup]
-│   ├── ShopScreen [CanvasGroup]
-│   ├── PauseModal [CanvasGroup]
-│   ├── CompleteModal [CanvasGroup]
-│   ├── GameOverModal [CanvasGroup]
-│   ├── HardDialogModal [CanvasGroup]
-│   ├── SettingsModal [CanvasGroup]
-│   ├── RemoveAdsModal [CanvasGroup]
-│   └── EventSystem [InputSystemUIInputModule]
-└── PieceViewPrefab (prefab asset; not a scene child)
+GameRoot
+├── PuzzleGameFlow
+├── PuzzleLevelPresenter
+├── MockupHudController
+├── ScreenFlowController
+└── AndroidBackNavigationRelay
+
+Canvas (Screen Space - Overlay, GraphicRaycaster)
+├── HomeScreen [CanvasGroup] → HomeScreenLayout
+├── GameplayScreen [CanvasGroup]
+│   ├── GameplayBackground
+│   └── SafeAreaRoot [SafeAreaFitter] → GameplayHudLayout
+├── DailyScreen [CanvasGroup] → SecondaryScreenLayout (Daily)
+├── RanksScreen [CanvasGroup] → SecondaryScreenLayout (Ranks)
+├── ShopScreen [CanvasGroup] → SecondaryScreenLayout (Shop)
+├── PauseModal [CanvasGroup] → PauseScreenLayout
+├── CompleteModal [CanvasGroup] → LevelCompleteLayout
+├── GameOverModal [CanvasGroup] → GameOverLayout
+├── HardDialogModal [CanvasGroup] → HardDialogLayout
+├── SettingsModal [CanvasGroup] → SecondaryScreenLayout (Settings)
+├── RemoveAdsModal [CanvasGroup] → RemoveAdsLayout
+└── EventSystem [InputSystemUIInputModule]
+
+PieceViewPrefab (separate prefab asset)
 ```
 
 `HomeScreenLayout` and `SecondaryScreenLayout` create a nested `SafeAreaRoot` with `SafeAreaFitter` at runtime. Full-screen backgrounds/dimmers remain outside that root; the 390 × 844 content is fitted inside the device safe area. Gameplay's `SafeAreaRoot` is created by the scene builder. Modal dimmers cover the full screen while modal panels remain within safe-area content bounds.
