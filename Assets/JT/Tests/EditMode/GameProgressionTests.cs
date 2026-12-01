@@ -235,6 +235,10 @@ namespace JT.Domain.Tests
             Assert.AreEqual(seed, _progression.CurrentSeed);
             Assert.IsTrue(_progression.CurrentLevelIsHard);
             Assert.IsFalse(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+            object saved = ReadProfile(GetSavePath());
+            Assert.AreEqual(levelNumber, GetProfileValue<int>(saved, "currentLevelNumber"));
+            Assert.AreEqual(seed, GetProfileValue<int>(saved, "currentSeed"));
+            Assert.IsTrue(GetProfileValue<bool>(saved, "currentLevelIsHard"));
         }
 
         [Test]
@@ -248,6 +252,15 @@ namespace JT.Domain.Tests
 
             Assert.IsTrue(_progression.CurrentLevelIsHard);
             Assert.IsTrue(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+        }
+
+        [Test]
+        public void RecordHardCompletion_RejectsNonTenthProgressionLevel()
+        {
+            SetProfileValue("coins", 100);
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(11, 5));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(0, _progression.CompletedLevels);
         }
 
         [Test]
