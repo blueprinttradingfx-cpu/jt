@@ -21,9 +21,13 @@ Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and
 ## Ranks
 
 - [ ] Ranks opens from Home and the bottom navigation; Back returns to Home.
-- [ ] Today is visibly selected in the tab strip.
-- [ ] The screen explains ranking by highest normal progression level completed; Today uses UTC and All Time is lifetime.
+- [ ] Today and All Time controls open the matching native GPGS leaderboard timeframe for the configured single leaderboard resource.
+- [ ] Today follows Google's UTC−7 year-round reset; All Time is lifetime.
+- [ ] A successful normal completion submits its level only after the profile write succeeds.
+- [ ] Failed saves, Daily Challenge completions, and Hard-mode completions do not submit scores.
+- [ ] Authentication failure and offline score submission failure do not block local gameplay or rewards.
 - [ ] No illustrative mockup names, ranks, or scores are presented as live player data.
+- [ ] Verify native GPGS visibility/privacy behavior and tester-account access on an Android device.
 
 ## Shop
 
