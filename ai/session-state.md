@@ -127,6 +127,14 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Added an EditMode regression test that simulates an unwritable save path and verifies the previous durable snapshot remains represented in memory.
 - Existing callers may continue invoking the method as a statement; Unity compile and EditMode execution remain pending.
 
+## Placement save failure recovery — 2026-12-01
+
+- Normal-mode placement commits now check the result of `GameProgression.SaveActivePuzzle`.
+- When a placement snapshot cannot be written, the flow rebuilds the active `PuzzleSession` from the last durable saved placements and re-presents it, reverting the unsaved move instead of leaving the board ahead of the save file.
+- Haptic feedback is emitted only after a successful save (or for modes that intentionally do not use the normal active-puzzle snapshot).
+- The existing save-failure regression test now also verifies that the previous durable placements remain available through `TryGetSavedPlacements`.
+- Unity compilation and EditMode/PlayMode execution remain pending.
+
 ## Persistence hardening — 2026-12-01
 
 - `GameProgression.SetActiveLevel` and `SetActiveHardLevel` now return success and roll back every progression field they mutate when the profile save fails.
