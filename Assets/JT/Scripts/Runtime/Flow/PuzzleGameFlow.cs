@@ -183,7 +183,7 @@ namespace JT.Runtime.Flow
             {
                 if (_hardSession == null) return;
                 if (_progression != null &&
-                    !_progression.SetActiveHardLevel(_hardLevelNumber, _currentSeed))
+                    !_progression.ResetActiveHardLevel(_hardLevelNumber, _currentSeed))
                 {
                     SetStatus("SAVE FAILED — RESTART TO RETRY");
                     return;
@@ -416,6 +416,12 @@ namespace JT.Runtime.Flow
                         break;
                     }
                 }
+            }
+
+            if (restoreFailed)
+            {
+                nextSession.Reset();
+                restoredCompletedLevel = false;
             }
 
             bool mustStartFreshSnapshot = restoreFailed || (!restorePlacements && !_isDailyChallenge);
