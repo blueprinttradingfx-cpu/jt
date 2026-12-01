@@ -184,3 +184,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Unity compilation and EditMode/PlayMode/UI verification remain pending.
 
 - Hard-session restoration now stages the reconstructed `HardModeSession` locally and commits the in-memory mode only after any invalid-snapshot reset is durably saved. A failed Hard restore no longer partially overwrites the Daily session held in memory; Daily-exit failure also restores its previous Hard-level metadata.
+
+## Placement snapshot validation — 2026-12-01
+
+- Normal, Hard, Daily, and suspended-normal placement readers now reject malformed arrays before constructing domain placements: null entries, blank or oversized piece IDs, duplicate piece IDs, negative translations, and snapshots exceeding the 64-placement safety limit are rejected.
+- Snapshot validation is mode-local. A malformed Hard or Daily snapshot does not cause another mode's placements to be cleared or rewritten. Valid placement entries still undergo authoritative piece-membership, overlap, and level-bound checks through the relevant session's `TryPlace` method during restoration.
+- Unity compilation and EditMode/PlayMode execution remain pending. Corruption-recovery UI and transactional reset behavior still require runtime verification.
