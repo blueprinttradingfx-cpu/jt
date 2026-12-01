@@ -115,7 +115,7 @@ namespace JT.Runtime.Flow
             if (_progression.CurrentLevelIsHard)
             {
                 _hardLevelNumber = _currentLevelNumber;
-                GenerateHardLevel(_progression.CurrentSeed, false, true);
+                GenerateHardLevel(_progression.CurrentSeed, true);
             }
             else
             {
@@ -231,7 +231,7 @@ namespace JT.Runtime.Flow
             if (_progression != null && _progression.CurrentLevelIsHard)
             {
                 _hardLevelNumber = _progression.CurrentLevelNumber;
-                restored = GenerateHardLevel(_progression.CurrentSeed, false, true);
+                restored = GenerateHardLevel(_progression.CurrentSeed, true);
             }
             else
             {
@@ -250,7 +250,7 @@ namespace JT.Runtime.Flow
             if (!IsNextLevelHard) return false;
             _hardLevelNumber = _currentLevelNumber + 1;
             int seed = unchecked((_hardLevelNumber * 7919) ^ 0x48415244);
-            return GenerateHardLevel(seed, false);
+            return GenerateHardLevel(seed);
         }
 
         public void GenerateNextLevel()
@@ -270,7 +270,7 @@ namespace JT.Runtime.Flow
         {
             if (_isHardMode)
             {
-                GenerateHardLevel(_currentSeed, false);
+                GenerateHardLevel(_currentSeed);
                 return;
             }
             if (_session == null)
@@ -282,7 +282,7 @@ namespace JT.Runtime.Flow
             GenerateAndPresent(_currentSeed, false, false);
         }
 
-        private bool GenerateHardLevel(int seed, bool advanceLevel, bool restoreProgress = false)
+        private bool GenerateHardLevel(int seed, bool restoreProgress = false)
         {
             if (presenter == null)
             {
@@ -304,7 +304,6 @@ namespace JT.Runtime.Flow
             _dailyDateKey = string.Empty;
             _currentSeed = seed;
             _currentLevelNumber = _hardLevelNumber;
-            if (advanceLevel) _hardLevelNumber++;
             if (!restoreProgress && _progression != null)
                 _progression.SetActiveHardLevel(_hardLevelNumber, seed);
             _session = null;
