@@ -46,6 +46,68 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PlacementSnapshotValidation_RejectsMalformedEntryShapes()
+        {
+            MethodInfo validate = typeof(GameProgression).GetMethod(
+                "IsValidPlacementSnapshot", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(validate);
+
+            Assert.IsFalse((bool)validate.Invoke(null, new object[] { null }));
+            Assert.IsFalse((bool)validate.Invoke(null, new object[] {
+                CreatePlacementArray(new object[] { null })
+            }));
+            Assert.IsFalse((bool)validate.Invoke(null, new object[] {
+                CreatePlacementArray(new object[] { "", 0, 0 })
+            }));
+            Assert.IsFalse((bool)validate.Invoke(null, new object[] {
+                CreatePlacementArray(new object[] { "negative", -1, 0 })
+            }));
+
+            var excessive = new object[65][];
+            for (int i = 0; i < excessive.Length; i++)
+                excessive[i] = new object[] { "piece-" + i, 0, 0 };
+            Assert.IsFalse((bool)validate.Invoke(null, new object[] {
+                CreatePlacementArray(excessive)
+            }));
+        }
+
+        [Test]
+        public void SetActiveLevel_WhenRepairSaveFails_PreservesMalformedNormalSnapshot()
+        {
+            Array malformed = CreateMalformedDuplicatePlacements();
+            SetProfileValue("activePlacements", malformed);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SetActiveLevel(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed, true));
+
+            Assert.AreSame(malformed, GetProfileValue<object>(_profile, "activePlacements"));
+        }
+
+        [Test]
+        public void SaveActiveDailyPuzzle_WhenReplacementSaveFails_PreservesInvalidDailySnapshot()
+        {
+            const string dateKey = "2026-12-01";
+            int seed = GameProgression.GetDailySeed(dateKey);
+            Array malformed = CreateMalformedDuplicatePlacements();
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", seed);
+            SetProfileValue("dailyActivePlacements", malformed);
+
+            var piece = new PieceDefinition("daily-empty-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(seed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.AreSame(malformed, GetProfileValue<object>(_profile, "dailyActivePlacements"));
+        }
+
+        [Test]
         public void Normalize_PreservesMalformedSnapshotsUntilModeRecoveryCanPersist()
         {
             Array malformed = CreateMalformedDuplicatePlacements();
@@ -1025,6 +1087,29 @@ namespace JT.Domain.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(normalize);
             normalize.Invoke(_progression, null);
+        }
+
+        private static Array CreatePlacementArray(params object[][] entries)
+        {
+            Type placementType = typeof(GameProgression).GetNestedType(
+                "SavedPlacement", BindingFlags.NonPublic);
+            Assert.IsNotNull(placementType);
+            Array placements = Array.CreateInstance(placementType, entries.Length);
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (entries[i] == null)
+                {
+                    placements.SetValue(null, i);
+                    continue;
+                }
+
+                object placement = Activator.CreateInstance(placementType, true);
+                SetSavedPlacementValue(placement, "pieceId", entries[i][0]);
+                SetSavedPlacementValue(placement, "x", entries[i][1]);
+                SetSavedPlacementValue(placement, "y", entries[i][2]);
+                placements.SetValue(placement, i);
+            }
+            return placements;
         }
 
         private static Array CreateMalformedDuplicatePlacements()
