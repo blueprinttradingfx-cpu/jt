@@ -4,7 +4,7 @@
 
 Define the Unity-facing implementation boundary for the first playable. Source files can be authored against stable UnityEngine/uGUI APIs before the project opens, but they are not considered verified until the actual Unity project baseline is generated, imported, and compiled. Do not hand-author scene or prefab YAML.
 
-The official Level 11 mockup in `ai/mockup-reference-level-11.md` is the authoritative UI/UX specification and visual acceptance reference.
+The complete updated 390 × 844 screen package in `ai/design/level-mode-screens/` is the authoritative UI/UX specification and visual acceptance reference. `Main.dc.html` is the gameplay baseline; `Progress.dc.html` and `Hard.dc.html` define its state variants. The earlier Level 11 reference document is retained as historical context and points back to the current package.
 
 ## Runtime assembly boundary
 
