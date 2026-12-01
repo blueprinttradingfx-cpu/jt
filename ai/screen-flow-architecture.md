@@ -364,3 +364,12 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - The result action is guarded again at navigation time: it only routes to the Daily calendar when the active mode is Daily and completion is still durably recorded. The calendar refresh reads saved completion history; it does not grant currency.
 - Android Back intentionally cannot dismiss a terminal completion modal. The explicit Daily result action is the route to the calendar, preventing a completed board from being left hidden beneath an unrelated screen.
 - EditMode coverage exercises the Daily return predicate and checks the Daily-specific result label, action, and +25 display. Unity execution remains pending.
+
+
+### Daily calendar state ownership and rollover
+
+- `ScreenFlowController` is the single UTC rollover authority. It supplies the Daily layout with one complete snapshot: normalized UTC date, streak, completed dates for that month, and today's completion flag.
+- `SecondaryScreenLayout.SetDailyChallengeState` applies that snapshot atomically. If the supplied year/month changes while the layout is built, it repositions/reuses the day tiles and hides dates outside the new month before refreshing markers, streak copy, and Play Today state.
+- The layout no longer advances its own date in `Update`. That removed a partial-refresh path which could change the highlighted day while retaining yesterday's completed-date list or streak until the controller's later callback.
+- Play Today is disabled and relabelled COMPLETED only when the controller's persisted completion flag says today's UTC date is complete. Green calendar tiles come only from the persisted completed-date array; future dates remain unmarked.
+- Added presentation-level EditMode coverage for completed markers, available/completed Play Today states, streak messaging, and a month transition. Unity execution remains pending.
