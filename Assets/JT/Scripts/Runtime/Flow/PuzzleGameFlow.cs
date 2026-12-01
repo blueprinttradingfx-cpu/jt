@@ -227,10 +227,20 @@ namespace JT.Runtime.Flow
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
 
-            if (GenerateAndPresent(_progression != null ? _progression.CurrentSeed : startingSeed,
-                false, true))
-                return;
+            bool restored = false;
+            if (_progression != null && _progression.CurrentLevelIsHard)
+            {
+                _hardLevelNumber = _progression.CurrentLevelNumber;
+                restored = GenerateHardLevel(_progression.CurrentSeed, false, true);
+            }
+            else
+            {
+                restored = GenerateAndPresent(
+                    _progression != null ? _progression.CurrentSeed : startingSeed,
+                    false, true);
+            }
 
+            if (restored) return;
             _isDailyChallenge = true;
             _dailyDateKey = previousDateKey;
         }
