@@ -144,7 +144,8 @@ namespace JT.Runtime.Flow
         public bool SoundEnabled => _data == null || _data.soundEnabled;
         public bool MusicEnabled => _data == null || _data.musicEnabled;
         public bool VibrationEnabled => _data == null || _data.vibrationEnabled;
-        public int DailyStreak => CalculateDailyStreak(DateTime.UtcNow.Date);
+        public int DailyStreak => HasCoherentDailyCompletionHistory()
+            ? CalculateDailyStreak(DateTime.UtcNow.Date) : 0;
 
         private void Awake()
         {
