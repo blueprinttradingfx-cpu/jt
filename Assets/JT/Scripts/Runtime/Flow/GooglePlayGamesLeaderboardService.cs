@@ -14,7 +14,7 @@ namespace JT.Runtime.Flow
     /// <summary>
     /// Thin Google Play Games bridge. The plugin is activated by reflection so the
     /// core JT.Runtime assembly remains buildable before the optional Unity package
-    /// is imported. The scene must provide the two Play Console leaderboard IDs.
+    /// is imported. The scene must provide the Play Console leaderboard ID.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class GooglePlayGamesLeaderboardService : MonoBehaviour
@@ -62,7 +62,7 @@ namespace JT.Runtime.Flow
         {
             if (string.IsNullOrWhiteSpace(leaderboardId))
             {
-                statusCallback?.Invoke("Leaderboard IDs are not configured in the Inspector.");
+                statusCallback?.Invoke("Leaderboard ID is not configured in the Inspector.");
                 return;
             }
 
