@@ -68,6 +68,8 @@ Status: local deterministic daily mode, one-time reward, calendar history, strea
 - [x] Award 25 coins once per UTC date; repeat completion attempts do not grant another reward.
 - [x] Calculate streaks from consecutive saved UTC completion dates; a missed day resets the active streak.
 - [x] Render the current UTC month from actual saved completion records and disable Play Today after completion.
+- [x] Make month/year and streak timezone labelling explicit; distinguish a streak maintained today from one that still needs today's completion.
+- [x] Extract Sunday-first calendar cell calculations and add EditMode coverage for leap dates, six-row months, and date normalization.
 - Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
 
 Acceptance:
