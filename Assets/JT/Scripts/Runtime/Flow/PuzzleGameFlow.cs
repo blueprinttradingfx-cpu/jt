@@ -343,6 +343,7 @@ namespace JT.Runtime.Flow
 
             bool restoreCompletedHard = restoreProgress && _progression != null &&
                 _progression.IsCurrentLevelCompleted(_hardLevelNumber, seed);
+            bool restoreHardPlacementsFailed = false;
             if (restoreCompletedHard)
             {
                 for (int i = 0; i < _hardWitness.Count; i++)
@@ -352,9 +353,33 @@ namespace JT.Runtime.Flow
                     {
                         _hardSession.Reset();
                         restoreCompletedHard = false;
+                        restoreHardPlacementsFailed = true;
                         break;
                     }
                 }
+            }
+            else if (restoreProgress && _progression != null &&
+                     _progression.TryGetSavedHardPlacements(_hardLevelNumber, seed,
+                         out List<PiecePlacement> savedHardPlacements))
+            {
+                for (int i = 0; i < savedHardPlacements.Count; i++)
+                {
+                    PiecePlacement placement = savedHardPlacements[i];
+                    if (_hardSession.TryPlace(placement.PieceId, placement.Translation) !=
+                        PlacementValidity.Valid)
+                    {
+                        _hardSession.Reset();
+                        restoreHardPlacementsFailed = true;
+                        break;
+                    }
+                }
+            }
+
+            if (restoreHardPlacementsFailed && _progression != null &&
+                !_progression.ResetActiveHardLevel(_hardLevelNumber, seed))
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                return false;
             }
 
             presenter.Present(_hardSession);
@@ -457,7 +482,17 @@ namespace JT.Runtime.Flow
         {
             if (_progression == null) return;
 
-            if (!_isDailyChallenge && !_isHardMode && _session != null)
+            if (_isHardMode && _hardSession != null)
+            {
+                if (!_progression.SaveActiveHardPuzzle(
+                    _hardLevelNumber, _currentSeed, _hardSession))
+                {
+                    RestoreLastDurableHardSession();
+                    SetStatus("SAVE FAILED — LAST MOVE REVERTED");
+                    return;
+                }
+            }
+            else if (!_isDailyChallenge && _session != null)
             {
                 if (!_progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session))
                 {
@@ -468,6 +503,36 @@ namespace JT.Runtime.Flow
             }
 
             HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+        }
+
+        private void RestoreLastDurableHardSession()
+        {
+            if (_hardSession == null || presenter == null) return;
+
+            var restoredSession = new HardModeSession(_hardSession.Level);
+            if (_progression != null &&
+                _progression.TryGetSavedHardPlacements(_hardLevelNumber, _currentSeed,
+                    out List<PiecePlacement> savedPlacements))
+            {
+                for (int i = 0; i < savedPlacements.Count; i++)
+                {
+                    PiecePlacement placement = savedPlacements[i];
+                    if (restoredSession.TryPlace(placement.PieceId, placement.Translation) !=
+                        PlacementValidity.Valid)
+                    {
+                        restoredSession.Reset();
+                        Debug.LogError(
+                            $"Saved Hard placement snapshot is invalid for level {_hardLevelNumber}.",
+                            this);
+                        break;
+                    }
+                }
+            }
+
+            _completionRaised = false;
+            _hardSession = restoredSession;
+            presenter.Present(_hardSession);
+            presenter.SetInteractionEnabled(!_isPaused);
         }
 
         private void RestoreLastDurablePuzzleSession()
