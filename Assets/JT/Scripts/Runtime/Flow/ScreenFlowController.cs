@@ -379,6 +379,12 @@ namespace JT.Runtime.Flow
         public void ResumeGameplay()
         {
             if (_currentModal != ModalScreen.Pause) return;
+            // A full board whose completion could not be saved is not resumable.
+            // Keep Pause open so Restart/Home remain available for recovery.
+            if (gameFlow != null && gameFlow.IsCurrentLevelComplete &&
+                !gameFlow.IsCompletionPersisted)
+                return;
+
             CloseTopModalInternal();
             if (gameFlow != null) gameFlow.SetPaused(false);
         }
