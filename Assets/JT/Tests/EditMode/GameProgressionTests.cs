@@ -466,6 +466,18 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun()
+        {
+            const string dateKey = "2026-12-01";
+            SetProfileValue("coins", 100);
+
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(_progression.HasCompletedDailyChallenge(dateKey));
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
         public void RecordDailyCompletion_ClearsActiveDailySnapshotWithReward()
         {
             const string dateKey = "2026-12-01";
@@ -832,6 +844,17 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.TryBeginHardCatchUp(30, 12345));
             Assert.AreEqual(31, _progression.CurrentLevelNumber);
             Assert.IsFalse(_progression.CurrentLevelIsHard);
+        }
+
+        [Test]
+        public void RecordHardCompletion_RejectsWhenNoMatchingHardLevelIsActive()
+        {
+            SetProfileValue("coins", 100);
+
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 0));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(0, _progression.CompletedLevels);
+            Assert.IsFalse(File.Exists(GetSavePath()));
         }
 
         [Test]
