@@ -4,7 +4,7 @@
 
 Use this checklist during the first session with the installed Unity Editor. It is an execution record, not a claim that any check has passed. Record failures with the exact Console message, seed, and reproduction steps.
 
-Project baseline: Unity Editor `6000.5.f1`, Android, 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait. The repository currently contains source and documentation placeholders; Unity must generate the actual project configuration and asset metadata.
+Project baseline: Unity Editor `6000.5.1f1`, Android, 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait. The repository currently contains source and documentation placeholders; Unity must generate the actual project configuration and asset metadata.
 
 ## 1. Bootstrap and import
 
@@ -61,7 +61,7 @@ Record:
 
 ## 4. Scene and UI wiring
 
-Build the scene from `ai/mockup-hud-wiring.md`. Keep the supplied Level 11 mockup as the visual acceptance reference.
+Build the scene from `ai/mockup-hud-wiring.md`. Use the updated 390 × 844 designs in `ai/design/level-mode-screens/` as the visual acceptance reference; the old navy-theme Level 11 description is superseded.
 
 - [ ] Canvas uses Screen Space - Overlay unless a concrete scene requirement dictates otherwise.
 - [ ] Canvas Scaler uses Scale With Screen Size and the approved portrait reference resolution.
@@ -82,7 +82,7 @@ Build the scene from `ai/mockup-hud-wiring.md`. Keep the supplied Level 11 mocku
 - [ ] BoardView has a valid RectTransform and target-cell container.
 - [ ] Piece prefab has a RectTransform and PieceView; PieceDragController may be added by the presenter.
 - [ ] HUD buttons and labels are assigned.
-- [ ] No-ads, profile, and reward actions remain placeholders; do not add SDKs in this phase.
+- [ ] Remove Ads purchase/restore remain unavailable until billing and entitlement verification are configured. Reward chest/profile actions remain unbound until their real services exist.
 - [ ] BannerReservation is layout-only; no ad SDK is expected.
 
 ## 5. PlayMode interaction checks
@@ -106,7 +106,7 @@ Run in the Editor Game view before building Android.
 - [ ] Back cannot dismiss Level Complete or Game Over result overlays.
 - [ ] Back from Gameplay with no modal opens Pause; Back from a secondary screen returns Home; Back on Home does not quit implicitly.
 - [ ] Completion opens one Level Complete modal matching the official composition; its dimmer blocks all gameplay input.
-- [ ] Next Level button advances only after successful generation; the +25 reward display does not mutate currency until an economy system is implemented.
+- [ ] Completing a level awards +25 coins and +10 XP exactly once. Next Level advances only after successful generation.
 - [ ] Repeated completion notifications do not stack overlays.
 - [ ] Next Level from Complete advances only after successful generation; Restart returns to Gameplay without incrementing the level.
 - [ ] Restart clears placements and restores the same seed.
