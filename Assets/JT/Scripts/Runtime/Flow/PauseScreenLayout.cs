@@ -63,7 +63,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image dimmer = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.5f), false);
+            Image dimmer = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.45f), false);
             Stretch(dimmer.rectTransform);
             dimmer.raycastTarget = true;
 
