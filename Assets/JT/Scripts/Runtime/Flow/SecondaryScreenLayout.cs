@@ -202,11 +202,22 @@ namespace JT.Runtime.Flow
 
         private void Update()
         {
-            if (_content == null) return;
-            Rect hostRect = ((RectTransform)transform).rect;
-            Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
-            if (screenSize != _lastScreenSize || hostRect.size != _lastHostSize)
-                FitContent();
+            if (_content != null)
+            {
+                Rect hostRect = ((RectTransform)transform).rect;
+                Vector2Int screenSize = new Vector2Int(Screen.width, Screen.height);
+                if (screenSize != _lastScreenSize || hostRect.size != _lastHostSize)
+                    FitContent();
+            }
+
+            // Keep an open Daily screen aligned with the UTC challenge boundary.
+            DateTime today = DateTime.UtcNow.Date;
+            if (screenKind == ScreenKind.Daily && today != _dailyUtcDate.Date)
+            {
+                _dailyUtcDate = today;
+                _todayDailyCompleted = IsDailyDateCompleted(today);
+                RefreshDailyChallengeUi();
+            }
         }
 
         public void Build()
