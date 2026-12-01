@@ -1,3 +1,5 @@
+using System;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -60,6 +62,33 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("BombCard"), Is.Null);
             Assert.That(((RectTransform)hints).anchoredPosition, Is.EqualTo(new Vector2(20f, -110f)));
             Assert.That(((RectTransform)removeAds).anchoredPosition, Is.EqualTo(new Vector2(205f, -110f)));
+        }
+
+        [Test]
+        public void Daily_RebuildsCalendarWhenUtcMonthChanges()
+        {
+            Build(SecondaryScreenLayout.ScreenKind.Daily);
+
+            FieldInfo dateField = typeof(SecondaryScreenLayout).GetField(
+                "_dailyUtcDate", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo update = typeof(SecondaryScreenLayout).GetMethod(
+                "Update", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(dateField, Is.Not.Null);
+            Assert.That(update, Is.Not.Null);
+
+            DateTime today = DateTime.UtcNow.Date;
+            dateField.SetValue(_layout, today.AddMonths(-1));
+            update.Invoke(_layout, null);
+
+            int expectedDays = DateTime.DaysInMonth(today.Year, today.Month);
+            Transform content = _host.transform.Find("Content");
+            for (int day = 1; day <= 31; day++)
+            {
+                Transform tile = content.Find("Day" + day);
+                Assert.That(tile, Is.Not.Null, "Calendar tile " + day + " should exist for reuse.");
+                Assert.That(tile.gameObject.activeSelf, Is.EqualTo(day <= expectedDays),
+                    "Calendar tile visibility should match the current UTC month.");
+            }
         }
 
         [Test]
