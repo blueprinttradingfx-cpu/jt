@@ -5,6 +5,8 @@ namespace JT.Domain
 {
     public sealed class PuzzleGenerator
     {
+        // Bump when generation output can change. Daily seed namespace/settings must
+        // be bumped in lockstep to invalidate incompatible saved Daily snapshots.
         public const int CurrentGeneratorVersion = 1;
         private const int PlacementAttemptsPerPiece = 160;
 
