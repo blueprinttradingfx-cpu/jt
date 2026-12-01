@@ -1,17 +1,18 @@
 # Phase B — Settings verification
 
-Status: Settings UI, persisted preference wiring, independent audio-channel muting, and placement haptics are source-authored. EditMode regression coverage for independent SoundEffect/Music routing is added; Unity Editor verification is pending. Android device vibration checks remain deferred to the final device QA gate.
+Status: Settings UI, durable preference writes with rollback, independent audio-channel routing, and platform-gated placement haptics are source-authored. EditMode coverage now includes preference save/reload, failed-write rollback, channel isolation, GameAudioService propagation, late channel registration, and haptic capability gating. Unity Editor verification is pending; Android device vibration checks remain deferred to the final device QA gate.
 
 ## Editor checks
 - [ ] Open Settings from Gameplay and confirm it appears as a blocking modal.
 - [ ] Toggle Sound off and on; confirm the switch state updates immediately.
 - [ ] Toggle Music independently; confirm changing Music does not change the Sound toggle.
 - [ ] Toggle Vibration and confirm its state updates.
-- [ ] Exit Play Mode and re-enter; confirm all three settings restore from the local profile.
-- [ ] Add a temporary AudioSource with AudioChannelSource set to SoundEffect. Confirm Sound off mutes it and Sound on unmutes it; Music changes must not affect it.
-- [ ] Add a temporary AudioSource with AudioChannelSource set to Music. Confirm Music off mutes it and Music on unmutes it; Sound changes must not affect it.
-- [ ] Confirm an AudioChannelSource registered after GameAudioService startup also receives the current preferences.
-- [x] Add EditMode regression tests proving SoundEffect and Music channels follow only their respective preferences (Unity execution pending).
+- [x] Add EditMode regression coverage confirming all three settings restore from a reloaded local profile (Unity execution pending).
+- [x] Add EditMode regression coverage confirming SoundEffect AudioSources follow Sound only; Unity scene verification remains pending.
+- [x] Add EditMode regression coverage confirming Music AudioSources follow Music only; Unity scene verification remains pending.
+- [x] Add EditMode regression coverage confirming late-registered AudioChannelSource components receive current preferences (Unity execution pending).
+- [x] Add EditMode regression tests proving SoundEffect and Music channels follow only their respective preferences and GameAudioService propagation (Unity execution pending).
+- [x] Add EditMode regression coverage proving failed preference writes roll back all three values and reject changes when persistence is not ready (Unity execution pending).
 
 ## Device checks (deferred)
 - [ ] On a supported Android device, confirm successful piece placement vibrates when Vibration is on.
