@@ -17,6 +17,8 @@ namespace JT.Runtime.Flow
         private bool _hasTarget;
         private bool _targetVisible;
 
+        public bool IsTransitioning => _routine != null;
+
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
