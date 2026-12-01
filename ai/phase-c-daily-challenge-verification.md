@@ -17,6 +17,14 @@ Run these checks in the Unity Editor after pulling the latest `main` and allowin
 - [ ] Complete a daily challenge and confirm endless level number, seed, completed-level count, and XP do not change.
 - [ ] Restart a daily challenge and confirm it restarts the same date's puzzle without changing endless save data.
 
+## Daily session recovery
+
+- [ ] Start today's challenge, place multiple pieces, return Home, then reopen Daily and Play Today; confirm the same placements are restored.
+- [ ] Close/relaunch the app during an unfinished Daily run; open Daily and Play Today; confirm the same date, deterministic board, and partial placements are restored.
+- [ ] Restart the Daily run; confirm only the Daily snapshot is cleared and the endless level, seed, and placements remain unchanged.
+- [ ] Simulate a Daily placement save failure; confirm the unsaved move is reverted to the last durable Daily snapshot.
+- [ ] Complete a Daily run; confirm its active snapshot is cleared in the same save as the completion date and +25 coin reward.
+
 ## Reward idempotency and persistence
 
 - [ ] Complete today's daily challenge and confirm the coin balance increases by 25 once.
