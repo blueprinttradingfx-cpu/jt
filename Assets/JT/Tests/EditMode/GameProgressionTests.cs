@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using JT.Domain;
 using JT.Runtime.Flow;
 using NUnit.Framework;
 using UnityEngine;
@@ -277,7 +278,8 @@ namespace JT.Domain.Tests
             SetProfileValue("completedLevels", 2);
             SetProfileValue("experience", 20);
             SetProfileValue("lastRewardedHardLevelNumber", 9);
-            SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 3, 4));
+            Assert.IsTrue(_progression.SetActiveHardLevel(10, 101010));
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("hard-piece", 3, 4));
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
@@ -286,7 +288,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(2, _progression.CompletedLevels);
             Assert.AreEqual(20, _progression.Experience);
             Assert.AreEqual(10, _progression.NextHardLevelNumber);
-            Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Array placements = (Array)GetProfileValue<object>(_profile, "hardActivePlacements");
             Assert.AreEqual(1, placements.Length);
             Assert.AreEqual("hard-piece", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
             Assert.AreEqual(3, GetSavedPlacementValue(placements.GetValue(0), "x"));
