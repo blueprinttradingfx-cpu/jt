@@ -123,25 +123,32 @@ Status: **skipped by product decision.** No ad SDK, ad placements, billing SDK, 
 
 ## Phase F — Ranks / leaderboard
 
-Status: **ranking rules approved; Ranks placeholder updated; provider integration remains blocked on GPGS approval/configuration and identity/privacy decisions.** See `ai/phase-f-leaderboard-contract.md`.
+Status: **GPGS provider approved; provider bridge, durable completion signal, and Today/All Time UI actions implemented on `main`. Play Console setup, Unity plugin import, GameRoot configuration, and Android verification remain.** See `ai/phase-f-leaderboard-contract.md`.
 
-- [x] Approve highest normal progression level completed as the ranking metric.
-- [x] Approve global scope, Today as the UTC calendar day, All Time as lifetime with no season reset, and earliest achievement as the tie-break.
-- [x] Exclude Daily Challenge and separate Hard-mode completions from the ranked metric.
-- [x] Update Ranks copy to explain the metric and UTC/lifetime periods without presenting fabricated entries.
-- [x] Recommend Google Play Games Services for the Android-first release; no SDK/package is added until explicitly approved and configured.
-- [ ] Approve provider/package version and configure Play Games Services app linkage, OAuth/client settings, leaderboard IDs, and test accounts.
-- [ ] Confirm player identity/display-name behavior, privacy/deletion requirements, and target-audience restrictions.
-- [ ] Decide trusted-backend validation versus client submission and document tampering limitations.
-- [ ] Implement provider adapter, durable offline submission queue, idempotent retry, and real Today/All Time queries after provider configuration.
-- [ ] Verify loading, success, empty, offline, and error states plus pagination and tie behavior.
+- [x] Approve Google Play Games Services for the Android-first release.
+- [x] Approve highest normal progression level completed as the ranking metric; exclude Daily Challenge and Hard mode.
+- [x] Select GPGS native Daily and All Time timeframes. Daily resets at UTC−7 year-round; All Time is lifetime with no season reset.
+- [x] Use one Play Console leaderboard resource; one score report feeds the provider's timeframes.
+- [x] Add a progression event emitted only after a normal completion is durably saved; isolate provider exceptions from the saved game state.
+- [x] Add the GPGS bridge for authentication, normal-completion score submission, and native Daily/All Time leaderboard UI. Reflection avoids a compile-time dependency before plugin import.
+- [x] Wire the Ranks Today and All Time buttons through `ScreenFlowController`.
+- [x] Add EditMode regression coverage for durable completion event timing/failure and Ranks tab actions (Unity execution pending).
+- [ ] Import the official Google Play Games Unity plugin and verify it in the target Unity Editor.
+- [ ] Create/publish the leaderboard, link the Android app, verify package ID/signing SHA-1, and add test accounts.
+- [ ] Add/configure `GooglePlayGamesLeaderboardService` on GameRoot and assign its generated leaderboard ID and controller reference.
+- [ ] Verify authentication, score submission, native Daily/All Time UI, and Daily/Hard exclusion on Android.
+- [ ] Review public profile visibility, privacy, and age-related requirements.
+
+Operational limits:
+- Client-submitted scores are not cheat-proof; option 1 has no trusted backend.
+- Scores are submitted only while authenticated. There is no offline queue; offline completions remain locally saved but are not backfilled into the original Daily period.
+- GPGS native UI owns loading, empty, error, visibility, and pagination behavior. Provider-native tie behavior is accepted; no custom first-achieved timestamp tie-break is promised.
 
 Acceptance:
-- [x] Product ranking rules and honest unavailable-state behavior are defined.
-- [ ] Only successfully persisted normal completions are submitted; duplicate retries are idempotent.
-- [ ] Today and All Time views return real provider data with the approved ordering.
-- [ ] Empty, offline, loading, and error states are distinct and recoverable.
-- [ ] Player identity/privacy controls and submission-validation limitations are verified.
+- [x] Source integration submits only after a durable normal completion and does not submit Daily/Hard completions.
+- [x] Ranks exposes native Today and All Time actions without fabricated entries.
+- [ ] Play Console/Unity configuration and Android end-to-end verification pass.
+- [ ] Authentication, score submission, privacy, and offline limitations are verified on device.
 
 ## Phase G — Hard mode and remaining mockup states
 
