@@ -378,28 +378,18 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
-            _completionRaised = false;
-            _isHardMode = true;
-            _isDailyChallenge = false;
-            _dailyDateKey = string.Empty;
-            _currentSeed = seed;
-            _currentLevelNumber = _hardLevelNumber;
-            _session = null;
-            _witness = null;
-            _hardSession = new HardModeSession(result.Level);
-            _hardWitness = result.Witness;
-
+            var nextHardSession = new HardModeSession(result.Level);
             bool restoreCompletedHard = restoreProgress && _progression != null &&
                 _progression.IsCurrentLevelCompleted(_hardLevelNumber, seed);
             bool restoreHardPlacementsFailed = false;
             if (restoreCompletedHard)
             {
-                for (int i = 0; i < _hardWitness.Count; i++)
+                for (int i = 0; i < result.Witness.Count; i++)
                 {
-                    PiecePlacement placement = _hardWitness[i];
-                    if (_hardSession.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
+                    PiecePlacement placement = result.Witness[i];
+                    if (nextHardSession.TryPlace(placement.PieceId, placement.Translation) != PlacementValidity.Valid)
                     {
-                        _hardSession.Reset();
+                        nextHardSession.Reset();
                         restoreCompletedHard = false;
                         restoreHardPlacementsFailed = true;
                         break;
@@ -413,10 +403,10 @@ namespace JT.Runtime.Flow
                 for (int i = 0; i < savedHardPlacements.Count; i++)
                 {
                     PiecePlacement placement = savedHardPlacements[i];
-                    if (_hardSession.TryPlace(placement.PieceId, placement.Translation) !=
+                    if (nextHardSession.TryPlace(placement.PieceId, placement.Translation) !=
                         PlacementValidity.Valid)
                     {
-                        _hardSession.Reset();
+                        nextHardSession.Reset();
                         restoreHardPlacementsFailed = true;
                         break;
                     }
@@ -429,6 +419,19 @@ namespace JT.Runtime.Flow
                 SetStatus("SAVE FAILED — RESTART TO RETRY");
                 return false;
             }
+
+            // Commit the new in-memory mode only after generation, restoration,
+            // and any required durable snapshot repair have all succeeded.
+            _completionRaised = false;
+            _isHardMode = true;
+            _isDailyChallenge = false;
+            _dailyDateKey = string.Empty;
+            _currentSeed = seed;
+            _currentLevelNumber = _hardLevelNumber;
+            _session = null;
+            _witness = null;
+            _hardSession = nextHardSession;
+            _hardWitness = result.Witness;
 
             presenter.Present(_hardSession);
             presenter.SetInteractionEnabled(!_isPaused);
