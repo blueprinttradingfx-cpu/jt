@@ -190,3 +190,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Normal, Hard, Daily, and suspended-normal placement readers now reject malformed arrays before constructing domain placements: null entries, blank or oversized piece IDs, duplicate piece IDs, negative translations, and snapshots exceeding the 64-placement safety limit are rejected.
 - Snapshot validation is mode-local. A malformed Hard or Daily snapshot does not cause another mode's placements to be cleared or rewritten. Valid placement entries still undergo authoritative piece-membership, overlap, and level-bound checks through the relevant session's `TryPlace` method during restoration.
 - Unity compilation and EditMode/PlayMode execution remain pending. Corruption-recovery UI and transactional reset behavior still require runtime verification.
+
+## Transactional placement snapshot recovery — 2026-12-01
+
+- Profile normalization no longer silently replaces malformed normal, Hard, Daily, or suspended-normal placement arrays with empty arrays. Invalid data remains available until the owning mode can commit a durable repair.
+- Added mode/identity-scoped invalid-snapshot checks. Normal and Daily recovery replace only their own active snapshot; Hard recovery uses `ResetInvalidHardPlacements`, which clears only the Hard snapshot and preserves normal and Daily data.
+- Hard and suspended-normal restoration now stage the repaired state and commit it only after the save succeeds. A failed repair save restores the previous in-memory state, including the malformed snapshot, so the player can retry after storage recovers.
+- `PuzzleGameFlow` routes malformed snapshots through the corresponding transactional repair path before presenting the recovered session. It does not present a partially restored board.
+- EditMode regression coverage now includes null arrays/entries, blank IDs, negative coordinates, duplicate IDs, oversized snapshots, mode isolation, and save-failure rollback for normal, Hard, Daily, and suspended-normal recovery.
+- Unity compilation and EditMode/PlayMode execution remain pending.
