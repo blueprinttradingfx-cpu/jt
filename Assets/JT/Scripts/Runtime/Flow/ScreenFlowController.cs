@@ -672,8 +672,15 @@ namespace JT.Runtime.Flow
 
         private void HandleAudioSettingsChanged(bool sound, bool music, bool vibration)
         {
-            if (_progression != null)
-                _progression.SetAudioSettings(sound, music, vibration);
+            if (_progression == null) return;
+            if (!_progression.SetAudioSettings(sound, music, vibration) &&
+                _settingsLayout != null)
+            {
+                // A failed write rolls back the model; immediately restore the
+                // visible toggles so they continue to represent durable preferences.
+                _settingsLayout.SetAudioSettings(_progression.SoundEnabled,
+                    _progression.MusicEnabled, _progression.VibrationEnabled);
+            }
         }
 
         private void RefreshCurrency()
