@@ -131,6 +131,13 @@ namespace JT.Runtime.Flow
             UiButtonFeedback.AttachToAllButtons();
         }
 
+        public bool TryCloseShopConfirmation()
+        {
+            if (_shopConfirmation == null) return false;
+            CloseShopConfirmation();
+            return true;
+        }
+
         private void CloseShopConfirmation()
         {
             if (_shopConfirmation == null) return;
