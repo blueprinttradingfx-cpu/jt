@@ -529,11 +529,16 @@ namespace JT.Runtime.Flow
             }
 
             bool mustStartFreshSnapshot = restoreFailed || (!restorePlacements && !_isDailyChallenge);
-            if (!_isDailyChallenge && mustStartFreshSnapshot && _progression != null &&
-                !_progression.SetActiveLevel(targetLevelNumber, seed, true))
+            if (!_isDailyChallenge && mustStartFreshSnapshot && _progression != null)
             {
-                SetStatus("SAVE FAILED — RESTART TO RETRY");
-                return false;
+                bool snapshotSaved = restoreFailed
+                    ? _progression.ResetInvalidNormalPlacements(targetLevelNumber, seed)
+                    : _progression.SetActiveLevel(targetLevelNumber, seed, true);
+                if (!snapshotSaved)
+                {
+                    SetStatus("SAVE FAILED — RESTART TO RETRY");
+                    return false;
+                }
             }
             if (_isDailyChallenge && _progression != null &&
                 (!dailySnapshotFound || restoreFailed) &&
