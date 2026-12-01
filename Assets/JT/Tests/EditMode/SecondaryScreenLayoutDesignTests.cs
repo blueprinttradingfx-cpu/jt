@@ -97,6 +97,10 @@ namespace JT.Domain.Tests
             content.Find("RankTabs/AllTimeButton").GetComponent<Button>().onClick.Invoke();
             Assert.That(selected, Is.EqualTo(LeaderboardPeriod.AllTime));
             Assert.That(selectionCount, Is.EqualTo(2));
+            Assert.That(content.Find("RankTabs/AllTimeButton").GetComponent<Image>().color,
+                Is.EqualTo(new Color(27f / 255f, 138f / 255f, 147f / 255f, 1f)));
+            Assert.That(content.Find("RankTabs/AllTimeButton/Label").GetComponent<Text>().color,
+                Is.EqualTo(Color.white));
 
             _layout.SetLeaderboardStatus("Test status");
             Assert.That(content.Find("LeaderboardStatus").GetComponent<Text>().text,
