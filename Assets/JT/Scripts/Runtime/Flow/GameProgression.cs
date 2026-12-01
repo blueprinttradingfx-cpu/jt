@@ -401,6 +401,14 @@ namespace JT.Runtime.Flow
             if (_data == null || levelNumber <= _data.lastRewardedLevelNumber)
                 return;
 
+            int previousLastRewarded = _data.lastRewardedLevelNumber;
+            bool previousLevelIsHard = _data.currentLevelIsHard;
+            bool previousLevelCompleted = _data.currentLevelCompleted;
+            int previousCompleted = _data.completedLevels;
+            int previousExperience = _data.experience;
+            int previousCoins = _data.coins;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+
             _data.lastRewardedLevelNumber = levelNumber;
             _data.currentLevelIsHard = false;
             _data.currentLevelCompleted = true;
@@ -408,7 +416,16 @@ namespace JT.Runtime.Flow
             _data.experience = SafeAdd(_data.experience, 10);
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
             _data.activePlacements = new SavedPlacement[0];
-            SaveAndNotify();
+
+            if (SaveAndNotify()) return;
+
+            _data.lastRewardedLevelNumber = previousLastRewarded;
+            _data.currentLevelIsHard = previousLevelIsHard;
+            _data.currentLevelCompleted = previousLevelCompleted;
+            _data.completedLevels = previousCompleted;
+            _data.experience = previousExperience;
+            _data.coins = previousCoins;
+            _data.activePlacements = previousPlacements;
         }
 
         /// <summary>
@@ -485,15 +502,24 @@ namespace JT.Runtime.Flow
             if (_data == null || !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey))
                 return false;
 
-            var dates = new List<string>(_data.completedDailyDates ?? new string[0]);
+            string[] previousDates = _data.completedDailyDates;
+            string previousLastDailyDate = _data.lastDailyCompletedDate;
+            int previousCoins = _data.coins;
+
+            var dates = new List<string>(previousDates ?? new string[0]);
             dates.Add(dateKey);
             dates.Sort(StringComparer.Ordinal);
             _data.completedDailyDates = dates.ToArray();
             if (string.CompareOrdinal(dateKey, _data.lastDailyCompletedDate) > 0)
                 _data.lastDailyCompletedDate = dateKey;
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
-            SaveAndNotify();
-            return true;
+
+            if (SaveAndNotify()) return true;
+
+            _data.completedDailyDates = previousDates;
+            _data.lastDailyCompletedDate = previousLastDailyDate;
+            _data.coins = previousCoins;
+            return false;
         }
 
         public string[] GetCompletedDailyDates(int year, int month)
