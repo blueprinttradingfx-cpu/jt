@@ -324,6 +324,11 @@ namespace JT.Domain.Tests
             Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
             Assert.AreEqual(1, placements.Length);
             Assert.AreEqual("old-piece", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+
+            Assert.IsTrue(_progression.TryGetSavedPlacements(4, 44444, out var durablePlacements));
+            Assert.AreEqual(1, durablePlacements.Count);
+            Assert.AreEqual("old-piece", durablePlacements[0].PieceId);
+            Assert.AreEqual(new JT.Domain.CellCoord(1, 1), durablePlacements[0].Translation);
         }
 
         [Test]
