@@ -271,3 +271,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - The same utility owns the UTC date-key change predicate used by `ScreenFlowController`; EditMode coverage verifies initial refresh, no repeat within a UTC date, and refresh at year-boundary midnight.
 - The controller's existing UTC date-key `LateUpdate` refresh remains the rollover mechanism; it refreshes once per changed date and catches up on resume without rebuilding the calendar each frame.
 - New source and EditMode coverage are committed; Unity compilation and test execution remain pending.
+
+### Daily completion-to-calendar persistence audit
+
+- `RecordDailyCompletion` stages the completion date, reward, and active-snapshot clearing as one profile mutation. If the profile write fails, it restores the previous date history, reward balance, and active Daily snapshot.
+- `SaveAndNotify` raises `GameProgression.Changed` only after the profile has been written successfully. `ScreenFlowController` subscribes through `RefreshCurrency`, which refreshes the Daily calendar and Play Today state from the saved progression data. Failed writes therefore emit no calendar/UI refresh event.
+- EditMode coverage now observes the `Changed` event: failed completion writes notify zero times; a successful retry notifies once and the persisted JSON already contains the completion date and reward when the event fires; duplicate completion attempts do not notify again.
+- When a Daily completion save fails, the gameplay status now directs the player to return Home and retry Daily. Reopening today's challenge restores the still-persisted completed board and retries the completion transaction. Choosing Restart remains an explicit board reset, not a save retry.
+- Unity compilation and EditMode execution remain pending.
