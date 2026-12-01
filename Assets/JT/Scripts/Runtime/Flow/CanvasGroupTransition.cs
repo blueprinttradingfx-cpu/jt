@@ -46,9 +46,11 @@ namespace JT.Runtime.Flow
             _group.blocksRaycasts = visible;
 
             float targetAlpha = visible ? 1f : 0f;
-            if (UiMotionPreferences.ReduceMotion || !gameObject.activeInHierarchy)
+            if (UiMotionPreferences.ReduceMotion || !gameObject.activeInHierarchy ||
+                Mathf.Approximately(_group.alpha, targetAlpha))
             {
                 _group.alpha = targetAlpha;
+                _routine = null;
                 return;
             }
 
