@@ -398,7 +398,8 @@ namespace JT.Runtime.Flow
                     continue;
                 }
 
-                int index = DailyCalendarDateUtility.GetCellIndex(_dailyUtcDate.Year, _dailyUtcDate.Month, day);
+                int index = DailyCalendarDateUtility.GetCellIndex(
+                    _dailyUtcDate.Year, _dailyUtcDate.Month, day);
                 int col = index % 7;
                 int row = index / 7;
                 RectTransform tile;
@@ -453,9 +454,13 @@ namespace JT.Runtime.Flow
                 if (_dailyStreak > 0)
                 {
                     if (_dailyStreak == 1)
-                        LocalizedUiText.BindFormat(streak, _todayDailyCompleted ? "{0} day in a row — well done!" : "{0} day in a row — play today to keep it going!", _dailyStreak);
+                        LocalizedUiText.BindFormat(streak,
+                            _todayDailyCompleted ? "{0} day in a row — well done!" :
+                                "{0} day in a row — play today to keep it going!", _dailyStreak);
                     else
-                        LocalizedUiText.BindFormat(streak, _todayDailyCompleted ? "{0} days in a row — well done!" : "{0} days in a row — play today to keep it going!", _dailyStreak);
+                        LocalizedUiText.BindFormat(streak,
+                            _todayDailyCompleted ? "{0} days in a row — well done!" :
+                                "{0} days in a row — play today to keep it going!", _dailyStreak);
                 }
                 else
                     LocalizedUiText.Bind(streak, "Complete today's UTC puzzle to start a streak.");
