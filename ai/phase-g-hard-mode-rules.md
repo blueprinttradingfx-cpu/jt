@@ -72,6 +72,6 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 ## Scheduled progression integration — 2026-12-01
 - Hard Mode is no longer a standalone Home destination. It occupies progression levels divisible by 10 (10, 20, 30, ...).
 - `PuzzleGameFlow.IsNextLevelHard` identifies the upcoming milestone. `ScreenFlowController.NextLevel()` opens the Hard intro over the completed normal-level result; Back returns to that result, while Let's go starts the scheduled Hard session.
-- Hard completion's Next level action advances to the next normal level. The active Hard level number/mode and completion state are persisted so relaunch can restore an unfinished or completed milestone.
-- EditMode coverage includes the tenth-level schedule and saved Hard-mode state. Unity execution remains pending.
+- Hard completion's Next level action advances to the next normal level. The active Hard level number/mode, completion state, and a separate Hard placement snapshot are persisted. Relaunch restores unfinished placements and reconstructs hit counts/collected coin cells; Hard restart clears the durable snapshot, and completion clears it transactionally with the reward.
+- EditMode coverage includes the tenth-level schedule, saved Hard-mode state, separate Hard placement persistence, save-failure rollback, and transactional Hard catch-up rollback. Unity execution remains pending.
 - Existing profiles already beyond level 30 receive a one-time Hard 30 catch-up when normal level 30 has been rewarded but Hard 30 has not. The active normal level, seed, completion flag, and placements are suspended and restored after Hard 30; the catch-up is persisted so it survives relaunch and cannot repeat.
