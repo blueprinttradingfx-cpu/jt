@@ -288,7 +288,8 @@ namespace JT.Runtime.Flow
         {
             if (_isHardMode)
             {
-                GenerateHardLevel(_currentSeed);
+                // Restart must clear the durable Hard snapshot as well as the live session.
+                RestartLevel();
                 return;
             }
             if (_session == null)
