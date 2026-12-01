@@ -484,8 +484,20 @@ namespace JT.Runtime.Flow
         {
             if (_data == null) return false;
             if (levelNumber <= _data.lastRewardedLevelNumber)
-                return _data.currentLevelNumber == levelNumber &&
-                    !_data.currentLevelIsHard && _data.currentLevelCompleted;
+            {
+                if (_data.currentLevelNumber != levelNumber || _data.currentLevelIsHard)
+                    return false;
+                if (_data.currentLevelCompleted) return true;
+
+                SavedPlacement[] previousPlacements = _data.activePlacements;
+                _data.currentLevelCompleted = true;
+                _data.activePlacements = new SavedPlacement[0];
+                if (SaveAndNotify()) return true;
+
+                _data.currentLevelCompleted = false;
+                _data.activePlacements = previousPlacements;
+                return false;
+            }
 
             int previousLastRewarded = _data.lastRewardedLevelNumber;
             bool previousLevelIsHard = _data.currentLevelIsHard;
@@ -526,8 +538,20 @@ namespace JT.Runtime.Flow
                 return false;
 
             if (levelNumber <= _data.lastRewardedHardLevelNumber)
-                return _data.currentLevelNumber == levelNumber &&
-                    _data.currentLevelIsHard && _data.currentLevelCompleted;
+            {
+                if (_data.currentLevelNumber != levelNumber || !_data.currentLevelIsHard)
+                    return false;
+                if (_data.currentLevelCompleted) return true;
+
+                SavedPlacement[] previousPlacements = _data.activePlacements;
+                _data.currentLevelCompleted = true;
+                _data.activePlacements = new SavedPlacement[0];
+                if (SaveAndNotify()) return true;
+
+                _data.currentLevelCompleted = false;
+                _data.activePlacements = previousPlacements;
+                return false;
+            }
 
             int previousLastRewarded = _data.lastRewardedHardLevelNumber;
             int previousCompleted = _data.completedLevels;
