@@ -278,3 +278,10 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - A normal snapshot that cannot be replayed is cleared through `ResetInvalidNormalPlacements`; Daily recovery replaces only the Daily snapshot; Hard recovery clears only the Hard snapshot through `ResetInvalidHardPlacements`. Each repair is saved before the recovered session is presented and preserves the other modes' snapshots.
 - Suspended-normal restoration stages an empty placement set when its saved array is malformed, then clears the suspended state only in the same successful save. If persistence fails, the completed Hard catch-up and original suspended snapshot remain available for retry.
 - Verification pending: run the new `GameProgressionTests` cases for null/duplicate/blank/negative/oversized entries, cross-mode isolation, and failed repair writes; then verify normal, Hard, Daily, and Hard 30 catch-up recovery in Unity Editor.
+
+### Unsupported or unreadable profile files
+
+- Profile loading now applies version-1 JSON over initialized defaults so omitted legacy fields keep their declared defaults.
+- If neither primary nor backup can be loaded under the supported schema, the runtime blocks writes and preserves both original files instead of replacing an unsupported profile with a new default profile.
+- A supported backup remains recoverable when the primary uses a newer/unsupported schema; the next successful save replaces the primary without rotating it over the known-good backup.
+- Verification pending: run the schema/missing-field `GameProgressionTests` cases and confirm the primary/backup files remain unchanged or recover as expected.
