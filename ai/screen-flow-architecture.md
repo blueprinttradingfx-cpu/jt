@@ -180,7 +180,7 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 
 - `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, and Shop primary-screen CanvasGroups, plus the Settings modal CanvasGroup, and builds responsive 390 × 844 presentation scaffolds.
 - Daily shows the current calendar month, but does not claim that daily puzzle generation, shared daily seeds, or streak persistence are implemented. Its Play action is deliberately shown as unavailable.
-- Ranks does not display fabricated sample users or scores. It clearly indicates that online leaderboard data is not connected.
+- Ranks does not display fabricated sample users or scores. Today and All Time buttons open the native GPGS timeframe UI once the service and Play Console resource are configured.
 - Shop presents Hints ×5 only; Bomb and Swap are intentionally omitted by the current product decision. Remove Ads opens its own modal.
 - Settings identifies Sound, Music, and Vibration as unavailable until their runtime services exist.
 - `RemoveAdsLayout.cs` provides a blocking modal and close action. Purchase and restore are deliberately disabled; no price, transaction, entitlement, or ad-removal effect is claimed.
@@ -191,7 +191,7 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas; Settings and Remove Ads are modal overlays.
 - Open Daily, Ranks, and Shop from Home; verify Back returns Home without regenerating or clearing the current puzzle session. Open Settings from Home and verify Close/Back returns to the previous owner screen.
 - From Shop, open Remove Ads and verify the modal blocks Shop input; Close returns to Shop.
-- Confirm no leaderboard names/scores, inventory, purchases, daily streaks, or audio preferences are persisted or represented as live data.
+- Confirm Ranks opens native GPGS Daily/All Time UI after configuration; no fabricated leaderboard names/scores are rendered by the game. Separately verify inventory, purchase, Daily streak, and audio-preference persistence.
 - Verify layout at 390 × 844 and narrow/short portrait dimensions.
 - These are source-level acceptance checks only; Unity import, compilation, and runtime tests remain pending.
 
