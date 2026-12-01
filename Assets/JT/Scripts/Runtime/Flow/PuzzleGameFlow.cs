@@ -19,7 +19,7 @@ namespace JT.Runtime.Flow
         [SerializeField] private Text statusLabel;
 
         [Header("Procedural generation")]
-        [SerializeField] private int startingLevelNumber = 11;
+        [SerializeField] private int startingLevelNumber = 1;
         [SerializeField] private int startingSeed = 11011;
         [SerializeField, Min(1)] private int minimumPieces = 3;
         [SerializeField, Min(1)] private int maximumPieces = 5;
@@ -115,6 +115,11 @@ namespace JT.Runtime.Flow
             if (_progression.CurrentLevelIsHard)
             {
                 _hardLevelNumber = _currentLevelNumber;
+                GenerateHardLevel(_progression.CurrentSeed, true);
+            }
+            else if (_progression.TryBeginHardCatchUp(30, GetHardLevelSeed(30)))
+            {
+                _hardLevelNumber = 30;
                 GenerateHardLevel(_progression.CurrentSeed, true);
             }
             else
@@ -249,20 +254,25 @@ namespace JT.Runtime.Flow
         {
             if (!IsNextLevelHard) return false;
             _hardLevelNumber = _currentLevelNumber + 1;
-            int seed = unchecked((_hardLevelNumber * 7919) ^ 0x48415244);
-            return GenerateHardLevel(seed);
+            return GenerateHardLevel(GetHardLevelSeed(_hardLevelNumber));
         }
 
         public void GenerateNextLevel()
         {
             if (_isDailyChallenge || IsNextLevelHard) return;
-            int nextSeed = unchecked(_currentSeed + 1);
-            if (_isHardMode)
+            if (_isHardMode && _progression != null && _progression.CurrentHardIsCatchUp)
             {
-                // GenerateAndPresent changes mode only after normal generation succeeds.
-                GenerateAndPresent(nextSeed, true, false);
+                if (!_progression.TryRestoreSuspendedNormalProgression(
+                    out int restoredLevelNumber, out int restoredSeed))
+                    return;
+
+                _currentLevelNumber = restoredLevelNumber;
+                GenerateAndPresent(restoredSeed, false, true);
                 return;
             }
+
+            int nextSeed = unchecked(_currentSeed + 1);
+            // GenerateAndPresent changes mode only after normal generation succeeds.
             GenerateAndPresent(nextSeed, true, false);
         }
 
@@ -280,6 +290,11 @@ namespace JT.Runtime.Flow
             }
 
             GenerateAndPresent(_currentSeed, false, false);
+        }
+
+        private static int GetHardLevelSeed(int levelNumber)
+        {
+            return unchecked((levelNumber * 7919) ^ 0x48415244);
         }
 
         private bool GenerateHardLevel(int seed, bool restoreProgress = false)
@@ -304,7 +319,9 @@ namespace JT.Runtime.Flow
             _dailyDateKey = string.Empty;
             _currentSeed = seed;
             _currentLevelNumber = _hardLevelNumber;
-            if (!restoreProgress && _progression != null)
+            if (!restoreProgress && _progression != null &&
+                !(_progression.CurrentLevelIsHard &&
+                  _progression.CurrentLevelNumber == _hardLevelNumber))
                 _progression.SetActiveHardLevel(_hardLevelNumber, seed);
             _session = null;
             _witness = null;
