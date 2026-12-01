@@ -70,17 +70,37 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void Ranks_UsesSelectedTodayTabAndHonestUnavailableState()
+        public void Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions()
         {
             Build(SecondaryScreenLayout.ScreenKind.Ranks);
 
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
-            Assert.That(content.Find("RankTabs/TodaySelected"), Is.Not.Null);
-            Assert.That(content.Find("EmptyState"), Is.Not.Null);
+            Assert.That(content.Find("RankTabs/TodayButton"), Is.Not.Null);
+            Assert.That(content.Find("RankTabs/AllTimeButton"), Is.Not.Null);
             Assert.That(content.Find("Heading").GetComponent<Text>().text,
-                Is.EqualTo("Online Ranks coming soon"));
+                Is.EqualTo("Global Leaderboards"));
+            Assert.That(content.Find("Message").GetComponent<Text>().text,
+                Does.Contain("Pacific time"));
             Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
-                Does.Contain("Real global rankings"));
+                Does.Contain("Google Play Games"));
+
+            LeaderboardPeriod selected = LeaderboardPeriod.Today;
+            int selectionCount = 0;
+            _layout.LeaderboardSelected += period =>
+            {
+                selected = period;
+                selectionCount++;
+            };
+
+            content.Find("RankTabs/TodayButton").GetComponent<Button>().onClick.Invoke();
+            Assert.That(selected, Is.EqualTo(LeaderboardPeriod.Today));
+            content.Find("RankTabs/AllTimeButton").GetComponent<Button>().onClick.Invoke();
+            Assert.That(selected, Is.EqualTo(LeaderboardPeriod.AllTime));
+            Assert.That(selectionCount, Is.EqualTo(2));
+
+            _layout.SetLeaderboardStatus("Test status");
+            Assert.That(content.Find("LeaderboardStatus").GetComponent<Text>().text,
+                Is.EqualTo("Test status"));
         }
 
         [Test]
