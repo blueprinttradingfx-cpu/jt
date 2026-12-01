@@ -234,3 +234,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Daily snapshot reads require a canonical date-derived seed and coherent completion history. Daily writes reject incoherent completion history and invalid placement arrays before replacing the prior snapshot.
 - Screen-level Daily entry repairs metadata before short-circuiting on an already-completed date, so malformed history cannot bypass the durable repair path.
 - A Daily completion save failure leaves the completed board and active snapshot intact. Returning to Daily restores that completed board and retries the completion transaction; reward and completion history remain idempotent.
+
+### UTC Daily date rollover
+
+- Daily challenge identity is derived from the UTC calendar date, not the device's local date. Date-key rollover occurs at UTC midnight, including month/year and leap-day boundaries.
+- An unfinished prior-day snapshot is not replayed as the next day's puzzle. Starting the new date saves a new date/seed snapshot; a failed write preserves the previous snapshot for recovery.
+- Completion callbacks remain bound to the active date key and its deterministic seed. A stale callback for the previous date cannot grant a reward after the active snapshot has moved to the new date.
+- The Daily streak is calculated over consecutive UTC completion dates. Completing yesterday still contributes to the streak today; a gap of more than one day resets the displayed streak.
+- ScreenFlowController detects UTC date changes in LateUpdate and refreshes the Home/Daily date state once per date, including after returning from background.
