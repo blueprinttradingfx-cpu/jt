@@ -373,3 +373,10 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - The layout no longer advances its own date in `Update`. That removed a partial-refresh path which could change the highlighted day while retaining yesterday's completed-date list or streak until the controller's later callback.
 - Play Today is disabled and relabelled COMPLETED only when the controller's persisted completion flag says today's UTC date is complete. Green calendar tiles come only from the persisted completed-date array; future dates remain unmarked.
 - Added presentation-level EditMode coverage for completed markers, available/completed Play Today states, streak messaging, and a month transition. Unity execution remains pending.
+
+
+### Home Daily card rollover ownership
+
+- The Home card no longer polls UTC independently or resets its progress to `0/40` on its own. `ScreenFlowController.RefreshDailyChallenge` now passes the same UTC date and persisted completed-today state to the Home card that it sends to the Daily calendar.
+- `HomeScreenLayout.SetDailyProgress` applies the date badge and progress together. This prevents a new-day badge from appearing with stale completion progress between independent UI update loops.
+- EditMode coverage checks the Home card's date/progress snapshot across a month transition. Unity execution remains pending.
