@@ -579,8 +579,9 @@ namespace JT.Runtime.Flow
             // Older builds initialized a brand-new profile at level 11. Migrate only
             // that untouched default profile; never rewind a player with real progress.
             if (_data.currentLevelNumber == 11 && _data.currentSeed == 11011 &&
-                _data.lastRewardedLevelNumber == 0 && !_data.currentLevelIsHard &&
-                !_data.currentLevelCompleted &&
+                _data.lastRewardedLevelNumber == 0 && _data.lastRewardedHardLevelNumber == 0 &&
+                _data.completedLevels == 0 && _data.experience == 0 &&
+                !_data.currentLevelIsHard && !_data.currentLevelCompleted &&
                 (_data.activePlacements == null || _data.activePlacements.Length == 0))
                 _data.currentLevelNumber = 1;
 
