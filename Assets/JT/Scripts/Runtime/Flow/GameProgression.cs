@@ -398,9 +398,10 @@ namespace JT.Runtime.Flow
         /// </summary>
         public bool TryBeginHardCatchUp(int levelNumber, int seed)
         {
-            if (_data == null || levelNumber != 30 || _data.currentLevelIsHard ||
-                _data.hasSuspendedNormalProgression ||
-                _data.currentLevelNumber <= levelNumber ||
+            if (_data == null || levelNumber != 30 || seed == 0 ||
+                _data.currentLevelIsHard || _data.isHardCatchUp ||
+                _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata() ||
+                _data.currentLevelNumber <= levelNumber || _data.currentSeed == 0 ||
                 _data.lastRewardedHardLevelNumber >= levelNumber)
                 return false;
 
@@ -456,8 +457,7 @@ namespace JT.Runtime.Flow
         {
             levelNumber = 0;
             seed = 0;
-            if (_data == null || !_data.currentLevelIsHard || !_data.isHardCatchUp ||
-                !_data.hasSuspendedNormalProgression || _data.suspendedLevelNumber < 1)
+            if (!HasValidSuspendedCatchUpState())
                 return false;
 
             levelNumber = _data.suspendedLevelNumber;
@@ -472,8 +472,7 @@ namespace JT.Runtime.Flow
         {
             levelNumber = 0;
             seed = 0;
-            if (_data == null || !_data.currentLevelIsHard || !_data.isHardCatchUp ||
-                !_data.hasSuspendedNormalProgression)
+            if (!HasValidSuspendedCatchUpState())
                 return false;
 
             int hardLevel = _data.currentLevelNumber;
@@ -725,11 +724,12 @@ namespace JT.Runtime.Flow
 
         public bool RecordLevelCompletion(int levelNumber, int reward = DefaultLevelReward)
         {
-            if (_data == null) return false;
+            if (_data == null || levelNumber < 1 ||
+                _data.currentLevelNumber != levelNumber || _data.currentLevelIsHard)
+                return false;
+
             if (levelNumber <= _data.lastRewardedLevelNumber)
             {
-                if (_data.currentLevelNumber != levelNumber || _data.currentLevelIsHard)
-                    return false;
                 if (_data.currentLevelCompleted) return true;
 
                 SavedPlacement[] previousPlacements = _data.activePlacements;
@@ -819,6 +819,28 @@ namespace JT.Runtime.Flow
             _data.currentLevelCompleted = previousLevelCompleted;
             _data.hardActivePlacements = previousPlacements;
             return false;
+        }
+
+        /// <summary>
+        /// Records normal completion only for the exact active level/seed identity.
+        /// Prevents a stale session callback from rewarding a newly generated level.
+        /// </summary>
+        public bool RecordLevelCompletionForSession(int levelNumber, int seed,
+            int reward = DefaultLevelReward)
+        {
+            if (_data == null || _data.currentSeed != seed ||
+                _data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
+                return false;
+            return RecordLevelCompletion(levelNumber, reward);
+        }
+
+        /// <summary>Seed-aware Hard completion guard for stale session callbacks.</summary>
+        public bool RecordHardLevelCompletionForSession(int levelNumber, int seed, int bonusCoins)
+        {
+            if (_data == null || _data.currentSeed != seed ||
+                !_data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
+                return false;
+            return RecordHardLevelCompletion(levelNumber, bonusCoins);
         }
 
         public static string GetUtcDateKey(DateTime utcDate)
@@ -984,6 +1006,21 @@ namespace JT.Runtime.Flow
             }
         }
 
+        private bool HasSuspendedProgressionMetadata()
+        {
+            return _data != null && (_data.suspendedLevelNumber != 0 ||
+                _data.suspendedSeed != 0 || _data.suspendedLevelCompleted ||
+                (_data.suspendedPlacements != null && _data.suspendedPlacements.Length > 0));
+        }
+
+        private bool HasValidSuspendedCatchUpState()
+        {
+            return _data != null && _data.currentLevelIsHard && _data.isHardCatchUp &&
+                _data.hasSuspendedNormalProgression && _data.currentLevelNumber == 30 &&
+                _data.currentSeed != 0 && _data.suspendedLevelNumber > 30 &&
+                _data.suspendedSeed != 0;
+        }
+
         private void Normalize()
         {
             // Older builds initialized a brand-new profile at level 11. Migrate only
@@ -1000,6 +1037,7 @@ namespace JT.Runtime.Flow
             _data.hints = Mathf.Max(0, _data.hints);
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
+            _data.lastRewardedLevelNumber = Mathf.Max(0, _data.lastRewardedLevelNumber);
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
             // Keep invalid snapshots intact in memory until the owning mode can persist
             // a transactional reset. Clearing them here would make recovery non-durable and
