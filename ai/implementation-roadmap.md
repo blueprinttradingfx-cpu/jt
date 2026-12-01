@@ -70,6 +70,7 @@ Status: local deterministic daily mode, one-time reward, calendar history, strea
 - [x] Render the current UTC month from actual saved completion records and disable Play Today after completion.
 - [x] Make month/year and streak timezone labelling explicit; distinguish a streak maintained today from one that still needs today's completion.
 - [x] Extract Sunday-first calendar cell calculations and add EditMode coverage for leap dates, six-row months, and date normalization.
+- [x] Extract the UTC date rollover predicate used by ScreenFlowController and cover once-per-date refresh behavior, including year-boundary midnight.
 - Local-only date handling is not server-grade anti-cheat. A user can manipulate the device clock; a trusted backend would be required to prevent that.
 
 Acceptance:
