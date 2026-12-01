@@ -835,6 +835,42 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HardThirtyCatchUp_CanReadSuspendedTargetWithoutMutatingActiveHardState()
+        {
+            const int normalLevel = 47;
+            const int normalSeed = 470047;
+            const int hardSeed = 303030;
+            SetProfileValue("currentLevelNumber", normalLevel);
+            SetProfileValue("currentSeed", normalSeed);
+            SetProfileValue("activePlacements", CreateSavedPlacements("normal-piece", 2, 4));
+
+            Assert.IsTrue(_progression.TryBeginHardCatchUp(30, hardSeed));
+
+            Assert.IsTrue(_progression.TryGetSuspendedNormalProgression(
+                out int suspendedLevel, out int suspendedSeed));
+            Assert.AreEqual(normalLevel, suspendedLevel);
+            Assert.AreEqual(normalSeed, suspendedSeed);
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(hardSeed, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+        }
+
+        [Test]
+        public void HardThirtyCatchUp_CannotReadSuspendedTargetOutsideCatchUp()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+
+            Assert.IsFalse(_progression.TryGetSuspendedNormalProgression(
+                out int suspendedLevel, out int suspendedSeed));
+            Assert.AreEqual(0, suspendedLevel);
+            Assert.AreEqual(0, suspendedSeed);
+        }
+
+        [Test]
         public void HardThirtyCatchUp_DoesNotReplayAlreadyRewardedHardLevel()
         {
             SetProfileValue("currentLevelNumber", 31);
