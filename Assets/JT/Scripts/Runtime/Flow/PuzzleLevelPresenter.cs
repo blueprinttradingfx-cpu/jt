@@ -118,8 +118,20 @@ namespace JT.Runtime.Flow
             boardView.RefreshHardState(session);
         }
 
-        public void ShowHint(PiecePlacement placement)
+        public bool CanShowHint(PiecePlacement placement)
         {
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                PieceView piece = _activePieces[i];
+                if (piece != null && piece.PieceId == placement.PieceId)
+                    return piece.Shape != null && piece.Shape.Count > 0 && boardView != null;
+            }
+            return false;
+        }
+
+        public bool ShowHint(PiecePlacement placement)
+        {
+            if (!CanShowHint(placement)) return false;
             ClearHint();
             for (int i = 0; i < _activePieces.Count; i++)
             {
@@ -127,13 +139,13 @@ namespace JT.Runtime.Flow
                 if (piece == null || piece.PieceId != placement.PieceId) continue;
                 _hintedPiece = piece;
                 _hintedPiece.SetCellTint(hintPieceColor);
-
                 var cells = new List<CellCoord>(piece.Shape.Count);
                 for (int cellIndex = 0; cellIndex < piece.Shape.Count; cellIndex++)
                     cells.Add(piece.Shape.Cells[cellIndex] + placement.Translation);
                 boardView.ShowHint(cells);
-                return;
+                return true;
             }
+            return false;
         }
 
         public void ClearHint()
