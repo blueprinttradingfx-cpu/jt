@@ -94,3 +94,13 @@ No credentials, signing keys, service accounts, or store secrets may be committe
 
 ## Next action
 Phase H source-level work now includes the Fredoka static assets and runtime resolver. Remaining gates require opening Unity to generate font `.meta` files and verify import/rendering, supplying any further approved art, approving and generating production audio (the saved MegaScenes prompts estimate 9 credits; no generation has started), then running Unity 6000.5.1f1 compilation, EditMode/PlayMode tests, accessibility review, and mockup comparison. Phase G and all earlier feature suites also need Unity verification. Phase I Android build/device QA remains deferred until feature completion and external monetization/leaderboard decisions are resolved. Keep all work on `main` and do not modify normal-mode placement semantics.
+
+
+## Updated level-mode screen design implementation — 2026-12-01
+- Re-reviewed all 12 screen designs plus shared Mascot and Board references in `ai/design/level-mode-screens/`. The full package uses the light aqua Jigsaw theme; the README's previous note claiming only Home used the light theme has been corrected.
+- Updated `SecondaryScreenLayout`: Settings is now a true overlay over the owning screen, omits the secondary-page header/currency chip, and presents the centered Settings card with Sound/Music/Vibration toggles, display-only English language row, and Close action.
+- Shop now presents only the retained Hints ×5 and Remove Ads offers in a two-column first row. Swap and Bomb remain removed. Ranks continues to show an honest coming-soon state rather than the illustrative mockup leaderboard identities/scores.
+- Daily now follows the mockup's month/calendar/streak/Play Today vertical composition without a weekday header. The Home Daily card now uses UTC and reflects persisted today's completion as 0/40 or 40/40.
+- Modal dimmer opacity now matches the mockup's 45% treatment across Pause, Complete, Game Over, Hard Dialog, Remove Ads, Settings, and the Shop purchase confirmation.
+- Added `SecondaryScreenLayoutDesignTests` for Settings modal structure/close behavior, Shop retained offers/positions, and Daily composition. Added the suite to the release gate.
+- Source changes are committed on `main`; Unity compile, EditMode/PlayMode execution, and 390 × 844 visual comparison remain pending. No claim of runtime verification is made.
