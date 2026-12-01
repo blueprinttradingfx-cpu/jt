@@ -325,3 +325,14 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Added EditMode regression coverage for unsupported-profile startup, first-profile-write failure, normal incomplete-board profile reload, restart preserving level/seed while clearing placements, and completed-normal-level reload without duplicate rewards.
 - Renamed the old “ReplayAfterRestart” test to describe its actual same-identity replay behavior; it did not recreate the progression service.
 - Phase A source implementation is complete. Unity compilation, EditMode execution, scene-level navigation, and physical-device persistence verification remain pending. GitHub Actions were not run.
+
+
+## Phase B settings and accessibility audit closure — 2026-12-02
+
+- Fixed settings persistence transaction: `SetAudioSettings` now returns success, refuses changes until profile persistence is ready, and rolls all three preference fields back when a save fails.
+- Sound/Music runtime channel routing is updated only after a successful durable write. On failure, the prior audio preferences are restored.
+- `ScreenFlowController` now refreshes the Settings toggles from the durable profile after a failed write, preventing UI/model divergence.
+- Added EditMode regression tests for successful persistence of all three preferences, rollback after failed writes, and rejecting preference changes when persistence is unavailable.
+- Sound and Music routing tests and Vibration platform-support guards already exist. Accessibility diagnostics and calculation tests already exist; the audit is diagnostic-only and does not alter approved mockup layout.
+- Settings Language remains display-only (English); explicit locale selection and persistence require a product decision. Reduced-motion remains internal because no control is specified in the official mockup.
+- Phase B source work is complete after this fix. Unity EditMode execution, runtime toggle interaction, actual scene audio source assignments, device haptic behavior, and visual accessibility review remain pending.
