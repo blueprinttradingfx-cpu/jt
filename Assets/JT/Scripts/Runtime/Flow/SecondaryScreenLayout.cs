@@ -327,7 +327,7 @@ namespace JT.Runtime.Flow
         {
             // Matches Daily.dc.html: month label, a seven-column calendar (no weekday
             // header row), streak card, Play Today, and the shared bottom navigation.
-            Label("Month", root, _dailyUtcDate.ToString("MMMM yyyy"), 20f, 96f, 350f, 38f,
+            Label("Month", root, _dailyUtcDate.ToString("MMMM"), 20f, 96f, 350f, 38f,
                 26, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
