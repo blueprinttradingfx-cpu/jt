@@ -437,8 +437,7 @@ namespace JT.Runtime.Flow
             {
                 if (!_isDailyChallenge && !_isHardMode && _session != null)
                     _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
-                if (_progression.VibrationEnabled && Application.isMobilePlatform)
-                    Handheld.Vibrate();
+                HapticFeedback.TryVibrate(_progression.VibrationEnabled);
             }
         }
 
