@@ -851,7 +851,7 @@ namespace JT.Runtime.Flow
         public bool RecordLevelCompletionForSession(int levelNumber, int seed,
             int reward = DefaultLevelReward)
         {
-            if (_data == null || _data.currentSeed != seed ||
+            if (_data == null || seed == 0 || _data.currentSeed != seed ||
                 _data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
                 return false;
             return RecordLevelCompletion(levelNumber, reward);
@@ -860,7 +860,7 @@ namespace JT.Runtime.Flow
         /// <summary>Seed-aware Hard completion guard for stale session callbacks.</summary>
         public bool RecordHardLevelCompletionForSession(int levelNumber, int seed, int bonusCoins)
         {
-            if (_data == null || _data.currentSeed != seed ||
+            if (_data == null || seed == 0 || _data.currentSeed != seed ||
                 !_data.currentLevelIsHard || _data.currentLevelNumber != levelNumber)
                 return false;
             return RecordHardLevelCompletion(levelNumber, bonusCoins);
