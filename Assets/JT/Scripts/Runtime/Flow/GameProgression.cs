@@ -47,6 +47,7 @@ namespace JT.Runtime.Flow
             public bool musicEnabled = true;
             public bool vibrationEnabled = true;
             public SavedPlacement[] activePlacements = new SavedPlacement[0];
+            public SavedPlacement[] hardActivePlacements = new SavedPlacement[0];
             public string[] completedDailyDates = new string[0];
             public string lastDailyCompletedDate = string.Empty;
         }
@@ -234,6 +235,7 @@ namespace JT.Runtime.Flow
             bool previousSuspendedCompleted = _data.suspendedLevelCompleted;
             SavedPlacement[] previousSuspendedPlacements = _data.suspendedPlacements;
             SavedPlacement[] previousPlacements = _data.activePlacements;
+            SavedPlacement[] previousHardPlacements = _data.hardActivePlacements;
             bool previousLevelCompleted = _data.currentLevelCompleted;
 
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
@@ -245,6 +247,7 @@ namespace JT.Runtime.Flow
             _data.suspendedSeed = 0;
             _data.suspendedLevelCompleted = false;
             _data.suspendedPlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
             if (clearPlacements)
             {
                 _data.activePlacements = new SavedPlacement[0];
@@ -263,6 +266,7 @@ namespace JT.Runtime.Flow
             _data.suspendedLevelCompleted = previousSuspendedCompleted;
             _data.suspendedPlacements = previousSuspendedPlacements;
             _data.activePlacements = previousPlacements;
+            _data.hardActivePlacements = previousHardPlacements;
             _data.currentLevelCompleted = previousLevelCompleted;
             return false;
         }
@@ -282,6 +286,7 @@ namespace JT.Runtime.Flow
             SavedPlacement[] previousSuspendedPlacements = _data.suspendedPlacements;
             bool previousLevelCompleted = _data.currentLevelCompleted;
             SavedPlacement[] previousPlacements = _data.activePlacements;
+            SavedPlacement[] previousHardPlacements = _data.hardActivePlacements;
 
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
@@ -294,6 +299,7 @@ namespace JT.Runtime.Flow
             _data.suspendedPlacements = new SavedPlacement[0];
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
 
             if (SaveAndNotify()) return true;
 
@@ -308,6 +314,7 @@ namespace JT.Runtime.Flow
             _data.suspendedPlacements = previousSuspendedPlacements;
             _data.currentLevelCompleted = previousLevelCompleted;
             _data.activePlacements = previousPlacements;
+            _data.hardActivePlacements = previousHardPlacements;
             return false;
         }
 
@@ -319,13 +326,16 @@ namespace JT.Runtime.Flow
 
             bool previousCompleted = _data.currentLevelCompleted;
             SavedPlacement[] previousPlacements = _data.activePlacements;
+            SavedPlacement[] previousHardPlacements = _data.hardActivePlacements;
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
 
             if (SaveAndNotify()) return true;
 
             _data.currentLevelCompleted = previousCompleted;
             _data.activePlacements = previousPlacements;
+            _data.hardActivePlacements = previousHardPlacements;
             return false;
         }
 
@@ -357,6 +367,7 @@ namespace JT.Runtime.Flow
             _data.isHardCatchUp = true;
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
 
             if (SaveAndNotify()) return true;
 
@@ -393,6 +404,7 @@ namespace JT.Runtime.Flow
             bool suspendedCompleted = _data.suspendedLevelCompleted;
             SavedPlacement[] suspendedPlacements = _data.suspendedPlacements ?? new SavedPlacement[0];
             SavedPlacement[] hardPlacements = _data.activePlacements;
+            SavedPlacement[] hardSessionPlacements = _data.hardActivePlacements;
 
             _data.currentLevelNumber = suspendedLevel;
             _data.currentSeed = suspendedSeed;
@@ -405,6 +417,7 @@ namespace JT.Runtime.Flow
             _data.suspendedSeed = 0;
             _data.suspendedLevelCompleted = false;
             _data.suspendedPlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
 
             if (!SaveAndNotify())
             {
@@ -414,6 +427,7 @@ namespace JT.Runtime.Flow
                 _data.isHardCatchUp = true;
                 _data.currentLevelCompleted = hardCompleted;
                 _data.activePlacements = hardPlacements;
+                _data.hardActivePlacements = hardSessionPlacements;
                 _data.hasSuspendedNormalProgression = true;
                 _data.suspendedLevelNumber = suspendedLevel;
                 _data.suspendedSeed = suspendedSeed;
@@ -458,6 +472,57 @@ namespace JT.Runtime.Flow
             _data.currentSeed = previousSeed;
             _data.activePlacements = previousPlacements;
             return false;
+        }
+
+        /// <summary>Persists the active Hard session independently from normal placements.</summary>
+        public bool SaveActiveHardPuzzle(int levelNumber, int seed, HardModeSession session)
+        {
+            if (_data == null || session == null || !_data.currentLevelIsHard ||
+                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed ||
+                _data.currentLevelCompleted)
+                return false;
+
+            SavedPlacement[] previousPlacements = _data.hardActivePlacements;
+            IReadOnlyCollection<PiecePlacement> placements = session.Placements;
+            var saved = new SavedPlacement[placements.Count];
+            int index = 0;
+            foreach (PiecePlacement placement in placements)
+            {
+                saved[index++] = new SavedPlacement
+                {
+                    pieceId = placement.PieceId,
+                    x = placement.Translation.X,
+                    y = placement.Translation.Y
+                };
+            }
+
+            _data.hardActivePlacements = saved;
+            if (Save()) return true;
+
+            _data.hardActivePlacements = previousPlacements;
+            return false;
+        }
+
+        public bool TryGetSavedHardPlacements(int levelNumber, int seed,
+            out List<PiecePlacement> placements)
+        {
+            placements = new List<PiecePlacement>();
+            if (_data == null || !_data.currentLevelIsHard ||
+                _data.currentLevelNumber != levelNumber || _data.currentSeed != seed ||
+                _data.hardActivePlacements == null)
+                return false;
+
+            for (int i = 0; i < _data.hardActivePlacements.Length; i++)
+            {
+                SavedPlacement item = _data.hardActivePlacements[i];
+                if (item == null || string.IsNullOrEmpty(item.pieceId))
+                {
+                    placements.Clear();
+                    return false;
+                }
+                placements.Add(new PiecePlacement(item.pieceId, new CellCoord(item.x, item.y)));
+            }
+            return placements.Count > 0;
         }
 
         public bool TryGetSavedPlacements(int levelNumber, int seed, out List<PiecePlacement> placements)
@@ -543,13 +608,13 @@ namespace JT.Runtime.Flow
                     return false;
                 if (_data.currentLevelCompleted) return true;
 
-                SavedPlacement[] previousPlacements = _data.activePlacements;
+                SavedPlacement[] previousPlacements = _data.hardActivePlacements;
                 _data.currentLevelCompleted = true;
-                _data.activePlacements = new SavedPlacement[0];
+                _data.hardActivePlacements = new SavedPlacement[0];
                 if (SaveAndNotify()) return true;
 
                 _data.currentLevelCompleted = false;
-                _data.activePlacements = previousPlacements;
+                _data.hardActivePlacements = previousPlacements;
                 return false;
             }
 
@@ -558,11 +623,11 @@ namespace JT.Runtime.Flow
             int previousExperience = _data.experience;
             int previousCoins = _data.coins;
             bool previousLevelCompleted = _data.currentLevelCompleted;
-            SavedPlacement[] previousPlacements = _data.activePlacements;
+            SavedPlacement[] previousPlacements = _data.hardActivePlacements;
 
             _data.lastRewardedHardLevelNumber = levelNumber;
             _data.currentLevelCompleted = true;
-            _data.activePlacements = new SavedPlacement[0];
+            _data.hardActivePlacements = new SavedPlacement[0];
             _data.completedLevels = SafeAdd(_data.completedLevels, 1);
             _data.experience = SafeAdd(_data.experience, 10);
             _data.coins = SafeAdd(_data.coins, SafeAdd(DefaultLevelReward, bonusCoins));
@@ -574,7 +639,7 @@ namespace JT.Runtime.Flow
             _data.experience = previousExperience;
             _data.coins = previousCoins;
             _data.currentLevelCompleted = previousLevelCompleted;
-            _data.activePlacements = previousPlacements;
+            _data.hardActivePlacements = previousPlacements;
             return false;
         }
 
@@ -736,6 +801,8 @@ namespace JT.Runtime.Flow
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
             if (_data.activePlacements == null)
                 _data.activePlacements = new SavedPlacement[0];
+            if (_data.hardActivePlacements == null)
+                _data.hardActivePlacements = new SavedPlacement[0];
             if (_data.suspendedPlacements == null)
                 _data.suspendedPlacements = new SavedPlacement[0];
             if (_data.completedDailyDates == null)
