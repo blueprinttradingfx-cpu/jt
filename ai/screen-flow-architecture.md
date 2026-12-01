@@ -348,3 +348,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Incoming Daily screen dates are normalized as UTC calendar dates without converting an unspecified/local-kind value across a timezone boundary. The authoritative date supplied by progression remains the UTC date.
 - ScreenFlowController checks the UTC date key in `LateUpdate` and refreshes the Daily state only when it changes. This avoids per-frame calendar reconstruction and catches up after a paused/backgrounded app resumes.
 - EditMode coverage checks Sunday-first cell positions, leap-day placement, six-row bounds, invalid day rejection, UTC date-kind normalization, and the once-per-date-key rollover comparison used by ScreenFlowController. Unity Editor execution remains pending.
+
+### Daily completion and calendar refresh ordering
+
+- Daily completion is committed through `GameProgression.RecordDailyCompletion`; completion date, one-time reward, and active Daily snapshot clearing are saved together.
+- The progression `Changed` event is raised only after the durable profile write succeeds. The screen controller's existing `Changed` subscription calls `RefreshCurrency`, which also refreshes the Home and Daily completion indicators from progression state.
+- A failed save rolls the staged completion fields back and emits no `Changed` event, so the calendar and Play Today button cannot display an unsaved completion. A retry after storage recovers persists once and emits one refresh; duplicate retries are rejected without another notification.
+- The failed-save gameplay status distinguishes Daily from endless progression: Daily instructs the player to return Home and reopen Daily to retry. Restart is still available as an explicit reset of the Daily board, not as a completion-save retry.
+- EditMode coverage verifies notification ordering against the on-disk profile, no notification on failed save, and no duplicate notification. Unity Editor execution remains pending.
