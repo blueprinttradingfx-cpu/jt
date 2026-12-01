@@ -212,7 +212,7 @@ namespace JT.Runtime.Flow
 
             // Keep an open Daily screen aligned with the UTC challenge boundary.
             DateTime today = DateTime.UtcNow.Date;
-            if (screenKind == ScreenKind.Daily && today != _dailyUtcDate.Date)
+            if (screenKind == ScreenKind.Daily && _content != null && today != _dailyUtcDate.Date)
             {
                 bool monthChanged = today.Year != _dailyUtcDate.Year || today.Month != _dailyUtcDate.Month;
                 _dailyUtcDate = today;
