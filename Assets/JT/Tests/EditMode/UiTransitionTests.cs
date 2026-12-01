@@ -39,6 +39,16 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SetVisible_WhenReducedMotionEnabled_DoesNotStartTransition()
+        {
+            CanvasGroupTransition transition = _host.AddComponent<CanvasGroupTransition>();
+
+            transition.SetVisible(true);
+
+            Assert.IsFalse(transition.IsTransitioning);
+        }
+
+        [Test]
         public void SetHidden_WhenReducedMotionEnabled_DisablesInputImmediately()
         {
             CanvasGroup group = _host.GetComponent<CanvasGroup>();
