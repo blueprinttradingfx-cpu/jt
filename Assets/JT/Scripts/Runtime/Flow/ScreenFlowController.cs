@@ -676,12 +676,19 @@ namespace JT.Runtime.Flow
 
         private void RefreshDailyChallenge()
         {
-            if (_progression == null || _dailyLayout == null) return;
+            if (_progression == null) return;
             System.DateTime today = System.DateTime.UtcNow.Date;
             string todayKey = GameProgression.GetUtcDateKey(today);
-            _dailyLayout.SetDailyChallengeState(today, _progression.DailyStreak,
-                _progression.GetCompletedDailyDates(today.Year, today.Month),
-                _progression.HasCompletedDailyChallenge(todayKey));
+            bool completedToday = _progression.HasCompletedDailyChallenge(todayKey);
+
+            // Home's compact card shares the Daily screen's UTC completion state.
+            if (_homeLayout != null)
+                _homeLayout.SetDailyProgress(completedToday ? 40 : 0, 40);
+
+            if (_dailyLayout != null)
+                _dailyLayout.SetDailyChallengeState(today, _progression.DailyStreak,
+                    _progression.GetCompletedDailyDates(today.Year, today.Month),
+                    completedToday);
         }
 
         private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
