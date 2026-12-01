@@ -22,6 +22,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Home, Gameplay HUD, Level Complete, Pause, Daily, Ranks, Shop, Settings, and Remove Ads screen scaffolds.
 - [x] Unity runtime compile/runtime issues reported by the user were fixed in earlier commits; the user subsequently confirmed the current playable loop works.
 - [x] Added `GameProgression`: versioned local JSON profile, backup recovery, coins, hints, XP, completed-level count, settings preferences, and active puzzle placement snapshots.
+- [x] Made normal-level and Daily Challenge completion reward writes transactional: failed saves restore reward balances, completion guards, dates, and relevant in-memory state; added two EditMode regression tests (Unity execution pending).
 - [x] Connected `PuzzleGameFlow` to restore level/seed/placements, preserve a completed result after relaunch, and award completion only once.
 - [x] Added interactive Sound, Music, and Vibration toggles to the official Settings modal and persisted their preferences.
 - [x] Added `GameAudioService` and `AudioChannelSource` for independent SoundEffect/Music muting; corrected the channel routing so Sound controls only effects and Music controls only music.
@@ -60,7 +61,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 These are implementation defaults, not immutable economy-balance decisions.
 
 ## Remaining implementation
-1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, and backup recovery.
+1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, backup recovery, and the new completion-save rollback tests.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
 3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
 4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, inventory feedback, charge-before-presentation ordering, and nine EditMode regression tests are implemented. Remaining: run the EditMode suite and Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
