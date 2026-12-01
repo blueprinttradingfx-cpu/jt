@@ -655,8 +655,9 @@ namespace JT.Runtime.Flow
         /// <summary>Persists a Daily run separately from endless and Hard progression snapshots.</summary>
         public bool SaveActiveDailyPuzzle(string dateKey, int seed, PuzzleSession session)
         {
-            if (_data == null || session == null || !IsValidDateKey(dateKey) ||
-                seed != GetDailySeed(dateKey) || HasCompletedDailyChallenge(dateKey))
+            if (_data == null || session == null || !HasCoherentDailyCompletionHistory() ||
+                !IsValidDateKey(dateKey) || seed == 0 || seed != GetDailySeed(dateKey) ||
+                HasCompletedDailyChallenge(dateKey))
                 return false;
 
             string previousDateKey = _data.dailyActiveDateKey;
@@ -675,6 +676,8 @@ namespace JT.Runtime.Flow
                 };
             }
 
+            if (!IsValidPlacementSnapshot(saved)) return false;
+
             _data.dailyActiveDateKey = dateKey;
             _data.dailyActiveSeed = seed;
             _data.dailyActivePlacements = saved;
@@ -690,9 +693,10 @@ namespace JT.Runtime.Flow
             out List<PiecePlacement> placements)
         {
             placements = new List<PiecePlacement>();
-            if (_data == null || !IsValidDateKey(dateKey) ||
+            if (_data == null || !HasCoherentDailyCompletionHistory() ||
+                !IsValidDateKey(dateKey) || seed == 0 || seed != GetDailySeed(dateKey) ||
                 !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
-                _data.dailyActiveSeed != seed || !IsValidPlacementSnapshot(_data.dailyActivePlacements))
+                _data.dailyActiveSeed != seed || !HasCoherentDailySnapshot())
                 return false;
 
             for (int i = 0; i < _data.dailyActivePlacements.Length; i++)
@@ -705,7 +709,8 @@ namespace JT.Runtime.Flow
                 }
                 placements.Add(new PiecePlacement(item.pieceId, new CellCoord(item.x, item.y)));
             }
-            return placements.Count > 0;
+            // An empty placement list is still a persisted Daily snapshot (fresh run).
+            return true;
         }
 
         public bool ResetActiveDailyPuzzle(string dateKey, int seed)
