@@ -240,6 +240,34 @@ namespace JT.Domain.Tests
             Assert.AreEqual(140, _progression.Coins);
             Assert.AreEqual(3, _progression.CompletedLevels);
             Assert.AreEqual(30, _progression.Experience);
+
+            Assert.IsTrue(_progression.ResetActiveHardLevel(10, 12345));
+            Assert.IsTrue(_progression.RecordHardLevelCompletion(10, 0),
+                "A replayed Hard level must complete without awarding its reward again.");
+            Assert.AreEqual(140, _progression.Coins);
+            Assert.AreEqual(3, _progression.CompletedLevels);
+            Assert.AreEqual(30, _progression.Experience);
+        }
+
+        [Test]
+        public void RecordLevelCompletion_ReplayAfterRestartCompletesWithoutDuplicateReward()
+        {
+            const int levelNumber = 5;
+            const int seed = 51515;
+            Assert.IsTrue(_progression.SetActiveLevel(levelNumber, seed, true));
+            Assert.IsTrue(_progression.RecordLevelCompletion(levelNumber, 25));
+            Assert.AreEqual(680, _progression.Coins);
+            Assert.AreEqual(1, _progression.CompletedLevels);
+            Assert.AreEqual(10, _progression.Experience);
+
+            Assert.IsTrue(_progression.SetActiveLevel(levelNumber, seed, true));
+            Assert.IsFalse(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+            Assert.IsTrue(_progression.RecordLevelCompletion(levelNumber, 25));
+
+            Assert.IsTrue(_progression.IsCurrentLevelCompleted(levelNumber, seed));
+            Assert.AreEqual(680, _progression.Coins);
+            Assert.AreEqual(1, _progression.CompletedLevels);
+            Assert.AreEqual(10, _progression.Experience);
         }
 
         [Test]
