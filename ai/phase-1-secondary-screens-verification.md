@@ -54,4 +54,4 @@ Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and
 
 ## Verification rule
 
-Do not mark a check complete based only on source inspection. Run the relevant Unity compile, EditMode/PlayMode tests, and visual comparison. Current design regression tests include `SecondaryScreenLayoutDesignTests` and `HomeScreenLayoutDesignTests`; execution remains pending.
+Do not mark a check complete based only on source inspection. Run the relevant Unity compile, EditMode/PlayMode tests, and visual comparison. Current design regression tests include `SecondaryScreenLayoutDesignTests`, `HomeScreenLayoutDesignTests`, `GameplayHudLayoutDesignTests`, and `ModalScreenLayoutDesignTests` (Level Complete, Hard Dialog, Game Over, Remove Ads, and inferred Pause); execution remains pending.
