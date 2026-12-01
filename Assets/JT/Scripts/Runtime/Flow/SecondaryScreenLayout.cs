@@ -8,7 +8,7 @@ namespace JT.Runtime.Flow
     /// <summary>
     /// Shared runtime composition for secondary destinations. Daily calendar/streak,
     /// currency, Hint inventory, and Settings preferences bind to local progression;
-    /// leaderboard data and real-money purchases remain provider-gated.
+    /// Ranks opens native Google Play Games timeframes; real-money purchases remain provider-gated.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
