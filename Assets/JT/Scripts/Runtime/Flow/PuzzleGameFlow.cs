@@ -176,7 +176,8 @@ namespace JT.Runtime.Flow
                 return false;
 
             IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
-            if (witness == null) return false;
+            if (witness == null || (!_isHardMode && _session == null) ||
+                (_isHardMode && _hardSession == null)) return false;
             for (int i = 0; i < witness.Count; i++)
             {
                 PiecePlacement placement = witness[i];
@@ -186,7 +187,8 @@ namespace JT.Runtime.Flow
                 PlacementValidity validity = _isHardMode
                     ? _hardSession.PreviewPlacement(placement.PieceId, placement.Translation)
                     : _session.PreviewPlacement(placement.PieceId, placement.Translation);
-                if (placed || validity != PlacementValidity.Valid) continue;
+                if (placed || validity != PlacementValidity.Valid ||
+                    !presenter.CanShowHint(placement)) continue;
                 hint = placement;
                 return true;
             }
@@ -194,22 +196,20 @@ namespace JT.Runtime.Flow
             return false;
         }
 
-        public void PresentHint(PiecePlacement hint)
+        public bool PresentHint(PiecePlacement hint)
         {
-            if (presenter == null || IsCurrentLevelComplete) return;
+            if (presenter == null || IsCurrentLevelComplete) return false;
             bool valid = _isHardMode
                 ? _hardSession != null && !_hardSession.IsPiecePlaced(hint.PieceId) &&
                     _hardSession.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid
                 : _session != null && !_session.IsPiecePlaced(hint.PieceId) &&
                     _session.PreviewPlacement(hint.PieceId, hint.Translation) == PlacementValidity.Valid;
-            if (valid) presenter.ShowHint(hint);
+            return valid && presenter.ShowHint(hint);
         }
 
         public bool TryShowHint()
         {
-            if (!TryGetHint(out PiecePlacement hint)) return false;
-            PresentHint(hint);
-            return true;
+            return TryGetHint(out PiecePlacement hint) && PresentHint(hint);
         }
 
         public void SetPaused(bool paused)
