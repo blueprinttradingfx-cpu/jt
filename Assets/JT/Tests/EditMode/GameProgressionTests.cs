@@ -1359,6 +1359,47 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordDailyCompletion_ReloadRestoresDurableHistoryAndClearedSnapshot()
+        {
+            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            SetProfileValue("coins", 100);
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-piece", 1, 2));
+
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(File.Exists(GetSavePath()),
+                "A successful completion must have a durable profile file.");
+
+            var reloadHost = new GameObject("DailyCompletionReloadTests");
+            try
+            {
+                GameProgression reloaded = reloadHost.AddComponent<GameProgression>();
+                SetPrivateField(reloaded, "_initialized", false);
+                SetPrivateField(reloaded, "_savePath", GetSavePath());
+                typeof(GameProgression).GetMethod("Load",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(reloaded, null);
+
+                Assert.AreEqual(125, reloaded.Coins);
+                Assert.IsTrue(reloaded.HasCompletedDailyChallenge(dateKey));
+                Assert.IsTrue(reloaded.HasCoherentDailyMetadata());
+                object reloadedProfile = GetPrivateField(reloaded, "_data");
+                Assert.AreEqual(string.Empty,
+                    GetProfileValue<string>(reloadedProfile, "dailyActiveDateKey"));
+                Assert.AreEqual(0, GetProfileValue<int>(reloadedProfile, "dailyActiveSeed"));
+                Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                    reloadedProfile, "dailyActivePlacements")).Length);
+                CollectionAssert.AreEqual(new[] { dateKey },
+                    reloaded.GetCompletedDailyDates(DateTime.UtcNow.Year, DateTime.UtcNow.Month));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reloadHost);
+            }
+        }
+
+        [Test]
         public void RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice()
         {
             const string dateKey = "2026-12-05";
