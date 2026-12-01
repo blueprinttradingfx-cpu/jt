@@ -242,3 +242,14 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Completion callbacks remain bound to the active date key and its deterministic seed. A stale callback for the previous date cannot grant a reward after the active snapshot has moved to the new date.
 - The Daily streak is calculated over consecutive UTC completion dates. Completing yesterday still contributes to the streak today; a gap of more than one day resets the displayed streak.
 - ScreenFlowController detects UTC date changes in LateUpdate and refreshes the Home/Daily date state once per date, including after returning from background.
+
+
+### Daily puzzle determinism contract
+
+- Daily date keys are parsed and formatted with invariant culture. The date seed uses FNV-1a over the ASCII namespace `jt-daily-generator-v1-yyyyMMdd`; it does not use runtime-dependent `string.GetHashCode()`. Seed zero is remapped to one because zero is reserved as an unset save identity.
+- `PuzzleGenerator` uses its own xorshift32 `DeterministicRandom` instance. It does not read or mutate `UnityEngine.Random`, wall-clock time, locale, or platform state. The solver traverses sorted target cells and ordered piece/shape arrays; HashSet/Dictionary iteration is not used to choose generated geometry.
+- Daily generation uses a fixed 3–5 piece, 2–4 cells-per-piece, 8×8 board, 40 generation-attempt, 100,000 solver-node settings. Per-device Inspector tuning affects normal progression but not Daily generation.
+- The generator reports version 1 on each generated `PuzzleLevel`. The Daily seed namespace is also versioned `v1`. If the Daily settings or generation algorithm changes, bump the Daily seed namespace/version together so a previous active snapshot fails its date/seed identity check and is safely rebuilt rather than replayed against a different board. Preserve completion history.
+- Same UTC date + same Daily seed namespace + same Daily settings + same generator/solver implementation produces the same ordered piece definitions, target cells, and constructive witness across fresh generator instances and devices running the same compatible build. Different app versions are not guaranteed to produce identical puzzles unless they retain the same versioned generation contract.
+- EditMode coverage compares the complete generated definition and witness after recreating the generator under different Unity global random states; seed tests include a fixed golden value, leap-day boundaries, current-culture changes, and malformed/noncanonical dates.
+- Unity compilation and EditMode execution remain pending.
