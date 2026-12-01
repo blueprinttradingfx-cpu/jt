@@ -285,3 +285,12 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - If neither primary nor backup can be loaded under the supported schema, the runtime blocks writes and preserves both original files instead of replacing an unsupported profile with a new default profile.
 - A supported backup remains recoverable when the primary uses a newer/unsupported schema; the next successful save replaces the primary without rotating it over the known-good backup.
 - Verification pending: run the schema/missing-field `GameProgressionTests` cases and confirm the primary/backup files remain unchanged or recover as expected.
+
+
+### Progression identity and metadata validation
+
+- Hard 30 catch-up entry rejects contradictory catch-up/current-Hard/suspended-state metadata rather than silently replacing it.
+- Suspended progression preflight and restore require a coherent Hard 30 session and a valid suspended normal identity (level above 30, nonzero seed). Rejection is read-only; persisted snapshots remain available for diagnosis/recovery.
+- PuzzleGameFlow records normal and Hard completion through seed-aware progression methods. Both level number and seed must still identify the active session before rewards or completion flags are persisted.
+- Normal completion no longer accepts a mismatched active level. Existing idempotent reward handling and save-failure rollback remain in place.
+- Source-authored only; Unity compilation, EditMode/PlayMode execution, and device verification remain pending.
