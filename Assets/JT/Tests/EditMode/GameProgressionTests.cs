@@ -1383,7 +1383,7 @@ namespace JT.Domain.Tests
 
                 Assert.AreEqual(125, reloaded.Coins);
                 Assert.IsTrue(reloaded.HasCompletedDailyChallenge(dateKey));
-                Assert.IsTrue(reloaded.HasCoherentDailyMetadata());
+                Assert.IsTrue(reloaded.HasCoherentDailyMetadata);
                 object reloadedProfile = GetPrivateField(reloaded, "_data");
                 Assert.AreEqual(string.Empty,
                     GetProfileValue<string>(reloadedProfile, "dailyActiveDateKey"));
