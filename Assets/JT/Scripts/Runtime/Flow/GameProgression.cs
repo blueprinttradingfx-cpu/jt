@@ -568,6 +568,14 @@ namespace JT.Runtime.Flow
 
         private void Normalize()
         {
+            // Older builds initialized a brand-new profile at level 11. Migrate only
+            // that untouched default profile; never rewind a player with real progress.
+            if (_data.currentLevelNumber == 11 && _data.currentSeed == 11011 &&
+                _data.lastRewardedLevelNumber == 0 && !_data.currentLevelIsHard &&
+                !_data.currentLevelCompleted &&
+                (_data.activePlacements == null || _data.activePlacements.Length == 0))
+                _data.currentLevelNumber = 1;
+
             _data.currentLevelNumber = Mathf.Max(1, _data.currentLevelNumber);
             _data.coins = Mathf.Max(0, _data.coins);
             _data.hints = Mathf.Max(0, _data.hints);
