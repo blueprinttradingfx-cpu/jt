@@ -398,6 +398,23 @@ namespace JT.Runtime.Flow
         }
 
         /// <summary>
+        /// Reads the suspended normal target without changing the active Hard catch-up state.
+        /// Used to preflight deterministic generation before committing the transition.
+        /// </summary>
+        public bool TryGetSuspendedNormalProgression(out int levelNumber, out int seed)
+        {
+            levelNumber = 0;
+            seed = 0;
+            if (_data == null || !_data.currentLevelIsHard || !_data.isHardCatchUp ||
+                !_data.hasSuspendedNormalProgression || _data.suspendedLevelNumber < 1)
+                return false;
+
+            levelNumber = _data.suspendedLevelNumber;
+            seed = _data.suspendedSeed;
+            return true;
+        }
+
+        /// <summary>
         /// Restores the exact normal level suspended for the one-time Hard 30 catch-up.
         /// </summary>
         public bool TryRestoreSuspendedNormalProgression(out int levelNumber, out int seed)
