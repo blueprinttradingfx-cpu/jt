@@ -1,80 +1,68 @@
 # Official Gameplay Mockup — Level 11
 
-## Authority and acceptance status
+## Authority and current source
 
-The user's supplied 780 × 1688 portrait Level 11 mockup is the **official product UI/UX specification** for this project. It is not optional inspiration. Implementations and screenshot reviews must use it as the authoritative reference unless the user supplies a revised official mockup.
+The current gameplay visual authority is `ai/design/level-mode-screens/Main.dc.html`, with `Progress.dc.html` and `Hard.dc.html` defining the normal progression and Hard variants. These updated 390 × 844 designs supersede the earlier 780 × 1688 navy-theme screenshot description in this document.
 
-Preserve its composition, hierarchy, palette, proportions, component placement, rounded dimensional treatment, character-piece presentation, and reserved monetization areas. Responsive adaptation is required, but must preserve the approved visual structure rather than redesign it.
+Use the complete `ai/design/level-mode-screens/` package for the matching Home, gameplay, modal, Daily, Ranks, Shop, and Settings compositions. The HTML files are the visual source of truth. Do not copy the HTML viewer runtime into Unity.
 
-The mockup defines the presentation. It does not override the game's confirmed technical decisions: fixed piece orientation, procedural levels, and original project-owned art/code.
+The mockups define presentation, not permission to change confirmed game rules: fixed piece orientation, procedural levels, original project-owned art/code, and exact target coverage remain authoritative.
 
-## Screen composition
+## Gameplay composition
 
-1. **Top status/header**
-   - Player/avatar button at upper left.
-   - Pause control beside it.
-   - Centered level label (example: LEVEL 11).
-   - Coin/currency counter at upper right.
+1. **Background and HUD**
+   - Use the light aqua Jigsaw gradient family: `#F2FCFA`, `#C6EFEE`, and `#93D8DD`.
+   - Use ink text (`#12404F`), teal raised HUD controls, orange/gold accents, white raised surfaces, and Fredoka typography.
+   - Preserve the approved level/currency header, progress strip, pause control, and right-side Remove Ads affordance from the HTML design.
    - Keep all controls inside device safe areas.
 
 2. **Progress strip**
-   - Horizontal progression below the header.
-   - Current level is a prominent warm-yellow circular node.
-   - Upcoming levels use smaller outlined circular nodes.
-   - Reward chest marker at the right end.
+   - Current level is the prominent warm orange/yellow node.
+   - Upcoming levels use pale aqua/white raised circles with teal outlines and ink labels.
    - Preserve the clear horizontal track and spacing.
 
-3. **Right-side no-ads action**
-   - Floating circular/rounded purchase affordance attached to the right side.
-   - Keep it clear of the puzzle board and active drag path.
-   - Respect safe areas and avoid clipping on narrow devices.
+3. **Puzzle board**
+   - Center the generated target in the upper-middle gameplay area.
+   - Render the target as a connected, fused silhouette of rounded square cells with no visible cell grid.
+   - Keep target contrast restrained against the aqua background; the board remains the primary focal point.
+   - The Level 11 example shape is reference content only. Never hardcode it as the board geometry.
 
-4. **Puzzle board**
-   - Centered in the upper-middle gameplay area.
-   - Target is displayed as a connected silhouette of rounded square cells.
-   - Empty target cells use a dark inset/shadow treatment against the navy background.
-   - The supplied Level 11 example has 13 cells arranged in five rows: 1, 3, 5, 3, 1.
-   - The exact silhouette is level content, not a fixed board shape.
-   - Keep the board as the primary focal point with generous surrounding negative space.
-
-5. **Piece tray**
-   - Four colored polyominoes arranged across the lower-middle area in the supplied example.
-   - Orange, blue, green, and pink pieces have rounded dimensional square cells.
-   - Character faces appear on selected anchor cells; face artwork is decorative and must not affect shape geometry.
+4. **Piece tray**
+   - Render the generated polyominoes in the approved orange, blue, green, and pink palette.
+   - Use rounded dimensional cells with lighter highlights and expressive character faces on selected anchor cells.
+   - Face artwork is decorative and must not affect shape geometry.
    - Preserve each piece's fixed orientation. No rotation or flipping.
    - Adapt spacing and scale to screen width and piece count without losing touch separation.
 
-6. **Hint action**
-   - Large circular hint button centered below the piece tray.
-   - Yellow lightbulb treatment.
-   - Red remaining-count badge overlaps its upper-right edge.
+5. **Hint action**
+   - Keep the large circular hint control centered below the piece tray.
+   - Use the yellow lightbulb treatment and red remaining-count badge.
+   - A hint reveals a validated witness placement; it never auto-places a piece.
 
-7. **Bottom banner reservation**
-   - Dashed rounded rectangle near the bottom edge labelled as the ad banner slot.
-   - Reserve its space so it never overlaps the board, tray, or hint control.
-   - When the no-ads entitlement applies, collapse or replace the slot cleanly without disturbing the rest of the layout.
+6. **Bottom banner reservation**
+   - Preserve the reserved banner area shown in the mockup without allowing it to overlap the board, tray, Hint control, or safe-area controls.
+   - The current reservation is layout-only. Do not show a fake ad or enable the slot before a compliant provider and placement configuration exist.
 
 ## Visual specification
 
-- Portrait-first composition.
-- Deep navy/indigo background with subtle tonal variation.
-- Bright warm yellow for current progress, currency, and key accents.
-- Saturated orange, blue, green, and pink piece colors.
-- Rounded square cells with dimensional highlights and dark lower shadows.
-- Circular controls with layered depth and soft shadows.
+- Portrait-first 390 × 844 reference composition.
+- Light aqua gradients rather than the superseded navy/indigo palette.
+- Ink typography, teal raised HUD surfaces, white cards, orange/gold emphasis.
+- Fused low-contrast target silhouette without grid lines.
+- Saturated orange, blue, green, and pink character-piece cells.
+- Rounded controls with restrained depth, highlights, and shadows.
 - Friendly character expressions as a distinctive piece-art motif.
-- Large, legible level and control labels.
-- Strong contrast between the background, target silhouette, pieces, and controls.
+- Strong contrast between the board, pieces, and interactive controls.
 
-Do not substitute generic flat rectangles or a materially different palette in the finished presentation. Temporary geometry is acceptable only during early interaction prototyping.
+Do not substitute generic flat rectangles or revert to the old navy palette. Responsive adaptation must preserve the approved hierarchy rather than stretch the screenshot as one bitmap.
 
 ## Interaction and responsive requirements
 
 - Board cells remain legible across common Android portrait aspect ratios.
 - Apply safe-area handling for status/navigation bars and cutouts.
 - Scale cell size, margins, and tray spacing responsively; do not stretch the screenshot as one bitmap.
-- Preserve the relative screen hierarchy: header, progress, board, tray, hint, banner reservation.
-- Dragging must not be blocked by the header, progress strip, no-ads action, hint button, or banner reservation.
+- Preserve the relative hierarchy: header, progress, board, tray, Hint, banner reservation.
+- Dragging must not be blocked by the header, progress strip, Remove Ads action, Hint button, or banner reservation.
 - Support one-finger drag, visible selection/drag feedback, valid/invalid previews, and return-to-tray behavior after rejected drops.
 - Keep gameplay geometry independent of character faces, highlights, shadows, and other decorative layers.
 - Keep monetization controls outside the core board interaction area.
@@ -96,5 +84,7 @@ These repositories are technical references, not replacement project bases or pe
 
 - Piece rotation: none.
 - Level strategy: procedural generation from the beginning.
-- Visual direction: original, following this official mockup.
+- Visual direction: original, following the updated light aqua screen package.
 - Core mechanic: fixed-orientation square-grid polyominoes placed by translation to exactly cover a target silhouette.
+- Swap and Bomb are removed; Hint is the only gameplay assistance item.
+- Leaderboard mockup names/scores are illustrative and must never be shown as live player data.
