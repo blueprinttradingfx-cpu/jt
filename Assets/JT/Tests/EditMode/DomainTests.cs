@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using JT.Domain;
 
 namespace JT.Domain.Tests
@@ -174,6 +175,56 @@ namespace JT.Domain.Tests
                     first.Witness[i].Translation, occupied));
             }
             Assert.IsTrue(PlacementValidator.IsComplete(first.Level, occupied));
+        }
+
+        [Test]
+        public void Generator_RecreatedWithSameSeedProducesIdenticalFullDefinitionRegardlessOfUnityRandomState()
+        {
+            var settings = new PuzzleGenerationSettings(
+                minimumPieces: 3, maximumPieces: 5,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 4,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 80, solverNodeBudget: 100000);
+            UnityEngine.Random.State previousState = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(17);
+                GenerationResult first = new PuzzleGenerator().Generate(20261201, settings);
+                UnityEngine.Random.InitState(987654);
+                GenerationResult recreated = new PuzzleGenerator().Generate(20261201, settings);
+
+                Assert.IsTrue(first.Success, first.FailureReason);
+                Assert.IsTrue(recreated.Success, recreated.FailureReason);
+                AssertGeneratedDefinitionsEqual(first, recreated);
+            }
+            finally
+            {
+                UnityEngine.Random.state = previousState;
+            }
+        }
+
+        private static void AssertGeneratedDefinitionsEqual(
+            GenerationResult expected, GenerationResult actual)
+        {
+            Assert.AreEqual(expected.Level.Seed, actual.Level.Seed);
+            Assert.AreEqual(expected.Level.GeneratorVersion, actual.Level.GeneratorVersion);
+            Assert.AreEqual(expected.Level.TargetCellCount, actual.Level.TargetCellCount);
+            CollectionAssert.AreEqual(expected.Level.CopyTargetCells(), actual.Level.CopyTargetCells());
+            Assert.AreEqual(expected.Level.Pieces.Count, actual.Level.Pieces.Count);
+            for (int i = 0; i < expected.Level.Pieces.Count; i++)
+            {
+                PieceDefinition expectedPiece = expected.Level.Pieces[i];
+                PieceDefinition actualPiece = actual.Level.Pieces[i];
+                Assert.AreEqual(expectedPiece.Id, actualPiece.Id);
+                CollectionAssert.AreEqual(expectedPiece.Shape.Cells, actualPiece.Shape.Cells);
+            }
+
+            Assert.AreEqual(expected.Witness.Count, actual.Witness.Count);
+            for (int i = 0; i < expected.Witness.Count; i++)
+            {
+                Assert.AreEqual(expected.Witness[i].PieceId, actual.Witness[i].PieceId);
+                Assert.AreEqual(expected.Witness[i].Translation, actual.Witness[i].Translation);
+            }
         }
 
         [Test]
