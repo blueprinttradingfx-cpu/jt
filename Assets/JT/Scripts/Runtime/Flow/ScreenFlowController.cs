@@ -536,9 +536,10 @@ namespace JT.Runtime.Flow
             if (_currentModal == modal)
                 return;
 
-            // Terminal result states cannot be covered by another modal.
-            if (_currentModal == ModalScreen.LevelComplete ||
-                _currentModal == ModalScreen.GameOver)
+            // Game Over is terminal. Level Complete may be covered only by the
+            // scheduled Hard intro so Back can return to the result screen.
+            if (_currentModal == ModalScreen.GameOver ||
+                (_currentModal == ModalScreen.LevelComplete && modal != ModalScreen.HardDialog))
                 return;
 
             if (_currentModal != ModalScreen.None)
