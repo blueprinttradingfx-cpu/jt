@@ -65,6 +65,7 @@ namespace JT.Runtime.Flow
         private SaveData _data;
         private string _savePath;
         private bool _initialized;
+        private bool _loadedFromBackup;
 
         public event Action Changed;
 
@@ -577,6 +578,7 @@ namespace JT.Runtime.Flow
             {
                 string backup = Path.Combine(Application.persistentDataPath, BackupFileName);
                 _data = TryRead(backup);
+                _loadedFromBackup = _data != null;
             }
             if (_data == null)
                 _data = new SaveData();
@@ -653,13 +655,24 @@ namespace JT.Runtime.Flow
                 string backup = Path.Combine(directory, BackupFileName);
                 File.WriteAllText(temporary, JsonUtility.ToJson(_data, true));
 
-                if (File.Exists(_savePath))
+                if (_loadedFromBackup)
                 {
-                    if (File.Exists(backup)) File.Delete(backup);
-                    File.Move(_savePath, backup);
+                    // The primary file was unreadable and the backup is the only known-good
+                    // snapshot. Never rotate the corrupt primary over that recovery copy.
+                    if (File.Exists(_savePath)) File.Delete(_savePath);
+                    File.Move(temporary, _savePath);
+                    _loadedFromBackup = false;
                 }
+                else
+                {
+                    if (File.Exists(_savePath))
+                    {
+                        if (File.Exists(backup)) File.Delete(backup);
+                        File.Move(_savePath, backup);
+                    }
 
-                File.Move(temporary, _savePath);
+                    File.Move(temporary, _savePath);
+                }
                 return true;
             }
             catch (Exception exception)
