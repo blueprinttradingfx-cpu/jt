@@ -85,7 +85,7 @@ namespace JT.Runtime.Flow
             _shopConfirmation = overlay;
             Stretch(overlay);
             Image backdrop = overlay.gameObject.AddComponent<Image>();
-            backdrop.color = new Color(0.07f, 0.25f, 0.31f, 0.5f);
+            backdrop.color = new Color(0.07f, 0.25f, 0.31f, 0.45f);
             backdrop.raycastTarget = true;
 
             RectTransform dialog = Panel("Dialog", overlay, 35f, 300f, 320f, 220f, Indigo, Edge);
@@ -215,7 +215,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.5f) : Navy, screenKind == ScreenKind.Settings);
+            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.45f) : Navy, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
             Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.95f, 0.99f, 0.98f, 1f), false);
             glow.sprite = VerticalFade();
