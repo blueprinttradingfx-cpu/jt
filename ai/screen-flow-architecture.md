@@ -252,3 +252,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - If the save fails, the current modal remains visible and gameplay stays paused; the player cannot continue on a session that differs from the durable profile.
 - The standalone HUD fallback applies the same success gate when no `ScreenFlowController` is present.
 - Verification pending: force a save failure from Pause → Restart and Game Over → Retry; confirm each overlay remains visible and the board remains non-interactive. Then restore storage and retry successfully.
+
+
+### Durable Level Complete presentation
+
+- Result UI is gated by `PuzzleGameFlow.IsCompletionPersisted`, not merely `IsCurrentLevelComplete`. The latter describes the in-memory board and can be true when the completion save failed.
+- Startup restoration, Home → Play, and the completion event handler all use the durable gate and share one completion-modal configuration path.
+- A completion-save failure leaves the board paused and suppresses celebration/reward UI. Back/Pause remains available for recovery; closing Pause cannot resume the unsaved completed board.
+- Verification pending: test normal, Hard, and Daily completion; force completion-save failure; navigate Home and back; relaunch from a completed durable snapshot; verify one overlay and one reward only.
