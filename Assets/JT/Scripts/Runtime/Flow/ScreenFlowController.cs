@@ -331,7 +331,8 @@ namespace JT.Runtime.Flow
         public void ShowGameplay()
         {
             if (_transitioning) return;
-            if (gameFlow != null) gameFlow.ResumeEndlessProgression();
+            if (gameFlow != null && !gameFlow.ResumeEndlessProgression())
+                return;
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
 
