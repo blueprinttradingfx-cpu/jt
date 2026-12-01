@@ -104,16 +104,18 @@ Status: Hint inventory, overflow-safe soft-currency transactions, Hint activatio
 - [x] Expose controller-level activation entry points for Hint; keep the official HUD layout unchanged.
 - [x] Validate Hint eligibility before presentation; persist the free-hint/coin transaction before showing the valid move.
 - [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
-- [x] Add nine EditMode regression tests for exact Hint-pack purchase/persistence, insufficient funds, inventory overflow, purchase/consumption save-failure rollback, free-hint priority, and legacy version-1 saves.
+- [x] Add twelve EditMode regression tests for exact Hint-pack purchase/persistence, insufficient funds, inventory overflow, purchase/consumption save-failure rollback, free-hint priority, legacy version-1 saves, and HUD activation failure paths.
+- [x] Require a live progression service for Hint activation; transient inspector-only Hint counts cannot bypass durable inventory.
+- [x] Preflight the witness move and matching presenter piece before committing the saved Hint charge; presentation reports success/failure.
 
 Acceptance:
-- [ ] Hint inventory counts persist and cannot become negative.
-- [x] Hint is consumed only after its gameplay action succeeds; failed profile saves roll back the inventory/currency mutation.
-- [ ] Insufficient coins do not alter inventory or balance.
+- [x] Hint inventory counts persist and cannot become negative (source-level transaction coverage; Unity execution pending).
+- [x] Hint is consumed only after a valid presenter action is preflighted and its durable transaction succeeds; failed profile saves roll back the inventory/currency mutation (Unity execution pending).
+- [x] Insufficient coins do not alter inventory or balance (source-level regression coverage; Unity execution pending).
 - [x] Purchases are committed as one saved profile mutation; failed saves roll back in-memory balance and inventory.
 - [ ] Verify purchase persistence and no duplicate grants across relaunch in Unity.
 - [x] No Bomb or Swap runtime feature, Shop item, inventory, purchase path, or gameplay action remains.
-- [ ] All actions preserve exact-completion rules.
+- [x] All actions preserve exact-completion rules; Hint only previews a solver witness placement.
 
 ## Phase E — Monetization
 
