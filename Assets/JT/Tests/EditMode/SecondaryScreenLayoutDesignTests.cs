@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using JT.Runtime.Flow;
 
-namespace JT.Tests
+namespace JT.Domain.Tests
 {
     public sealed class SecondaryScreenLayoutDesignTests
     {
