@@ -997,6 +997,51 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState()
+        {
+            const string dateKey = "2026-12-06";
+            int dailySeed = GameProgression.GetDailySeed(dateKey);
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 31);
+            SetProfileValue("suspendedSeed", 313131);
+            SetProfileValue("suspendedLevelCompleted", true);
+            SetProfileValue("suspendedPlacements",
+                CreateSavedPlacements("suspended-normal-piece", 5, 6));
+            SetProfileValue("hardActivePlacements",
+                CreateSavedPlacements("hard-piece", 2, 3));
+
+            var piece = new PieceDefinition("daily-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(dailySeed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("daily-piece", new CellCoord(0, 0)));
+
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, dailySeed, session));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(303030, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(31, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(313131, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "suspendedLevelCompleted"));
+            Assert.AreEqual("suspended-normal-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).GetValue(0), "pieceId"));
+            Assert.AreEqual("hard-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "hardActivePlacements")).GetValue(0), "pieceId"));
+            Assert.IsTrue(_progression.HasCompletedDailyChallenge(dateKey));
+            Assert.AreEqual(25, _progression.Coins);
+        }
+
+        [Test]
         public void TryGetSavedDailyPlacements_ReturnsTrueForPersistedEmptyRun()
         {
             const string dateKey = "2026-12-04";
