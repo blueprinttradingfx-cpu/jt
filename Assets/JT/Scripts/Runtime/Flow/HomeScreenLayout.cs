@@ -51,7 +51,8 @@ namespace JT.Runtime.Flow
         {
             if (_content != null)
             {
-                Rect hostRect = ((RectTransform)transform).rect;
+                RectTransform safeArea = _content.parent as RectTransform;
+                Rect hostRect = safeArea != null ? safeArea.rect : ((RectTransform)transform).rect;
                 Vector2Int size = new Vector2Int(Screen.width, Screen.height);
                 if (size != _lastScreenSize || hostRect.size != _lastHostSize)
                     FitContent();
@@ -69,7 +70,7 @@ namespace JT.Runtime.Flow
         public void SetCurrency(int amount)
         {
             currency = Mathf.Max(0, amount);
-            Text label = transform.Find("Content/CurrencyChip/Amount")?.GetComponentInChildren<Text>();
+            Text label = transform.Find("SafeAreaRoot/Content/CurrencyChip/Amount")?.GetComponentInChildren<Text>();
             if (label != null) LocalizedUiText.BindFormat(label, "{0:N0}", currency);
         }
 
@@ -78,7 +79,7 @@ namespace JT.Runtime.Flow
             int safePlaced = Mathf.Clamp(placed, 0, Mathf.Max(0, total));
             int safeTotal = Mathf.Max(0, total);
             dailyProgress = UiTextCatalog.Format("{0}/{1}", safePlaced, safeTotal);
-            Text label = transform.Find("Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
+            Text label = transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
             if (label != null) LocalizedUiText.BindFormat(label, "{0}/{1}", safePlaced, safeTotal);
         }
 
@@ -108,7 +109,9 @@ namespace JT.Runtime.Flow
 
             BuildGridOverlay(host);
 
-            _content = CreateRect("Content", host);
+            RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", host);
+            safeAreaRoot.gameObject.AddComponent<SafeAreaFitter>();
+            _content = CreateRect("Content", safeAreaRoot);
             _content.anchorMin = _content.anchorMax = _content.pivot = new Vector2(0.5f, 0.5f);
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             FitContent();
@@ -332,14 +335,14 @@ namespace JT.Runtime.Flow
             if (today == _lastDailyUtcDate) return;
             _lastDailyUtcDate = today;
 
-            Text month = transform.Find("Content/DailyCard/Date/Month")?.GetComponentInChildren<Text>();
-            Text day = transform.Find("Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
+            Text month = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month")?.GetComponentInChildren<Text>();
+            Text day = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
             if (month != null) LocalizedUiText.Bind(month, today.ToString("MMM").ToUpperInvariant());
             if (day != null) LocalizedUiText.Bind(day, today.Day.ToString());
 
             // A completed prior-day challenge must not remain shown as today's progress.
             dailyProgress = UiTextCatalog.Format("{0}/{1}", 0, 40);
-            Text progress = transform.Find("Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
+            Text progress = transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
             if (progress != null) LocalizedUiText.BindFormat(progress, "{0}/{1}", 0, 40);
         }
 
@@ -498,7 +501,8 @@ namespace JT.Runtime.Flow
         private void FitContent()
         {
             if (_content == null) return;
-            RectTransform host = (RectTransform)transform;
+            RectTransform host = _content.parent as RectTransform;
+            if (host == null) host = (RectTransform)transform;
             float hostWidth = host.rect.width > 0f ? host.rect.width : Screen.width;
             float hostHeight = host.rect.height > 0f ? host.rect.height : Screen.height;
             float scale = Mathf.Min(hostWidth / DesignWidth, hostHeight / DesignHeight);
