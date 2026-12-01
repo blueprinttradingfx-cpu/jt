@@ -770,7 +770,9 @@ namespace JT.Runtime.Flow
 
         public bool RecordDailyCompletion(string dateKey, int reward = DefaultDailyReward)
         {
-            if (_data == null || !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey))
+            if (_data == null || !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey) ||
+                !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
+                _data.dailyActiveSeed != GetDailySeed(dateKey))
                 return false;
 
             string[] previousDates = _data.completedDailyDates;
@@ -787,12 +789,9 @@ namespace JT.Runtime.Flow
             if (string.CompareOrdinal(dateKey, _data.lastDailyCompletedDate) > 0)
                 _data.lastDailyCompletedDate = dateKey;
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
-            if (string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal))
-            {
-                _data.dailyActiveDateKey = string.Empty;
-                _data.dailyActiveSeed = 0;
-                _data.dailyActivePlacements = new SavedPlacement[0];
-            }
+            _data.dailyActiveDateKey = string.Empty;
+            _data.dailyActiveSeed = 0;
+            _data.dailyActivePlacements = new SavedPlacement[0];
 
             if (SaveAndNotify()) return true;
 
