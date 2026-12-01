@@ -35,6 +35,7 @@ namespace JT.Runtime.Flow
         public event Action<bool, bool, bool> AudioSettingsChanged;
 
         private bool _built;
+        private LeaderboardPeriod _selectedLeaderboardPeriod = LeaderboardPeriod.Today;
         private int _currency = -1;
         private bool _soundEnabled = true;
         private bool _musicEnabled = true;
@@ -496,8 +497,7 @@ namespace JT.Runtime.Flow
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button todayButton = today.gameObject.AddComponent<Button>();
             todayButton.targetGraphic = today.GetComponent<Image>();
-            todayButton.onClick.AddListener(() =>
-                LeaderboardSelected?.Invoke(LeaderboardPeriod.Today));
+            todayButton.onClick.AddListener(() => SelectLeaderboard(LeaderboardPeriod.Today));
 
             RectTransform allTime = Panel("AllTimeButton", tabs, 135f, 4f, 131f, 36f,
                 Hex("D5F0F0"), Hex("A9D4D8"));
@@ -505,8 +505,7 @@ namespace JT.Runtime.Flow
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button allTimeButton = allTime.gameObject.AddComponent<Button>();
             allTimeButton.targetGraphic = allTime.GetComponent<Image>();
-            allTimeButton.onClick.AddListener(() =>
-                LeaderboardSelected?.Invoke(LeaderboardPeriod.AllTime));
+            allTimeButton.onClick.AddListener(() => SelectLeaderboard(LeaderboardPeriod.AllTime));
 
             Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("A9D4D8"));
             Label("Trophy", root, "★", 40f, 198f, 310f, 76f, 58, Gold,
@@ -514,13 +513,33 @@ namespace JT.Runtime.Flow
             Label("Heading", root, "Global Leaderboards", 42f, 282f, 306f, 42f,
                 21, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", root,
-                "Ranked by highest normal level completed. Today resets daily on Pacific time; All Time keeps your lifetime best.",
+                "Ranked by highest normal level completed. Today resets at midnight UTC−7 year-round; All Time keeps your lifetime best.",
                 52f, 330f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             Label("NoFakeScores", root,
                 "Sign in with Google Play Games to view global rankings.",
                 30f, 420f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             Label("LeaderboardStatus", root, string.Empty, 24f, 520f, 342f, 42f,
                 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+        }
+
+        private void SelectLeaderboard(LeaderboardPeriod period)
+        {
+            _selectedLeaderboardPeriod = period;
+            RefreshLeaderboardTab("TodayButton", period == LeaderboardPeriod.Today);
+            RefreshLeaderboardTab("AllTimeButton", period == LeaderboardPeriod.AllTime);
+            LeaderboardSelected?.Invoke(period);
+        }
+
+        private void RefreshLeaderboardTab(string objectName, bool selected)
+        {
+            Transform tab = transform.Find("SafeAreaRoot/Content/RankTabs/" + objectName);
+            if (tab == null) return;
+            Image image = tab.GetComponent<Image>();
+            if (image != null)
+                image.color = selected ? Hex("1B8A93") : Hex("D5F0F0");
+            Text label = tab.Find("Label")?.GetComponent<Text>();
+            if (label != null)
+                label.color = selected ? Color.white : Muted;
         }
 
         public void SetLeaderboardStatus(string status)
