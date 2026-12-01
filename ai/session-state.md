@@ -51,7 +51,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Phase I consolidated Android/store release checklist documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion.
 - [x] Phase H: added `CanvasGroupTransition` for primary-screen/modal fades; added `UiButtonFeedback` and installed it on runtime-generated buttons without changing button action routing; added a short success-only piece placement pop and a sequential Level Complete star celebration. Unity verification pending; see `ai/phase-h-polish.md`.
 - [x] Phase D foundation: backward-compatible Hint inventory, overflow-safe soft-currency purchase methods, Shop confirmation/prices/inventory/insufficient-funds feedback, and controller-level Hint activation entry points with success/failure events.
-- [x] Added nine `GameProgressionTests` EditMode checks for Hint Shop transactions, rollback, and legacy save compatibility; Unity test execution remains pending. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
+- [x] Added twelve `GameProgressionTests` EditMode checks for Hint Shop transactions, rollback, legacy save compatibility, and HUD activation failure paths; Unity test execution remains pending. Hint activation now fails closed without a progression service and preflights the presenter before charging. Bomb and Swap have been removed from runtime product scope and Shop; obsolete saved Bomb/Swap data is ignored. Unity compile/runtime verification pending. See `ai/phase-d-power-up-rules.md`.
 
 ## Economy defaults (tunable)
 - Starting balance: 655 coins.
@@ -64,7 +64,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 1. Phase A verification in Unity Editor: fresh profile, reward idempotency, save/relaunch restoration, hint spending, backup recovery, and the new completion-save rollback tests.
 2. Verify Phase A and Phase B in Unity Editor; attach `AudioChannelSource` to production audio sources as sound assets are added.
 3. Phase C verification in Unity Editor: deterministic UTC seed, endless-save isolation, reward idempotency, relaunch persistence, and streak/calendar behavior.
-4. Phase D: saved Hint inventory, overflow-safe purchases, Hint action, Shop confirmation, inventory feedback, charge-before-presentation ordering, and nine EditMode regression tests are implemented. Remaining: run the EditMode suite and Unity verification. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
+4. Phase D source implementation: saved Hint inventory, overflow-safe purchases, Shop confirmation, durable inventory feedback, presenter preflight, and twelve EditMode regression tests are implemented. Remaining: run the EditMode suite, Unity compilation/PlayMode verification, and Shop/Hint relaunch QA. Bomb and Swap are removed from product scope and omitted from the runtime Shop. Details: `ai/phase-d-power-up-rules.md`.
 5. Phase E: provider-neutral monetization contract is documented in `ai/phase-e-monetization-contract.md`; provider/account, placement IDs, billing product configuration, and consent/verification decisions are required before SDK integration.
 6. Phase F: provider-neutral leaderboard contract is documented in `ai/phase-f-leaderboard-contract.md`; provider, identity, ranking metric, tie-break, period, and season rules are required before integration.
 7. Phase G: approved Hard rules and domain/runtime integration are implemented. Remaining: Unity EditMode/PlayMode verification and Editor visual acceptance of the tenth-level Hard transition and Hard gameplay. See `ai/phase-g-hard-mode-rules.md`.
@@ -85,7 +85,7 @@ These are implementation defaults, not immutable economy-balance decisions.
 No credentials, signing keys, service accounts, or store secrets may be committed.
 
 ## Verification status
-- Phase D foundation: source structure checked after Bomb and Swap removal; only Hint remains as a gameplay assistance feature. EditMode regression tests have been added but not run; no Unity compile or PlayMode verification has run.
+- Phase D source implementation: Hint inventory/purchases and HUD activation failure handling are covered by twelve EditMode regression tests. Presenter preflight is required before the saved charge is consumed, and activation fails closed without progression persistence. Tests remain unexecuted; no Unity compile or PlayMode verification has run.
 - User-reported Unity Editor checks: initial playable flow and responsive touch/layout checks passed.
 - Phase A progression/persistence: source committed, not yet verified by the user in Unity.
 - Phase B settings/audio/haptics preference wiring: source committed, not yet verified by the user in Unity.
