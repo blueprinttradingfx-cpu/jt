@@ -149,3 +149,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - The repository root currently has no `.github` directory and no `.github/workflows` definitions, so there are no workflow files in this repository to trigger.
 - The connected GitHub operations available in this session do not expose the repository-level Actions enable/disable setting. If that setting itself must be switched off, use **Repository Settings → Actions → General → Disable Actions** in GitHub.
 
+## Hard Mode session persistence — 2026-12-01
+
+- Added a dedicated hardActivePlacements snapshot to the version-1 profile. Normal placements and suspended Chapter 31 catch-up placements remain in their existing fields and are not overwritten by Hard gameplay.
+- Hard placements are saved after each committed move and restored when a persisted Hard level is resumed. Replaying saved placements reconstructs per-cell hit counts and collected coin cells from the authoritative HardModeSession rules.
+- A failed Hard placement save restores the last durable Hard session and reverts the unsaved move. Hard restart/retry clears both the live session and durable Hard snapshot; completion clears the snapshot transactionally with the reward record.
+- Invalid persisted Hard placements are discarded through the transactional Hard reset path rather than being presented as a partially restored board.
+- Daily Challenge remains intentionally isolated: it does not persist placements or alter the endless/Hard profile snapshot. Leaving Daily and returning to Gameplay resumes the persisted endless or Hard session.
+- Added EditMode coverage for separate Hard snapshot persistence, save-failure rollback, and Hard reset clearing. Unity compilation and EditMode/PlayMode execution remain pending.
