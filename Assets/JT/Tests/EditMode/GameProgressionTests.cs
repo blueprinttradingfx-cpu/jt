@@ -110,6 +110,39 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
+        {
+            int completedLevel = 0;
+            bool durableAtCallback = false;
+            _progression.NormalLevelCompleted += level =>
+            {
+                completedLevel = level;
+                object persisted = ReadProfile(GetSavePath());
+                durableAtCallback = File.Exists(GetSavePath()) &&
+                    GetProfileValue<int>(persisted, "lastRewardedLevelNumber") == level;
+            };
+
+            Assert.IsTrue(_progression.RecordLevelCompletionForSession(1, 11011));
+
+            Assert.AreEqual(1, completedLevel);
+            Assert.IsTrue(durableAtCallback);
+        }
+
+        [Test]
+        public void NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails()
+        {
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+            bool raised = false;
+            _progression.NormalLevelCompleted += level => raised = true;
+
+            Assert.IsFalse(_progression.RecordLevelCompletionForSession(1, 11011));
+
+            Assert.IsFalse(raised);
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+        }
+
+        [Test]
         public void RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation()
         {
             SetProfileValue("currentLevelNumber", 4);
