@@ -339,3 +339,12 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - A constrained solver-budget test verifies bounded failure returns no partial level or witness.
 - Runtime failure handling distinguishes Daily from normal generation and logs the Daily date, deterministic seed, generator version, and failure reason. It leaves the current in-memory session/mode and Daily persistence untouched and does not fall back to another seed.
 - Unity EditMode execution remains pending; the new coverage has not yet been run in the Editor.
+
+
+### Daily calendar and UTC presentation audit
+
+- The Daily calendar is a Sunday-first, seven-column month grid. Day placement is calculated by the pure `DailyCalendarDateUtility`; leap-month lengths continue to come from `DateTime.DaysInMonth`, and the 31 reusable day tiles are hidden or reactivated as month lengths change.
+- The month heading includes month, year, and an explicit UTC marker. The streak card is labelled `Daily streak · UTC`; its message distinguishes a streak already maintained today from one that still needs today's puzzle.
+- Incoming Daily screen dates are normalized as UTC calendar dates without converting an unspecified/local-kind value across a timezone boundary. The authoritative date supplied by progression remains the UTC date.
+- ScreenFlowController checks the UTC date key in `LateUpdate` and refreshes the Daily state only when it changes. This avoids per-frame calendar reconstruction and catches up after a paused/backgrounded app resumes.
+- EditMode coverage checks Sunday-first cell positions, leap-day placement, six-row bounds, invalid day rejection, and UTC date-kind normalization. Unity Editor execution remains pending.
