@@ -450,7 +450,8 @@ namespace JT.Runtime.Flow
             int suspendedLevel = _data.suspendedLevelNumber;
             int suspendedSeed = _data.suspendedSeed;
             bool suspendedCompleted = _data.suspendedLevelCompleted;
-            SavedPlacement[] suspendedPlacements = _data.suspendedPlacements ?? new SavedPlacement[0];
+            bool suspendedPlacementsValid = IsValidPlacementSnapshot(_data.suspendedPlacements);
+            SavedPlacement[] suspendedPlacements = _data.suspendedPlacements;
             SavedPlacement[] hardPlacements = _data.activePlacements;
             SavedPlacement[] hardSessionPlacements = _data.hardActivePlacements;
 
@@ -459,7 +460,8 @@ namespace JT.Runtime.Flow
             _data.currentLevelIsHard = false;
             _data.isHardCatchUp = false;
             _data.currentLevelCompleted = suspendedCompleted;
-            _data.activePlacements = suspendedPlacements;
+            _data.activePlacements = suspendedPlacementsValid
+                ? suspendedPlacements : new SavedPlacement[0];
             _data.hasSuspendedNormalProgression = false;
             _data.suspendedLevelNumber = 0;
             _data.suspendedSeed = 0;
@@ -646,6 +648,27 @@ namespace JT.Runtime.Flow
             _data.dailyActiveSeed = previousSeed;
             _data.dailyActivePlacements = previousPlacements;
             return false;
+        }
+
+        public bool HasInvalidSavedPlacements(int levelNumber, int seed)
+        {
+            return _data != null && _data.currentLevelNumber == levelNumber &&
+                _data.currentSeed == seed && !IsValidPlacementSnapshot(_data.activePlacements);
+        }
+
+        public bool HasInvalidSavedHardPlacements(int levelNumber, int seed)
+        {
+            return _data != null && _data.currentLevelIsHard &&
+                _data.currentLevelNumber == levelNumber && _data.currentSeed == seed &&
+                !IsValidPlacementSnapshot(_data.hardActivePlacements);
+        }
+
+        public bool HasInvalidSavedDailyPlacements(string dateKey, int seed)
+        {
+            return _data != null && IsValidDateKey(dateKey) &&
+                string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) &&
+                _data.dailyActiveSeed == seed &&
+                !IsValidPlacementSnapshot(_data.dailyActivePlacements);
         }
 
         public bool TryGetSavedPlacements(int levelNumber, int seed, out List<PiecePlacement> placements)
@@ -932,21 +955,9 @@ namespace JT.Runtime.Flow
             _data.completedLevels = Mathf.Max(0, _data.completedLevels);
             _data.experience = Mathf.Max(0, _data.experience);
             _data.lastRewardedHardLevelNumber = Mathf.Max(0, _data.lastRewardedHardLevelNumber);
-            if (!IsValidPlacementSnapshot(_data.activePlacements))
-                _data.activePlacements = new SavedPlacement[0];
-            if (!IsValidPlacementSnapshot(_data.hardActivePlacements))
-                _data.hardActivePlacements = new SavedPlacement[0];
-            if (!IsValidPlacementSnapshot(_data.dailyActivePlacements))
-                _data.dailyActivePlacements = new SavedPlacement[0];
-            if (!IsValidDateKey(_data.dailyActiveDateKey) ||
-                _data.dailyActiveSeed != GetDailySeed(_data.dailyActiveDateKey))
-            {
-                _data.dailyActiveDateKey = string.Empty;
-                _data.dailyActiveSeed = 0;
-                _data.dailyActivePlacements = new SavedPlacement[0];
-            }
-            if (!IsValidPlacementSnapshot(_data.suspendedPlacements))
-                _data.suspendedPlacements = new SavedPlacement[0];
+            // Keep invalid snapshots intact in memory until the owning mode can persist
+            // a transactional reset. Clearing them here would make recovery non-durable and
+            // could silently discard the only recoverable copy if the next save fails.
             if (_data.completedDailyDates == null)
                 _data.completedDailyDates = new string[0];
             _data.completedDailyDates = Array.FindAll(_data.completedDailyDates, IsValidDateKey);
