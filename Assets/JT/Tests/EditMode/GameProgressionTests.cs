@@ -169,6 +169,40 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SaveAfterBackupRecovery_DoesNotReplaceGoodBackupWithCorruptPrimary()
+        {
+            string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
+            string backupPath = Path.Combine(_temporaryDirectory, "jt-profile-v1.backup.json");
+
+            SetProfileValue("coins", 100);
+            File.WriteAllText(primaryPath, "{ invalid primary json");
+            File.WriteAllText(backupPath, JsonUtility.ToJson(_profile));
+
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            SetPrivateField(_progression, "_savePath", primaryPath);
+
+            MethodInfo load = typeof(GameProgression).GetMethod("Load",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(load);
+            load.Invoke(_progression, null);
+
+            Assert.AreEqual(100, _progression.Coins);
+            _progression.GrantCoins(1);
+
+            Assert.AreEqual(101, _progression.Coins);
+            Assert.IsTrue(File.Exists(primaryPath));
+            Assert.IsTrue(File.Exists(backupPath));
+
+            object recoveredBackup = ReadProfile(backupPath);
+            object updatedPrimary = ReadProfile(primaryPath);
+            Assert.IsNotNull(recoveredBackup, "The last known-good backup must remain readable.");
+            Assert.IsNotNull(updatedPrimary);
+            Assert.AreEqual(100, GetProfileValue<int>(recoveredBackup, "coins"));
+            Assert.AreEqual(101, GetProfileValue<int>(updatedPrimary, "coins"));
+        }
+
+        [Test]
         public void LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable()
         {
             string legacyPath = Path.Combine(_temporaryDirectory, "legacy.json");
