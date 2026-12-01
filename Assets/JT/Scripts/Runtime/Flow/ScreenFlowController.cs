@@ -354,6 +354,14 @@ namespace JT.Runtime.Flow
         public void StartDailyChallenge()
         {
             if (_transitioning || gameFlow == null || _progression == null) return;
+            // Repair history before the UI short-circuits on a completed-today record.
+            // PuzzleGameFlow repeats this preflight for callers outside this controller.
+            if (!_progression.TryRepairDailyMetadata())
+            {
+                RefreshDailyChallenge();
+                return;
+            }
+
             string today = GameProgression.GetUtcDateKey(System.DateTime.UtcNow);
             if (_progression.HasCompletedDailyChallenge(today))
             {
