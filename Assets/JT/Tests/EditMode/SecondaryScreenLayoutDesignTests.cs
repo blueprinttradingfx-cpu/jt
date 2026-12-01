@@ -32,7 +32,7 @@ namespace JT.Domain.Tests
         {
             Build(SecondaryScreenLayout.ScreenKind.Settings);
 
-            Transform content = _host.transform.Find("Content");
+            Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Assert.That(content, Is.Not.Null);
             Assert.That(content.Find("BackButton"), Is.Null);
             Assert.That(content.Find("CurrencyChip"), Is.Null);
@@ -52,7 +52,7 @@ namespace JT.Domain.Tests
         {
             Build(SecondaryScreenLayout.ScreenKind.Ranks);
 
-            Transform content = _host.transform.Find("Content");
+            Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Assert.That(content.Find("RankTabs/TodaySelected"), Is.Not.Null);
             Assert.That(content.Find("EmptyState"), Is.Not.Null);
             Assert.That(content.Find("Heading").GetComponent<Text>().text,
@@ -66,7 +66,7 @@ namespace JT.Domain.Tests
         {
             Build(SecondaryScreenLayout.ScreenKind.Shop);
 
-            Transform content = _host.transform.Find("Content");
+            Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Transform hints = content.Find("Hintsx5Card");
             Transform removeAds = content.Find("RemoveadsCard");
 
@@ -95,7 +95,7 @@ namespace JT.Domain.Tests
             update.Invoke(_layout, null);
 
             int expectedDays = DateTime.DaysInMonth(today.Year, today.Month);
-            Transform content = _host.transform.Find("Content");
+            Transform content = _host.transform.Find("SafeAreaRoot/Content");
             for (int day = 1; day <= 31; day++)
             {
                 Transform tile = content.Find("Day" + day);
@@ -117,7 +117,7 @@ namespace JT.Domain.Tests
         {
             Build(SecondaryScreenLayout.ScreenKind.Daily);
 
-            Transform content = _host.transform.Find("Content");
+            Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Assert.That(content.Find("Month"), Is.Not.Null);
             Assert.That(content.Find("Weekday0"), Is.Null);
             Assert.That(((RectTransform)content.Find("Month")).anchoredPosition.y, Is.EqualTo(-96f));
