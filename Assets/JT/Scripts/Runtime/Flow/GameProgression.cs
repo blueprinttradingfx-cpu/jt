@@ -36,6 +36,7 @@ namespace JT.Runtime.Flow
             public int lastRewardedLevelNumber;
             public int lastRewardedHardLevelNumber;
             public bool currentLevelCompleted;
+            public bool currentLevelIsHard;
             public bool soundEnabled = true;
             public bool musicEnabled = true;
             public bool vibrationEnabled = true;
@@ -63,6 +64,7 @@ namespace JT.Runtime.Flow
 
         public int CurrentLevelNumber => _data != null ? _data.currentLevelNumber : 11;
         public int CurrentSeed => _data != null ? _data.currentSeed : 11011;
+        public bool CurrentLevelIsHard => _data != null && _data.currentLevelIsHard;
         public int Coins => _data != null ? _data.coins : 0;
         public int Hints => _data != null ? _data.hints : 0;
         public int CompletedLevels => _data != null ? _data.completedLevels : 0;
@@ -215,11 +217,23 @@ namespace JT.Runtime.Flow
             if (_data == null) return;
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
+            _data.currentLevelIsHard = false;
             if (clearPlacements)
             {
                 _data.activePlacements = new SavedPlacement[0];
                 _data.currentLevelCompleted = false;
             }
+            SaveAndNotify();
+        }
+
+        public void SetActiveHardLevel(int levelNumber, int seed)
+        {
+            if (_data == null) return;
+            _data.currentLevelNumber = Mathf.Max(1, levelNumber);
+            _data.currentSeed = seed;
+            _data.currentLevelIsHard = true;
+            _data.currentLevelCompleted = false;
+            _data.activePlacements = new SavedPlacement[0];
             SaveAndNotify();
         }
 
@@ -271,6 +285,7 @@ namespace JT.Runtime.Flow
                 return;
 
             _data.lastRewardedLevelNumber = levelNumber;
+            _data.currentLevelIsHard = false;
             _data.currentLevelCompleted = true;
             _data.completedLevels = SafeAdd(_data.completedLevels, 1);
             _data.experience = SafeAdd(_data.experience, 10);
@@ -294,8 +309,11 @@ namespace JT.Runtime.Flow
             int previousCompleted = _data.completedLevels;
             int previousExperience = _data.experience;
             int previousCoins = _data.coins;
+            bool previousLevelCompleted = _data.currentLevelCompleted;
 
             _data.lastRewardedHardLevelNumber = levelNumber;
+            _data.currentLevelCompleted = true;
+            _data.activePlacements = new SavedPlacement[0];
             _data.completedLevels = SafeAdd(_data.completedLevels, 1);
             _data.experience = SafeAdd(_data.experience, 10);
             _data.coins = SafeAdd(_data.coins, SafeAdd(DefaultLevelReward, bonusCoins));
@@ -306,6 +324,7 @@ namespace JT.Runtime.Flow
             _data.completedLevels = previousCompleted;
             _data.experience = previousExperience;
             _data.coins = previousCoins;
+            _data.currentLevelCompleted = previousLevelCompleted;
             return false;
         }
 
