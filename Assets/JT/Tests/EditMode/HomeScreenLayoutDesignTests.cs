@@ -11,11 +11,18 @@ namespace JT.Domain.Tests
     {
         private GameObject _host;
 
+        [SetUp]
+        public void SetUp()
+        {
+            UiTextCatalog.Reset();
+        }
+
         [TearDown]
         public void TearDown()
         {
             if (_host != null)
                 UnityEngine.Object.DestroyImmediate(_host);
+            UiTextCatalog.Reset();
         }
 
 
