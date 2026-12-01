@@ -164,3 +164,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `ScreenFlowController` closes Pause/Game Over only after the requested restart or retry succeeds. On failure, the modal stays open and gameplay remains paused so the player can retry without interacting with stale state.
 - The standalone `MockupHudController` restart fallback follows the same rule and no longer hides Pause after a failed reset.
 - Unity compilation and UI/runtime verification remain pending.
+
+## Completion overlay recovery — 2026-12-01
+
+- Added `PuzzleGameFlow.IsCompletionPersisted` as the UI-facing gate for a completed board. It verifies the matching durable normal/Hard completion record or the completed Daily date; an in-memory full board alone is not sufficient.
+- `ScreenFlowController` now opens or restores the Level Complete modal only when that durable record exists. The completion event handler applies the same guard, preventing duplicate or stale overlays after failed saves and mode transitions.
+- When completion persistence fails, the completed board remains paused without a result overlay, but Back/Pause can still open recovery navigation so Restart or Home remains reachable. Closing Pause does not resume the completed unsaved board.
+- Relaunch restoration retries the idempotent completion persistence path from the durable completed placement snapshot; rewards are not re-awarded when the record already exists.
+- Unity compilation and EditMode/PlayMode/UI verification remain pending.
