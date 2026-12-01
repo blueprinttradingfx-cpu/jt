@@ -4,7 +4,7 @@ namespace JT.Runtime.Presentation
 {
     /// <summary>
     /// Applies the device safe area to a full-screen UI root. Attach this to a
-    /// RectTransform directly below the root Canvas, not to individual controls.
+    /// RectTransform directly below a full-screen Canvas or screen CanvasGroup, not to individual controls.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
@@ -32,9 +32,11 @@ namespace JT.Runtime.Presentation
         {
             if (_rectTransform == null) _rectTransform = (RectTransform)transform;
 
-            Rect safeArea = Screen.safeArea;
             float width = Mathf.Max(1f, Screen.width);
             float height = Mathf.Max(1f, Screen.height);
+            Rect safeArea = Screen.safeArea;
+            if (safeArea.width <= 0f || safeArea.height <= 0f)
+                safeArea = new Rect(0f, 0f, width, height);
 
             _rectTransform.anchorMin = new Vector2(safeArea.xMin / width, safeArea.yMin / height);
             _rectTransform.anchorMax = new Vector2(safeArea.xMax / width, safeArea.yMax / height);
