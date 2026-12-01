@@ -340,15 +340,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Added GameAudioService EditMode regression coverage for preference propagation to registered channels and channels registered after service startup. Unity execution remains pending.
 
 
-## Phase F leaderboard product rules — 2026-12-02
+## Phase F leaderboard product rules — 2026-12-02 (superseded)
 
-- Approved ranking metric: highest normal progression level completed.
-- Approved scope and periods: global; Today is the UTC calendar day; All Time is lifetime with no seasonal reset.
-- Tie-break: earliest achievement timestamp ranks first; equal/unavailable timestamps retain a shared rank.
-- Only persisted normal progression completions qualify. Daily Challenge and separate Hard-mode completions are excluded.
-- Updated the Ranks empty state to explain the metric and periods while remaining explicitly unavailable until real provider data and player identity are configured. No mock entries or local values are represented as global ranks.
-- Recommended Google Play Games Services for this Android-first Unity release. No SDK or package was added because provider approval, app linkage, leaderboard IDs, identity/privacy decisions, and validation strategy are not yet configured.
-- Phase F is **product rules and placeholder implementation complete; live leaderboard integration is blocked** on provider approval/configuration and identity/privacy decisions. Unity compilation, EditMode execution, and visual verification remain pending. GitHub Actions/CI were not run.
+- Initial rules selected UTC Today and an earliest-achievement tie-break, and initially recommended GPGS without approval.
+- The later Phase F GPGS implementation section records the user's approval of native GPGS Daily (UTC−7 year-round) and All Time timeframes, provider-native tie behavior, and the source integration. Use that later section as the current contract.
 
 
 ## Phase F GPGS implementation — 2026-12-02
