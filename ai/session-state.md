@@ -126,3 +126,18 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `GameProgression.SaveActivePuzzle` now reports persistence success and restores the previous in-memory level, seed, and placements when writing the new snapshot fails.
 - Added an EditMode regression test that simulates an unwritable save path and verifies the previous durable snapshot remains represented in memory.
 - Existing callers may continue invoking the method as a statement; Unity compile and EditMode execution remain pending.
+
+## Persistence hardening — 2026-12-01
+
+- `GameProgression.SetActiveLevel` and `SetActiveHardLevel` now return success and roll back every progression field they mutate when the profile save fails.
+- `PuzzleGameFlow` now waits for the active-level snapshot to persist before publishing a newly generated normal or Hard level, changing its local level state, or raising level-change events.
+- Normal and Hard restart now require a successful durable reset before resetting the in-memory session. Hard restart uses `ResetActiveHardLevel`, which preserves the suspended normal progression metadata during the one-time Hard 30 catch-up.
+- Reprocessing a previously saved Hard completion is idempotently successful only when the current profile is still that exact completed Hard level; rewards are not granted twice.
+- EditMode coverage added for failed normal/Hard level transitions, Hard 30 restart preservation, and idempotent Hard completion.
+- Unity compilation and EditMode/PlayMode execution remain pending; do not treat source edits as verified runtime behavior.
+
+## GitHub Actions status
+
+- The repository root currently has no `.github` directory and no `.github/workflows` definitions, so there are no workflow files in this repository to trigger.
+- The connected GitHub operations available in this session do not expose the repository-level Actions enable/disable setting. If that setting itself must be switched off, use **Repository Settings → Actions → General → Disable Actions** in GitHub.
+
