@@ -291,9 +291,9 @@ namespace JT.Domain.Tests
 
             Array placements = (Array)GetProfileValue<object>(_profile, "activePlacements");
             Assert.AreEqual(1, placements.Length);
-            Assert.AreEqual("piece-a", GetPrivateField(placements.GetValue(0), "pieceId"));
-            Assert.AreEqual(2, GetPrivateField(placements.GetValue(0), "x"));
-            Assert.AreEqual(3, GetPrivateField(placements.GetValue(0), "y"));
+            Assert.AreEqual("piece-a", GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+            Assert.AreEqual(2, GetSavedPlacementValue(placements.GetValue(0), "x"));
+            Assert.AreEqual(3, GetSavedPlacementValue(placements.GetValue(0), "y"));
         }
 
         [Test]
@@ -332,12 +332,28 @@ namespace JT.Domain.Tests
                 "SavedPlacement", BindingFlags.NonPublic);
             Assert.IsNotNull(placementType);
             object placement = Activator.CreateInstance(placementType, true);
-            SetPrivateField(placement, "pieceId", pieceId);
-            SetPrivateField(placement, "x", x);
-            SetPrivateField(placement, "y", y);
+            SetSavedPlacementValue(placement, "pieceId", pieceId);
+            SetSavedPlacementValue(placement, "x", x);
+            SetSavedPlacementValue(placement, "y", y);
             Array placements = Array.CreateInstance(placementType, 1);
             placements.SetValue(placement, 0);
             return placements;
+        }
+
+        private static void SetSavedPlacementValue(object target, string name, object value)
+        {
+            FieldInfo field = target.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing saved placement field: " + name);
+            field.SetValue(target, value);
+        }
+
+        private static object GetSavedPlacementValue(object target, string name)
+        {
+            FieldInfo field = target.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing saved placement field: " + name);
+            return field.GetValue(target);
         }
 
         private void MakeSavePathUnwritable()
