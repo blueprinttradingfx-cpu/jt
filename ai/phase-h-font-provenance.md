@@ -44,7 +44,7 @@ Before Phase H font acceptance:
 
 - [x] Source family and license identified from Google Fonts metadata.
 - [x] Weight/width axis range recorded.
-- [x] Exact upstream OFL license copied to `Assets/JT/Fonts/Fredoka/OFL.txt` and committed.
+- [x] Exact upstream OFL license copied to `Assets/JT/Resources/Fonts/Fredoka/OFL.txt` and committed.
 - [x] Static TTF instances for weights 500, 600, and 700 committed under `Assets/JT/Resources/Fonts/Fredoka/` with OFL notice.
 - [ ] Unity import behavior, generated `.meta` files, and weight selection verified.
 - [ ] All production UI font assignments verified.
