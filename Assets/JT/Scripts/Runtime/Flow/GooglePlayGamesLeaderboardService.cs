@@ -20,15 +20,12 @@ namespace JT.Runtime.Flow
     public sealed class GooglePlayGamesLeaderboardService : MonoBehaviour
     {
         [SerializeField] private GameProgression progression;
-        [SerializeField] private string todayLeaderboardId;
-        [SerializeField] private string allTimeLeaderboardId;
+        [SerializeField] private string leaderboardId;
 
         private bool _providerActivated;
         private bool _authenticated;
 
-        public bool IsConfigured =>
-            !string.IsNullOrWhiteSpace(todayLeaderboardId) &&
-            !string.IsNullOrWhiteSpace(allTimeLeaderboardId);
+        public bool IsConfigured => !string.IsNullOrWhiteSpace(leaderboardId);
 
         public bool IsAuthenticated => _authenticated;
 
@@ -63,7 +60,6 @@ namespace JT.Runtime.Flow
 
         public void ShowLeaderboard(LeaderboardPeriod period, Action<string> statusCallback)
         {
-            string leaderboardId = GetLeaderboardId(period);
             if (string.IsNullOrWhiteSpace(leaderboardId))
             {
                 statusCallback?.Invoke("Leaderboard IDs are not configured in the Inspector.");
@@ -78,7 +74,7 @@ namespace JT.Runtime.Flow
 
             if (_authenticated)
             {
-                OpenLeaderboard(leaderboardId, statusCallback);
+                OpenLeaderboard(period, statusCallback);
                 return;
             }
 
@@ -90,14 +86,8 @@ namespace JT.Runtime.Flow
                     statusCallback?.Invoke("Sign-in failed. Check Google Play Games and try again.");
                     return;
                 }
-                OpenLeaderboard(leaderboardId, statusCallback);
+                OpenLeaderboard(period, statusCallback);
             });
-        }
-
-        private string GetLeaderboardId(LeaderboardPeriod period)
-        {
-            return period == LeaderboardPeriod.Today
-                ? todayLeaderboardId : allTimeLeaderboardId;
         }
 
         private void Authenticate(Action<bool> completed)
@@ -117,11 +107,36 @@ namespace JT.Runtime.Flow
             });
         }
 
-        private void OpenLeaderboard(string leaderboardId, Action<string> statusCallback)
+        private void OpenLeaderboard(LeaderboardPeriod period, Action<string> statusCallback)
         {
             try
             {
-                Social.ShowLeaderboardUI(leaderboardId);
+                Type platformType = FindPlatformType();
+                Type timeSpanType = platformType?.Assembly.GetType(
+                    "GooglePlayGames.BasicApi.LeaderboardTimeSpan");
+                Type uiStatusType = platformType?.Assembly.GetType(
+                    "GooglePlayGames.BasicApi.UIStatus");
+                if (platformType == null || timeSpanType == null || uiStatusType == null)
+                {
+                    statusCallback?.Invoke("Google Play Games leaderboard UI is unavailable.");
+                    return;
+                }
+
+                PropertyInfo instanceProperty = platformType.GetProperty(
+                    "Instance", BindingFlags.Public | BindingFlags.Static);
+                object platformInstance = instanceProperty?.GetValue(null);
+                Type callbackType = typeof(Action<>).MakeGenericType(uiStatusType);
+                MethodInfo show = platformType.GetMethod("ShowLeaderboardUI",
+                    new[] { typeof(string), timeSpanType, callbackType });
+                if (platformInstance == null || show == null)
+                {
+                    statusCallback?.Invoke("Google Play Games leaderboard API is unavailable.");
+                    return;
+                }
+
+                string timeSpanName = period == LeaderboardPeriod.Today ? "Daily" : "AllTime";
+                object timeSpan = Enum.Parse(timeSpanType, timeSpanName);
+                show.Invoke(platformInstance, new object[] { leaderboardId, timeSpan, null });
                 statusCallback?.Invoke("Opening Google Play Games leaderboard.");
             }
             catch (Exception exception)
@@ -136,52 +151,51 @@ namespace JT.Runtime.Flow
             if (levelNumber < 1 || !_authenticated || !IsConfigured)
                 return;
 
-            // Larger scores are better in Play Console. Google retains each player's
-            // best score, so reporting every durable normal completion is idempotent
-            // at the leaderboard level and allows Today to track the day's best.
-            ReportScore(levelNumber, todayLeaderboardId, "Today");
-            ReportScore(levelNumber, allTimeLeaderboardId, "All Time");
-        }
-
-        private void ReportScore(int levelNumber, string leaderboardId, string label)
-        {
+            // One Google leaderboard ID owns Daily, Weekly, and All Time timeframes.
+            // A single score report updates the eligible timeframes; the platform keeps
+            // the player's best score for each timeframe.
             Social.ReportScore(levelNumber, leaderboardId, success =>
             {
                 if (!success)
                     Debug.LogWarning(
-                        "Google Play Games rejected the " + label +
-                        " leaderboard score submission. The completion remains saved locally.",
+                        "Google Play Games rejected the level " + levelNumber +
+                        " score submission. The completion remains saved locally.",
                         this);
             });
+        }
+
+        private static Type FindPlatformType()
+        {
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type platformType = assembly.GetType("GooglePlayGames.PlayGamesPlatform");
+                if (platformType != null) return platformType;
+            }
+            return null;
         }
 
         private static bool TryActivatePlugin()
         {
             // Avoid a compile-time assembly reference: importing the official plugin
             // is an explicit Unity Editor setup step and is not part of the core game.
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            Type platformType = FindPlatformType();
+            if (platformType == null) return false;
+
+            MethodInfo activate = platformType.GetMethod(
+                "Activate", BindingFlags.Public | BindingFlags.Static,
+                null, Type.EmptyTypes, null);
+            if (activate == null) return false;
+
+            try
             {
-                Type platformType = assembly.GetType("GooglePlayGames.PlayGamesPlatform");
-                if (platformType == null) continue;
-
-                MethodInfo activate = platformType.GetMethod(
-                    "Activate", BindingFlags.Public | BindingFlags.Static,
-                    null, Type.EmptyTypes, null);
-                if (activate == null) return false;
-
-                try
-                {
-                    activate.Invoke(null, null);
-                    return true;
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                    return false;
-                }
+                activate.Invoke(null, null);
+                return true;
             }
-
-            return false;
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                return false;
+            }
         }
     }
 }
