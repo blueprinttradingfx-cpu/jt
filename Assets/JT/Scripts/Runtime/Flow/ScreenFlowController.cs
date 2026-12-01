@@ -335,15 +335,9 @@ namespace JT.Runtime.Flow
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
 
-            if (gameFlow != null && gameFlow.IsCurrentLevelComplete)
+            if (gameFlow != null && gameFlow.IsCompletionPersisted)
             {
-                if (_completeLayout != null)
-                {
-                    if (gameFlow.IsHardMode && gameFlow.CurrentHardSession != null)
-                        _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
-                    else
-                        _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
-                }
+                ConfigureCompletionModal();
                 OpenModal(ModalScreen.LevelComplete);
             }
             else if (gameFlow != null)
@@ -491,8 +485,11 @@ namespace JT.Runtime.Flow
                 gameFlow.SetPaused(screen != PrimaryScreen.Gameplay);
 
             if (screen == PrimaryScreen.Gameplay && gameFlow != null &&
-                gameFlow.IsCurrentLevelComplete)
+                gameFlow.IsCompletionPersisted)
+            {
+                ConfigureCompletionModal();
                 OpenModal(ModalScreen.LevelComplete);
+            }
         }
 
         private void NavigateTo(PrimaryScreen screen)
@@ -609,17 +606,23 @@ namespace JT.Runtime.Flow
 
         private void HandleLevelCompleted()
         {
-            if (_currentScreen != PrimaryScreen.Gameplay)
+            if (_currentScreen != PrimaryScreen.Gameplay || gameFlow == null ||
+                !gameFlow.IsCompletionPersisted)
                 return;
-            if (_completeLayout != null && gameFlow != null)
-            {
-                if (gameFlow.IsHardMode && gameFlow.CurrentHardSession != null)
-                    _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
-                else
-                    _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
+
+            ConfigureCompletionModal();
+            if (_completeLayout != null)
                 _completeLayout.PlayCelebration();
-            }
             OpenModal(ModalScreen.LevelComplete);
+        }
+
+        private void ConfigureCompletionModal()
+        {
+            if (_completeLayout == null || gameFlow == null) return;
+            if (gameFlow.IsHardMode && gameFlow.CurrentHardSession != null)
+                _completeLayout.SetHardModeReward(gameFlow.CurrentHardSession.PendingBonusCoins);
+            else
+                _completeLayout.SetDailyChallengeMode(gameFlow.IsDailyChallenge);
         }
 
 
