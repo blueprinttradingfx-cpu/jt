@@ -270,10 +270,10 @@ namespace JT.Runtime.Flow
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
                 Color.white, Hex("DCE9EA"), 12f);
             date.GetComponent<Image>().raycastTarget = false;
-            Label("Month", date, DateTime.Now.ToString("MMM").ToUpperInvariant(),
+            Label("Month", date, DateTime.UtcNow.ToString("MMM").ToUpperInvariant(),
                 0f, 0f, 58f, 22f, 12, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter,
                 Hex("FF5C7A"));
-            Label("Day", date, DateTime.Now.Day.ToString(), 0f, 22f, 58f, 42f, 27,
+            Label("Day", date, DateTime.UtcNow.Day.ToString(), 0f, 22f, 58f, 42f, 27,
                 Hex("1B1F3B"), FontStyle.Bold, TextAnchor.MiddleCenter);
 
             Label("Title", card, "Daily challenge", 88f, 15f, 160f, 30f, 20,
