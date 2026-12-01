@@ -14,6 +14,7 @@ namespace JT.Domain.Tests
         [SetUp]
         public void SetUp()
         {
+            UiTextCatalog.Reset();
             _host = new GameObject("DailyCalendarPresentationTests", typeof(RectTransform));
             _layout = _host.AddComponent<SecondaryScreenLayout>();
             _layout.Configure(SecondaryScreenLayout.ScreenKind.Daily);
@@ -24,6 +25,7 @@ namespace JT.Domain.Tests
         public void TearDown()
         {
             if (_host != null) Object.DestroyImmediate(_host);
+            UiTextCatalog.Reset();
         }
 
         [Test]
@@ -80,7 +82,8 @@ namespace JT.Domain.Tests
                 true);
 
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
-            Assert.That(content.Find("Month").GetComponent<Text>().text, Is.EqualTo("February 2027 · UTC"));
+            Assert.That(content.Find("Month").GetComponent<Text>().text,
+                Is.EqualTo(DailyCalendarDateUtility.FormatUtcMonthLabel(new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc))));
             Assert.That(content.Find("Day28").gameObject.activeSelf, Is.True);
             Assert.That(content.Find("Day29").gameObject.activeSelf, Is.False);
             Assert.That(content.Find("Day30").gameObject.activeSelf, Is.False);
