@@ -172,6 +172,33 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HasCoherentProgressionMetadata_RejectsCompletionWithoutMatchingRewardWatermark()
+        {
+            SetProfileValue("currentLevelNumber", 5);
+            SetProfileValue("currentSeed", 50505);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("lastRewardedLevelNumber", 4);
+
+            Assert.IsFalse(_progression.HasCoherentProgressionMetadata);
+        }
+
+        [Test]
+        public void RecordHardLevelCompletion_RejectsMalformedHardRewardWatermark()
+        {
+            SetProfileValue("currentLevelNumber", 10);
+            SetProfileValue("currentSeed", 101010);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("lastRewardedHardLevelNumber", 11);
+            SetProfileValue("coins", 100);
+
+            Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 0));
+
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.IsFalse(_progression.HasCoherentProgressionMetadata);
+        }
+
+        [Test]
         public void PlacementSnapshotValidation_RejectsMalformedEntryShapes()
         {
             MethodInfo validate = typeof(GameProgression).GetMethod(
