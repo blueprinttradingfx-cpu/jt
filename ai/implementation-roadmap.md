@@ -13,7 +13,7 @@ This roadmap turns the approved screen package into working game systems. The of
 
 ## Phase A — Player progression and local persistence
 
-Status: first source implementation committed; Editor verification pending.
+Status: source implementation and Phase A persistence-safety fixes committed; Unity Editor verification pending.
 
 - Versioned local profile JSON with a recoverable backup.
 - Persist current level and deterministic seed.
@@ -31,11 +31,13 @@ Acceptance:
 - [ ] Completing a level awards 25 coins and 10 XP exactly once.
 - [ ] Next Level advances the saved level and seed only after generation succeeds.
 - [ ] Restart clears placements but keeps the same level/seed.
-- [ ] Relaunch restores a partially completed board exactly.
+- [x] Add normal-mode profile-reload regression coverage for saved level/seed and exact placement restoration (Unity execution pending).
 - [ ] Relaunch after completion returns to the completed result without a second reward.
 - [ ] Free hints are consumed before coins; later hints cost 10 coins.
-- [ ] An unreadable primary save recovers from the backup where possible.
-- [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback, plus recovery from a corrupt primary without overwriting the known-good backup on the next save; Unity execution remains pending.
+- [x] An unreadable primary save recovers from the backup where possible; unsupported/unreadable primary and backup files remain preserved when recovery is impossible (Unity execution pending).
+- [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback, backup recovery, unsupported-profile preservation, initial-profile-write failure, and normal-mode snapshot reload; Unity execution remains pending.
+- [x] Gate gameplay startup on a successfully written profile snapshot. When storage is unavailable, gameplay input remains disabled and a recovery status is shown; original profile files are not overwritten.
+- [ ] Run the Phase A EditMode suite and verify normal Restart / Next Level transitions in Unity Editor; no Unity execution has been performed as part of this source-only pass.
 
 ## Phase B — Settings and accessibility
 
