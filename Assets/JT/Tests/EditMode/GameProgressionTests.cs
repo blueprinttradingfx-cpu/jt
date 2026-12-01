@@ -162,6 +162,22 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ResetInvalidHardPlacements_AlsoClearsStructurallyValidButIncompatibleSnapshot()
+        {
+            const int level = 10;
+            const int seed = 101010;
+            SetProfileValue("currentLevelNumber", level);
+            SetProfileValue("currentSeed", seed);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("piece-from-old-level", 0, 0));
+
+            Assert.IsTrue(_progression.ResetInvalidHardPlacements(level, seed));
+
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "hardActivePlacements")).Length);
+        }
+
+        [Test]
         public void ResetInvalidHardPlacements_WhenSaveFails_PreservesCorruptAndOtherModeSnapshots()
         {
             const int level = 10;
