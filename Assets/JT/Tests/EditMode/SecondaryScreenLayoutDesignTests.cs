@@ -16,7 +16,7 @@ namespace JT.Domain.Tests
         public void TearDown()
         {
             if (_host != null)
-                Object.DestroyImmediate(_host);
+                UnityEngine.Object.DestroyImmediate(_host);
         }
 
         private void Build(SecondaryScreenLayout.ScreenKind kind)
