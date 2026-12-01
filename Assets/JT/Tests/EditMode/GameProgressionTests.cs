@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -805,7 +806,29 @@ namespace JT.Domain.Tests
             Assert.AreEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-29"));
             Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-28"));
             Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-03-01"));
+            Assert.Greater(leapDaySeed, 0);
             Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("2024-02-30"));
+        }
+
+        [Test]
+        public void GetDailySeed_IsInvariantAcrossCurrentCulturesAndRejectsNonCanonicalDates()
+        {
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                int invariantSeed;
+                CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+                invariantSeed = GameProgression.GetDailySeed("2026-12-01");
+
+                CultureInfo.CurrentCulture = new CultureInfo("ar-SA");
+                Assert.AreEqual(invariantSeed, GameProgression.GetDailySeed("2026-12-01"));
+                Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("01/12/2026"));
+                Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("2026-2-01"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
         }
 
         [Test]
