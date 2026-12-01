@@ -338,3 +338,14 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Phase B source work is complete after this fix. Unity EditMode execution, runtime toggle interaction, actual scene audio source assignments, device haptic behavior, and visual accessibility review remain pending.
 
 - Added GameAudioService EditMode regression coverage for preference propagation to registered channels and channels registered after service startup. Unity execution remains pending.
+
+
+## Phase F leaderboard product rules — 2026-12-02
+
+- Approved ranking metric: highest normal progression level completed.
+- Approved scope and periods: global; Today is the UTC calendar day; All Time is lifetime with no seasonal reset.
+- Tie-break: earliest achievement timestamp ranks first; equal/unavailable timestamps retain a shared rank.
+- Only persisted normal progression completions qualify. Daily Challenge and separate Hard-mode completions are excluded.
+- Updated the Ranks empty state to explain the metric and periods while remaining explicitly unavailable until real provider data and player identity are configured. No mock entries or local values are represented as global ranks.
+- Recommended Google Play Games Services for this Android-first Unity release. No SDK or package was added because provider approval, app linkage, leaderboard IDs, identity/privacy decisions, and validation strategy are not yet configured.
+- Phase F is **product rules and placeholder implementation complete; live leaderboard integration is blocked** on provider approval/configuration and identity/privacy decisions. Unity compilation, EditMode execution, and visual verification remain pending. GitHub Actions/CI were not run.
