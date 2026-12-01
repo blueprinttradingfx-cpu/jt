@@ -120,3 +120,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Fixed the recovery-save path: when the primary profile is unreadable and the backup is loaded, the next successful save replaces the corrupt primary without rotating it over the known-good backup.
 - Added an EditMode regression test that loads a valid backup beside a corrupt primary, mutates the profile, and verifies both the new primary and preserved backup remain readable.
 - Unity compile and EditMode execution remain pending; no runtime verification is claimed.
+
+
+## Active puzzle save rollback — 2026-12-01
+- `GameProgression.SaveActivePuzzle` now reports persistence success and restores the previous in-memory level, seed, and placements when writing the new snapshot fails.
+- Added an EditMode regression test that simulates an unwritable save path and verifies the previous durable snapshot remains represented in memory.
+- Existing callers may continue invoking the method as a statement; Unity compile and EditMode execution remain pending.
