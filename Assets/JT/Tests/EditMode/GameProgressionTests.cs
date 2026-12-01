@@ -224,6 +224,51 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState()
+        {
+            SetProfileValue("currentLevelNumber", 5);
+            SetProfileValue("currentSeed", 51515);
+            SetProfileValue("lastRewardedLevelNumber", 4);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("currentLevelCompleted", false);
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedLevels", 4);
+            SetProfileValue("experience", 40);
+            SetProfileValue("activePlacements", CreateSavedPlacements("piece-a", 1, 2));
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            _progression.RecordLevelCompletion(5, 25);
+
+            Assert.AreEqual(4, GetProfileValue<int>(_profile, "lastRewardedLevelNumber"));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelIsHard"));
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(4, _progression.CompletedLevels);
+            Assert.AreEqual(40, _progression.Experience);
+            Assert.AreEqual(1, ((Array)GetProfileValue<object>(_profile, "activePlacements")).Length);
+        }
+
+        [Test]
+        public void RecordDailyCompletion_WhenSaveFails_RollsBackRewardAndDateGuard()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedDailyDates", new[] { "2026-11-30" });
+            SetProfileValue("lastDailyCompletedDate", "2026-11-30");
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            bool recorded = _progression.RecordDailyCompletion("2026-12-01", 25);
+
+            Assert.IsFalse(recorded);
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(_progression.HasCompletedDailyChallenge("2026-12-01"));
+            Assert.AreEqual("2026-11-30", GetProfileValue<string>(_profile, "lastDailyCompletedDate"));
+            CollectionAssert.AreEqual(new[] { "2026-11-30" },
+                GetProfileValue<string[]>(_profile, "completedDailyDates"));
+        }
+
+        [Test]
         public void SetActiveHardLevel_PersistsScheduledLevelAndMode()
         {
             const int levelNumber = 20;
