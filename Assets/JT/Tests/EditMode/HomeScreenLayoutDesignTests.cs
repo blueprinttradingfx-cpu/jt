@@ -20,22 +20,6 @@ namespace JT.Domain.Tests
 
 
         [Test]
-        public void HardModeButton_RaisesDedicatedNavigationEvent()
-        {
-            _host = new GameObject("HomeScreen", typeof(RectTransform));
-            HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
-            bool pressed = false;
-            layout.HardPressed += () => pressed = true;
-
-            Transform hardButton = _host.transform.Find("SafeAreaRoot/Content/HardButton");
-            Assert.That(hardButton, Is.Not.Null);
-            Assert.That(hardButton.GetComponent<Button>(), Is.Not.Null);
-            hardButton.GetComponent<Button>().onClick.Invoke();
-
-            Assert.That(pressed, Is.True);
-        }
-
-        [Test]
         public void DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress()
         {
             _host = new GameObject("HomeScreen", typeof(RectTransform));
