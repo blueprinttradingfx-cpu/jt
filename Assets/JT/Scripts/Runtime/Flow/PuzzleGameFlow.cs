@@ -706,12 +706,13 @@ namespace JT.Runtime.Flow
             if (completionSaved)
             {
                 if (_isHardMode)
-                    completionSaved = _progression.RecordHardLevelCompletion(
-                        _hardLevelNumber, _hardSession.PendingBonusCoins);
+                    completionSaved = _progression.RecordHardLevelCompletionForSession(
+                        _hardLevelNumber, _currentSeed, _hardSession.PendingBonusCoins);
                 else if (_isDailyChallenge)
                     completionSaved = _progression.RecordDailyCompletion(_dailyDateKey);
                 else
-                    completionSaved = _progression.RecordLevelCompletion(_currentLevelNumber);
+                    completionSaved = _progression.RecordLevelCompletionForSession(
+                        _currentLevelNumber, _currentSeed);
             }
 
             if (!completionSaved)
