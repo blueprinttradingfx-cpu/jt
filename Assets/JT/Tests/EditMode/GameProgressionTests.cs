@@ -787,6 +787,89 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary()
+        {
+            DateTime beforeMidnight = new DateTime(
+                2026, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+
+            Assert.AreEqual("2026-12-31", GameProgression.GetUtcDateKey(beforeMidnight));
+            Assert.AreEqual("2027-01-01",
+                GameProgression.GetUtcDateKey(beforeMidnight.AddSeconds(1)));
+        }
+
+        [Test]
+        public void GetDailySeed_IsStableAcrossLeapDayAndAdjacentDates()
+        {
+            int leapDaySeed = GameProgression.GetDailySeed("2024-02-29");
+
+            Assert.AreEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-29"));
+            Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-02-28"));
+            Assert.AreNotEqual(leapDaySeed, GameProgression.GetDailySeed("2024-03-01"));
+            Assert.Throws<ArgumentException>(() => GameProgression.GetDailySeed("2024-02-30"));
+        }
+
+        [Test]
+        public void DailyStreak_UsesUtcCalendarDaysAndExpiresAfterOneMissedDay()
+        {
+            SetProfileValue("completedDailyDates",
+                new[] { "2024-02-28", "2024-02-29", "2024-03-01" });
+            SetProfileValue("lastDailyCompletedDate", "2024-03-01");
+            MethodInfo calculate = typeof(GameProgression).GetMethod(
+                "CalculateDailyStreak", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(calculate);
+
+            int onCompletionDay = (int)calculate.Invoke(_progression,
+                new object[] { new DateTime(2024, 3, 1, 23, 59, 0, DateTimeKind.Utc) });
+            int followingDay = (int)calculate.Invoke(_progression,
+                new object[] { new DateTime(2024, 3, 2, 0, 1, 0, DateTimeKind.Utc) });
+            int afterMissedDay = (int)calculate.Invoke(_progression,
+                new object[] { new DateTime(2024, 3, 3, 0, 1, 0, DateTimeKind.Utc) });
+
+            Assert.AreEqual(3, onCompletionDay);
+            Assert.AreEqual(3, followingDay);
+            Assert.AreEqual(0, afterMissedDay);
+        }
+
+        [Test]
+        public void DailySnapshotRollover_ReplacesPreviousDateOnlyAfterNewSnapshotSaves()
+        {
+            const string previousDate = "2026-12-31";
+            const string currentDate = "2027-01-01";
+            int previousSeed = GameProgression.GetDailySeed(previousDate);
+            int currentSeed = GameProgression.GetDailySeed(currentDate);
+            SetProfileValue("dailyActiveDateKey", previousDate);
+            SetProfileValue("dailyActiveSeed", previousSeed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("previous-day-piece", 1, 2));
+
+            Assert.IsFalse(_progression.TryGetSavedDailyPlacements(
+                currentDate, currentSeed, out var beforeRollover));
+            Assert.AreEqual(0, beforeRollover.Count);
+
+            var piece = new PieceDefinition("current-day-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(currentSeed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(
+                currentDate, currentSeed, session));
+
+            Assert.AreEqual(currentDate,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.IsFalse(_progression.TryGetSavedDailyPlacements(
+                previousDate, previousSeed, out var previousRun));
+            Assert.AreEqual(0, previousRun.Count);
+            Assert.IsTrue(_progression.TryGetSavedDailyPlacements(
+                currentDate, currentSeed, out var currentRun));
+            Assert.AreEqual(0, currentRun.Count);
+
+            SetProfileValue("coins", 100);
+            Assert.IsFalse(_progression.RecordDailyCompletion(previousDate, 25));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(_progression.HasCompletedDailyChallenge(previousDate));
+        }
+
+        [Test]
         public void SaveActiveDailyPuzzle_PersistsSeparatelyFromEndlessProgression()
         {
             const string dateKey = "2026-12-01";
