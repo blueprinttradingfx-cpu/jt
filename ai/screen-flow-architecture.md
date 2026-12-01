@@ -331,3 +331,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - The generated level carries `PuzzleGenerator.CurrentGeneratorVersion` (currently 1). The Daily seed namespace is separately versioned. Any future Daily generation algorithm or settings change must bump the Daily namespace/version; this changes the date-derived seed, invalidating an old active Daily snapshot through the existing date/seed coherence check while leaving completed-date history intact.
 - The determinism guarantee is scoped to the same date, namespace, fixed settings, and compatible generator/solver build. It does not promise identical output across deliberately different generation versions.
 - Regression coverage now checks full target/piece/shape/witness equality across generator recreation and differing Unity random states, plus culture-invariant and golden Daily seed behavior. Unity test execution remains pending.
+
+
+### Daily generation reliability
+
+- A 20-date EditMode sweep now exercises date-derived seeds across 2024–2026, including leap day and UTC year boundaries. Every result must be solver-validated and have a complete witness matching the ordered pieces.
+- A constrained solver-budget test verifies bounded failure returns no partial level or witness.
+- Runtime failure handling distinguishes Daily from normal generation and logs the Daily date, deterministic seed, generator version, and failure reason. It leaves the current in-memory session/mode and Daily persistence untouched and does not fall back to another seed.
+- Unity EditMode execution remains pending; the new coverage has not yet been run in the Editor.
