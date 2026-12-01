@@ -36,9 +36,9 @@ namespace JT.Domain.Tests
                 true);
 
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
-            Assert.That((Color32)(Color32)(Color32)content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
-            Assert.That((Color32)(Color32)content.Find("Day2").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
-            Assert.That((Color32)(Color32)content.Find("Day3").GetComponent<Image>().color, Is.EqualTo(new Color32(255, 142, 58, 255)));
+            Assert.That((Color32)content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
+            Assert.That((Color32)content.Find("Day2").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
+            Assert.That((Color32)content.Find("Day3").GetComponent<Image>().color, Is.EqualTo(new Color32(255, 142, 58, 255)));
 
             Button play = content.Find("PlayDailyButton").GetComponent<Button>();
             Assert.That(play.interactable, Is.False);
@@ -85,7 +85,7 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("Day29").gameObject.activeSelf, Is.False);
             Assert.That(content.Find("Day30").gameObject.activeSelf, Is.False);
             Assert.That(content.Find("Day31").gameObject.activeSelf, Is.False);
-            Assert.That(content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
+            Assert.That((Color32)content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
         }
     }
 }
