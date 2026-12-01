@@ -6,9 +6,9 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Shared runtime composition for secondary destinations. Daily calendar/streak state
-    /// and the coin balance are bound to local progression; leaderboard and shop
-    /// inventory remain separate implementation phases.
+    /// Shared runtime composition for secondary destinations. Daily calendar/streak,
+    /// currency, Hint inventory, and Settings preferences bind to local progression;
+    /// leaderboard data and real-money purchases remain provider-gated.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
@@ -50,8 +50,8 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Navy = Hex("C6EFEE");
-        private static readonly Color Indigo = Hex("FFFFFF");
+        private static readonly Color AquaBackground = Hex("C6EFEE");
+        private static readonly Color PanelSurface = Hex("FFFFFF");
         private static readonly Color Card = Hex("FFFFFF");
         private static readonly Color Muted = Hex("5E8590");
         private static readonly Color Gold = Hex("FFD43B");
@@ -97,7 +97,7 @@ namespace JT.Runtime.Flow
             dialogContent.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             dialogContent.localScale = _content.localScale;
 
-            RectTransform dialog = Panel("Dialog", dialogContent, 35f, 300f, 320f, 220f, Indigo, Edge);
+            RectTransform dialog = Panel("Dialog", dialogContent, 35f, 300f, 320f, 220f, PanelSurface, Edge);
             Label("ConfirmTitle", dialog, "CONFIRM PURCHASE", 10f, 18f, 300f, 36f,
                 20, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Text confirmationMessage = Label("ConfirmMessage", dialog,
@@ -245,7 +245,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.45f) : Navy, screenKind == ScreenKind.Settings);
+            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.45f) : AquaBackground, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
             Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.95f, 0.99f, 0.98f, 1f), false);
             glow.sprite = VerticalFade();
@@ -364,7 +364,7 @@ namespace JT.Runtime.Flow
 
             BuildDailyCalendar(root);
 
-            Panel("StreakCard", root, 20f, 440f, 350f, 150f, Indigo, Hex("A9D4D8"));
+            Panel("StreakCard", root, 20f, 440f, 350f, 150f, PanelSurface, Hex("A9D4D8"));
             Label("StreakTitle", root, "Today's streak", 40f, 458f, 310f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
@@ -525,7 +525,7 @@ namespace JT.Runtime.Flow
             Color face, BlockFaceKind kind, string actionLabel, Action open)
         {
             RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
-                Indigo, Hex("A9D4D8"));
+                PanelSurface, Hex("A9D4D8"));
             BlockFaceView.Build(card, "Icon", 50f, 22f, 64f, face, kind);
             Label("Name", card, title, 0f, 98f, 165f, 30f, 19, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
