@@ -91,6 +91,24 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Initialize_PreservesInvalidCatchUpIdentityForRecoveryGate()
+        {
+            SetProfileValue("currentLevelNumber", 0);
+            SetProfileValue("currentSeed", 0);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 31);
+            SetProfileValue("suspendedSeed", 313131);
+
+            _progression.Initialize(1, 11011);
+
+            Assert.AreEqual(0, _progression.CurrentLevelNumber);
+            Assert.AreEqual(0, _progression.CurrentSeed);
+            Assert.IsFalse(_progression.HasCoherentProgressionMetadata);
+        }
+
+        [Test]
         public void TryBeginHardCatchUp_RejectsOrphanCatchUpFlagWithoutMutation()
         {
             SetProfileValue("currentLevelNumber", 45);
