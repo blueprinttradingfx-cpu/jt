@@ -455,12 +455,51 @@ namespace JT.Runtime.Flow
 
         private void HandlePlacementCommitted()
         {
-            if (_progression != null)
+            if (_progression == null) return;
+
+            if (!_isDailyChallenge && !_isHardMode && _session != null)
             {
-                if (!_isDailyChallenge && !_isHardMode && _session != null)
-                    _progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session);
-                HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+                if (!_progression.SaveActivePuzzle(_currentLevelNumber, _currentSeed, _session))
+                {
+                    RestoreLastDurablePuzzleSession();
+                    SetStatus("SAVE FAILED — LAST MOVE REVERTED");
+                    return;
+                }
             }
+
+            HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+        }
+
+        private void RestoreLastDurablePuzzleSession()
+        {
+            if (_session == null || presenter == null) return;
+
+            var restoredSession = new PuzzleSession(_session.Level);
+            if (_progression != null &&
+                _progression.TryGetSavedPlacements(_currentLevelNumber, _currentSeed,
+                    out List<PiecePlacement> savedPlacements))
+            {
+                for (int i = 0; i < savedPlacements.Count; i++)
+                {
+                    PiecePlacement placement = savedPlacements[i];
+                    if (restoredSession.TryPlace(placement.PieceId, placement.Translation) !=
+                        PlacementValidity.Valid)
+                    {
+                        // A durable snapshot should already be valid for this generated level.
+                        // If it is not, prefer a clean playable board over retaining an unsaved move.
+                        restoredSession.Reset();
+                        Debug.LogError(
+                            $"Saved placement snapshot is invalid for level {_currentLevelNumber}.",
+                            this);
+                        break;
+                    }
+                }
+            }
+
+            _completionRaised = false;
+            _session = restoredSession;
+            presenter.Present(_session);
+            presenter.SetInteractionEnabled(!_isPaused);
         }
 
         private void HandleLevelCompleted()
