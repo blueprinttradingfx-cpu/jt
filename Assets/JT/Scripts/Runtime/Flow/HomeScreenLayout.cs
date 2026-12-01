@@ -56,7 +56,6 @@ namespace JT.Runtime.Flow
                 if (size != _lastScreenSize || hostRect.size != _lastHostSize)
                     FitContent();
             }
-
         }
 
         private void Start()
