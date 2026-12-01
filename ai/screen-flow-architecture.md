@@ -313,3 +313,11 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - A saved empty Daily board is treated as an existing snapshot, not as a missing snapshot. Restoring it does not trigger unnecessary rewrites.
 - Daily completion persistence failure keeps the complete board and active snapshot. Re-entering the same Daily challenge restores that board and retries the atomic completion/reward write; duplicate completion attempts cannot award coins twice. A complete-but-unsaved board cannot be resumed through the Pause modal; Restart and Home remain available, and the Daily snapshot survives navigation.
 - Daily snapshot reads/writes validate the date-derived seed and completion-history consistency. A malformed history cannot be overwritten by an ordinary placement save.
+
+### Daily UTC rollover and live calendar refresh
+
+- Daily identity, completion history, and streak calculations use UTC date keys. The date changes at UTC midnight, independently of the device's local timezone.
+- If an unfinished Daily run remains active across midnight, it remains tied to its original date and seed until the player starts the new day's challenge. The new challenge does not replay the old placements; its snapshot replaces the old one only after the new snapshot is durably saved.
+- A stale completion callback cannot reward the previous date after the active snapshot has moved to the new date.
+- ScreenFlowController.LateUpdate compares the UTC date key and refreshes the Home/Daily calendar once when it changes. This also catches date rollover after the application resumes from background without per-frame calendar rebuilding.
+- EditMode regression coverage includes UTC year rollover, leap-day seed stability, streak expiry, new-day snapshot replacement, and rejection of stale previous-day completion.
