@@ -303,3 +303,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - The Daily result action is `Back to Daily`; it refreshes the calendar from persisted completion history and routes to `PrimaryScreen.Daily`. The calendar's completed-today state disables Play Today. The result presenter only displays `+25` and never mutates currency; `GameProgression` remains the sole reward authority.
 - Android Back cannot dismiss terminal completion results. The explicit action is required, so the completed gameplay screen cannot be accidentally exposed as an unfinished board.
 - Added regression coverage for the durable-completion route predicate and Daily result reward/copy. Unity compilation, EditMode execution, and scene navigation verification remain pending.
+
+
+### Daily calendar presentation audit
+
+- The screen controller now owns all UTC rollover refreshes and supplies date, current streak, month-scoped completion history, and today's completed flag together. The layout no longer changes the highlighted date independently in `Update`, avoiding a mixed old-history/new-date frame.
+- `SetDailyChallengeState` now rebuilds/repositions its reusable 31 day tiles when the supplied month/year changes, then refreshes completion markers, today's highlight, streak message, and Play Today state from the same snapshot.
+- Added presentation tests for saved completed-day markers, Play Today enabled/disabled states, streak copy, and February month-length cleanup. Existing progression tests already cover valid unique month-filtered completion keys and UTC streak expiration. Unity execution remains pending.
