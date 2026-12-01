@@ -10,6 +10,8 @@ namespace JT.Domain.Tests
         private GameObject _host;
         private AudioSource _audio;
         private AudioChannelSource _channel;
+        private GameObject _serviceHost;
+        private GameAudioService _service;
 
         [SetUp]
         public void SetUp()
@@ -22,6 +24,7 @@ namespace JT.Domain.Tests
         [TearDown]
         public void TearDown()
         {
+            if (_serviceHost != null) Object.DestroyImmediate(_serviceHost);
             if (_host != null) Object.DestroyImmediate(_host);
         }
 
@@ -59,6 +62,46 @@ namespace JT.Domain.Tests
             SetChannel(AudioChannel.Music);
             _channel.Apply(true, true);
             Assert.IsFalse(_audio.mute);
+        }
+
+        [Test]
+        public void GameAudioService_AppliesPreferencesToRegisteredChannels()
+        {
+            SetChannel(AudioChannel.SoundEffect);
+            _serviceHost = new GameObject("GameAudioServiceTests");
+            _service = _serviceHost.AddComponent<GameAudioService>();
+
+            _service.SetPreferences(false, true);
+            Assert.IsTrue(_audio.mute);
+
+            _service.SetPreferences(true, false);
+            Assert.IsFalse(_audio.mute);
+
+            SetChannel(AudioChannel.Music);
+            _service.SetPreferences(false, false);
+            Assert.IsTrue(_audio.mute);
+            _service.SetPreferences(false, true);
+            Assert.IsFalse(_audio.mute);
+        }
+
+        [Test]
+        public void GameAudioService_AppliesCurrentPreferencesToLateRegisteredChannel()
+        {
+            _serviceHost = new GameObject("GameAudioServiceLateRegistrationTests");
+            _service = _serviceHost.AddComponent<GameAudioService>();
+            _service.SetPreferences(false, true);
+
+            var lateHost = new GameObject("LateAudioChannel");
+            AudioSource lateAudio = lateHost.AddComponent<AudioSource>();
+            AudioChannelSource lateChannel = lateHost.AddComponent<AudioChannelSource>();
+            FieldInfo field = typeof(AudioChannelSource).GetField(
+                "channel", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field);
+            field.SetValue(lateChannel, AudioChannel.SoundEffect);
+            _service.Register(lateChannel);
+
+            Assert.IsTrue(lateAudio.mute);
+            Object.DestroyImmediate(lateHost);
         }
 
         private void SetChannel(AudioChannel channel)
