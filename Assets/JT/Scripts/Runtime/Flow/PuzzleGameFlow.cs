@@ -476,7 +476,8 @@ namespace JT.Runtime.Flow
             bool dailySnapshotFound = false;
             bool restoreFailed = _isDailyChallenge && restorePlacements && _progression != null &&
                 _progression.HasInvalidSavedDailyPlacements(_dailyDateKey, seed);
-            if (!_isDailyChallenge && restorePlacements && _progression != null &&
+            if (!restoredCompletedLevel && !_isDailyChallenge && restorePlacements &&
+                _progression != null &&
                 _progression.HasInvalidSavedPlacements(targetLevelNumber, seed))
                 restoreFailed = true;
 
