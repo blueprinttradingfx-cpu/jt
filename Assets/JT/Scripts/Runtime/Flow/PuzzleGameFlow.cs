@@ -383,7 +383,9 @@ namespace JT.Runtime.Flow
             var nextHardSession = new HardModeSession(result.Level);
             bool restoreCompletedHard = restoreProgress && _progression != null &&
                 _progression.IsCurrentLevelCompleted(_hardLevelNumber, seed);
-            bool restoreHardPlacementsFailed = false;
+            bool restoreHardPlacementsFailed = restoreProgress && !restoreCompletedHard &&
+                _progression != null &&
+                _progression.HasInvalidSavedHardPlacements(_hardLevelNumber, seed);
             if (restoreCompletedHard)
             {
                 for (int i = 0; i < result.Witness.Count; i++)
@@ -472,7 +474,11 @@ namespace JT.Runtime.Flow
             bool restoredCompletedLevel = !_isDailyChallenge && restorePlacements &&
                 _progression != null && _progression.IsCurrentLevelCompleted(targetLevelNumber, seed);
             bool dailySnapshotFound = false;
-            bool restoreFailed = false;
+            bool restoreFailed = _isDailyChallenge && restorePlacements && _progression != null &&
+                _progression.HasInvalidSavedDailyPlacements(_dailyDateKey, seed);
+            if (!_isDailyChallenge && restorePlacements && _progression != null &&
+                _progression.HasInvalidSavedPlacements(targetLevelNumber, seed))
+                restoreFailed = true;
 
             if (restoredCompletedLevel)
             {
