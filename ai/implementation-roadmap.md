@@ -60,7 +60,7 @@ Acceptance:
 
 ## Phase C — Daily Challenge
 
-Status: local deterministic daily mode, one-time reward, calendar history, and streak persistence committed; Unity Editor verification pending.
+Status: local deterministic daily mode, one-time reward, calendar history, streak persistence, fixed cross-device generation settings, and bounded failure handling committed; Unity Editor verification pending.
 
 - [x] Generate one deterministic daily puzzle from a UTC date key using a stable FNV-1a seed hash and the existing solver-validated generator.
 - [x] Keep daily runs separate from endless level/seed/placement persistence; returning to Play restores the saved endless puzzle.
@@ -77,6 +77,9 @@ Acceptance:
 - [ ] Streak increments only for consecutive UTC dates and resets after a missed date.
 - [ ] Calendar and streak UI reflect persisted records, never fabricated history.
 - [ ] Completing today's challenge returns to the Daily screen; replay is disabled for that UTC date.
+- [x] Daily generation uses a fixed settings contract independent of per-device Inspector tuning; algorithm/settings changes require a versioned Daily seed namespace update.
+- [x] Generation failures remain bounded, return no partial level, and never substitute a different Daily seed or overwrite the active snapshot.
+- [ ] Run the 20-date generation reliability sweep, deterministic-generation checks, and full EditMode suite in Unity.
 
 ## Phase D — Power-up inventory and Shop
 
