@@ -408,10 +408,12 @@ namespace JT.Runtime.Flow
             return placements.Count > 0;
         }
 
-        public void RecordLevelCompletion(int levelNumber, int reward = DefaultLevelReward)
+        public bool RecordLevelCompletion(int levelNumber, int reward = DefaultLevelReward)
         {
-            if (_data == null || levelNumber <= _data.lastRewardedLevelNumber)
-                return;
+            if (_data == null) return false;
+            if (levelNumber <= _data.lastRewardedLevelNumber)
+                return _data.currentLevelNumber == levelNumber &&
+                    !_data.currentLevelIsHard && _data.currentLevelCompleted;
 
             int previousLastRewarded = _data.lastRewardedLevelNumber;
             bool previousLevelIsHard = _data.currentLevelIsHard;
@@ -429,7 +431,7 @@ namespace JT.Runtime.Flow
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
             _data.activePlacements = new SavedPlacement[0];
 
-            if (SaveAndNotify()) return;
+            if (SaveAndNotify()) return true;
 
             _data.lastRewardedLevelNumber = previousLastRewarded;
             _data.currentLevelIsHard = previousLevelIsHard;
@@ -438,6 +440,7 @@ namespace JT.Runtime.Flow
             _data.experience = previousExperience;
             _data.coins = previousCoins;
             _data.activePlacements = previousPlacements;
+            return false;
         }
 
         /// <summary>
@@ -472,6 +475,7 @@ namespace JT.Runtime.Flow
             _data.experience = previousExperience;
             _data.coins = previousCoins;
             _data.currentLevelCompleted = previousLevelCompleted;
+            _data.activePlacements = previousPlacements;
             return false;
         }
 
