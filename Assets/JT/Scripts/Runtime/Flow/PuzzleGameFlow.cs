@@ -127,6 +127,14 @@ namespace JT.Runtime.Flow
         private void Start()
         {
             _progression.Initialize(startingLevelNumber, startingSeed);
+            if (!_progression.HasCoherentProgressionMetadata)
+            {
+                _isPaused = true;
+                if (presenter != null) presenter.SetInteractionEnabled(false);
+                SetStatus("PROGRESSION DATA NEEDS RECOVERY — SAVED PROGRESS PRESERVED");
+                return;
+            }
+
             _currentLevelNumber = _progression.CurrentLevelNumber;
             if (_progression.CurrentLevelIsHard)
             {
