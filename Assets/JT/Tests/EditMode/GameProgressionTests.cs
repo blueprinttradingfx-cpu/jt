@@ -46,6 +46,109 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Normalize_PreservesMalformedSnapshotsUntilModeRecoveryCanPersist()
+        {
+            Array malformed = CreateMalformedDuplicatePlacements();
+            SetProfileValue("activePlacements", malformed);
+
+            NormalizeProfile();
+
+            Assert.AreSame(malformed, GetProfileValue<object>(_profile, "activePlacements"));
+            Assert.IsTrue(_progression.HasInvalidSavedPlacements(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed));
+            Assert.IsFalse(_progression.TryGetSavedPlacements(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed, out var placements));
+            Assert.AreEqual(0, placements.Count);
+        }
+
+        [Test]
+        public void Normalize_PreservesNullSnapshotForExplicitRecovery()
+        {
+            SetProfileValue("activePlacements", null);
+
+            NormalizeProfile();
+
+            Assert.IsNull(GetProfileValue<object>(_profile, "activePlacements"));
+            Assert.IsTrue(_progression.HasInvalidSavedPlacements(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed));
+            Assert.IsFalse(_progression.TryGetSavedPlacements(
+                _progression.CurrentLevelNumber, _progression.CurrentSeed, out _));
+        }
+
+        [Test]
+        public void ResetInvalidHardPlacements_ClearsOnlyHardSnapshot()
+        {
+            const int level = 10;
+            const int seed = 101010;
+            SetProfileValue("currentLevelNumber", level);
+            SetProfileValue("currentSeed", seed);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("hardActivePlacements", CreateMalformedDuplicatePlacements());
+            Array normal = CreateSavedPlacements("normal-piece", 2, 3);
+            Array daily = CreateSavedPlacements("daily-piece", 4, 5);
+            SetProfileValue("activePlacements", normal);
+            SetProfileValue("dailyActiveDateKey", "2026-12-01");
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed("2026-12-01"));
+            SetProfileValue("dailyActivePlacements", daily);
+
+            Assert.IsTrue(_progression.ResetInvalidHardPlacements(level, seed));
+
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "hardActivePlacements")).Length);
+            Assert.AreSame(normal, GetProfileValue<object>(_profile, "activePlacements"));
+            Assert.AreSame(daily, GetProfileValue<object>(_profile, "dailyActivePlacements"));
+        }
+
+        [Test]
+        public void ResetInvalidHardPlacements_WhenSaveFails_PreservesCorruptAndOtherModeSnapshots()
+        {
+            const int level = 10;
+            const int seed = 101010;
+            SetProfileValue("currentLevelNumber", level);
+            SetProfileValue("currentSeed", seed);
+            SetProfileValue("currentLevelIsHard", true);
+            Array hard = CreateMalformedDuplicatePlacements();
+            Array normal = CreateSavedPlacements("normal-piece", 2, 3);
+            SetProfileValue("hardActivePlacements", hard);
+            SetProfileValue("activePlacements", normal);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.ResetInvalidHardPlacements(level, seed));
+
+            Assert.AreSame(hard, GetProfileValue<object>(_profile, "hardActivePlacements"));
+            Assert.AreSame(normal, GetProfileValue<object>(_profile, "activePlacements"));
+        }
+
+        [Test]
+        public void RestoreSuspendedProgression_WhenRepairSaveFails_PreservesHardAndSuspendedState()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", true);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 31);
+            SetProfileValue("suspendedSeed", 313131);
+            Array malformed = CreateMalformedDuplicatePlacements();
+            SetProfileValue("suspendedPlacements", malformed);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.TryRestoreSuspendedNormalProgression(
+                out int restoredLevel, out int restoredSeed));
+
+            Assert.AreEqual(0, restoredLevel);
+            Assert.AreEqual(0, restoredSeed);
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(303030, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Assert.IsTrue(_progression.CurrentHardIsCatchUp);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreSame(malformed, GetProfileValue<object>(_profile, "suspendedPlacements"));
+        }
+
+        [Test]
         public void PurchaseHintPack_DeductsExactCostAndPersistsExactQuantity()
         {
             SetProfileValue("coins", 200);
@@ -914,6 +1017,31 @@ namespace JT.Domain.Tests
         private static PuzzleGenerationSettings CreateHardGenerationSettings()
         {
             return new PuzzleGenerationSettings(4, 5, 3, 4, 8, 8, 100, 100000);
+        }
+
+        private void NormalizeProfile()
+        {
+            MethodInfo normalize = typeof(GameProgression).GetMethod("Normalize",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(normalize);
+            normalize.Invoke(_progression, null);
+        }
+
+        private static Array CreateMalformedDuplicatePlacements()
+        {
+            Type placementType = typeof(GameProgression).GetNestedType(
+                "SavedPlacement", BindingFlags.NonPublic);
+            Assert.IsNotNull(placementType);
+            Array placements = Array.CreateInstance(placementType, 2);
+            for (int i = 0; i < placements.Length; i++)
+            {
+                object placement = Activator.CreateInstance(placementType, true);
+                SetSavedPlacementValue(placement, "pieceId", "duplicate-piece");
+                SetSavedPlacementValue(placement, "x", i);
+                SetSavedPlacementValue(placement, "y", 0);
+                placements.SetValue(placement, i);
+            }
+            return placements;
         }
 
         private static Array CreateSavedPlacements(string pieceId, int x, int y)
