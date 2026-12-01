@@ -245,3 +245,10 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - Source-authored only: not compiled, not run in Unity, not checked on device.
 
 - Fused blocks: `FaceSprites.CornerBox` gives a flat tile with per-corner rounding. `PieceView` and the target silhouette in `BoardView` cover their full pitch and round only outer convex corners, so each polyomino and the target read as single solid shapes (no per-cell rounding or gaps). Not compiled or run in Unity.
+
+### Restart/retry failure handling
+
+- Restart and Game Over retry close their modal and resume gameplay only when `PuzzleGameFlow` confirms the durable reset or level regeneration succeeded.
+- If the save fails, the current modal remains visible and gameplay stays paused; the player cannot continue on a session that differs from the durable profile.
+- The standalone HUD fallback applies the same success gate when no `ScreenFlowController` is present.
+- Verification pending: force a save failure from Pause → Restart and Game Over → Retry; confirm each overlay remains visible and the board remains non-interactive. Then restore storage and retry successfully.
