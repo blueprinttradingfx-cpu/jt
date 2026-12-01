@@ -106,6 +106,27 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SetActiveLevel_RejectsOrphanSuspendedMetadataWithoutClearingIt()
+        {
+            SetProfileValue("currentLevelNumber", 45);
+            SetProfileValue("currentSeed", 454545);
+            SetProfileValue("hasSuspendedNormalProgression", true);
+            SetProfileValue("suspendedLevelNumber", 46);
+            SetProfileValue("suspendedSeed", 464646);
+            Array suspended = CreateSavedPlacements("suspended-piece", 2, 3);
+            SetProfileValue("suspendedPlacements", suspended);
+
+            Assert.IsFalse(_progression.SetActiveLevel(46, 464647, true));
+
+            Assert.AreEqual(45, _progression.CurrentLevelNumber);
+            Assert.AreEqual(454545, _progression.CurrentSeed);
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(46, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(464646, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.AreSame(suspended, GetProfileValue<object>(_profile, "suspendedPlacements"));
+        }
+
+        [Test]
         public void TryRestoreSuspendedProgression_RejectsInvalidSuspendedIdentityWithoutMutation()
         {
             SetProfileValue("currentLevelNumber", 30);
