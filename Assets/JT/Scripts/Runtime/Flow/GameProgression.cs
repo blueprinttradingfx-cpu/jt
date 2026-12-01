@@ -1025,10 +1025,15 @@ namespace JT.Runtime.Flow
             string prefix = year.ToString("D4", CultureInfo.InvariantCulture) + "-" +
                 month.ToString("D2", CultureInfo.InvariantCulture) + "-";
             var matches = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < _data.completedDailyDates.Length; i++)
-                if (_data.completedDailyDates[i] != null &&
-                    _data.completedDailyDates[i].StartsWith(prefix, StringComparison.Ordinal))
-                    matches.Add(_data.completedDailyDates[i]);
+            {
+                string dateKey = _data.completedDailyDates[i];
+                if (IsValidDateKey(dateKey) &&
+                    dateKey.StartsWith(prefix, StringComparison.Ordinal) && seen.Add(dateKey))
+                    matches.Add(dateKey);
+            }
+            matches.Sort(StringComparer.Ordinal);
             return matches.ToArray();
         }
 
