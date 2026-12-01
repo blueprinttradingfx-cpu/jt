@@ -54,13 +54,13 @@ namespace JT.Domain.Tests
 
             Assert.IsFalse((bool)validate.Invoke(null, new object[] { null }));
             Assert.IsFalse((bool)validate.Invoke(null, new object[] {
-                CreatePlacementArray(new object[] { null })
+                CreatePlacementArray(new object[][] { null })
             }));
             Assert.IsFalse((bool)validate.Invoke(null, new object[] {
-                CreatePlacementArray(new object[] { "", 0, 0 })
+                CreatePlacementArray(new object[][] { new object[] { "", 0, 0 } })
             }));
             Assert.IsFalse((bool)validate.Invoke(null, new object[] {
-                CreatePlacementArray(new object[] { "negative", -1, 0 })
+                CreatePlacementArray(new object[][] { new object[] { "negative", -1, 0 } })
             }));
 
             var excessive = new object[65][];
