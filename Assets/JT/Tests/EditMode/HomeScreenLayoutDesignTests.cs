@@ -39,10 +39,30 @@ namespace JT.Domain.Tests
             Assert.That(month.text, Is.EqualTo(today.ToString("MMM").ToUpperInvariant()));
             Assert.That(day.text, Is.EqualTo(today.Day.ToString()));
 
-            layout.SetDailyProgress(40, 40);
+            layout.SetDailyProgress(today, 40, 40);
             Text progress = _host.transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")
                 .GetComponentInChildren<Text>();
             Assert.That(progress.text, Is.EqualTo("40/40"));
+        }
+
+        [Test]
+        public void DailyCardAppliesDateAndCompletionProgressFromOneUtcSnapshot()
+        {
+            _host = new GameObject("HomeScreenDailySnapshot", typeof(RectTransform));
+            HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+
+            layout.SetDailyProgress(new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc), 40, 40);
+            Text month = _host.transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
+            Text day = _host.transform.Find("SafeAreaRoot/Content/DailyCard/Date/Day").GetComponentInChildren<Text>();
+            Text progress = _host.transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress").GetComponentInChildren<Text>();
+            Assert.That(month.text, Is.EqualTo("FEB"));
+            Assert.That(day.text, Is.EqualTo("1"));
+            Assert.That(progress.text, Is.EqualTo("40/40"));
+
+            layout.SetDailyProgress(new DateTime(2027, 3, 1, 0, 0, 0, DateTimeKind.Utc), 0, 40);
+            Assert.That(month.text, Is.EqualTo("MAR"));
+            Assert.That(day.text, Is.EqualTo("1"));
+            Assert.That(progress.text, Is.EqualTo("0/40"));
         }
     }
 }
