@@ -182,3 +182,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Daily → endless restoration now returns an explicit result. Home → Play aborts if the prior endless/Hard session cannot be restored, rather than navigating into a stale Daily session under the wrong screen state.
 - Added EditMode coverage for reading the suspended target without changing the active Hard catch-up profile.
 - Unity compilation and EditMode/PlayMode/UI verification remain pending.
+
+- Hard-session restoration now stages the reconstructed `HardModeSession` locally and commits the in-memory mode only after any invalid-snapshot reset is durably saved. A failed Hard restore no longer partially overwrites the Daily session held in memory; Daily-exit failure also restores its previous Hard-level metadata.
