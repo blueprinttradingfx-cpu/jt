@@ -418,10 +418,8 @@ namespace JT.Runtime.Flow
                 return;
             }
 
-            int previousLevel = gameFlow.CurrentModeLevelNumber;
-            gameFlow.GenerateNextLevel();
-            if (gameFlow.CurrentModeLevelNumber <= previousLevel)
-                return; // Generation failed; keep the completion state visible.
+            if (!gameFlow.GenerateNextLevel())
+                return; // Generation or durable transition failed; keep completion visible.
 
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
