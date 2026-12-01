@@ -43,6 +43,14 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 - Leaving Hard/Daily for endless progression now restores the prior mode flags and active session if normal-level generation fails, avoiding a mode/session mismatch.
 - Progression rule: Hard Mode replaces every tenth normal progression level (10, 20, 30, ...). After completing level 9/19/29, the Level Complete `Next level` action opens the Hard introduction dialog; `Let's go!` starts that scheduled Hard level. Completing it advances to the following normal level. There is no standalone Home mode button. `ScreenFlowController.OpenHardDialog()` remains available through the Inspector context menu for Editor QA.
 
+## Session persistence verification
+
+- [ ] Enter a scheduled Hard level, place pieces across numbered cells, and collect at least one coin cell; return Home and resume; confirm hit counts, stack depth, and collected coin markers are restored.
+- [ ] Close/relaunch during an unfinished Hard level; confirm the same Hard level and placements are restored.
+- [ ] Restart Hard; confirm all placements and collected coin markers reset and remain reset after relaunch.
+- [ ] Confirm completing Hard clears its active placement snapshot while preserving the one-time reward guard.
+- [ ] For a Chapter 31 catch-up profile, confirm Hard 30 placements survive relaunch and the suspended normal seed/placements restore after Hard 30 completes.
+
 ## Remaining work
 
 - Run Unity compilation, EditMode and PlayMode tests, then inspect the actual portrait layout and stacking behavior in the Editor.
