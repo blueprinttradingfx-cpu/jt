@@ -349,3 +349,16 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Updated the Ranks empty state to explain the metric and periods while remaining explicitly unavailable until real provider data and player identity are configured. No mock entries or local values are represented as global ranks.
 - Recommended Google Play Games Services for this Android-first Unity release. No SDK or package was added because provider approval, app linkage, leaderboard IDs, identity/privacy decisions, and validation strategy are not yet configured.
 - Phase F is **product rules and placeholder implementation complete; live leaderboard integration is blocked** on provider approval/configuration and identity/privacy decisions. Unity compilation, EditMode execution, and visual verification remain pending. GitHub Actions/CI were not run.
+
+
+## Phase F GPGS implementation — 2026-12-02
+
+- User approved Google Play Games Services and selected native provider timeframes (option 1); the previous UTC Today product rule is superseded. GPGS Daily resets at UTC−7 year-round (midnight Pacific Daylight Time); All Time is lifetime. One Play Console leaderboard resource supplies both periods.
+- Added `GameProgression.NormalLevelCompleted`, raised only after the normal completion save succeeds. Event-handler exceptions are caught so a platform failure cannot roll back a durable completion. Failed writes do not raise the event; Daily and Hard completion paths do not use it.
+- Added `GooglePlayGamesLeaderboardService`: reflection-based plugin activation, Google Play Games authentication through Unity Social APIs, score submission for the completed normal level, and native Daily/All Time UI via the plugin's timeframe API. One leaderboard ID is configured on the component.
+- Added Today/All Time buttons and status text to `SecondaryScreenLayout`; wired them through `ScreenFlowController`.
+- Added EditMode tests for completion event durability/failure and Ranks tab actions. These tests have not been run in Unity.
+- Plugin import, Play Console leaderboard creation/publication, app/package/signing linkage, tester setup, adding/configuring the service on GameRoot, and Android end-to-end verification remain pending. The GPGS package is not committed; Google documents importing its Unity package through the Editor and pasting Play Console Android resources into the GPGS setup window.
+- Option 1 is client-submitted and not cheat-proof; no trusted backend is included. Scores are submitted only if the player is authenticated when the normal completion is saved. There is no offline queue, so offline completions are not backfilled into their original Daily period. Provider-native tie behavior and native UI visibility/pagination are accepted.
+- Phase F source integration is implemented, but Phase F is not live/release-verified until the external setup and Android checks pass. No Unity compilation, EditMode/PlayMode execution, Android build/device QA, CI, or GitHub Actions were run.
+- Official references: Google Unity setup/authentication https://developer.android.com/games/pgs/unity/unity-start ; GPGS leaderboard timeframe behavior https://developer.android.com/games/pgs/leaderboards ; plugin https://github.com/playgameservices/play-games-plugin-for-unity .
