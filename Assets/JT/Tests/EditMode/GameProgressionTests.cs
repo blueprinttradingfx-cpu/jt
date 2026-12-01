@@ -1134,6 +1134,49 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void RecordDailyCompletion_CanRetryAfterPersistenceFailureWithoutLosingSnapshot()
+        {
+            const string dateKey = "2026-12-05";
+            int seed = GameProgression.GetDailySeed(dateKey);
+            SetProfileValue("coins", 100);
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", seed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-piece", 1, 2));
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(_progression.HasCompletedDailyChallenge(dateKey));
+
+            SetPrivateField(_progression, "_savePath",
+                Path.Combine(_temporaryDirectory, "daily-retry-profile.json"));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.AreEqual(125, _progression.Coins);
+            Assert.IsTrue(_progression.HasCompletedDailyChallenge(dateKey));
+            Assert.AreEqual(string.Empty,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+        }
+
+        [Test]
+        public void RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice()
+        {
+            const string dateKey = "2026-12-05";
+            SetProfileValue("coins", 100);
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-piece", 1, 2));
+
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.AreEqual(125, _progression.Coins);
+            CollectionAssert.AreEqual(new[] { dateKey },
+                GetProfileValue<string[]>(_profile, "completedDailyDates"));
+        }
+
+        [Test]
         public void SetActiveHardLevel_PersistsScheduledLevelAndMode()
         {
             const int levelNumber = 20;
