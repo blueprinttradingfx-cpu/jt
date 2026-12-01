@@ -355,9 +355,14 @@ namespace JT.Runtime.Flow
             return true;
         }
 
-        public void SaveActivePuzzle(int levelNumber, int seed, PuzzleSession session)
+        public bool SaveActivePuzzle(int levelNumber, int seed, PuzzleSession session)
         {
-            if (_data == null || session == null) return;
+            if (_data == null || session == null) return false;
+
+            int previousLevelNumber = _data.currentLevelNumber;
+            int previousSeed = _data.currentSeed;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
 
@@ -374,7 +379,13 @@ namespace JT.Runtime.Flow
                 };
             }
             _data.activePlacements = saved;
-            Save();
+            if (Save()) return true;
+
+            // Keep the in-memory profile aligned with the last durable snapshot.
+            _data.currentLevelNumber = previousLevelNumber;
+            _data.currentSeed = previousSeed;
+            _data.activePlacements = previousPlacements;
+            return false;
         }
 
         public bool TryGetSavedPlacements(int levelNumber, int seed, out List<PiecePlacement> placements)
