@@ -26,7 +26,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - [x] Added interactive Sound, Music, and Vibration toggles to the official Settings modal and persisted their preferences.
 - [x] Added `GameAudioService` and `AudioChannelSource` for independent SoundEffect/Music muting; corrected the channel routing so Sound controls only effects and Music controls only music.
 - [x] Added `AudioChannelSourceTests` for independent channel preference behavior; Unity execution is pending.
-- [x] Applied the saved vibration preference to successful placement haptics on supported mobile platforms.
+- [x] Applied the saved vibration preference to successful placement haptics; requests are additionally gated by mobile-platform and `SystemInfo.supportsVibration` checks, with EditMode coverage for unsupported cases.
 - [x] Connected HUD hint use to free hints first, then a 10-coin cost; connected the 25-coin level reward and live coin balance to the HUD/navigation chips.
 - [x] Added `ai/implementation-roadmap.md` and Phase A/B verification checklists.
 - [x] Added UTC daily date keys and stable FNV-1a daily seed generation.
