@@ -33,6 +33,7 @@ namespace JT.Runtime.Flow
 
         [Header("Flow")]
         [SerializeField] private PuzzleGameFlow gameFlow;
+        [SerializeField] private GooglePlayGamesLeaderboardService leaderboardService;
         [SerializeField] private PrimaryScreen initialScreen = PrimaryScreen.Home;
 
         [Header("Primary screen CanvasGroups")]
@@ -111,6 +112,8 @@ namespace JT.Runtime.Flow
 
             _instance = this;
             EnsureCamera();
+            if (leaderboardService == null)
+                leaderboardService = FindObjectOfType<GooglePlayGamesLeaderboardService>();
             _removeAdsLayout = AttachRemoveAdsLayout(removeAdsModal);
             if (_removeAdsLayout != null)
                 _removeAdsLayout.ClosePressed += CloseModal;
@@ -385,6 +388,19 @@ namespace JT.Runtime.Flow
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
         }
+        private void HandleLeaderboardSelected(LeaderboardPeriod period)
+        {
+            if (_ranksLayout == null) return;
+            if (leaderboardService == null)
+            {
+                _ranksLayout.SetLeaderboardStatus(
+                    "Add GooglePlayGamesLeaderboardService to GameRoot and configure both leaderboard IDs.");
+                return;
+            }
+
+            leaderboardService.ShowLeaderboard(period, _ranksLayout.SetLeaderboardStatus);
+        }
+
         public void ShowRanks() => NavigateTo(PrimaryScreen.Ranks);
         public void ShowShop() => NavigateTo(PrimaryScreen.Shop);
         public void ShowSettings() => OpenModal(ModalScreen.Settings);
@@ -794,6 +810,7 @@ namespace JT.Runtime.Flow
             layout.DailyPressed += ShowDaily;
             layout.PlayDailyPressed += StartDailyChallenge;
             layout.RanksPressed += ShowRanks;
+            layout.LeaderboardSelected += HandleLeaderboardSelected;
             layout.ShopPressed += ShowShop;
             layout.ShopPurchasePressed += HandleShopPurchaseRequest;
             layout.ShopPurchaseConfirmed += HandleShopPurchase;
@@ -811,6 +828,7 @@ namespace JT.Runtime.Flow
             layout.DailyPressed -= ShowDaily;
             layout.PlayDailyPressed -= StartDailyChallenge;
             layout.RanksPressed -= ShowRanks;
+            layout.LeaderboardSelected -= HandleLeaderboardSelected;
             layout.ShopPressed -= ShowShop;
             layout.ShopPurchasePressed -= HandleShopPurchaseRequest;
             layout.ShopPurchaseConfirmed -= HandleShopPurchase;
