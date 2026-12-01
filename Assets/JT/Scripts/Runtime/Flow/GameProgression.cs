@@ -353,6 +353,13 @@ namespace JT.Runtime.Flow
 
             int previousLevel = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
+            bool previousLevelIsHard = _data.currentLevelIsHard;
+            bool previousHardCatchUp = _data.isHardCatchUp;
+            bool previousHasSuspended = _data.hasSuspendedNormalProgression;
+            int previousSuspendedLevel = _data.suspendedLevelNumber;
+            int previousSuspendedSeed = _data.suspendedSeed;
+            bool previousSuspendedCompleted = _data.suspendedLevelCompleted;
+            SavedPlacement[] previousSuspendedPlacements = _data.suspendedPlacements;
             bool previousCompleted = _data.currentLevelCompleted;
             SavedPlacement[] previousPlacements = _data.activePlacements;
             SavedPlacement[] previousHardPlacements = _data.hardActivePlacements;
@@ -374,13 +381,13 @@ namespace JT.Runtime.Flow
 
             _data.currentLevelNumber = previousLevel;
             _data.currentSeed = previousSeed;
-            _data.currentLevelIsHard = false;
-            _data.isHardCatchUp = false;
-            _data.hasSuspendedNormalProgression = false;
-            _data.suspendedLevelNumber = 0;
-            _data.suspendedSeed = 0;
-            _data.suspendedLevelCompleted = false;
-            _data.suspendedPlacements = new SavedPlacement[0];
+            _data.currentLevelIsHard = previousLevelIsHard;
+            _data.isHardCatchUp = previousHardCatchUp;
+            _data.hasSuspendedNormalProgression = previousHasSuspended;
+            _data.suspendedLevelNumber = previousSuspendedLevel;
+            _data.suspendedSeed = previousSuspendedSeed;
+            _data.suspendedLevelCompleted = previousSuspendedCompleted;
+            _data.suspendedPlacements = previousSuspendedPlacements;
             _data.currentLevelCompleted = previousCompleted;
             _data.activePlacements = previousPlacements;
             _data.hardActivePlacements = previousHardPlacements;
