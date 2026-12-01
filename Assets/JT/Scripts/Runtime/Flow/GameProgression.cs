@@ -940,7 +940,8 @@ namespace JT.Runtime.Flow
         {
             if (_initialized) return;
             _initialized = true;
-            _savePath = Path.Combine(Application.persistentDataPath, SaveFileName);
+            if (string.IsNullOrEmpty(_savePath))
+                _savePath = Path.Combine(Application.persistentDataPath, SaveFileName);
             string backup = Path.Combine(Path.GetDirectoryName(_savePath), BackupFileName);
             bool primaryExists = File.Exists(_savePath);
             bool backupExists = File.Exists(backup);
