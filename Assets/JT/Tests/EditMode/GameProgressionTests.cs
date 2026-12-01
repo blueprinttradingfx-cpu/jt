@@ -943,6 +943,29 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void TryRepairDailyMetadata_PreservesValidActiveDailySnapshot()
+        {
+            const string dateKey = "2026-12-03";
+            int seed = GameProgression.GetDailySeed(dateKey);
+            string[] dates = { "2026-12-02", "invalid", "2026-12-02" };
+            Array dailyPlacements = CreateSavedPlacements("daily-valid", 4, 5);
+            SetProfileValue("completedDailyDates", dates);
+            SetProfileValue("lastDailyCompletedDate", "invalid");
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", seed);
+            SetProfileValue("dailyActivePlacements", dailyPlacements);
+
+            Assert.IsTrue(_progression.TryRepairDailyMetadata());
+
+            Assert.AreEqual(dateKey,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(seed, GetProfileValue<int>(_profile, "dailyActiveSeed"));
+            Assert.AreSame(dailyPlacements,
+                GetProfileValue<object>(_profile, "dailyActivePlacements"));
+            Assert.IsTrue(_progression.HasCoherentDailyMetadata);
+        }
+
+        [Test]
         public void TryRepairDailyMetadata_WhenSaveFails_RestoresHistoryAndDailySnapshot()
         {
             string[] dates = { "2026-12-02", "invalid", "2026-12-02" };
