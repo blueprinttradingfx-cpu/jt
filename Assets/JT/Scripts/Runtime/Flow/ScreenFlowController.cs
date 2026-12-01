@@ -188,7 +188,6 @@ namespace JT.Runtime.Flow
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed += ShowGameplay;
-                _homeLayout.HardPressed += OpenHardDialog;
                 _homeLayout.DailyPressed += ShowDaily;
                 _homeLayout.RanksPressed += ShowRanks;
                 _homeLayout.ShopPressed += ShowShop;
@@ -266,7 +265,6 @@ namespace JT.Runtime.Flow
             if (_homeLayout != null)
             {
                 _homeLayout.PlayPressed -= ShowGameplay;
-                _homeLayout.HardPressed -= OpenHardDialog;
                 _homeLayout.DailyPressed -= ShowDaily;
                 _homeLayout.RanksPressed -= ShowRanks;
                 _homeLayout.ShopPressed -= ShowShop;
@@ -400,6 +398,14 @@ namespace JT.Runtime.Flow
                 CloseAllModalsInternal();
                 RefreshDailyChallenge();
                 SetPrimaryScreen(PrimaryScreen.Daily);
+                return;
+            }
+
+            // Every tenth progression level is a Hard level. Keep the completed
+            // normal level beneath the intro dialog until the player confirms.
+            if (gameFlow.IsNextLevelHard)
+            {
+                OpenModal(ModalScreen.HardDialog);
                 return;
             }
 
