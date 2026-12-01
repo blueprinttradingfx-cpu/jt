@@ -14,6 +14,12 @@ namespace JT.Runtime.Flow
             return DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
         }
 
+        public static bool HasUtcDateChanged(string previousDateKey, DateTime utcNow)
+        {
+            string currentDateKey = GameProgression.GetUtcDateKey(utcNow);
+            return !string.Equals(previousDateKey, currentDateKey, StringComparison.Ordinal);
+        }
+
         public static int GetCellIndex(int year, int month, int day)
         {
             DateTime date = new DateTime(year, month, day);
