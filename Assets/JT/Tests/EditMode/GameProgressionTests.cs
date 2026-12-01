@@ -893,6 +893,101 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Normalize_PreservesMalformedDailyHistoryAndSnapshotUntilRepair()
+        {
+            string[] dates = { "2026-12-02", "not-a-date", "2026-12-02" };
+            Array malformedPlacements = CreateMalformedDuplicatePlacements();
+            SetProfileValue("completedDailyDates", dates);
+            SetProfileValue("lastDailyCompletedDate", "not-a-date");
+            SetProfileValue("dailyActiveDateKey", "2026-12-02");
+            SetProfileValue("dailyActiveSeed", 123);
+            SetProfileValue("dailyActivePlacements", malformedPlacements);
+
+            NormalizeProfile();
+
+            Assert.AreSame(dates, GetProfileValue<object>(_profile, "completedDailyDates"));
+            Assert.AreEqual("not-a-date",
+                GetProfileValue<string>(_profile, "lastDailyCompletedDate"));
+            Assert.AreSame(malformedPlacements,
+                GetProfileValue<object>(_profile, "dailyActivePlacements"));
+            Assert.IsFalse(_progression.HasCoherentDailyMetadata);
+        }
+
+        [Test]
+        public void TryRepairDailyMetadata_CanonicalizesHistoryAndClearsOnlyInvalidDailySnapshot()
+        {
+            string[] dates = { "2026-12-02", "invalid", "2026-12-01", "2026-12-02" };
+            Array normalPlacements = CreateSavedPlacements("normal-preserved", 2, 3);
+            SetProfileValue("completedDailyDates", dates);
+            SetProfileValue("lastDailyCompletedDate", "2026-11-30");
+            SetProfileValue("dailyActiveDateKey", "2026-12-03");
+            SetProfileValue("dailyActiveSeed", 123);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-stale", 4, 5));
+            SetProfileValue("activePlacements", normalPlacements);
+
+            Assert.IsTrue(_progression.TryRepairDailyMetadata());
+
+            CollectionAssert.AreEqual(new[] { "2026-12-01", "2026-12-02" },
+                GetProfileValue<string[]>(_profile, "completedDailyDates"));
+            Assert.AreEqual("2026-12-02",
+                GetProfileValue<string>(_profile, "lastDailyCompletedDate"));
+            Assert.AreEqual(string.Empty,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(0, GetProfileValue<int>(_profile, "dailyActiveSeed"));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "dailyActivePlacements")).Length);
+            Assert.AreSame(normalPlacements,
+                GetProfileValue<object>(_profile, "activePlacements"));
+            Assert.IsTrue(_progression.HasCoherentDailyMetadata);
+        }
+
+        [Test]
+        public void TryRepairDailyMetadata_WhenSaveFails_RestoresHistoryAndDailySnapshot()
+        {
+            string[] dates = { "2026-12-02", "invalid", "2026-12-02" };
+            Array dailyPlacements = CreateSavedPlacements("daily-preserved", 4, 5);
+            SetProfileValue("completedDailyDates", dates);
+            SetProfileValue("lastDailyCompletedDate", "invalid");
+            SetProfileValue("dailyActiveDateKey", "2026-12-03");
+            SetProfileValue("dailyActiveSeed", 123);
+            SetProfileValue("dailyActivePlacements", dailyPlacements);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.TryRepairDailyMetadata());
+
+            Assert.AreSame(dates, GetProfileValue<object>(_profile, "completedDailyDates"));
+            Assert.AreEqual("invalid",
+                GetProfileValue<string>(_profile, "lastDailyCompletedDate"));
+            Assert.AreEqual("2026-12-03",
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(123, GetProfileValue<int>(_profile, "dailyActiveSeed"));
+            Assert.AreSame(dailyPlacements,
+                GetProfileValue<object>(_profile, "dailyActivePlacements"));
+            Assert.IsFalse(_progression.HasCoherentDailyMetadata);
+        }
+
+        [Test]
+        public void RecordDailyCompletion_RejectsIncoherentDailyMetadataWithoutReward()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("completedDailyDates", new[] { "invalid" });
+            SetProfileValue("lastDailyCompletedDate", "invalid");
+            SetProfileValue("dailyActiveDateKey", "2026-12-01");
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed("2026-12-01"));
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("daily-piece", 1, 2));
+
+            Assert.IsFalse(_progression.RecordDailyCompletion("2026-12-01", 25));
+
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(_progression.HasCompletedDailyChallenge("2026-12-01"));
+            Assert.AreEqual("2026-12-01",
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+        }
+
+        [Test]
         public void RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun()
         {
             const string dateKey = "2026-12-01";
