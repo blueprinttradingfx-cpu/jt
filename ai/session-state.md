@@ -206,3 +206,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - When neither the primary nor backup profile can be read with the supported schema, the service initializes a temporary in-memory default profile but blocks disk writes. Unsupported or unreadable source files are preserved instead of being rotated over by a new default save.
 - If the primary is unsupported but the backup is valid, the backup is loaded and the next successful save replaces the primary while retaining the known-good backup.
 - EditMode coverage added for missing-field defaults, unsupported-schema preservation, and recovery from a valid backup beside an unsupported primary. Unity execution remains pending.
+
+
+### Progression metadata and completion identity guards
+
+- Hard 30 catch-up can begin only from normal progression above level 30 with a nonzero active seed and no orphaned catch-up/suspended metadata. Contradictory persisted flags are retained for diagnosis; they do not trigger an implicit destructive repair or a new catch-up.
+- Suspended normal progression is readable/restorable only when the active profile is coherently in Hard 30 catch-up, the Hard seed is nonzero, and the suspended normal level is above 30 with a nonzero seed. Invalid metadata is rejected without clearing the suspended snapshot.
+- Normal and Hard completion writes now have session-aware entry points that require the active level, mode, and seed to match the completing session. A stale callback cannot award a newly generated session's reward merely because it reuses a level number.
+- Normal completion also rejects a level number that is not the active normal level. Reward watermarks are normalized to nonnegative values; no broader inferred migration is performed.
+- Verification pending: run the added mismatched-level/seed, orphaned catch-up flag, invalid suspended identity, and existing idempotent reward rollback tests in Unity EditMode.
