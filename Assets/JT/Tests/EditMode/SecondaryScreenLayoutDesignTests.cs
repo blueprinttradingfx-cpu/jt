@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 using JT.Runtime.Flow;
+using JT.Runtime.Presentation;
 
 namespace JT.Domain.Tests
 {
@@ -25,6 +26,9 @@ namespace JT.Domain.Tests
             _layout = _host.AddComponent<SecondaryScreenLayout>();
             _layout.Configure(kind);
             _layout.Build();
+            Transform safeArea = _host.transform.Find("SafeAreaRoot");
+            Assert.That(safeArea, Is.Not.Null);
+            Assert.That(safeArea.GetComponent<SafeAreaFitter>(), Is.Not.Null);
         }
 
         [Test]
