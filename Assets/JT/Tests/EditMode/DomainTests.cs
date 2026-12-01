@@ -205,6 +205,23 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Generator_WhenValidationBudgetIsInsufficientReturnsFailureWithoutPartialLevel()
+        {
+            var settings = new PuzzleGenerationSettings(
+                minimumPieces: 3, maximumPieces: 3,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 2,
+                boardWidth: 8, boardHeight: 8,
+                generationAttemptBudget: 1, solverNodeBudget: 1);
+
+            GenerationResult result = new PuzzleGenerator().Generate(24681357, settings);
+
+            Assert.IsFalse(result.Success);
+            Assert.IsNull(result.Level);
+            Assert.AreEqual(0, result.Witness.Count);
+            Assert.IsNotEmpty(result.FailureReason);
+        }
+
+        [Test]
         public void DailyDateSeeds_GenerateSolverValidatedPuzzlesAcrossRepresentativeCalendarDates()
         {
             string[] dates =
