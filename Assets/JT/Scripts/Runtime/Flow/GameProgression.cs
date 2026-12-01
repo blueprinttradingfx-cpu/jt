@@ -278,17 +278,35 @@ namespace JT.Runtime.Flow
             SaveAndNotify();
         }
 
-        public void SetAudioSettings(bool sound, bool music, bool vibration)
+        public bool SetAudioSettings(bool sound, bool music, bool vibration)
         {
-            if (_data == null) return;
+            if (_data == null || !_persistenceReady) return false;
             if (_data.soundEnabled == sound && _data.musicEnabled == music &&
-                _data.vibrationEnabled == vibration) return;
+                _data.vibrationEnabled == vibration) return true;
+
+            bool previousSound = _data.soundEnabled;
+            bool previousMusic = _data.musicEnabled;
+            bool previousVibration = _data.vibrationEnabled;
             _data.soundEnabled = sound;
             _data.musicEnabled = music;
             _data.vibrationEnabled = vibration;
+
+            if (!SaveAndNotify())
+            {
+                // Settings are user-visible state: never leave an unsaved preference
+                // active in memory or applied to audio after a failed profile write.
+                _data.soundEnabled = previousSound;
+                _data.musicEnabled = previousMusic;
+                _data.vibrationEnabled = previousVibration;
+                GameAudioService failedSaveAudioService = GameAudioService.Instance;
+                if (failedSaveAudioService != null)
+                    failedSaveAudioService.SetPreferences(previousSound, previousMusic);
+                return false;
+            }
+
             GameAudioService audioService = GameAudioService.Instance;
             if (audioService != null) audioService.SetPreferences(sound, music);
-            SaveAndNotify();
+            return true;
         }
 
         public bool SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
