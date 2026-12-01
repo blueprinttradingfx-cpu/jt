@@ -275,8 +275,7 @@ namespace JT.Runtime.Flow
                     out int restoredLevelNumber, out int restoredSeed))
                     return;
 
-                _currentLevelNumber = restoredLevelNumber;
-                GenerateAndPresent(restoredSeed, false, true);
+                GenerateAndPresent(restoredSeed, false, true, restoredLevelNumber);
                 return;
             }
 
@@ -368,7 +367,8 @@ namespace JT.Runtime.Flow
             return true;
         }
 
-        private bool GenerateAndPresent(int seed, bool advanceLevel, bool restorePlacements)
+        private bool GenerateAndPresent(
+            int seed, bool advanceLevel, bool restorePlacements, int targetLevelOverride = 0)
         {
             if (presenter == null)
             {
@@ -384,9 +384,11 @@ namespace JT.Runtime.Flow
                 return false;
             }
 
-            int targetLevelNumber = advanceLevel
-                ? (_currentLevelNumber < int.MaxValue ? _currentLevelNumber + 1 : int.MaxValue)
-                : _currentLevelNumber;
+            int targetLevelNumber = targetLevelOverride > 0
+                ? targetLevelOverride
+                : advanceLevel
+                    ? (_currentLevelNumber < int.MaxValue ? _currentLevelNumber + 1 : int.MaxValue)
+                    : _currentLevelNumber;
             var nextSession = new PuzzleSession(result.Level);
             bool restoredCompletedLevel = restorePlacements && _progression != null &&
                 _progression.IsCurrentLevelCompleted(targetLevelNumber, seed);
