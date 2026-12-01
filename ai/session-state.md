@@ -157,3 +157,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Persisted Hard placements that fail validation against the regenerated Hard level are discarded through the transactional Hard reset path rather than being presented as a partially restored board.
 - Daily Challenge now stores its active date, deterministic seed, and placements in a separate snapshot. It resumes the same day's run after relaunch, saves each committed placement, and clears that snapshot atomically with the one-time completion reward. Daily restart clears only the Daily snapshot. Endless and Hard progression snapshots remain untouched; leaving Daily and returning to Gameplay resumes the prior endless or Hard session.
 - Added EditMode coverage for separate Hard snapshot persistence, save-failure rollback, and Hard reset clearing. Unity compilation and EditMode/PlayMode execution remain pending.
+
+## Navigation after persistence failure — 2026-12-01
+
+- `PuzzleGameFlow.RestartLevel` and `RetryCurrentSeed` now return a success result. A failed durable reset or generation/transition save does not report success to navigation.
+- `ScreenFlowController` closes Pause/Game Over only after the requested restart or retry succeeds. On failure, the modal stays open and gameplay remains paused so the player can retry without interacting with stale state.
+- The standalone `MockupHudController` restart fallback follows the same rule and no longer hides Pause after a failed reset.
+- Unity compilation and UI/runtime verification remain pending.
