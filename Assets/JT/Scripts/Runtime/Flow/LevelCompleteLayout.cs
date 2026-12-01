@@ -31,10 +31,10 @@ namespace JT.Runtime.Flow
             if (!_built) Build();
             Text title = transform.Find("ResultPanel/Title")?.GetComponent<Text>();
             Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
-            if (title != null) title.text = daily ? "DAILY COMPLETE!" : "LEVEL COMPLETE!";
-            if (action != null) action.text = daily ? "Back to Daily" : "Next level";
+            if (title != null) LocalizedUiText.Bind(title, daily ? "DAILY COMPLETE!" : "LEVEL COMPLETE!");
+            if (action != null) LocalizedUiText.Bind(action, daily ? "Back to Daily" : "Next level");
             Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
-            if (reward != null) reward.text = "+25";
+            if (reward != null) LocalizedUiText.Bind(reward, "+25");
         }
 
         public void SetHardModeReward(int bonusCoins)
@@ -43,9 +43,9 @@ namespace JT.Runtime.Flow
             Text title = transform.Find("ResultPanel/Title")?.GetComponent<Text>();
             Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
             Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
-            if (title != null) title.text = "HARD COMPLETE!";
-            if (action != null) action.text = "Next Hard level";
-            if (reward != null) reward.text = bonusCoins > 0 ? "+25 +" + bonusCoins : "+25";
+            if (title != null) LocalizedUiText.Bind(title, "HARD COMPLETE!");
+            if (action != null) LocalizedUiText.Bind(action, "Next Hard level");
+            if (reward != null) LocalizedUiText.Bind(reward, bonusCoins > 0 ? "+25 +" + bonusCoins : "+25");
         }
 
         public void PlayCelebration()
