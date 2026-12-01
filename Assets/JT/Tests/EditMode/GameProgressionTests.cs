@@ -788,6 +788,33 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void DailyCalendarDateUtility_UsesSundayFirstGridAndHandlesLeapMonths()
+        {
+            Assert.AreEqual(2, DailyCalendarDateUtility.GetCellIndex(2026, 12, 1),
+                "December 1, 2026 is a Tuesday in a Sunday-first grid.");
+            Assert.AreEqual(4, DailyCalendarDateUtility.GetCellIndex(2024, 2, 1),
+                "February 1, 2024 is a Thursday.");
+            Assert.AreEqual(32, DailyCalendarDateUtility.GetCellIndex(2024, 2, 29),
+                "Leap day occupies the expected fifth calendar row.");
+            Assert.AreEqual(35, DailyCalendarDateUtility.GetCellIndex(2026, 8, 31),
+                "A six-row month remains within the 42-cell calendar.");
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                DailyCalendarDateUtility.GetCellIndex(2025, 2, 29));
+        }
+
+        [Test]
+        public void DailyCalendarDateUtility_NormalizesDateWithoutChangingItsCalendarDay()
+        {
+            DateTime unspecified = new DateTime(2026, 12, 1, 23, 30, 0, DateTimeKind.Unspecified);
+            DateTime normalized = DailyCalendarDateUtility.NormalizeUtcDate(unspecified);
+
+            Assert.AreEqual(new DateTime(2026, 12, 1), normalized);
+            Assert.AreEqual(DateTimeKind.Utc, normalized.Kind);
+            StringAssert.Contains("December 2026", DailyCalendarDateUtility.FormatUtcMonthLabel(normalized));
+            StringAssert.EndsWith("· UTC", DailyCalendarDateUtility.FormatUtcMonthLabel(normalized));
+        }
+        [Test]
         public void GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary()
         {
             DateTime beforeMidnight = new DateTime(
