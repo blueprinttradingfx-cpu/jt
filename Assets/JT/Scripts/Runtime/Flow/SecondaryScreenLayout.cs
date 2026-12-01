@@ -387,8 +387,6 @@ namespace JT.Runtime.Flow
         private void BuildDailyCalendar(RectTransform root)
         {
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
-            int offset = (int)new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, 1).DayOfWeek;
-
             // Reuse the 31 day objects so a UTC month rollover can update the calendar
             // without rebuilding the entire screen or leaving stale dates visible.
             for (int day = 1; day <= 31; day++)
