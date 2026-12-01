@@ -94,6 +94,7 @@ namespace JT.Runtime.Flow
         private bool _persistenceReady;
 
         public event Action Changed;
+        public event Action<int> NormalLevelCompleted;
 
         /// <summary>True only after initialization has produced a durable profile snapshot.</summary>
         public bool IsPersistenceReady => _persistenceReady;
@@ -810,7 +811,11 @@ namespace JT.Runtime.Flow
                 SavedPlacement[] previousPlacements = _data.activePlacements;
                 _data.currentLevelCompleted = true;
                 _data.activePlacements = new SavedPlacement[0];
-                if (SaveAndNotify()) return true;
+                if (SaveAndNotify())
+                {
+                    RaiseNormalLevelCompleted(levelNumber);
+                    return true;
+                }
 
                 _data.currentLevelCompleted = false;
                 _data.activePlacements = previousPlacements;
@@ -833,7 +838,11 @@ namespace JT.Runtime.Flow
             _data.coins = SafeAdd(_data.coins, Mathf.Max(0, reward));
             _data.activePlacements = new SavedPlacement[0];
 
-            if (SaveAndNotify()) return true;
+            if (SaveAndNotify())
+            {
+                RaiseNormalLevelCompleted(levelNumber);
+                return true;
+            }
 
             _data.lastRewardedLevelNumber = previousLastRewarded;
             _data.currentLevelIsHard = previousLevelIsHard;
@@ -843,6 +852,22 @@ namespace JT.Runtime.Flow
             _data.coins = previousCoins;
             _data.activePlacements = previousPlacements;
             return false;
+        }
+
+        private void RaiseNormalLevelCompleted(int levelNumber)
+        {
+            Action<int> handlers = NormalLevelCompleted;
+            if (handlers == null) return;
+
+            // External platform callbacks must never interrupt an already-saved completion.
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action<int>)callback)(levelNumber); }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+            }
         }
 
         /// <summary>
