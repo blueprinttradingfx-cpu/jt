@@ -268,5 +268,6 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Daily month headings now show the localized month and year with an explicit `UTC` suffix; the streak card is labelled `Daily streak · UTC`.
 - Streak copy now distinguishes a streak already maintained today from one that still needs today's completion.
 - `DailyCalendarDateUtility` centralizes Sunday-first cell placement and UTC date-kind normalization. EditMode tests cover representative month offsets, leap day, a six-row month, invalid dates, and month-label culture.
+- The same utility owns the UTC date-key change predicate used by `ScreenFlowController`; EditMode coverage verifies initial refresh, no repeat within a UTC date, and refresh at year-boundary midnight.
 - The controller's existing UTC date-key `LateUpdate` refresh remains the rollover mechanism; it refreshes once per changed date and catches up on resume without rebuilding the calendar each frame.
 - New source and EditMode coverage are committed; Unity compilation and test execution remain pending.
