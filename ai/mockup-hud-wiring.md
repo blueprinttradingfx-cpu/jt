@@ -1,6 +1,6 @@
 # Official Mockup — Unity Scene Wiring
 
-This is the scene-authoring checklist for the official Level 11 mockup. The screenshot is the visual authority; this document maps its regions to Unity objects and runtime components. Do not use the screenshot as a stretched full-screen background.
+This is the scene-authoring checklist for the updated 390 × 844 gameplay design. `ai/design/level-mode-screens/Main.dc.html` is the current visual authority; `Progress.dc.html` and `Hard.dc.html` define its progression and Hard variants. Runtime layout components build most screen children dynamically. Do not use a screenshot as a stretched full-screen background.
 
 ## Scene hierarchy
 
@@ -13,30 +13,19 @@ GameRoot
 └── AndroidBackNavigationRelay
 
 Canvas (Screen Space - Overlay, GraphicRaycaster)
-├── HomeScreen [CanvasGroup]
+├── HomeScreen [CanvasGroup] → HomeScreenLayout
 ├── GameplayScreen [CanvasGroup]
-│   └── SafeAreaRoot [SafeAreaFitter]
-│       ├── Header
-│       │   ├── ProfileButton
-│       │   ├── PauseButton
-│       │   ├── LevelLabel
-│       │   └── CurrencyPill
-│       ├── ProgressStrip
-│       ├── NoAdsButton
-│       ├── BoardViewport [BoardViewportFitter]
-│       │   └── BoardRoot [BoardView]
-│       ├── PieceTray [PieceTrayLayout]
-│       ├── HintButton
-│       └── BannerReservation
-├── DailyScreen [CanvasGroup]
-├── RanksScreen [CanvasGroup]
-├── ShopScreen [CanvasGroup]
-├── PauseModal [CanvasGroup]
-├── CompleteModal [CanvasGroup]
-├── GameOverModal [CanvasGroup]
-├── HardDialogModal [CanvasGroup]
-├── SettingsModal [CanvasGroup]
-├── RemoveAdsModal [CanvasGroup]
+│   ├── GameplayBackground
+│   └── SafeAreaRoot [SafeAreaFitter] → GameplayHudLayout
+├── DailyScreen [CanvasGroup] → SecondaryScreenLayout (Daily)
+├── RanksScreen [CanvasGroup] → SecondaryScreenLayout (Ranks)
+├── ShopScreen [CanvasGroup] → SecondaryScreenLayout (Shop)
+├── PauseModal [CanvasGroup] → PauseScreenLayout
+├── CompleteModal [CanvasGroup] → LevelCompleteLayout
+├── GameOverModal [CanvasGroup] → GameOverLayout
+├── HardDialogModal [CanvasGroup] → HardDialogLayout
+├── SettingsModal [CanvasGroup] → SecondaryScreenLayout (Settings)
+├── RemoveAdsModal [CanvasGroup] → RemoveAdsLayout
 └── EventSystem [InputSystemUIInputModule]
 
 PieceViewPrefab (separate prefab asset)
