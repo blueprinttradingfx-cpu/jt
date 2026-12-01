@@ -498,12 +498,13 @@ namespace JT.Runtime.Flow
             Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("A9D4D8"));
             Label("Trophy", root, "★", 40f, 198f, 310f, 76f, 58, Gold,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Heading", root, "Leaderboards coming soon", 42f, 282f, 306f, 42f,
+            Label("Heading", root, "Online Ranks coming soon", 42f, 282f, 306f, 42f,
                 21, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label("Message", root, "Rankings will appear when online scores and player identities are connected.",
+            Label("Message", root,
+                "Ranked by highest level completed. Today uses UTC; All Time keeps your best level.",
                 52f, 330f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Label("NoFakeScores", root, "No sample or fabricated player scores are shown.", 30f,
-                420f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Label("NoFakeScores", root, "Real global rankings appear after player accounts are connected.",
+                30f, 420f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
         private void BuildShop(RectTransform root)
