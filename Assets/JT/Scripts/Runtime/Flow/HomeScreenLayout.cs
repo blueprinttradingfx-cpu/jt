@@ -106,6 +106,8 @@ namespace JT.Runtime.Flow
             shade.rectTransform.anchorMax = new Vector2(1f, 0.55f);
             shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
 
+            BuildGridOverlay(host);
+
             _content = CreateRect("Content", host);
             _content.anchorMin = _content.anchorMax = _content.pivot = new Vector2(0.5f, 0.5f);
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
@@ -117,6 +119,34 @@ namespace JT.Runtime.Flow
             BuildDailyCard(_content);
             BuildPlayButton(_content);
             BuildNavigation(_content);
+        }
+
+        private void BuildGridOverlay(RectTransform parent)
+        {
+            // Subtle 44 px white grid from Home.dc.html; it stays behind all content.
+            RectTransform grid = CreateRect("GridOverlay", parent);
+            Stretch(grid);
+            Color lineColor = new Color(1f, 1f, 1f, 0.18f);
+            Sprite vertical = FaceSprites.Box(1f, DesignHeight, 0.5f, lineColor);
+            Sprite horizontal = FaceSprites.Box(DesignWidth, 1f, 0.5f, lineColor);
+
+            for (float x = 0f; x <= DesignWidth; x += 44f)
+            {
+                RectTransform line = CreateRect("VerticalLine", grid);
+                Place(line, x, 0f, 1f, DesignHeight);
+                Image image = line.gameObject.AddComponent<Image>();
+                image.sprite = vertical;
+                image.raycastTarget = false;
+            }
+
+            for (float y = 0f; y <= DesignHeight; y += 44f)
+            {
+                RectTransform line = CreateRect("HorizontalLine", grid);
+                Place(line, 0f, y, DesignWidth, 1f);
+                Image image = line.gameObject.AddComponent<Image>();
+                image.sprite = horizontal;
+                image.raycastTarget = false;
+            }
         }
 
         private void BuildCurrency(RectTransform root)
