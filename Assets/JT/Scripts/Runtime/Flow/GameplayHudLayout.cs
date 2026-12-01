@@ -260,7 +260,7 @@ namespace JT.Runtime.Flow
             }
         }
 
-        // Light aqua backdrop with a pale glow at the top, replacing the scene's dark gameplay background
+        // Light aqua Jigsaw backdrop with the approved top glow and bottom shade.
         private void LightBackground()
         {
             for (Transform t = transform.parent; t != null; t = t.parent)
