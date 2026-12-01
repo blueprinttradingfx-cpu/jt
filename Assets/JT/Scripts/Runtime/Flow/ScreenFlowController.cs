@@ -496,6 +496,10 @@ namespace JT.Runtime.Flow
             if (_currentScreen == screen)
                 return;
 
+            if (_currentScreen == PrimaryScreen.Shop && screen != PrimaryScreen.Shop &&
+                _shopLayout != null)
+                _shopLayout.TryCloseShopConfirmation();
+
             _transitioning = true;
             if (_currentScreen == PrimaryScreen.Gameplay && gameFlow != null)
                 gameFlow.SetPaused(true);
