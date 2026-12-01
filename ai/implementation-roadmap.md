@@ -35,7 +35,7 @@ Acceptance:
 - [ ] Relaunch after completion returns to the completed result without a second reward.
 - [ ] Free hints are consumed before coins; later hints cost 10 coins.
 - [ ] An unreadable primary save recovers from the backup where possible.
-- [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback; Unity execution remains pending.
+- [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback, plus recovery from a corrupt primary without overwriting the known-good backup on the next save; Unity execution remains pending.
 
 ## Phase B — Settings and accessibility
 
