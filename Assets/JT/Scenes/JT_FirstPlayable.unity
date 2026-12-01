@@ -2358,7 +2358,7 @@ MonoBehaviour:
   presenter: {fileID: 1597278193}
   levelLabel: {fileID: 869989292}
   statusLabel: {fileID: 0}
-  startingLevelNumber: 11
+  startingLevelNumber: 1
   startingSeed: 11011
   minimumPieces: 3
   maximumPieces: 5
