@@ -818,6 +818,55 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void TryGetSavedDailyPlacements_ReturnsTrueForPersistedEmptyRun()
+        {
+            const string dateKey = "2026-12-04";
+            int seed = GameProgression.GetDailySeed(dateKey);
+            var piece = new PieceDefinition("daily-empty-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(seed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.IsTrue(_progression.TryGetSavedDailyPlacements(dateKey, seed, out var saved));
+            Assert.AreEqual(0, saved.Count);
+        }
+
+        [Test]
+        public void SaveActiveDailyPuzzle_RejectsIncoherentCompletionHistoryWithoutMutation()
+        {
+            const string dateKey = "2026-12-04";
+            int seed = GameProgression.GetDailySeed(dateKey);
+            SetProfileValue("completedDailyDates", new[] { "invalid-date" });
+            SetProfileValue("lastDailyCompletedDate", "invalid-date");
+
+            var piece = new PieceDefinition("daily-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(seed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+
+            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.AreEqual(string.Empty, GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "dailyActivePlacements")).Length);
+        }
+
+        [Test]
+        public void TryGetSavedDailyPlacements_RejectsMismatchedSeed()
+        {
+            const string dateKey = "2026-12-04";
+            SetProfileValue("dailyActiveDateKey", dateKey);
+            SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
+            SetProfileValue("dailyActivePlacements", new Array[0]);
+
+            Assert.IsFalse(_progression.TryGetSavedDailyPlacements(
+                dateKey, GameProgression.GetDailySeed(dateKey) + 1, out var saved));
+            Assert.AreEqual(0, saved.Count);
+        }
+
+        [Test]
         public void SaveActiveDailyPuzzle_WhenSaveFails_RestoresPreviousDailySnapshot()
         {
             const string previousDate = "2026-11-30";
