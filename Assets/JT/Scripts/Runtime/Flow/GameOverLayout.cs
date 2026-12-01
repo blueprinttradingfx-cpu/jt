@@ -54,7 +54,7 @@ namespace JT.Runtime.Flow
         /// <summary>Sets the line under the title, for example the reason the run ended.</summary>
         public void SetMessage(string message)
         {
-            if (_message != null) _message.text = message;
+            if (_message != null) LocalizedUiText.Bind(_message, message);
         }
 
         public void Build()
