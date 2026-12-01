@@ -220,6 +220,10 @@ namespace JT.Runtime.Flow
                 UiButtonFeedback.AttachToAllButtons();
                 _buttonFeedbackInstalled = true;
             }
+
+            // Keep navigation input locked until every CanvasGroup fade has settled.
+            if (_transitioning && !HasActiveTransitions())
+                _transitioning = false;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!_accessibilityAuditPending) return;
             _accessibilityAuditPending = false;
@@ -558,6 +562,7 @@ namespace JT.Runtime.Flow
                 }
             }
 
+            _transitioning = true;
             _modalStack.Push(modal);
             _currentModal = modal;
             SetGroup(GetModalGroup(modal), true);
@@ -577,6 +582,7 @@ namespace JT.Runtime.Flow
                 return;
             }
 
+            _transitioning = true;
             ModalScreen closing = _modalStack.Pop();
             SetGroup(GetModalGroup(closing), false);
             _currentModal = _modalStack.Count > 0 ? _modalStack.Peek() : ModalScreen.None;
@@ -590,6 +596,8 @@ namespace JT.Runtime.Flow
 
         private void CloseAllModalsInternal()
         {
+            if (_modalStack.Count > 0)
+                _transitioning = true;
             SetGroup(pauseModal, false);
             SetGroup(completeModal, false);
             SetGroup(gameOverModal, false);
@@ -795,6 +803,28 @@ namespace JT.Runtime.Flow
                 case ModalScreen.RemoveAds: return removeAdsModal;
                 default: return null;
             }
+        }
+
+        private bool HasActiveTransitions()
+        {
+            return IsGroupTransitioning(homeScreen) ||
+                   IsGroupTransitioning(gameplayScreen) ||
+                   IsGroupTransitioning(dailyScreen) ||
+                   IsGroupTransitioning(ranksScreen) ||
+                   IsGroupTransitioning(shopScreen) ||
+                   IsGroupTransitioning(pauseModal) ||
+                   IsGroupTransitioning(completeModal) ||
+                   IsGroupTransitioning(gameOverModal) ||
+                   IsGroupTransitioning(hardDialogModal) ||
+                   IsGroupTransitioning(settingsModal) ||
+                   IsGroupTransitioning(removeAdsModal);
+        }
+
+        private static bool IsGroupTransitioning(CanvasGroup group)
+        {
+            if (group == null) return false;
+            CanvasGroupTransition transition = group.GetComponent<CanvasGroupTransition>();
+            return transition != null && transition.IsTransitioning;
         }
 
         private static void BringToFront(CanvasGroup group)
