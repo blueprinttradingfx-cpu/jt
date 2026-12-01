@@ -286,3 +286,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - This covers profile persistence across service recreation; it does not claim that Unity app lifecycle, scene navigation, or visual UI behavior has been executed. Unity compilation and EditMode execution remain pending.
 
 - Follow-up lifecycle coverage now also reloads an unfinished Daily snapshot and verifies its UTC date key, deterministic seed, placement coordinates, and metadata coherence. Together with the completed-run reload test, this covers both durable resume and completion state after service recreation; Unity execution remains pending.
+
+
+### Daily / Endless / Hard mode boundary audit
+
+- `PuzzleGameFlow.GenerateAndPresent` commits the Daily/normal mode flag and active in-memory session only after generation, restoration, and the corresponding mode-owned snapshot save succeed. `GenerateHardLevel` follows the same commit-after-save pattern and clears the Daily date key only on successful Hard-mode commit.
+- Daily snapshot writes and completion rewards use Daily-owned fields. They do not replace the active Endless/Hard level identity, Hard placements, or suspended normal catch-up snapshot. Existing coverage proves isolation from a normal Endless snapshot; new coverage exercises the stronger Hard catch-up case through both Daily save and completion.
+- Completion routing is selected from the currently committed mode (`Hard`, `Daily`, or normal) and additionally requires the current session to be complete. Durable completion APIs validate their own mode-specific identity (level/seed or Daily date/seed), preventing a mismatched identity from awarding a reward.
+- No asynchronous presenter callback mechanism was found in the inspected flow; placement/completion events are consumed synchronously by the active flow. A delayed external callback carrying a stale mode identity would require an event payload/session token to distinguish, but no such asynchronous source is currently wired.
+- Unity compilation, EditMode execution, and scene-level mode-switch verification remain pending.
