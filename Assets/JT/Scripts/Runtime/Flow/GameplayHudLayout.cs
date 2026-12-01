@@ -52,6 +52,8 @@ namespace JT.Runtime.Flow
             if (_built) return;
             _built = true;
 
+            ApplyGameplayBackground();
+
             var host = (RectTransform)transform;
             host.anchorMin = Vector2.zero;
             host.anchorMax = Vector2.one;
@@ -75,6 +77,77 @@ namespace JT.Runtime.Flow
             BuildHintAndBanner(_bottom);
             Fit();
             PlacePlayfield();
+        }
+
+        private void ApplyGameplayBackground()
+        {
+            // The first playable scene was authored before the light Jigsaw redesign.
+            // Replace its legacy navy background at runtime and place the aqua fades
+            // behind SafeAreaRoot so Main, Progress, and Hard share the current theme.
+            Transform safeArea = transform.parent;
+            Transform screenRoot = safeArea != null ? safeArea.parent : null;
+            if (screenRoot == null) return;
+
+            Transform backgroundTransform = screenRoot.Find("GameplayBackground");
+            Image background = backgroundTransform != null
+                ? backgroundTransform.GetComponent<Image>()
+                : null;
+            if (background == null)
+            {
+                var backgroundObject = new GameObject("GameplayBackground",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                backgroundObject.transform.SetParent(screenRoot, false);
+                backgroundObject.transform.SetAsFirstSibling();
+                RectTransform backgroundRect = (RectTransform)backgroundObject.transform;
+                backgroundRect.anchorMin = Vector2.zero;
+                backgroundRect.anchorMax = Vector2.one;
+                backgroundRect.offsetMin = Vector2.zero;
+                backgroundRect.offsetMax = Vector2.zero;
+                background = backgroundObject.GetComponent<Image>();
+            }
+
+            background.sprite = null;
+            background.color = Hex("C6EFEE");
+            background.raycastTarget = false;
+            background.transform.SetAsFirstSibling();
+
+            EnsureBackgroundFade(screenRoot, "GameplayTopGlow",
+                FaceSprites.Fade(true, Color.white), new Vector2(0f, 0.4f), Vector2.one);
+            EnsureBackgroundFade(screenRoot, "GameplayBottomShade",
+                FaceSprites.Fade(false, Hex("93D8DD")), Vector2.zero, new Vector2(1f, 0.55f));
+
+            Transform topGlow = screenRoot.Find("GameplayTopGlow");
+            Transform bottomShade = screenRoot.Find("GameplayBottomShade");
+            if (topGlow != null) topGlow.SetSiblingIndex(1);
+            if (bottomShade != null) bottomShade.SetSiblingIndex(2);
+        }
+
+        private static void EnsureBackgroundFade(Transform parent, string name, Sprite sprite,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            Transform existing = parent.Find(name);
+            RectTransform rect;
+            Image image;
+            if (existing == null)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                go.transform.SetParent(parent, false);
+                rect = (RectTransform)go.transform;
+                image = go.GetComponent<Image>();
+            }
+            else
+            {
+                rect = (RectTransform)existing;
+                image = existing.GetComponent<Image>();
+            }
+
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            image.sprite = sprite;
+            image.color = Color.white;
+            image.raycastTarget = false;
         }
 
         // ---- header ---------------------------------------------------------
