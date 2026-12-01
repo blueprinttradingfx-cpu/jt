@@ -55,7 +55,10 @@ namespace JT.Runtime.Flow
         public HardModeSession CurrentHardSession => _hardSession;
         public bool IsHardMode => _isHardMode;
         public bool IsNextLevelHard => !_isHardMode && !_isDailyChallenge &&
-            _currentLevelNumber < int.MaxValue && (_currentLevelNumber + 1) % 10 == 0;
+            _currentLevelNumber < int.MaxValue && IsHardProgressionLevel(_currentLevelNumber + 1);
+
+        public static bool IsHardProgressionLevel(int levelNumber) =>
+            levelNumber > 0 && levelNumber % 10 == 0;
         public bool IsCurrentLevelComplete => _isHardMode
             ? _hardSession != null && _hardSession.IsComplete
             : _session != null && _session.IsComplete;
@@ -216,14 +219,11 @@ namespace JT.Runtime.Flow
 
         public void ResumeEndlessProgression()
         {
-            if (!_isDailyChallenge && !_isHardMode) return;
+            // Hard Mode is part of the endless progression. Returning from Home
+            // must resume that scheduled Hard level, not skip it.
+            if (!_isDailyChallenge) return;
 
-            // Keep the active mode/session intact unless the replacement endless
-            // puzzle is generated successfully. A failed generation must not
-            // leave a Hard/Daily session running under normal-mode flags.
-            bool previousDailyMode = _isDailyChallenge;
             string previousDateKey = _dailyDateKey;
-
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
 
@@ -231,7 +231,7 @@ namespace JT.Runtime.Flow
                 false, true))
                 return;
 
-            _isDailyChallenge = previousDailyMode;
+            _isDailyChallenge = true;
             _dailyDateKey = previousDateKey;
         }
 
@@ -249,9 +249,7 @@ namespace JT.Runtime.Flow
             int nextSeed = unchecked(_currentSeed + 1);
             if (_isHardMode)
             {
-                _isHardMode = false;
-                _hardSession = null;
-                _hardWitness = null;
+                // GenerateAndPresent changes mode only after normal generation succeeds.
                 GenerateAndPresent(nextSeed, true, false);
                 return;
             }
