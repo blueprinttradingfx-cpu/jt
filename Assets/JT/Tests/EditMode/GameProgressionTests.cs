@@ -1322,12 +1322,23 @@ namespace JT.Domain.Tests
             SetProfileValue("dailyActiveSeed", seed);
             SetProfileValue("dailyActivePlacements",
                 CreateSavedPlacements("daily-piece", 1, 2));
+            int changedNotifications = 0;
+            object persistedAtNotification = null;
+            Action changedHandler = delegate
+            {
+                changedNotifications++;
+                persistedAtNotification = ReadProfile(GetSavePath());
+            };
+            _progression.Changed += changedHandler;
+
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
             Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(_progression.HasCompletedDailyChallenge(dateKey));
+            Assert.AreEqual(0, changedNotifications,
+                "A failed completion save must not notify calendar/UI listeners.");
 
             SetPrivateField(_progression, "_savePath",
                 Path.Combine(_temporaryDirectory, "daily-retry-profile.json"));
@@ -1336,6 +1347,15 @@ namespace JT.Domain.Tests
             Assert.IsTrue(_progression.HasCompletedDailyChallenge(dateKey));
             Assert.AreEqual(string.Empty,
                 GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(1, changedNotifications,
+                "The successful retry should notify listeners exactly once.");
+            Assert.IsNotNull(persistedAtNotification);
+            Assert.IsTrue(Array.Exists(
+                GetProfileValue<string[]>(persistedAtNotification, "completedDailyDates"),
+                value => value == dateKey),
+                "The completion date must already be durable when Changed is raised.");
+            Assert.AreEqual(125, GetProfileValue<int>(persistedAtNotification, "coins"));
+            _progression.Changed -= changedHandler;
         }
 
         [Test]
@@ -1348,8 +1368,13 @@ namespace JT.Domain.Tests
             SetProfileValue("dailyActivePlacements",
                 CreateSavedPlacements("daily-piece", 1, 2));
 
+            int changedNotifications = 0;
+            _progression.Changed += () => changedNotifications++;
+
             Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
             Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.AreEqual(1, changedNotifications,
+                "A duplicate completion retry must not trigger another calendar refresh.");
             Assert.AreEqual(125, _progression.Coins);
             CollectionAssert.AreEqual(new[] { dateKey },
                 GetProfileValue<string[]>(_profile, "completedDailyDates"));
