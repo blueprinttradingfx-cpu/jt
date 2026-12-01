@@ -247,6 +247,9 @@ namespace JT.Runtime.Flow
             _data.currentLevelIsHard = true;
             _data.isHardCatchUp = false;
             _data.hasSuspendedNormalProgression = false;
+            _data.suspendedLevelNumber = 0;
+            _data.suspendedSeed = 0;
+            _data.suspendedLevelCompleted = false;
             _data.suspendedPlacements = new SavedPlacement[0];
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
@@ -260,6 +263,7 @@ namespace JT.Runtime.Flow
         public bool TryBeginHardCatchUp(int levelNumber, int seed)
         {
             if (_data == null || levelNumber != 30 || _data.currentLevelIsHard ||
+                _data.hasSuspendedNormalProgression ||
                 _data.currentLevelNumber <= levelNumber ||
                 _data.lastRewardedHardLevelNumber >= levelNumber)
                 return false;
