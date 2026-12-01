@@ -355,6 +355,7 @@ namespace JT.Runtime.Flow
             int previousSeed = _data.currentSeed;
             bool previousCompleted = _data.currentLevelCompleted;
             SavedPlacement[] previousPlacements = _data.activePlacements;
+            SavedPlacement[] previousHardPlacements = _data.hardActivePlacements;
 
             _data.hasSuspendedNormalProgression = true;
             _data.suspendedLevelNumber = previousLevel;
@@ -382,6 +383,7 @@ namespace JT.Runtime.Flow
             _data.suspendedPlacements = new SavedPlacement[0];
             _data.currentLevelCompleted = previousCompleted;
             _data.activePlacements = previousPlacements;
+            _data.hardActivePlacements = previousHardPlacements;
             return false;
         }
 
