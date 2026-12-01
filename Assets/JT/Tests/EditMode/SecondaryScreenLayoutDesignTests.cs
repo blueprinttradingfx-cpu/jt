@@ -80,7 +80,7 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("Heading").GetComponent<Text>().text,
                 Is.EqualTo("Global Leaderboards"));
             Assert.That(content.Find("Message").GetComponent<Text>().text,
-                Does.Contain("Pacific time"));
+                Does.Contain("UTC−7 year-round"));
             Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
                 Does.Contain("Google Play Games"));
 
