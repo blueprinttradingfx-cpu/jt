@@ -33,7 +33,6 @@ namespace JT.Runtime.Flow
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
-        private DateTime _lastDailyUtcDate = DateTime.MinValue;
 
         // Light theme (see ai/design/level-mode-screens/Home.dc.html)
         private static readonly Color Ink = Hex("12404F");
@@ -58,7 +57,6 @@ namespace JT.Runtime.Flow
                     FitContent();
             }
 
-            RefreshDailyDate();
         }
 
         private void Start()
@@ -74,10 +72,15 @@ namespace JT.Runtime.Flow
             if (label != null) LocalizedUiText.BindFormat(label, "{0:N0}", currency);
         }
 
-        public void SetDailyProgress(int placed, int total)
+        public void SetDailyProgress(DateTime utcDate, int placed, int total)
         {
+            DateTime date = DailyCalendarDateUtility.NormalizeUtcDate(utcDate);
             int safePlaced = Mathf.Clamp(placed, 0, Mathf.Max(0, total));
             int safeTotal = Mathf.Max(0, total);
+            Text month = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month")?.GetComponentInChildren<Text>();
+            Text day = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
+            if (month != null) LocalizedUiText.Bind(month, date.ToString("MMM").ToUpperInvariant());
+            if (day != null) LocalizedUiText.Bind(day, date.Day.ToString());
             dailyProgress = UiTextCatalog.Format("{0}/{1}", safePlaced, safeTotal);
             Text label = transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
             if (label != null) LocalizedUiText.BindFormat(label, "{0}/{1}", safePlaced, safeTotal);
@@ -308,11 +311,11 @@ namespace JT.Runtime.Flow
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
                 Color.white, Hex("DCE9EA"), 12f);
             date.GetComponent<Image>().raycastTarget = false;
-            _lastDailyUtcDate = DateTime.UtcNow.Date;
-            Label("Month", date, _lastDailyUtcDate.ToString("MMM").ToUpperInvariant(),
+            DateTime today = DateTime.UtcNow.Date;
+            Label("Month", date, today.ToString("MMM").ToUpperInvariant(),
                 0f, 0f, 58f, 22f, 12, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter,
                 Hex("FF5C7A"));
-            Label("Day", date, _lastDailyUtcDate.Day.ToString(), 0f, 22f, 58f, 42f, 27,
+            Label("Day", date, today.Day.ToString(), 0f, 22f, 58f, 42f, 27,
                 Hex("1B1F3B"), FontStyle.Bold, TextAnchor.MiddleCenter);
 
             Label("Title", card, "Daily challenge", 88f, 15f, 160f, 30f, 20,
@@ -327,23 +330,6 @@ namespace JT.Runtime.Flow
             Button button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
             button.onClick.AddListener(() => DailyPressed?.Invoke());
-        }
-
-        private void RefreshDailyDate()
-        {
-            DateTime today = DateTime.UtcNow.Date;
-            if (today == _lastDailyUtcDate) return;
-            _lastDailyUtcDate = today;
-
-            Text month = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month")?.GetComponentInChildren<Text>();
-            Text day = transform.Find("SafeAreaRoot/Content/DailyCard/Date/Day")?.GetComponentInChildren<Text>();
-            if (month != null) LocalizedUiText.Bind(month, today.ToString("MMM").ToUpperInvariant());
-            if (day != null) LocalizedUiText.Bind(day, today.Day.ToString());
-
-            // A completed prior-day challenge must not remain shown as today's progress.
-            dailyProgress = UiTextCatalog.Format("{0}/{1}", 0, 40);
-            Text progress = transform.Find("SafeAreaRoot/Content/DailyCard/ProgressPill/Progress")?.GetComponentInChildren<Text>();
-            if (progress != null) LocalizedUiText.BindFormat(progress, "{0}/{1}", 0, 40);
         }
 
         private void BuildPlayButton(RectTransform root)
