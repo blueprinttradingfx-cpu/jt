@@ -593,6 +593,56 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HudHintActivation_WhenNoActiveGameFlow_DoesNotConsumeSavedHint()
+        {
+            SetProfileValue("coins", 100);
+            SetProfileValue("hints", 1);
+            MockupHudController hud = _host.AddComponent<MockupHudController>();
+            int failed = 0;
+            int activated = 0;
+            hud.PowerUpActivationFailed += kind => failed++;
+            hud.PowerUpActivated += kind => activated++;
+
+            Assert.IsFalse(hud.TryActivateHint());
+            Assert.AreEqual(1, _progression.Hints);
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(0, activated);
+        }
+
+        [Test]
+        public void HudHintActivation_WhenUnaffordable_DoesNotConsumeOrCharge()
+        {
+            SetProfileValue("coins", GameProgression.DefaultHintCost - 1);
+            SetProfileValue("hints", 0);
+            MockupHudController hud = _host.AddComponent<MockupHudController>();
+            int failed = 0;
+            int activated = 0;
+            hud.PowerUpActivationFailed += kind => failed++;
+            hud.PowerUpActivated += kind => activated++;
+
+            Assert.IsFalse(hud.TryActivateHint());
+            Assert.AreEqual(0, _progression.Hints);
+            Assert.AreEqual(GameProgression.DefaultHintCost - 1, _progression.Coins);
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(0, activated);
+        }
+
+        [Test]
+        public void HudHintActivation_WithoutProgressionService_FailsClosed()
+        {
+            MockupHudController hud = _host.AddComponent<MockupHudController>();
+            SetPrivateField(hud, "_progression", null);
+            SetPrivateField(hud, "remainingHints", 1);
+            int failed = 0;
+            hud.PowerUpActivationFailed += kind => failed++;
+
+            Assert.IsFalse(hud.TryActivateHint());
+            Assert.AreEqual(1, failed);
+            Assert.AreEqual(1, GetProfileValue<int>(_profile, "hints"));
+        }
+
+        [Test]
         public void SaveAfterBackupRecovery_DoesNotReplaceGoodBackupWithCorruptPrimary()
         {
             string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
