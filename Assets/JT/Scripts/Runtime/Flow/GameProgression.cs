@@ -220,9 +220,22 @@ namespace JT.Runtime.Flow
             SaveAndNotify();
         }
 
-        public void SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
+        public bool SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
         {
-            if (_data == null) return;
+            if (_data == null) return false;
+
+            int previousLevelNumber = _data.currentLevelNumber;
+            int previousSeed = _data.currentSeed;
+            bool previousLevelIsHard = _data.currentLevelIsHard;
+            bool previousHardCatchUp = _data.isHardCatchUp;
+            bool previousHasSuspended = _data.hasSuspendedNormalProgression;
+            int previousSuspendedLevel = _data.suspendedLevelNumber;
+            int previousSuspendedSeed = _data.suspendedSeed;
+            bool previousSuspendedCompleted = _data.suspendedLevelCompleted;
+            SavedPlacement[] previousSuspendedPlacements = _data.suspendedPlacements;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+            bool previousLevelCompleted = _data.currentLevelCompleted;
+
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
             _data.currentLevelIsHard = false;
@@ -237,12 +250,39 @@ namespace JT.Runtime.Flow
                 _data.activePlacements = new SavedPlacement[0];
                 _data.currentLevelCompleted = false;
             }
-            SaveAndNotify();
+
+            if (SaveAndNotify()) return true;
+
+            _data.currentLevelNumber = previousLevelNumber;
+            _data.currentSeed = previousSeed;
+            _data.currentLevelIsHard = previousLevelIsHard;
+            _data.isHardCatchUp = previousHardCatchUp;
+            _data.hasSuspendedNormalProgression = previousHasSuspended;
+            _data.suspendedLevelNumber = previousSuspendedLevel;
+            _data.suspendedSeed = previousSuspendedSeed;
+            _data.suspendedLevelCompleted = previousSuspendedCompleted;
+            _data.suspendedPlacements = previousSuspendedPlacements;
+            _data.activePlacements = previousPlacements;
+            _data.currentLevelCompleted = previousLevelCompleted;
+            return false;
         }
 
-        public void SetActiveHardLevel(int levelNumber, int seed)
+        public bool SetActiveHardLevel(int levelNumber, int seed)
         {
-            if (_data == null) return;
+            if (_data == null) return false;
+
+            int previousLevelNumber = _data.currentLevelNumber;
+            int previousSeed = _data.currentSeed;
+            bool previousLevelIsHard = _data.currentLevelIsHard;
+            bool previousHardCatchUp = _data.isHardCatchUp;
+            bool previousHasSuspended = _data.hasSuspendedNormalProgression;
+            int previousSuspendedLevel = _data.suspendedLevelNumber;
+            int previousSuspendedSeed = _data.suspendedSeed;
+            bool previousSuspendedCompleted = _data.suspendedLevelCompleted;
+            SavedPlacement[] previousSuspendedPlacements = _data.suspendedPlacements;
+            bool previousLevelCompleted = _data.currentLevelCompleted;
+            SavedPlacement[] previousPlacements = _data.activePlacements;
+
             _data.currentLevelNumber = Mathf.Max(1, levelNumber);
             _data.currentSeed = seed;
             _data.currentLevelIsHard = true;
@@ -254,7 +294,21 @@ namespace JT.Runtime.Flow
             _data.suspendedPlacements = new SavedPlacement[0];
             _data.currentLevelCompleted = false;
             _data.activePlacements = new SavedPlacement[0];
-            SaveAndNotify();
+
+            if (SaveAndNotify()) return true;
+
+            _data.currentLevelNumber = previousLevelNumber;
+            _data.currentSeed = previousSeed;
+            _data.currentLevelIsHard = previousLevelIsHard;
+            _data.isHardCatchUp = previousHardCatchUp;
+            _data.hasSuspendedNormalProgression = previousHasSuspended;
+            _data.suspendedLevelNumber = previousSuspendedLevel;
+            _data.suspendedSeed = previousSuspendedSeed;
+            _data.suspendedLevelCompleted = previousSuspendedCompleted;
+            _data.suspendedPlacements = previousSuspendedPlacements;
+            _data.currentLevelCompleted = previousLevelCompleted;
+            _data.activePlacements = previousPlacements;
+            return false;
         }
 
         /// <summary>
@@ -449,10 +503,13 @@ namespace JT.Runtime.Flow
         /// </summary>
         public bool RecordHardLevelCompletion(int levelNumber, int bonusCoins)
         {
-            if (_data == null || levelNumber < 1 || levelNumber % 10 != 0 ||
-                levelNumber <= _data.lastRewardedHardLevelNumber || bonusCoins < 0 ||
+            if (_data == null || levelNumber < 1 || levelNumber % 10 != 0 || bonusCoins < 0 ||
                 bonusCoins > HardModeLevel.CoinCellCount * HardModeLevel.CoinsPerCell)
                 return false;
+
+            if (levelNumber <= _data.lastRewardedHardLevelNumber)
+                return _data.currentLevelNumber == levelNumber &&
+                    _data.currentLevelIsHard && _data.currentLevelCompleted;
 
             int previousLastRewarded = _data.lastRewardedHardLevelNumber;
             int previousCompleted = _data.completedLevels;
