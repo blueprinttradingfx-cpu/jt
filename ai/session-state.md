@@ -172,3 +172,13 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - When completion persistence fails, the completed board remains paused without a result overlay, but Back/Pause can still open recovery navigation so Restart or Home remains reachable. Closing Pause does not resume the completed unsaved board.
 - Relaunch restoration retries the idempotent completion persistence path from the durable completed placement snapshot; rewards are not re-awarded when the record already exists.
 - Unity compilation and EditMode/PlayMode/UI verification remain pending.
+
+
+## Progression transition preflight — 2026-12-01
+
+- `GameProgression.TryGetSuspendedNormalProgression` exposes the Hard 30 catch-up's suspended normal level/seed without mutating the profile.
+- Returning from Hard 30 now generates the suspended normal level before committing the durable restore. A generation failure therefore leaves the completed Hard session and suspended normal snapshot intact for another attempt.
+- `GenerateNextLevel` now returns success. Completion navigation and the standalone HUD close their overlays only after the next session is generated and any required active-level save succeeds.
+- Daily → endless restoration now returns an explicit result. Home → Play aborts if the prior endless/Hard session cannot be restored, rather than navigating into a stale Daily session under the wrong screen state.
+- Added EditMode coverage for reading the suspended target without changing the active Hard catch-up profile.
+- Unity compilation and EditMode/PlayMode/UI verification remain pending.
