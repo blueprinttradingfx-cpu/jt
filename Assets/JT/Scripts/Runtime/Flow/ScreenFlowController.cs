@@ -748,7 +748,7 @@ namespace JT.Runtime.Flow
 
             // Home's compact card shares the Daily screen's UTC completion state.
             if (_homeLayout != null)
-                _homeLayout.SetDailyProgress(completedToday ? 40 : 0, 40);
+                _homeLayout.SetDailyProgress(today, completedToday ? 40 : 0, 40);
 
             if (_dailyLayout != null)
                 _dailyLayout.SetDailyChallengeState(today, _progression.DailyStreak,
