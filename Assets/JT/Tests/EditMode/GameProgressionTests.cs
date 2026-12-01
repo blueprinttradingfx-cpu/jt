@@ -266,8 +266,6 @@ namespace JT.Domain.Tests
             SetProfileValue("currentLevelNumber", 11);
             SetProfileValue("currentSeed", 11011);
             SetProfileValue("lastRewardedLevelNumber", 0);
-            SetProfileValue("activePlacements", Array.CreateInstance(
-                typeof(GameProgression).GetNestedType("SavedPlacement", BindingFlags.NonPublic), 0));
 
             MethodInfo normalize = typeof(GameProgression).GetMethod("Normalize",
                 BindingFlags.Instance | BindingFlags.NonPublic);
