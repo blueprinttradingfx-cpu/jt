@@ -261,6 +261,7 @@ namespace JT.Runtime.Flow
             if (!_isDailyChallenge) return true;
 
             string previousDateKey = _dailyDateKey;
+            int previousHardLevelNumber = _hardLevelNumber;
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
 
@@ -280,6 +281,7 @@ namespace JT.Runtime.Flow
             if (restored) return true;
             _isDailyChallenge = true;
             _dailyDateKey = previousDateKey;
+            _hardLevelNumber = previousHardLevelNumber;
             SetStatus("PROGRESSION RESTORE FAILED — RETRY");
             return false;
         }
