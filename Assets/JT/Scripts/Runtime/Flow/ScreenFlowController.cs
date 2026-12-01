@@ -417,12 +417,18 @@ namespace JT.Runtime.Flow
             gameFlow.SetPaused(false);
         }
 
+        public static bool ShouldReturnToDailyCalendar(bool isDailyChallenge, bool completionPersisted)
+        {
+            return isDailyChallenge && completionPersisted;
+        }
+
         public void NextLevel()
         {
-            if (gameFlow == null || _currentModal != ModalScreen.LevelComplete)
+            if (gameFlow == null || _currentModal != ModalScreen.LevelComplete ||
+                !gameFlow.IsCompletionPersisted)
                 return;
 
-            if (gameFlow.IsDailyChallenge)
+            if (ShouldReturnToDailyCalendar(gameFlow.IsDailyChallenge, gameFlow.IsCompletionPersisted))
             {
                 CloseAllModalsInternal();
                 RefreshDailyChallenge();
