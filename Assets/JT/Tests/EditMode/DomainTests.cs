@@ -238,10 +238,13 @@ namespace JT.Domain.Tests
                 boardWidth: 8, boardHeight: 8,
                 generationAttemptBudget: 40, solverNodeBudget: 100000);
             var generator = new PuzzleGenerator();
+            var observedSeeds = new HashSet<int>();
 
             for (int i = 0; i < dates.Length; i++)
             {
                 int seed = GameProgression.GetDailySeed(dates[i]);
+                Assert.IsTrue(observedSeeds.Add(seed),
+                    "Distinct sampled dates must not collide: " + dates[i]);
                 GenerationResult result = generator.Generate(seed, settings);
 
                 Assert.IsTrue(result.Success,
