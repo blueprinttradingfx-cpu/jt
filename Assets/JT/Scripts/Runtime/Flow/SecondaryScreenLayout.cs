@@ -469,7 +469,9 @@ namespace JT.Runtime.Flow
         {
             RectTransform tabs = Panel("RankTabs", root, 60f, 92f, 270f, 44f,
                 Hex("D5F0F0"), Hex("A9D4D8"));
-            Label("Today", tabs, "TODAY", 0f, 0f, 135f, 44f, 14, Ink,
+            Panel("TodaySelected", tabs, 4f, 4f, 131f, 36f,
+                Hex("1B8A93"), Hex("A9D4D8"));
+            Label("Today", tabs, "TODAY", 0f, 0f, 135f, 44f, 14, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("AllTime", tabs, "ALL TIME", 135f, 0f, 135f, 44f, 14, Muted,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
