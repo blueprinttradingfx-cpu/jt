@@ -132,7 +132,7 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `GameProgression.SetActiveLevel` and `SetActiveHardLevel` now return success and roll back every progression field they mutate when the profile save fails.
 - `PuzzleGameFlow` now waits for the active-level snapshot to persist before publishing a newly generated normal or Hard level, changing its local level state, or raising level-change events.
 - Normal and Hard restart now require a successful durable reset before resetting the in-memory session. Hard restart uses `ResetActiveHardLevel`, which preserves the suspended normal progression metadata during the one-time Hard 30 catch-up.
-- Reprocessing a previously saved Hard completion is idempotently successful only when the current profile is still that exact completed Hard level; rewards are not granted twice.
+- Reprocessing a previously rewarded normal or Hard level can persist its completion state again without awarding coins or XP twice; already-completed persisted states remain idempotently successful.
 - EditMode coverage added for failed normal/Hard level transitions, Hard 30 restart preservation, and idempotent Hard completion.
 - Unity compilation and EditMode/PlayMode execution remain pending; do not treat source edits as verified runtime behavior.
 
