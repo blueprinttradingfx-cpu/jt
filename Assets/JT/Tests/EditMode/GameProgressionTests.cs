@@ -969,6 +969,21 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void GetCompletedDailyDates_FiltersInvalidAndDuplicateHistoryWithoutMutation()
+        {
+            string[] dates =
+            {
+                "2026-12-02", "invalid", "2026-12-01", "2026-12-02", "2026-11-30"
+            };
+            SetProfileValue("completedDailyDates", dates);
+
+            CollectionAssert.AreEqual(new[] { "2026-12-01", "2026-12-02" },
+                _progression.GetCompletedDailyDates(2026, 12));
+
+            Assert.AreSame(dates, GetProfileValue<object>(_profile, "completedDailyDates"));
+        }
+
+        [Test]
         public void RecordDailyCompletion_RejectsIncoherentDailyMetadataWithoutReward()
         {
             SetProfileValue("coins", 100);
