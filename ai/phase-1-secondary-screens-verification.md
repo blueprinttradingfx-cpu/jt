@@ -22,7 +22,7 @@ Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and
 
 - [ ] Ranks opens from Home and the bottom navigation; Back returns to Home.
 - [ ] Today is visibly selected in the tab strip.
-- [ ] Until the leaderboard provider and player identity are configured, the screen shows an honest coming-soon state.
+- [ ] The screen explains ranking by highest normal progression level completed; Today uses UTC and All Time is lifetime.
 - [ ] No illustrative mockup names, ranks, or scores are presented as live player data.
 
 ## Shop
