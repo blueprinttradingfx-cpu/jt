@@ -148,7 +148,7 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 - [x] Extend board/piece presentation for numbered cells, coin markers, and stacked pieces without changing normal-mode validation.
 - [x] Wire completion to the one-time Hard reward API and display the base/bonus reward.
 - [ ] Run EditMode/PlayMode tests and verify the Hard experience in Unity Editor.
-- [ ] Wire a mode-selection UI entry point when an approved selector screen/control exists; the public `ScreenFlowController.OpenHardDialog()` entry API is available.
+- [x] Wire Hard Mode into normal progression every tenth level (10, 20, 30, ...); the Level Complete Next level action opens the Hard intro dialog at each milestone. No standalone mode selector is used.
 
 ## Phase H — Art, audio, animation, and final polish
 
