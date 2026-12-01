@@ -325,13 +325,10 @@ namespace JT.Runtime.Flow
 
         private void BuildDaily(RectTransform root)
         {
-            Label("Month", root, _dailyUtcDate.ToString("MMMM yyyy"), 20f, 145f, 350f, 38f,
+            // Matches Daily.dc.html: month label, a seven-column calendar (no weekday
+            // header row), streak card, Play Today, and the shared bottom navigation.
+            Label("Month", root, _dailyUtcDate.ToString("MMMM yyyy"), 20f, 96f, 350f, 38f,
                 26, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
-
-            string[] weekdays = { "S", "M", "T", "W", "T", "F", "S" };
-            for (int i = 0; i < weekdays.Length; i++)
-                Label("Weekday" + i, root, weekdays[i], 22f + i * 49f, 184f, 44f, 28f,
-                    14, Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
             int offset = (int)new DateTime(_dailyUtcDate.Year, _dailyUtcDate.Month, 1).DayOfWeek;
@@ -340,22 +337,22 @@ namespace JT.Runtime.Flow
                 int index = offset + day - 1;
                 int col = index % 7;
                 int row = index / 7;
-                RectTransform tile = Panel("Day" + day, root, 22f + col * 49f,
-                    216f + row * 47f, 44f, 40f, Card, Hex("A9D4D8"));
-                Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 15,
+                RectTransform tile = Panel("Day" + day, root, 23f + col * 50f,
+                    146f + row * 46f, 44f, 40f, Card, Hex("A9D4D8"));
+                Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 16,
                     Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             }
 
-            Panel("StreakCard", root, 20f, 490f, 350f, 118f, Indigo, Hex("A9D4D8"));
-            Label("StreakTitle", root, "Today's streak", 40f, 504f, 310f, 30f, 21,
+            Panel("StreakCard", root, 20f, 440f, 350f, 150f, Indigo, Hex("A9D4D8"));
+            Label("StreakTitle", root, "Today's streak", 40f, 458f, 310f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("StreakMessage", root, string.Empty, 40f, 536f, 310f, 26f, 14,
+            Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
                 Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            BlockFaceView.Build(root, "PalOrange", 40f, 568f, 28f, Hex("FF9A4D"), BlockFaceKind.Happy);
-            BlockFaceView.Build(root, "PalYellow", 76f, 568f, 28f, Hex("FFD43B"), BlockFaceKind.Cool);
-            BlockFaceView.Build(root, "PalGreen", 112f, 568f, 28f, Hex("37D67A"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalOrange", 40f, 530f, 40f, Hex("FF9A4D"), BlockFaceKind.Happy);
+            BlockFaceView.Build(root, "PalYellow", 90f, 530f, 40f, Hex("FFD43B"), BlockFaceKind.Cool);
+            BlockFaceView.Build(root, "PalGreen", 140f, 530f, 40f, Hex("37D67A"), BlockFaceKind.Happy);
 
-            RectTransform play = Panel("PlayDailyButton", root, 45f, 650f, 300f, 56f,
+            RectTransform play = Panel("PlayDailyButton", root, 45f, 640f, 300f, 56f,
                 Orange, Hex("A84A10"));
             Label("Label", play, "PLAY TODAY", 0f, 0f, 300f, 56f, 23,
                 Hex("3A2A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -363,8 +360,6 @@ namespace JT.Runtime.Flow
             playButton.targetGraphic = play.GetComponent<Image>();
             playButton.onClick.AddListener(() => PlayDailyPressed?.Invoke());
 
-            Label("DailyFootnote", root, "One shared puzzle each UTC day", 28f,
-                714f, 334f, 30f, 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             RefreshDailyChallengeUi();
         }
 
