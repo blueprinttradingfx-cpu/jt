@@ -63,6 +63,26 @@ namespace JT.Runtime.Flow
             public int y;
         }
 
+        // A puzzle level contains a small, finite set of unique pieces. Reject malformed
+        // snapshots before constructing domain placements; level-specific bounds and piece
+        // membership are checked again by PuzzleSession.TryPlace during restoration.
+        private const int MaxSavedPlacements = 64;
+
+        private static bool IsValidPlacementSnapshot(SavedPlacement[] snapshot)
+        {
+            if (snapshot == null || snapshot.Length > MaxSavedPlacements) return false;
+            var pieceIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < snapshot.Length; i++)
+            {
+                SavedPlacement item = snapshot[i];
+                if (item == null || string.IsNullOrWhiteSpace(item.pieceId) ||
+                    item.pieceId.Length > 128 || item.x < 0 || item.y < 0 ||
+                    !pieceIds.Add(item.pieceId))
+                    return false;
+            }
+            return true;
+        }
+
         private const string SaveFileName = "jt-profile-v1.json";
         private const string BackupFileName = "jt-profile-v1.backup.json";
 
@@ -247,8 +267,7 @@ namespace JT.Runtime.Flow
             _data.isHardCatchUp = false;
             _data.hasSuspendedNormalProgression = false;
             _data.suspendedLevelNumber = 0;
-            _data.suspendedSeed = 0;
-            _data.suspendedLevelCompleted = false;
+            _data.suspendedSeed = 0;            _data.suspendedLevelCompleted = false;
             _data.suspendedPlacements = new SavedPlacement[0];
             _data.hardActivePlacements = new SavedPlacement[0];
             if (clearPlacements)
@@ -371,7 +390,8 @@ namespace JT.Runtime.Flow
             _data.suspendedLevelNumber = previousLevel;
             _data.suspendedSeed = previousSeed;
             _data.suspendedLevelCompleted = previousCompleted;
-            _data.suspendedPlacements = previousPlacements ?? new SavedPlacement[0];
+            _data.suspendedPlacements = IsValidPlacementSnapshot(previousPlacements)
+                ? previousPlacements : new SavedPlacement[0];
             _data.currentLevelNumber = levelNumber;
             _data.currentSeed = seed;
             _data.currentLevelIsHard = true;
@@ -497,8 +517,7 @@ namespace JT.Runtime.Flow
             if (Save()) return true;
 
             // Keep the in-memory profile aligned with the last durable snapshot.
-            _data.currentLevelNumber = previousLevelNumber;
-            _data.currentSeed = previousSeed;
+            _data.currentLevelNumber = previousLevelNumber;            _data.currentSeed = previousSeed;
             _data.activePlacements = previousPlacements;
             return false;
         }
@@ -538,7 +557,7 @@ namespace JT.Runtime.Flow
             placements = new List<PiecePlacement>();
             if (_data == null || !_data.currentLevelIsHard ||
                 _data.currentLevelNumber != levelNumber || _data.currentSeed != seed ||
-                _data.hardActivePlacements == null)
+                !IsValidPlacementSnapshot(_data.hardActivePlacements))
                 return false;
 
             for (int i = 0; i < _data.hardActivePlacements.Length; i++)
@@ -594,7 +613,7 @@ namespace JT.Runtime.Flow
             placements = new List<PiecePlacement>();
             if (_data == null || !IsValidDateKey(dateKey) ||
                 !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
-                _data.dailyActiveSeed != seed || _data.dailyActivePlacements == null)
+                _data.dailyActiveSeed != seed || !IsValidPlacementSnapshot(_data.dailyActivePlacements))
                 return false;
 
             for (int i = 0; i < _data.dailyActivePlacements.Length; i++)
@@ -635,7 +654,7 @@ namespace JT.Runtime.Flow
         {
             placements = new List<PiecePlacement>();
             if (_data == null || _data.currentLevelNumber != levelNumber ||
-                _data.currentSeed != seed || _data.activePlacements == null)
+                _data.currentSeed != seed || !IsValidPlacementSnapshot(_data.activePlacements))
                 return false;
 
             for (int i = 0; i < _data.activePlacements.Length; i++)
@@ -757,8 +776,7 @@ namespace JT.Runtime.Flow
 
         public static int GetDailySeed(string dateKey)
         {
-            if (!DateTime.TryParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTime date))
+            if (!DateTime.TryParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture,                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTime date))
                 throw new ArgumentException("Daily date key must use yyyy-MM-dd.", nameof(dateKey));
 
             // Stable FNV-1a hash: unlike string.GetHashCode, this is consistent across runtimes.
@@ -998,13 +1016,3 @@ namespace JT.Runtime.Flow
 
         private void OnApplicationQuit()
         {
-            Save();
-        }
-
-        private static int SafeAdd(int value, int amount)
-        {
-            long total = (long)value + amount;
-            return total > int.MaxValue ? int.MaxValue : (int)total;
-        }
-    }
-}
