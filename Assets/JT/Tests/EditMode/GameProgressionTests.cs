@@ -796,7 +796,7 @@ namespace JT.Domain.Tests
                 "February 1, 2024 is a Thursday.");
             Assert.AreEqual(32, DailyCalendarDateUtility.GetCellIndex(2024, 2, 29),
                 "Leap day occupies the expected fifth calendar row.");
-            Assert.AreEqual(35, DailyCalendarDateUtility.GetCellIndex(2026, 8, 31),
+            Assert.AreEqual(36, DailyCalendarDateUtility.GetCellIndex(2026, 8, 31),
                 "A six-row month remains within the 42-cell calendar.");
 
             Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -811,8 +811,17 @@ namespace JT.Domain.Tests
 
             Assert.AreEqual(new DateTime(2026, 12, 1), normalized);
             Assert.AreEqual(DateTimeKind.Utc, normalized.Kind);
-            StringAssert.Contains("December 2026", DailyCalendarDateUtility.FormatUtcMonthLabel(normalized));
-            StringAssert.EndsWith("· UTC", DailyCalendarDateUtility.FormatUtcMonthLabel(normalized));
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+                Assert.AreEqual("December 2026 · UTC",
+                    DailyCalendarDateUtility.FormatUtcMonthLabel(normalized));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
         }
         [Test]
         public void GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary()
