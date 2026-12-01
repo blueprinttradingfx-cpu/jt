@@ -78,9 +78,9 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("RankTabs/TodaySelected"), Is.Not.Null);
             Assert.That(content.Find("EmptyState"), Is.Not.Null);
             Assert.That(content.Find("Heading").GetComponent<Text>().text,
-                Is.EqualTo("Leaderboards coming soon"));
+                Is.EqualTo("Online Ranks coming soon"));
             Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
-                Does.Contain("No sample or fabricated"));
+                Does.Contain("Real global rankings"));
         }
 
         [Test]
