@@ -37,7 +37,7 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 - Character expressions, block faces, board cells, and HUD ornaments are generated from original runtime sprite helpers. No additional approved production art pack is currently present.
 - Production sound/music clips and scene AudioSource assignments are not present; preference routing is implemented but final audio is not.
 - Local progression, Daily Challenge, Hint inventory/economy, and Sound/Music/Vibration settings are implemented. Their Unity regression tests remain pending.
-- Ranks remains an honest coming-soon state until a leaderboard provider and player identity are configured. Remove Ads purchase/restore and banner delivery remain unavailable until compliant ad/billing providers and verified product configuration exist.
+- Ranks has GPGS source integration: one leaderboard ID, native Daily/All Time timeframes, and submissions after durable normal completion. Play Console resource creation, plugin import, GameRoot component configuration, and Android verification remain pending. Client scores are not cheat-proof and offline completions are not backfilled. Remove Ads purchase/restore and banner delivery remain unavailable until compliant ad/billing providers and verified product configuration exist.
 - The Shop contains only Hints ×5 and Remove Ads. Removed Swap/Bomb offers are not recreated from illustrative mockup content.
 - The official Home design has no mode selector. Hard mode is reachable through `ScreenFlowController.OpenHardDialog()`; do not add an unapproved Home control.
 - No user-facing locale selector or reduced-motion setting is added until its UX is approved.
