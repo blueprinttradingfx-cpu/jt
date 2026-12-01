@@ -155,7 +155,7 @@ namespace JT.Runtime.Flow
         public void SetDailyChallengeState(DateTime utcDate, int streak,
             string[] completedDates, bool todayCompleted)
         {
-            _dailyUtcDate = utcDate.ToUniversalTime().Date;
+            _dailyUtcDate = DailyCalendarDateUtility.NormalizeUtcDate(utcDate);
             _dailyStreak = Mathf.Max(0, streak);
             _completedDailyDates = completedDates ?? new string[0];
             _todayDailyCompleted = todayCompleted;
@@ -359,13 +359,13 @@ namespace JT.Runtime.Flow
         {
             // Matches Daily.dc.html: month label, a seven-column calendar (no weekday
             // header row), streak card, Play Today, and the shared bottom navigation.
-            Label("Month", root, _dailyUtcDate.ToString("MMMM"), 20f, 96f, 350f, 38f,
+            Label("Month", root, DailyCalendarDateUtility.FormatUtcMonthLabel(_dailyUtcDate), 20f, 96f, 350f, 38f,
                 26, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             BuildDailyCalendar(root);
 
             Panel("StreakCard", root, 20f, 440f, 350f, 150f, PanelSurface, Hex("A9D4D8"));
-            Label("StreakTitle", root, "Today's streak", 40f, 458f, 310f, 30f, 20,
+            Label("StreakTitle", root, "Daily streak · UTC", 40f, 458f, 310f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
                 Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
@@ -400,7 +400,7 @@ namespace JT.Runtime.Flow
                     continue;
                 }
 
-                int index = offset + day - 1;
+                int index = DailyCalendarDateUtility.GetCellIndex(_dailyUtcDate.Year, _dailyUtcDate.Month, day);
                 int col = index % 7;
                 int row = index / 7;
                 RectTransform tile;
@@ -427,7 +427,7 @@ namespace JT.Runtime.Flow
             if (!_built || screenKind != ScreenKind.Daily || _content == null) return;
 
             Text month = _content.Find("Month")?.GetComponent<Text>();
-            if (month != null) LocalizedUiText.BindFormat(month, "{0:MMMM}", _dailyUtcDate);
+            if (month != null) LocalizedUiText.BindFormat(month, "{0:MMMM yyyy} · UTC", _dailyUtcDate);
 
             int days = DateTime.DaysInMonth(_dailyUtcDate.Year, _dailyUtcDate.Month);
             for (int day = 1; day <= days; day++)
@@ -455,12 +455,12 @@ namespace JT.Runtime.Flow
                 if (_dailyStreak > 0)
                 {
                     if (_dailyStreak == 1)
-                        LocalizedUiText.BindFormat(streak, "{0} day in a row — keep it going!", _dailyStreak);
+                        LocalizedUiText.BindFormat(streak, _todayDailyCompleted ? "{0} day in a row — well done!" : "{0} day in a row — play today to keep it going!", _dailyStreak);
                     else
-                        LocalizedUiText.BindFormat(streak, "{0} days in a row — keep it going!", _dailyStreak);
+                        LocalizedUiText.BindFormat(streak, _todayDailyCompleted ? "{0} days in a row — well done!" : "{0} days in a row — play today to keep it going!", _dailyStreak);
                 }
                 else
-                    LocalizedUiText.Bind(streak, "Complete today's puzzle to start a streak.");
+                    LocalizedUiText.Bind(streak, "Complete today's UTC puzzle to start a streak.");
             }
 
             Transform play = _content.Find("PlayDailyButton");
