@@ -859,7 +859,7 @@ namespace JT.Domain.Tests
             const string dateKey = "2026-12-04";
             SetProfileValue("dailyActiveDateKey", dateKey);
             SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
-            SetProfileValue("dailyActivePlacements", new Array[0]);
+            SetProfileValue("dailyActivePlacements", CreatePlacementArray());
 
             Assert.IsFalse(_progression.TryGetSavedDailyPlacements(
                 dateKey, GameProgression.GetDailySeed(dateKey) + 1, out var saved));
