@@ -609,6 +609,41 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void HardThirtyCatchUp_WhenSaveFails_RestoresAllPriorSnapshotFields()
+        {
+            SetProfileValue("currentLevelNumber", 31);
+            SetProfileValue("currentSeed", 313131);
+            SetProfileValue("currentLevelIsHard", false);
+            SetProfileValue("isHardCatchUp", false);
+            SetProfileValue("hasSuspendedNormalProgression", false);
+            SetProfileValue("suspendedLevelNumber", 77);
+            SetProfileValue("suspendedSeed", 787878);
+            SetProfileValue("suspendedLevelCompleted", true);
+            SetProfileValue("activePlacements", CreateSavedPlacements("normal-active", 1, 2));
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("stale-hard", 3, 4));
+            SetProfileValue("suspendedPlacements", CreateSavedPlacements("stale-suspended", 5, 6));
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            Assert.IsFalse(_progression.TryBeginHardCatchUp(30, 303030));
+
+            Assert.AreEqual(31, _progression.CurrentLevelNumber);
+            Assert.AreEqual(313131, _progression.CurrentSeed);
+            Assert.IsFalse(_progression.CurrentLevelIsHard);
+            Assert.IsFalse(_progression.CurrentHardIsCatchUp);
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "hasSuspendedNormalProgression"));
+            Assert.AreEqual(77, GetProfileValue<int>(_profile, "suspendedLevelNumber"));
+            Assert.AreEqual(787878, GetProfileValue<int>(_profile, "suspendedSeed"));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "suspendedLevelCompleted"));
+            Assert.AreEqual("normal-active", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "activePlacements")).GetValue(0), "pieceId"));
+            Assert.AreEqual("stale-hard", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "hardActivePlacements")).GetValue(0), "pieceId"));
+            Assert.AreEqual("stale-suspended", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "suspendedPlacements")).GetValue(0), "pieceId"));
+        }
+
+        [Test]
         public void HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress()
         {
             const int normalLevel = 31;
