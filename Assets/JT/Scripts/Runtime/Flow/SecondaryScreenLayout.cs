@@ -117,6 +117,9 @@ namespace JT.Runtime.Flow
                 CloseShopConfirmation();
                 ShopPurchaseConfirmed?.Invoke(selected);
             });
+
+            // This confirmation is created after initial screen setup, so install its feedback explicitly.
+            UiButtonFeedback.AttachToAllButtons();
         }
 
         private void CloseShopConfirmation()
