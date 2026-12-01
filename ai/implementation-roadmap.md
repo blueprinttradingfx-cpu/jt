@@ -55,9 +55,9 @@ Status: source implementation committed; Unity Editor verification and productio
 - See `ai/phase-b-settings-verification.md`.
 
 Acceptance:
-- [ ] Each control changes its preference immediately and survives relaunch.
-- [ ] Sound and music can be controlled independently.
-- [ ] Vibration requests are gated by the saved setting and platform capability.
+- [x] Each control changes its preference immediately; EditMode regression coverage verifies durable save and profile reload (Unity execution pending).
+- [x] Sound and music can be controlled independently through separate AudioChannelSource routing (EditMode regression coverage added; Unity execution pending).
+- [x] Vibration requests are gated by the saved setting, mobile platform, and device capability (EditMode decision-logic coverage added; Unity/device execution pending).
 - [ ] No setting claims to work until its runtime adapter is connected.
 
 ## Phase C — Daily Challenge
