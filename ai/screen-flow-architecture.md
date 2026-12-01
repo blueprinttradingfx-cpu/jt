@@ -14,12 +14,12 @@ Use the existing Tetra Blocks project as the primary architectural reference:
 - `unity-starter-pack/Assets/_Main/Scripts/UI/GameOverScreenLayout.cs`
 
 Adopt the proven structural pattern, not a wholesale code copy:
-1. One central `ScreenFlowController` (the JigaBlox equivalent of `ScenesManager`) owns primary screen navigation, visibility, transition locking, and Android Back handling.
+1. One central `ScreenFlowController` (the central navigation owner) owns primary screen navigation, visibility, transition locking, and Android Back handling.
 2. Screens are root UI panels managed through `CanvasGroup` visibility/interactivity/raycast state. Use a persistent Canvas and panel hierarchy; do not create one Unity scene per screen.
 3. Screen-specific layout/presenter components build or bind their own UI and expose intent events/callbacks. They do not own puzzle rules.
 4. Modal overlays (Pause, Complete, HardDialog, RemoveAds) are layered over their owning screen and block input beneath them. Confirming HardDialog must enter the dedicated Hard gameplay flow; it must not simply dismiss the dialog into normal gameplay.
 5. Gameplay/domain ownership remains separate. Hiding Gameplay must not destroy or regenerate the active `PuzzleSession`.
-6. Runtime-generated layouts are acceptable where they avoid fragile hand-authored scene YAML, but use the official JigaBlox design package for all visual decisions.
+6. Runtime-generated layouts are acceptable where they avoid fragile hand-authored scene YAML, but use the current `ai/design/level-mode-screens/` package for visual decisions.
 
 Tetra Blocks' existing implementation is a reference for the navigation lifecycle and UI ownership boundaries. Do not import its Block Blast mechanics, power-up rules, monetization logic, assets, or unrelated systems into JigaBlox.
 
