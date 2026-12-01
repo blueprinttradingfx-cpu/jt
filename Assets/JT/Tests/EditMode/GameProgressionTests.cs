@@ -911,6 +911,7 @@ namespace JT.Domain.Tests
             Assert.AreSame(malformedPlacements,
                 GetProfileValue<object>(_profile, "dailyActivePlacements"));
             Assert.IsFalse(_progression.HasCoherentDailyMetadata);
+            Assert.AreEqual(0, _progression.DailyStreak);
         }
 
         [Test]
