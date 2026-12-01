@@ -244,7 +244,9 @@ namespace JT.Runtime.Flow
 
         public bool StartDailyChallenge()
         {
-            if (_progression == null || presenter == null) return false;
+            if (_progression == null || presenter == null ||
+                !_progression.TryRepairDailyMetadata())
+                return false;
             string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
             if (_progression.HasCompletedDailyChallenge(dateKey)) return false;
 
