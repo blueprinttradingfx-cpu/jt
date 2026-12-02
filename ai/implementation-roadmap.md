@@ -198,7 +198,7 @@ Status: runtime polish, localization-ready labels, accessibility diagnostics, fo
 
 ## Phase I — Release gate (deferred until feature-complete)
 
-Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion and provider configuration.
+Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; execution remains deferred until feature completion and required provider configuration. The gate now reflects Phase E being skipped and Phase F's client-submitted GPGS native timeframes (no backend anti-cheat or offline backfill).
 
 - [ ] Unity Editor compile and full EditMode/PlayMode regression suite.
 - [ ] Android build using the final package/settings configuration.
