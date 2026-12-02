@@ -118,6 +118,19 @@ namespace JT.Runtime.Flow
             boardView.RefreshHardState(session);
         }
 
+        /// <summary>Auto-places one validated witness placement using its live PieceDragController.</summary>
+        public bool TryAutoPlace(PiecePlacement placement, out PlacementValidity validity)
+        {
+            validity = PlacementValidity.OutOfTarget;
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                PieceView piece = _activePieces[i];
+                if (piece == null || piece.PieceId != placement.PieceId) continue;
+                PieceDragController drag = piece.GetComponent<PieceDragController>();
+                return drag != null && drag.TryAutoPlace(placement.Translation, out validity);
+            }
+            return false;
+        }
         public bool CanShowHint(PiecePlacement placement)
         {
             for (int i = 0; i < _activePieces.Count; i++)
