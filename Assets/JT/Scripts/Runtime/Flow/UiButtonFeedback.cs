@@ -60,7 +60,13 @@ namespace JT.Runtime.Flow
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (CanRespond(eventData)) _pointerPressed = true;
+            if (!CanRespond(eventData)) return;
+            _pointerPressed = true;
+            if (_rect != null && !UiMotionPreferences.ReduceMotion)
+            {
+                _targetScale = PressScale;
+                _rect.localScale = _restScale * PressScale;
+            }
         }
 
         public void OnPointerUp(PointerEventData eventData)
