@@ -58,6 +58,7 @@ namespace JT.Domain.Tests
         {
             _host = new GameObject("HomeScreenDailySnapshot", typeof(RectTransform));
             HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+            layout.Build();
 
             layout.SetDailyProgress(new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc), 40, 40);
             Text month = _host.transform.Find("SafeAreaRoot/Content/DailyCard/Date/Month").GetComponentInChildren<Text>();
