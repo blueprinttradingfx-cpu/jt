@@ -47,3 +47,15 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 Follow [Phase 1 Scene Integration Checklist](../../../ai/phase-1-scene-integration-checklist.md) and [Phase I Release Gate](../../../ai/phase-i-release-gate.md). Record the Unity compile result, full EditMode/PlayMode result, Play Mode smoke test, screenshots at 390 × 844 and narrow portrait, and physical Android Back behavior.
 
 Source commits and source-level tests are not proof of Unity compilation, visual acceptance, PlayMode success, or device verification.
+
+
+## Reset local progression during development
+
+Progression is stored as JSON under `Application.persistentDataPath`, not in PlayerPrefs. To start a clean local profile in the Unity Editor:
+
+1. Stop Play Mode.
+2. Select **Tools → Railey's Jigsaw Blocks → Reset Local Progression Save**.
+3. Confirm the deletion. The command removes only `jt-profile-v1.json`, `jt-profile-v1.backup.json`, and the primary temporary write file.
+4. Enter Play Mode again; `GameProgression` creates a new profile with the default starting level and inventory.
+
+The menu command is Editor-only and disabled during Play Mode so the active profile cannot be written back over the deleted files when the game exits. For an installed Android build, use Android Settings → Apps → Railey's Jigsaw Blocks → Storage → Clear data; clearing PlayerPrefs alone does not clear the JSON profile.
