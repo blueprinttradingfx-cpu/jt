@@ -59,3 +59,14 @@ Progression is stored as JSON under `Application.persistentDataPath`, not in Pla
 4. Enter Play Mode again; `GameProgression` creates a new profile with the default starting level and inventory.
 
 The menu command is Editor-only and disabled during Play Mode so the active profile cannot be written back over the deleted files when the game exits. For an installed Android build, use Android Settings → Apps → Railey's Jigsaw Blocks → Storage → Clear data; clearing PlayerPrefs alone does not clear the JSON profile.
+
+## Batch auto play and solvability diagnostics
+
+1. Open **Window → JT → Level Auto Play Validator**.
+2. Set the starting level, number of levels, starting seed, and generation settings. Defaults validate 100 levels beginning at level 1.
+3. Click **AUTO PLAY / VALIDATE LEVEL RANGE**.
+4. Read the Unity Console report. Every scheduled tenth level is generated as Hard Mode; all other levels use the normal generator. The validator applies every constructive witness placement to a fresh session and checks the final completion state (and all Hard coin pickups).
+
+Passing levels are logged with seed, target count, piece count, and placement count. Failed levels are logged with the exact failed placement or generator failure counters (out-of-bounds shapes, missing touching placements, solver-unsolvable candidates, or solver budget exhaustion). The report includes an ASCII target grid; Hard grids label numbered cells `1`/`2`/`3` and coin cells `$`. If generation fails before a valid candidate exists, the report explicitly says that no candidate grid was produced and prints the generator's failure cause.
+
+This tool is Editor-only and does not modify the active profile, award currency, alter progression, or simulate Unity drag events. It validates deterministic generator output and the domain session's autoplay/completion path; it is not a substitute for UI drag, scene, save, or Android testing.
