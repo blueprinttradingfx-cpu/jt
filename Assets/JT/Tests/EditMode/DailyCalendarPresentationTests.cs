@@ -24,7 +24,7 @@ namespace JT.Domain.Tests
         [TearDown]
         public void TearDown()
         {
-            if (_host != null) Object.DestroyImmediate(_host);
+            if (_host != null) UnityEngine.Object.DestroyImmediate(_host);
             UiTextCatalog.Reset();
         }
 
