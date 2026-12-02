@@ -70,6 +70,7 @@ namespace JT.Domain.Tests
             SetChannel(AudioChannel.SoundEffect);
             _serviceHost = new GameObject("GameAudioServiceTests");
             _service = _serviceHost.AddComponent<GameAudioService>();
+            _service.Register(_channel);
 
             _service.SetPreferences(false, true);
             Assert.IsTrue(_audio.mute);
