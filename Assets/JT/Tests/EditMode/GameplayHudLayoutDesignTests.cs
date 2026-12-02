@@ -36,6 +36,11 @@ namespace JT.Domain.Tests
             GameplayHudLayout hud = hudRoot.AddComponent<GameplayHudLayout>();
             hud.Build();
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Assert.That(hud.AutoPlayButton, Is.Not.Null, "The gameplay AUTO control should exist in Editor/development builds.");
+            Assert.That(hud.AutoPlayButton.GetComponentInChildren<Text>().text, Is.EqualTo("AUTO"));
+#endif
+
             Image background = backgroundObject.GetComponent<Image>();
             Assert.That(ColorUtility.ToHtmlStringRGB(background.color), Is.EqualTo("C6EFEE"));
             Assert.That(background.transform.Find("TopGlow"), Is.Not.Null);
