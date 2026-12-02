@@ -31,6 +31,7 @@ namespace JT.Domain.Tests
         {
             _host = new GameObject("HomeScreen", typeof(RectTransform));
             HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+            layout.Build();
 
             Transform safeArea = _host.transform.Find("SafeAreaRoot");
             Assert.That(safeArea, Is.Not.Null);
