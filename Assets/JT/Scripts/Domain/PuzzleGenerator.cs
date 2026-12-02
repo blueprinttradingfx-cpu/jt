@@ -16,6 +16,11 @@ namespace JT.Domain
 
             var random = new DeterministicRandom(seed);
             var solver = new PuzzleSolver();
+            int shapeFitFailures = 0;
+            int touchingPlacementFailures = 0;
+            int solverUnsolvableFailures = 0;
+            int solverBudgetExceededFailures = 0;
+            int lastExploredNodes = 0;
 
             for (int generationAttempt = 0;
                 generationAttempt < settings.GenerationAttemptBudget;
@@ -35,6 +40,7 @@ namespace JT.Domain
                     PolyominoShape shape = CreateRandomShape(desiredCells, ref random).Normalize();
                     if (!FitsBoard(shape, settings.BoardWidth, settings.BoardHeight))
                     {
+                        shapeFitFailures++;
                         failed = true;
                         break;
                     }
@@ -46,6 +52,7 @@ namespace JT.Domain
                     }
                     else if (!TryFindTouchingPlacement(shape, target, settings, ref random, out translation))
                     {
+                        touchingPlacementFailures++;
                         failed = true;
                         break;
                     }
@@ -62,12 +69,20 @@ namespace JT.Domain
 
                 var level = new PuzzleLevel(seed, CurrentGeneratorVersion, target, pieces);
                 SolverResult validation = solver.Solve(level, settings.SolverNodeBudget);
+                lastExploredNodes = validation.ExploredNodes;
                 if (validation.Status == SolverStatus.Solved)
                     return GenerationResult.Succeeded(level, witness, validation);
+                if (validation.Status == SolverStatus.BudgetExceeded)
+                    solverBudgetExceededFailures++;
+                else
+                    solverUnsolvableFailures++;
             }
 
             return GenerationResult.Failed(
-                "Generation attempt budget exhausted before a solver-validated level was found.");
+                $"Generation attempt budget exhausted ({settings.GenerationAttemptBudget} attempts). " +
+                $"Shape-out-of-bounds failures: {shapeFitFailures}; no-touching-placement failures: {touchingPlacementFailures}; " +
+                $"solver-unsolvable candidates: {solverUnsolvableFailures}; solver-budget-exceeded candidates: {solverBudgetExceededFailures}; " +
+                $"last solver nodes explored: {lastExploredNodes}/{settings.SolverNodeBudget}. No validated candidate grid was produced.");
         }
 
         private static PolyominoShape CreateRandomShape(int cellCount, ref DeterministicRandom random)
