@@ -54,7 +54,7 @@ namespace JT.Domain.Tests
                 { "This one is tricky!", "Este nivel es dificil." }
             });
 
-            Assert.AreEqual("Este nivel es dificil.", GetText(_hardHost, "HardPanel/Message"));
+            Assert.AreEqual("Este nivel es dificil.", GetText(_hardHost, "Content/HardPanel/Message"));
         }
 
         private static string GetText(GameObject host, string path)
