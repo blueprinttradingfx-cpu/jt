@@ -220,7 +220,8 @@ namespace JT.Runtime.Flow
             autoPlay.raycastTarget = true;
             AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
             AutoPlayButton.targetGraphic = autoPlay;
-            Txt(c, "AutoPlayLabel", "AUTO", 66f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
+            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 66f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
+            autoPlayLabel.raycastTarget = false;
 #endif
 
             var banner = NewRect("BannerReservation", c);
