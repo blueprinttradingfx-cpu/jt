@@ -33,7 +33,8 @@ namespace JT.Domain.Tests
             safeArea.transform.SetParent(_screen.transform, false);
             var hudRoot = new GameObject("RaileyHud", typeof(RectTransform));
             hudRoot.transform.SetParent(safeArea.transform, false);
-            hudRoot.AddComponent<GameplayHudLayout>();
+            GameplayHudLayout hud = hudRoot.AddComponent<GameplayHudLayout>();
+            hud.Build();
 
             Image background = backgroundObject.GetComponent<Image>();
             Assert.That(ColorUtility.ToHtmlStringRGB(background.color), Is.EqualTo("C6EFEE"));
