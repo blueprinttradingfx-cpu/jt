@@ -1,0 +1,1468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="190" result="Failed(Child)" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.7417064">
+  <test-suite type="TestSuite" id="1217" name="jt" fullname="jt" runstate="Runnable" testcasecount="190" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.741706" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1209" name="JT.Domain.Tests.dll" fullname="C:/Users/Admin/gits/jt/Library/ScriptAssemblies/JT.Domain.Tests.dll" runstate="Runnable" testcasecount="190" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.736987" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9336" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1210" name="JT" fullname="JT" runstate="Runnable" testcasecount="190" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.734548" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1211" name="Domain" fullname="JT.Domain" runstate="Runnable" testcasecount="190" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.732174" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1212" name="Tests" fullname="JT.Domain.Tests" runstate="Runnable" testcasecount="190" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.729589" total="190" passed="168" failed="22" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1001" name="AudioChannelSourceTests" fullname="JT.Domain.Tests.AudioChannelSourceTests" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.002464" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1004" name="BothChannels_AreEnabledWhenTheirOwnPreferenceIsEnabled" fullname="JT.Domain.Tests.AudioChannelSourceTests.BothChannels_AreEnabledWhenTheirOwnPreferenceIsEnabled" methodname="BothChannels_AreEnabledWhenTheirOwnPreferenceIsEnabled" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" seed="1717881554" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000269" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="GameAudioService_AppliesCurrentPreferencesToLateRegisteredChannel" fullname="JT.Domain.Tests.AudioChannelSourceTests.GameAudioService_AppliesCurrentPreferencesToLateRegisteredChannel" methodname="GameAudioService_AppliesCurrentPreferencesToLateRegisteredChannel" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" seed="1067824255" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000266" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="GameAudioService_AppliesPreferencesToRegisteredChannels" fullname="JT.Domain.Tests.AudioChannelSourceTests.GameAudioService_AppliesPreferencesToRegisteredChannels" methodname="GameAudioService_AppliesPreferencesToRegisteredChannels" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" seed="105359827" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000465" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.AudioChannelSourceTests.GameAudioService_AppliesPreferencesToRegisteredChannels () [0x00035] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\AudioChannelSourceTests.cs:75
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1003" name="MusicChannel_OnlyFollowsMusicPreference" fullname="JT.Domain.Tests.AudioChannelSourceTests.MusicChannel_OnlyFollowsMusicPreference" methodname="MusicChannel_OnlyFollowsMusicPreference" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" seed="1572081805" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000156" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="SoundEffectChannel_OnlyFollowsSoundPreference" fullname="JT.Domain.Tests.AudioChannelSourceTests.SoundEffectChannel_OnlyFollowsSoundPreference" methodname="SoundEffectChannel_OnlyFollowsSoundPreference" classname="JT.Domain.Tests.AudioChannelSourceTests" runstate="Runnable" seed="2105718389" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1007" name="DailyCalendarPresentationTests" fullname="JT.Domain.Tests.DailyCalendarPresentationTests" classname="JT.Domain.Tests.DailyCalendarPresentationTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.080842" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1010" name="ChangingMonthRebuildsCalendarAndHidesDatesOutsideNewMonth" fullname="JT.Domain.Tests.DailyCalendarPresentationTests.ChangingMonthRebuildsCalendarAndHidesDatesOutsideNewMonth" methodname="ChangingMonthRebuildsCalendarAndHidesDatesOutsideNewMonth" classname="JT.Domain.Tests.DailyCalendarPresentationTests" runstate="Runnable" seed="1378464181" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.028617" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="CompletedDatesMarkCalendarAndDisablePlayToday" fullname="JT.Domain.Tests.DailyCalendarPresentationTests.CompletedDatesMarkCalendarAndDisablePlayToday" methodname="CompletedDatesMarkCalendarAndDisablePlayToday" classname="JT.Domain.Tests.DailyCalendarPresentationTests" runstate="Runnable" seed="262146135" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.024056" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: RGBA(255, 142, 58, 255)
+  But was:  RGBA(255, 255, 255, 255)
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.DailyCalendarPresentationTests.CompletedDatesMarkCalendarAndDisablePlayToday () [0x000c1] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DailyCalendarPresentationTests.cs:43
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1009" name="IncompleteTodayKeepsPlayAvailableAndPromptsToMaintainStreak" fullname="JT.Domain.Tests.DailyCalendarPresentationTests.IncompleteTodayKeepsPlayAvailableAndPromptsToMaintainStreak" methodname="IncompleteTodayKeepsPlayAvailableAndPromptsToMaintainStreak" classname="JT.Domain.Tests.DailyCalendarPresentationTests" runstate="Runnable" seed="56735932" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.020580" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1011" name="DomainTests" fullname="JT.Domain.Tests.DomainTests" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.016406" total="22" passed="21" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1030" name="BoardGridLayout_HalfCellTiesRoundTowardPositiveInfinity" fullname="JT.Domain.Tests.DomainTests.BoardGridLayout_HalfCellTiesRoundTowardPositiveInfinity" methodname="BoardGridLayout_HalfCellTiesRoundTowardPositiveInfinity" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="521250878" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000128" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="BoardGridLayout_MapsCellCentersAndRoundTrips" fullname="JT.Domain.Tests.DomainTests.BoardGridLayout_MapsCellCentersAndRoundTrips" methodname="BoardGridLayout_MapsCellCentersAndRoundTrips" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="424987037" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="BoardGridLayout_RejectsInvalidDimensions" fullname="JT.Domain.Tests.DomainTests.BoardGridLayout_RejectsInvalidDimensions" methodname="BoardGridLayout_RejectsInvalidDimensions" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="553965128" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000112" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="BoardGridLayout_RejectsNonFiniteAndOutOfRangeCoordinates" fullname="JT.Domain.Tests.DomainTests.BoardGridLayout_RejectsNonFiniteAndOutOfRangeCoordinates" methodname="BoardGridLayout_RejectsNonFiniteAndOutOfRangeCoordinates" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="119689283" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000038" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1012" name="CellCoord_HasValueEqualityAndStableHash" fullname="JT.Domain.Tests.DomainTests.CellCoord_HasValueEqualityAndStableHash" methodname="CellCoord_HasValueEqualityAndStableHash" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1045920471" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="CellCoord_TryTranslateRejectsIntegerOverflow" fullname="JT.Domain.Tests.DomainTests.CellCoord_TryTranslateRejectsIntegerOverflow" methodname="CellCoord_TryTranslateRejectsIntegerOverflow" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="2101183179" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="Completion_RequiresExactCellSet" fullname="JT.Domain.Tests.DomainTests.Completion_RequiresExactCellSet" methodname="Completion_RequiresExactCellSet" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1217080495" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000053" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="DailyDateSeeds_GenerateSolverValidatedPuzzlesAcrossRepresentativeCalendarDates" fullname="JT.Domain.Tests.DomainTests.DailyDateSeeds_GenerateSolverValidatedPuzzlesAcrossRepresentativeCalendarDates" methodname="DailyDateSeeds_GenerateSolverValidatedPuzzlesAcrossRepresentativeCalendarDates" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1565424398" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001936" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="GenerationResult_AcceptsOnlyCompleteValidWitness" fullname="JT.Domain.Tests.DomainTests.GenerationResult_AcceptsOnlyCompleteValidWitness" methodname="GenerationResult_AcceptsOnlyCompleteValidWitness" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="879015961" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000069" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="GenerationResult_RejectsInvalidSuccessWitness" fullname="JT.Domain.Tests.DomainTests.GenerationResult_RejectsInvalidSuccessWitness" methodname="GenerationResult_RejectsInvalidSuccessWitness" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="884008947" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000118" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="Generator_IsDeterministicAndReturnsSolverValidatedLevel" fullname="JT.Domain.Tests.DomainTests.Generator_IsDeterministicAndReturnsSolverValidatedLevel" methodname="Generator_IsDeterministicAndReturnsSolverValidatedLevel" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="813210083" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000228" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="Generator_RecreatedWithSameSeedProducesIdenticalFullDefinitionRegardlessOfUnityRandomState" fullname="JT.Domain.Tests.DomainTests.Generator_RecreatedWithSameSeedProducesIdenticalFullDefinitionRegardlessOfUnityRandomState" methodname="Generator_RecreatedWithSameSeedProducesIdenticalFullDefinitionRegardlessOfUnityRandomState" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="245090097" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000463" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1022" name="Generator_WhenValidationBudgetIsInsufficientReturnsFailureWithoutPartialLevel" fullname="JT.Domain.Tests.DomainTests.Generator_WhenValidationBudgetIsInsufficientReturnsFailureWithoutPartialLevel" methodname="Generator_WhenValidationBudgetIsInsufficientReturnsFailureWithoutPartialLevel" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="861963954" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="Placement_RejectsOverlapAndCellsOutsideTarget" fullname="JT.Domain.Tests.DomainTests.Placement_RejectsOverlapAndCellsOutsideTarget" methodname="Placement_RejectsOverlapAndCellsOutsideTarget" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1361744598" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000058" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="PlacementValidator_RejectsCoordinateOverflowInsteadOfWrapping" fullname="JT.Domain.Tests.DomainTests.PlacementValidator_RejectsCoordinateOverflowInsteadOfWrapping" methodname="PlacementValidator_RejectsCoordinateOverflowInsteadOfWrapping" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1694164734" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000049" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="PuzzleSession_CommitsValidPlacementsAndRejectsDuplicateOrInvalidDrops" fullname="JT.Domain.Tests.DomainTests.PuzzleSession_CommitsValidPlacementsAndRejectsDuplicateOrInvalidDrops" methodname="PuzzleSession_CommitsValidPlacementsAndRejectsDuplicateOrInvalidDrops" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="739959364" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="PuzzleSession_PreviewPlacementNeverMutatesCommittedState" fullname="JT.Domain.Tests.DomainTests.PuzzleSession_PreviewPlacementNeverMutatesCommittedState" methodname="PuzzleSession_PreviewPlacementNeverMutatesCommittedState" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="586197332" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000076" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="PuzzleSession_ResetClearsPlacementsAndAllowsReplay" fullname="JT.Domain.Tests.DomainTests.PuzzleSession_ResetClearsPlacementsAndAllowsReplay" methodname="PuzzleSession_ResetClearsPlacementsAndAllowsReplay" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1990743962" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="Shape_NormalizeTranslatesWithoutRotating" fullname="JT.Domain.Tests.DomainTests.Shape_NormalizeTranslatesWithoutRotating" methodname="Shape_NormalizeTranslatesWithoutRotating" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1419195834" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000068" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="Shape_RejectsEmptyAndDuplicateCells" fullname="JT.Domain.Tests.DomainTests.Shape_RejectsEmptyAndDuplicateCells" methodname="Shape_RejectsEmptyAndDuplicateCells" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="741076784" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="Solver_FindsTranslationOnlySolution" fullname="JT.Domain.Tests.DomainTests.Solver_FindsTranslationOnlySolution" methodname="Solver_FindsTranslationOnlySolution" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1360889782" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: Solved
+  But was:  Unsolvable
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.DomainTests.Solver_FindsTranslationOnlySolution () [0x000ca] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DomainTests.cs:145
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1033" name="Solver_ReportsBudgetExhaustionSeparately" fullname="JT.Domain.Tests.DomainTests.Solver_ReportsBudgetExhaustionSeparately" methodname="Solver_ReportsBudgetExhaustionSeparately" classname="JT.Domain.Tests.DomainTests" runstate="Runnable" seed="1450210221" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000056" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1034" name="DynamicModalMessageLocalizationTests" fullname="JT.Domain.Tests.DynamicModalMessageLocalizationTests" classname="JT.Domain.Tests.DynamicModalMessageLocalizationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006033" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1035" name="GameOverMessage_RefreshesFromCurrentCatalog" fullname="JT.Domain.Tests.DynamicModalMessageLocalizationTests.GameOverMessage_RefreshesFromCurrentCatalog" methodname="GameOverMessage_RefreshesFromCurrentCatalog" classname="JT.Domain.Tests.DynamicModalMessageLocalizationTests" runstate="Runnable" seed="878355225" result="Failed" label="Error" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000582" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.NullReferenceException : Object reference not set to an instance of an object]]></message>
+                  <stack-trace><![CDATA[  at JT.Domain.Tests.DynamicModalMessageLocalizationTests.GetText (UnityEngine.GameObject host, System.String path) [0x00000] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DynamicModalMessageLocalizationTests.cs:60 
+  at JT.Domain.Tests.DynamicModalMessageLocalizationTests.GameOverMessage_RefreshesFromCurrentCatalog () [0x0002a] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DynamicModalMessageLocalizationTests.cs:43 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 ]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1036" name="HardDialogMessage_RefreshesFromCurrentCatalog" fullname="JT.Domain.Tests.DynamicModalMessageLocalizationTests.HardDialogMessage_RefreshesFromCurrentCatalog" methodname="HardDialogMessage_RefreshesFromCurrentCatalog" classname="JT.Domain.Tests.DynamicModalMessageLocalizationTests" runstate="Runnable" seed="1140377670" result="Failed" label="Error" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000318" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.NullReferenceException : Object reference not set to an instance of an object]]></message>
+                  <stack-trace><![CDATA[  at JT.Domain.Tests.DynamicModalMessageLocalizationTests.GetText (UnityEngine.GameObject host, System.String path) [0x00000] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DynamicModalMessageLocalizationTests.cs:60 
+  at JT.Domain.Tests.DynamicModalMessageLocalizationTests.HardDialogMessage_RefreshesFromCurrentCatalog () [0x0002a] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\DynamicModalMessageLocalizationTests.cs:55 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 ]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1140" name="GameplayHudLayoutDesignTests" fullname="JT.Domain.Tests.GameplayHudLayoutDesignTests" classname="JT.Domain.Tests.GameplayHudLayoutDesignTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.008711" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1141" name="Gameplay_UsesLightAquaBackgroundWithTopAndBottomFades" fullname="JT.Domain.Tests.GameplayHudLayoutDesignTests.Gameplay_UsesLightAquaBackgroundWithTopAndBottomFades" methodname="Gameplay_UsesLightAquaBackgroundWithTopAndBottomFades" classname="JT.Domain.Tests.GameplayHudLayoutDesignTests" runstate="Runnable" seed="1061064543" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.000909" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  String lengths are both 6. Strings differ at index 0.
+  Expected: "C6EFEE"
+  But was:  "FFFFFF"
+  -----------^
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.GameplayHudLayoutDesignTests.Gameplay_UsesLightAquaBackgroundWithTopAndBottomFades () [0x00113] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\GameplayHudLayoutDesignTests.cs:39
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1037" name="GameProgressionTests" fullname="JT.Domain.Tests.GameProgressionTests" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.406562" total="102" passed="97" failed="5" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1119" name="ActiveDailySnapshot_ReloadPreservesDateSeedAndPlacements" fullname="JT.Domain.Tests.GameProgressionTests.ActiveDailySnapshot_ReloadPreservesDateSeedAndPlacements" methodname="ActiveDailySnapshot_ReloadPreservesDateSeedAndPlacements" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="753898277" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004625" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="CompletedNormalLevel_ReloadRestoresResultWithoutPayingRewardTwice" fullname="JT.Domain.Tests.GameProgressionTests.CompletedNormalLevel_ReloadRestoresResultWithoutPayingRewardTwice" methodname="CompletedNormalLevel_ReloadRestoresResultWithoutPayingRewardTwice" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="152240809" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.007050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1068" name="ConsumeHint_UsesFreeInventoryBeforeCoins" fullname="JT.Domain.Tests.GameProgressionTests.ConsumeHint_UsesFreeInventoryBeforeCoins" methodname="ConsumeHint_UsesFreeInventoryBeforeCoins" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1500510522" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006187" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1069" name="ConsumeHint_WhenFundsAndInventoryAreInsufficient_DoesNotMutateProfile" fullname="JT.Domain.Tests.GameProgressionTests.ConsumeHint_WhenFundsAndInventoryAreInsufficient_DoesNotMutateProfile" methodname="ConsumeHint_WhenFundsAndInventoryAreInsufficient_DoesNotMutateProfile" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1288603533" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001421" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="ConsumeHint_WhenSaveFails_RollsBackCoinCost" fullname="JT.Domain.Tests.GameProgressionTests.ConsumeHint_WhenSaveFails_RollsBackCoinCost" methodname="ConsumeHint_WhenSaveFails_RollsBackCoinCost" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="587776202" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004222" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-5a266ff3eee14c2498bad7434e225415\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1070" name="ConsumeHint_WhenSaveFails_RollsBackFreeHint" fullname="JT.Domain.Tests.GameProgressionTests.ConsumeHint_WhenSaveFails_RollsBackFreeHint" methodname="ConsumeHint_WhenSaveFails_RollsBackFreeHint" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1717493945" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004009" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-6b0ea1f10e8c4266864cdf74b87e8a54\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1092" name="DailyCalendarDateUtility_DetectsUtcDateRolloverOnlyOncePerDateKey" fullname="JT.Domain.Tests.GameProgressionTests.DailyCalendarDateUtility_DetectsUtcDateRolloverOnlyOncePerDateKey" methodname="DailyCalendarDateUtility_DetectsUtcDateRolloverOnlyOncePerDateKey" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1287967324" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001410" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1093" name="DailyCalendarDateUtility_NormalizesDateWithoutChangingItsCalendarDay" fullname="JT.Domain.Tests.GameProgressionTests.DailyCalendarDateUtility_NormalizesDateWithoutChangingItsCalendarDay" methodname="DailyCalendarDateUtility_NormalizesDateWithoutChangingItsCalendarDay" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1369744525" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001371" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1091" name="DailyCalendarDateUtility_UsesSundayFirstGridAndHandlesLeapMonths" fullname="JT.Domain.Tests.GameProgressionTests.DailyCalendarDateUtility_UsesSundayFirstGridAndHandlesLeapMonths" methodname="DailyCalendarDateUtility_UsesSundayFirstGridAndHandlesLeapMonths" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="503279805" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001552" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="DailyCompletion_DoesNotRaiseNormalLeaderboardEvent" fullname="JT.Domain.Tests.GameProgressionTests.DailyCompletion_DoesNotRaiseNormalLeaderboardEvent" methodname="DailyCompletion_DoesNotRaiseNormalLeaderboardEvent" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1679417752" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003753" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1097" name="DailyGenerationSettings_AreFixedAndIndependentOfInspectorTuning" fullname="JT.Domain.Tests.GameProgressionTests.DailyGenerationSettings_AreFixedAndIndependentOfInspectorTuning" methodname="DailyGenerationSettings_AreFixedAndIndependentOfInspectorTuning" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1929791217" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001482" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState" fullname="JT.Domain.Tests.GameProgressionTests.DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState" methodname="DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1680837592" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006788" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 25
+  But was:  680
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.GameProgressionTests.DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState () [0x002a7] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\GameProgressionTests.cs:1345
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1099" name="DailySnapshotRollover_ReplacesPreviousDateOnlyAfterNewSnapshotSaves" fullname="JT.Domain.Tests.GameProgressionTests.DailySnapshotRollover_ReplacesPreviousDateOnlyAfterNewSnapshotSaves" methodname="DailySnapshotRollover_ReplacesPreviousDateOnlyAfterNewSnapshotSaves" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="867024163" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003647" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="DailyStreak_UsesUtcCalendarDaysAndExpiresAfterOneMissedDay" fullname="JT.Domain.Tests.GameProgressionTests.DailyStreak_UsesUtcCalendarDaysAndExpiresAfterOneMissedDay" methodname="DailyStreak_UsesUtcCalendarDaysAndExpiresAfterOneMissedDay" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="59652509" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001465" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1128" name="FreshProfile_DefaultsToChapterOne" fullname="JT.Domain.Tests.GameProgressionTests.FreshProfile_DefaultsToChapterOne" methodname="FreshProfile_DefaultsToChapterOne" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="218638918" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001404" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="GetCompletedDailyDates_FiltersInvalidAndDuplicateHistoryWithoutMutation" fullname="JT.Domain.Tests.GameProgressionTests.GetCompletedDailyDates_FiltersInvalidAndDuplicateHistoryWithoutMutation" methodname="GetCompletedDailyDates_FiltersInvalidAndDuplicateHistoryWithoutMutation" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2083346196" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001398" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1096" name="GetDailySeed_IsInvariantAcrossCurrentCulturesAndRejectsNonCanonicalDates" fullname="JT.Domain.Tests.GameProgressionTests.GetDailySeed_IsInvariantAcrossCurrentCulturesAndRejectsNonCanonicalDates" methodname="GetDailySeed_IsInvariantAcrossCurrentCulturesAndRejectsNonCanonicalDates" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1265856606" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001385" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1095" name="GetDailySeed_IsStableAcrossLeapDayAndAdjacentDates" fullname="JT.Domain.Tests.GameProgressionTests.GetDailySeed_IsStableAcrossLeapDayAndAdjacentDates" methodname="GetDailySeed_IsStableAcrossLeapDayAndAdjacentDates" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2073511993" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001450" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary" fullname="JT.Domain.Tests.GameProgressionTests.GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary" methodname="GetUtcDateKey_ChangesOnlyAtUtcMidnightAcrossYearBoundary" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="964465042" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001634" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="HardLevelCompletion_DoesNotRaiseNormalLeaderboardEvent" fullname="JT.Domain.Tests.GameProgressionTests.HardLevelCompletion_DoesNotRaiseNormalLeaderboardEvent" methodname="HardLevelCompletion_DoesNotRaiseNormalLeaderboardEvent" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2121599258" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003537" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1135" name="HardThirtyCatchUp_CannotReadSuspendedTargetOutsideCatchUp" fullname="JT.Domain.Tests.GameProgressionTests.HardThirtyCatchUp_CannotReadSuspendedTargetOutsideCatchUp" methodname="HardThirtyCatchUp_CannotReadSuspendedTargetOutsideCatchUp" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1819698939" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001517" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1134" name="HardThirtyCatchUp_CanReadSuspendedTargetWithoutMutatingActiveHardState" fullname="JT.Domain.Tests.GameProgressionTests.HardThirtyCatchUp_CanReadSuspendedTargetWithoutMutatingActiveHardState" methodname="HardThirtyCatchUp_CanReadSuspendedTargetWithoutMutatingActiveHardState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1883026055" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003944" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1136" name="HardThirtyCatchUp_DoesNotReplayAlreadyRewardedHardLevel" fullname="JT.Domain.Tests.GameProgressionTests.HardThirtyCatchUp_DoesNotReplayAlreadyRewardedHardLevel" methodname="HardThirtyCatchUp_DoesNotReplayAlreadyRewardedHardLevel" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1041009858" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001537" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1133" name="HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress" fullname="JT.Domain.Tests.GameProgressionTests.HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress" methodname="HardThirtyCatchUp_PreservesAndRestoresExistingChapterProgress" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="532728752" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.007135" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1132" name="HardThirtyCatchUp_WhenSaveFails_RestoresAllPriorSnapshotFields" fullname="JT.Domain.Tests.GameProgressionTests.HardThirtyCatchUp_WhenSaveFails_RestoresAllPriorSnapshotFields" methodname="HardThirtyCatchUp_WhenSaveFails_RestoresAllPriorSnapshotFields" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="153088833" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004445" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-287d5409e1d0476a9a6e057c39d42cee\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1052" name="HasCoherentProgressionMetadata_RejectsCompletionWithoutMatchingRewardWatermark" fullname="JT.Domain.Tests.GameProgressionTests.HasCoherentProgressionMetadata_RejectsCompletionWithoutMatchingRewardWatermark" methodname="HasCoherentProgressionMetadata_RejectsCompletionWithoutMatchingRewardWatermark" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1967657359" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001549" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="HudHintActivation_WhenNoActiveGameFlow_DoesNotConsumeSavedHint" fullname="JT.Domain.Tests.GameProgressionTests.HudHintActivation_WhenNoActiveGameFlow_DoesNotConsumeSavedHint" methodname="HudHintActivation_WhenNoActiveGameFlow_DoesNotConsumeSavedHint" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="940372928" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001554" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="HudHintActivation_WhenUnaffordable_DoesNotConsumeOrCharge" fullname="JT.Domain.Tests.GameProgressionTests.HudHintActivation_WhenUnaffordable_DoesNotConsumeOrCharge" methodname="HudHintActivation_WhenUnaffordable_DoesNotConsumeOrCharge" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1884847465" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001548" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="HudHintActivation_WithoutProgressionService_FailsClosed" fullname="JT.Domain.Tests.GameProgressionTests.HudHintActivation_WithoutProgressionService_FailsClosed" methodname="HudHintActivation_WithoutProgressionService_FailsClosed" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="791129764" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001471" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="Initialize_PreservesInvalidCatchUpIdentityForRecoveryGate" fullname="JT.Domain.Tests.GameProgressionTests.Initialize_PreservesInvalidCatchUpIdentityForRecoveryGate" methodname="Initialize_PreservesInvalidCatchUpIdentityForRecoveryGate" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="712739969" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004189" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 0
+  But was:  1
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.GameProgressionTests.Initialize_PreservesInvalidCatchUpIdentityForRecoveryGate () [0x0008d] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\GameProgressionTests.cs:234
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1076" name="Initialize_WhenExistingProfileIsUnsupported_BlocksGameplayReadinessAndPreservesFile" fullname="JT.Domain.Tests.GameProgressionTests.Initialize_WhenExistingProfileIsUnsupported_BlocksGameplayReadinessAndPreservesFile" methodname="Initialize_WhenExistingProfileIsUnsupported_BlocksGameplayReadinessAndPreservesFile" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="171406384" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.005594" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save could not be read: JSON parse error: Missing a name for object member.
+JT save blocked: existing profile files are unreadable or use an unsupported schema; original files were preserved.
+]]></output>
+              </test-case>
+              <test-case id="1077" name="Initialize_WhenFirstProfileWriteFails_DoesNotReportPersistenceReady" fullname="JT.Domain.Tests.GameProgressionTests.Initialize_WhenFirstProfileWriteFails_DoesNotReportPersistenceReady" methodname="Initialize_WhenFirstProfileWriteFails_DoesNotReportPersistenceReady" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="268944090" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004677" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-bb9e73a040904316b218b9aeba89dbc2\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1084" name="LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable" fullname="JT.Domain.Tests.GameProgressionTests.LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable" methodname="LegacyVersionOneProfileWithRemovedPowerUpFields_RemainsReadable" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="698014047" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003915" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1082" name="Load_UnsupportedPrimaryWithValidBackup_RecoversWithoutLosingBackup" fullname="JT.Domain.Tests.GameProgressionTests.Load_UnsupportedPrimaryWithValidBackup_RecoversWithoutLosingBackup" methodname="Load_UnsupportedPrimaryWithValidBackup_RecoversWithoutLosingBackup" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="31968192" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.008413" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites" fullname="JT.Domain.Tests.GameProgressionTests.Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites" methodname="Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="803008518" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.005288" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save blocked: existing profile files are unreadable or use an unsupported schema; original files were preserved.
+]]></output>
+              </test-case>
+              <test-case id="1130" name="Normalize_DoesNotRewindLegacyProfileWithProgress" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_DoesNotRewindLegacyProfileWithProgress" methodname="Normalize_DoesNotRewindLegacyProfileWithProgress" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="527401064" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001444" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1131" name="Normalize_DoesNotRewindLegacyProfileWithRewardsButMissingLevelGuard" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_DoesNotRewindLegacyProfileWithRewardsButMissingLevelGuard" methodname="Normalize_DoesNotRewindLegacyProfileWithRewardsButMissingLevelGuard" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="665023765" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001353" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1129" name="Normalize_MigratesUntouchedLegacyDefaultToChapterOne" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_MigratesUntouchedLegacyDefaultToChapterOne" methodname="Normalize_MigratesUntouchedLegacyDefaultToChapterOne" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2084118701" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001490" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1108" name="Normalize_PreservesMalformedDailyHistoryAndSnapshotUntilRepair" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_PreservesMalformedDailyHistoryAndSnapshotUntilRepair" methodname="Normalize_PreservesMalformedDailyHistoryAndSnapshotUntilRepair" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1222336528" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001857" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1058" name="Normalize_PreservesMalformedSnapshotsUntilModeRecoveryCanPersist" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_PreservesMalformedSnapshotsUntilModeRecoveryCanPersist" methodname="Normalize_PreservesMalformedSnapshotsUntilModeRecoveryCanPersist" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="970848516" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001535" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="Normalize_PreservesNullSnapshotForExplicitRecovery" fullname="JT.Domain.Tests.GameProgressionTests.Normalize_PreservesNullSnapshotForExplicitRecovery" methodname="Normalize_PreservesNullSnapshotForExplicitRecovery" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1289573851" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001428" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails" fullname="JT.Domain.Tests.GameProgressionTests.NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails" methodname="NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1671103614" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004116" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-3d35f78434c14940854802eded5173a0\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1041" name="NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable" fullname="JT.Domain.Tests.GameProgressionTests.NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable" methodname="NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="775025387" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004222" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="NormalPuzzleSnapshot_ReloadRestoresLevelSeedAndExactPlacements" fullname="JT.Domain.Tests.GameProgressionTests.NormalPuzzleSnapshot_ReloadRestoresLevelSeedAndExactPlacements" methodname="NormalPuzzleSnapshot_ReloadRestoresLevelSeedAndExactPlacements" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="647315934" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004555" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="PlacementSnapshotValidation_RejectsMalformedEntryShapes" fullname="JT.Domain.Tests.GameProgressionTests.PlacementSnapshotValidation_RejectsMalformedEntryShapes" methodname="PlacementSnapshotValidation_RejectsMalformedEntryShapes" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="578021692" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.008514" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1064" name="PurchaseHintPack_DeductsExactCostAndPersistsExactQuantity" fullname="JT.Domain.Tests.GameProgressionTests.PurchaseHintPack_DeductsExactCostAndPersistsExactQuantity" methodname="PurchaseHintPack_DeductsExactCostAndPersistsExactQuantity" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1103605910" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004348" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1065" name="PurchaseHintPack_WhenFundsAreInsufficient_DoesNotMutateProfile" fullname="JT.Domain.Tests.GameProgressionTests.PurchaseHintPack_WhenFundsAreInsufficient_DoesNotMutateProfile" methodname="PurchaseHintPack_WhenFundsAreInsufficient_DoesNotMutateProfile" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1063584359" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001606" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1066" name="PurchaseHintPack_WhenInventoryWouldOverflow_DoesNotChargeCoins" fullname="JT.Domain.Tests.GameProgressionTests.PurchaseHintPack_WhenInventoryWouldOverflow_DoesNotChargeCoins" methodname="PurchaseHintPack_WhenInventoryWouldOverflow_DoesNotChargeCoins" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1824202021" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001424" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1067" name="PurchaseHintPack_WhenSaveFails_RollsBackCoinsAndInventory" fullname="JT.Domain.Tests.GameProgressionTests.PurchaseHintPack_WhenSaveFails_RollsBackCoinsAndInventory" methodname="PurchaseHintPack_WhenSaveFails_RollsBackCoinsAndInventory" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1264629924" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004071" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-e679942f0c35433584a2ffd7ba031082\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1117" name="RecordDailyCompletion_CanRetryAfterPersistenceFailureWithoutLosingSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_CanRetryAfterPersistenceFailureWithoutLosingSnapshot" methodname="RecordDailyCompletion_CanRetryAfterPersistenceFailureWithoutLosingSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="346322022" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006878" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-f0643c123e1c497aa3a2e35c7b282154\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1115" name="RecordDailyCompletion_ClearsActiveDailySnapshotWithReward" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_ClearsActiveDailySnapshotWithReward" methodname="RecordDailyCompletion_ClearsActiveDailySnapshotWithReward" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="164218519" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003689" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1120" name="RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice" methodname="RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="169335590" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.003888" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun" methodname="RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="871851319" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001577" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1113" name="RecordDailyCompletion_RejectsIncoherentDailyMetadataWithoutReward" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_RejectsIncoherentDailyMetadataWithoutReward" methodname="RecordDailyCompletion_RejectsIncoherentDailyMetadataWithoutReward" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="510880256" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001516" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1118" name="RecordDailyCompletion_ReloadRestoresDurableHistoryAndClearedSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_ReloadRestoresDurableHistoryAndClearedSnapshot" methodname="RecordDailyCompletion_ReloadRestoresDurableHistoryAndClearedSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1895007129" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004563" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1116" name="RecordDailyCompletion_WhenSaveFails_RollsBackRewardAndDateGuard" fullname="JT.Domain.Tests.GameProgressionTests.RecordDailyCompletion_WhenSaveFails_RollsBackRewardAndDateGuard" methodname="RecordDailyCompletion_WhenSaveFails_RollsBackRewardAndDateGuard" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="644597702" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004322" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-8531854f496f4e1aa4081b202de577f9\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1085" name="RecordHardCompletion_AwardsBaseAndCoinBonusOnlyOnce" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_AwardsBaseAndCoinBonusOnlyOnce" methodname="RecordHardCompletion_AwardsBaseAndCoinBonusOnlyOnce" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="160348767" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.011875" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1125" name="RecordHardCompletion_MarksScheduledHardLevelCompleted" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_MarksScheduledHardLevelCompleted" methodname="RecordHardCompletion_MarksScheduledHardLevelCompleted" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1596914414" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006381" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1139" name="RecordHardCompletion_RejectsBonusAboveApprovedMaximum" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_RejectsBonusAboveApprovedMaximum" methodname="RecordHardCompletion_RejectsBonusAboveApprovedMaximum" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1927273061" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001556" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1138" name="RecordHardCompletion_RejectsNonTenthProgressionLevel" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_RejectsNonTenthProgressionLevel" methodname="RecordHardCompletion_RejectsNonTenthProgressionLevel" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="310579060" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001368" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1137" name="RecordHardCompletion_RejectsWhenNoMatchingHardLevelIsActive" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_RejectsWhenNoMatchingHardLevelIsActive" methodname="RecordHardCompletion_RejectsWhenNoMatchingHardLevelIsActive" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="577357463" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001430" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="RecordHardCompletion_WhenSaveFails_RollsBackRewardAndLevelGuard" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_WhenSaveFails_RollsBackRewardAndLevelGuard" methodname="RecordHardCompletion_WhenSaveFails_RollsBackRewardAndLevelGuard" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1643538729" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004715" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Expected log did not appear: [Error] Regex: ^JT save failed: .*]]></message>
+                </failure>
+              </test-case>
+              <test-case id="1088" name="RecordHardCompletion_WhenSaveSucceeds_ReturnsSuccess" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardCompletion_WhenSaveSucceeds_ReturnsSuccess" methodname="RecordHardCompletion_WhenSaveSucceeds_ReturnsSuccess" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1820344491" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.006354" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="RecordHardLevelCompletion_RejectsMalformedHardRewardWatermark" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardLevelCompletion_RejectsMalformedHardRewardWatermark" methodname="RecordHardLevelCompletion_RejectsMalformedHardRewardWatermark" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="89611756" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001564" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="RecordHardLevelCompletionForSession_RejectsStaleSeed" fullname="JT.Domain.Tests.GameProgressionTests.RecordHardLevelCompletionForSession_RejectsStaleSeed" methodname="RecordHardLevelCompletionForSession_RejectsStaleSeed" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="433241980" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001427" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="RecordLevelCompletion_ReapplyingSameLevelIdentityDoesNotDuplicateReward" fullname="JT.Domain.Tests.GameProgressionTests.RecordLevelCompletion_ReapplyingSameLevelIdentityDoesNotDuplicateReward" methodname="RecordLevelCompletion_ReapplyingSameLevelIdentityDoesNotDuplicateReward" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="425899224" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.011579" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation" fullname="JT.Domain.Tests.GameProgressionTests.RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation" methodname="RecordLevelCompletion_RejectsMismatchedActiveLevelWithoutMutation" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1597426831" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001411" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1090" name="RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState" fullname="JT.Domain.Tests.GameProgressionTests.RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState" methodname="RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="278781619" result="Failed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.004413" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.GameProgressionTests.RecordLevelCompletion_WhenSaveFails_RollsBackRewardAndCompletionState () [0x000ee] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\GameProgressionTests.cs:1086
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-bee3865e7f204939b1782cf78010be18\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1046" name="RecordLevelCompletionForSession_RejectsStaleSeed" fullname="JT.Domain.Tests.GameProgressionTests.RecordLevelCompletionForSession_RejectsStaleSeed" methodname="RecordLevelCompletionForSession_RejectsStaleSeed" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1124990220" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:07Z" duration="0.001432" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1106" name="ResetActiveDailyPuzzle_ClearsOnlyTheDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetActiveDailyPuzzle_ClearsOnlyTheDailySnapshot" methodname="ResetActiveDailyPuzzle_ClearsOnlyTheDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="353673635" result="Passed" start-time="2026-12-02 09:59:07Z" end-time="2026-12-02 09:59:08Z" duration="0.003666" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1107" name="ResetActiveDailyPuzzle_WhenSaveFails_RestoresDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetActiveDailyPuzzle_WhenSaveFails_RestoresDailySnapshot" methodname="ResetActiveDailyPuzzle_WhenSaveFails_RestoresDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="820571315" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004206" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-f60af06cc0214cddbe49b9d1ab135187\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1124" name="ResetActiveHardLevel_PreservesCatchUpSuspension" fullname="JT.Domain.Tests.GameProgressionTests.ResetActiveHardLevel_PreservesCatchUpSuspension" methodname="ResetActiveHardLevel_PreservesCatchUpSuspension" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="48373218" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003556" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1061" name="ResetInvalidHardPlacements_AlsoClearsStructurallyValidButIncompatibleSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetInvalidHardPlacements_AlsoClearsStructurallyValidButIncompatibleSnapshot" methodname="ResetInvalidHardPlacements_AlsoClearsStructurallyValidButIncompatibleSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1147961960" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003456" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1060" name="ResetInvalidHardPlacements_ClearsOnlyHardSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetInvalidHardPlacements_ClearsOnlyHardSnapshot" methodname="ResetInvalidHardPlacements_ClearsOnlyHardSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1073065911" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003578" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1062" name="ResetInvalidHardPlacements_WhenSaveFails_PreservesCorruptAndOtherModeSnapshots" fullname="JT.Domain.Tests.GameProgressionTests.ResetInvalidHardPlacements_WhenSaveFails_PreservesCorruptAndOtherModeSnapshots" methodname="ResetInvalidHardPlacements_WhenSaveFails_PreservesCorruptAndOtherModeSnapshots" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="200173393" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-72e1a429f39c44fd8556b821ec70bc8f\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1056" name="ResetInvalidNormalPlacements_ClearsOnlyNormalSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetInvalidNormalPlacements_ClearsOnlyNormalSnapshot" methodname="ResetInvalidNormalPlacements_ClearsOnlyNormalSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="865372461" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003610" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="ResetInvalidNormalPlacements_WhenSaveFails_PreservesMalformedSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.ResetInvalidNormalPlacements_WhenSaveFails_PreservesMalformedSnapshot" methodname="ResetInvalidNormalPlacements_WhenSaveFails_PreservesMalformedSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="774893449" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004195" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-48457669ed9744bbacf6237bd7c86545\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1078" name="RestartingNormalLevel_KeepsIdentityAndDurablyClearsPlacements" fullname="JT.Domain.Tests.GameProgressionTests.RestartingNormalLevel_KeepsIdentityAndDurablyClearsPlacements" methodname="RestartingNormalLevel_KeepsIdentityAndDurablyClearsPlacements" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1003452094" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004187" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1063" name="RestoreSuspendedProgression_WhenRepairSaveFails_PreservesHardAndSuspendedState" fullname="JT.Domain.Tests.GameProgressionTests.RestoreSuspendedProgression_WhenRepairSaveFails_PreservesHardAndSuspendedState" methodname="RestoreSuspendedProgression_WhenRepairSaveFails_PreservesHardAndSuspendedState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1122883063" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004075" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-2143c41403074d4e99f995cacd3b9b31\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1100" name="SaveActiveDailyPuzzle_PersistsSeparatelyFromEndlessProgression" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveDailyPuzzle_PersistsSeparatelyFromEndlessProgression" methodname="SaveActiveDailyPuzzle_PersistsSeparatelyFromEndlessProgression" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1254551753" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1103" name="SaveActiveDailyPuzzle_RejectsIncoherentCompletionHistoryWithoutMutation" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveDailyPuzzle_RejectsIncoherentCompletionHistoryWithoutMutation" methodname="SaveActiveDailyPuzzle_RejectsIncoherentCompletionHistoryWithoutMutation" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2043685473" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001511" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1057" name="SaveActiveDailyPuzzle_WhenReplacementSaveFails_PreservesInvalidDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveDailyPuzzle_WhenReplacementSaveFails_PreservesInvalidDailySnapshot" methodname="SaveActiveDailyPuzzle_WhenReplacementSaveFails_PreservesInvalidDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1389064143" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004220" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-17281d7dfe2442349d6c2ff9915bdf23\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1105" name="SaveActiveDailyPuzzle_WhenSaveFails_RestoresPreviousDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveDailyPuzzle_WhenSaveFails_RestoresPreviousDailySnapshot" methodname="SaveActiveDailyPuzzle_WhenSaveFails_RestoresPreviousDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="677915855" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004371" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-6168cf783a7e46fb809c2f676fa220b8\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1122" name="SaveActiveHardPuzzle_PersistsPlacementsWithoutTouchingNormalSnapshot" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveHardPuzzle_PersistsPlacementsWithoutTouchingNormalSnapshot" methodname="SaveActiveHardPuzzle_PersistsPlacementsWithoutTouchingNormalSnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1627823238" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.007491" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1123" name="SaveActiveHardPuzzle_WhenSaveFails_RestoresLastDurableHardPlacements" fullname="JT.Domain.Tests.GameProgressionTests.SaveActiveHardPuzzle_WhenSaveFails_RestoresLastDurableHardPlacements" methodname="SaveActiveHardPuzzle_WhenSaveFails_RestoresLastDurableHardPlacements" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="774783306" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.006285" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-8074144dd8044e60831cd868277fd678\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1089" name="SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements" fullname="JT.Domain.Tests.GameProgressionTests.SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements" methodname="SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1685189855" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004323" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-3bdd03b6ee404200a6205d42b43434bd\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1075" name="SaveAfterBackupRecovery_DoesNotReplaceGoodBackupWithCorruptPrimary" fullname="JT.Domain.Tests.GameProgressionTests.SaveAfterBackupRecovery_DoesNotReplaceGoodBackupWithCorruptPrimary" methodname="SaveAfterBackupRecovery_DoesNotReplaceGoodBackupWithCorruptPrimary" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="2098054335" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.009291" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save could not be read: JSON parse error: Missing a name for object member.
+]]></output>
+              </test-case>
+              <test-case id="1121" name="SetActiveHardLevel_PersistsScheduledLevelAndMode" fullname="JT.Domain.Tests.GameProgressionTests.SetActiveHardLevel_PersistsScheduledLevelAndMode" methodname="SetActiveHardLevel_PersistsScheduledLevelAndMode" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1336327664" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003866" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1127" name="SetActiveHardLevel_WhenSaveFails_RestoresPreviousProgressionState" fullname="JT.Domain.Tests.GameProgressionTests.SetActiveHardLevel_WhenSaveFails_RestoresPreviousProgressionState" methodname="SetActiveHardLevel_WhenSaveFails_RestoresPreviousProgressionState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1213364980" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004381" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-77287d179e4843db9acf535b4a530b38\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1050" name="SetActiveLevel_RejectsOrphanSuspendedMetadataWithoutClearingIt" fullname="JT.Domain.Tests.GameProgressionTests.SetActiveLevel_RejectsOrphanSuspendedMetadataWithoutClearingIt" methodname="SetActiveLevel_RejectsOrphanSuspendedMetadataWithoutClearingIt" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="248114216" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001470" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1126" name="SetActiveLevel_WhenSaveFails_RestoresPreviousProgressionState" fullname="JT.Domain.Tests.GameProgressionTests.SetActiveLevel_WhenSaveFails_RestoresPreviousProgressionState" methodname="SetActiveLevel_WhenSaveFails_RestoresPreviousProgressionState" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1401550253" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.002662" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Expected log did not appear: [Error] Regex: ^JT save failed: .*]]></message>
+                </failure>
+              </test-case>
+              <test-case id="1040" name="SetAudioSettings_WhenPersistenceIsNotReady_RejectsChange" fullname="JT.Domain.Tests.GameProgressionTests.SetAudioSettings_WhenPersistenceIsNotReady_RejectsChange" methodname="SetAudioSettings_WhenPersistenceIsNotReady_RejectsChange" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1694078531" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001363" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="SetAudioSettings_WhenSaveFails_RollsBackAllPreferences" fullname="JT.Domain.Tests.GameProgressionTests.SetAudioSettings_WhenSaveFails_RollsBackAllPreferences" methodname="SetAudioSettings_WhenSaveFails_RollsBackAllPreferences" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="704250199" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003949" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-3120614ef3e54de390d745ff1f0c4f82\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1038" name="SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences" fullname="JT.Domain.Tests.GameProgressionTests.SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences" methodname="SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1046491895" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.010809" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="TryBeginHardCatchUp_RejectsOrphanCatchUpFlagWithoutMutation" fullname="JT.Domain.Tests.GameProgressionTests.TryBeginHardCatchUp_RejectsOrphanCatchUpFlagWithoutMutation" methodname="TryBeginHardCatchUp_RejectsOrphanCatchUpFlagWithoutMutation" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="460291985" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001400" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1104" name="TryGetSavedDailyPlacements_RejectsMismatchedSeed" fullname="JT.Domain.Tests.GameProgressionTests.TryGetSavedDailyPlacements_RejectsMismatchedSeed" methodname="TryGetSavedDailyPlacements_RejectsMismatchedSeed" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="706620048" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001370" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="TryGetSavedDailyPlacements_ReturnsTrueForPersistedEmptyRun" fullname="JT.Domain.Tests.GameProgressionTests.TryGetSavedDailyPlacements_ReturnsTrueForPersistedEmptyRun" methodname="TryGetSavedDailyPlacements_ReturnsTrueForPersistedEmptyRun" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="930374840" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003210" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1083" name="TryRead_LegacyVersionOneMissingFieldsRetainsDeclaredDefaults" fullname="JT.Domain.Tests.GameProgressionTests.TryRead_LegacyVersionOneMissingFieldsRetainsDeclaredDefaults" methodname="TryRead_LegacyVersionOneMissingFieldsRetainsDeclaredDefaults" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="1682223796" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004056" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1109" name="TryRepairDailyMetadata_CanonicalizesHistoryAndClearsOnlyInvalidDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.TryRepairDailyMetadata_CanonicalizesHistoryAndClearsOnlyInvalidDailySnapshot" methodname="TryRepairDailyMetadata_CanonicalizesHistoryAndClearsOnlyInvalidDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="342782430" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003497" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1110" name="TryRepairDailyMetadata_PreservesValidActiveDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.TryRepairDailyMetadata_PreservesValidActiveDailySnapshot" methodname="TryRepairDailyMetadata_PreservesValidActiveDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="562276403" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003635" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1111" name="TryRepairDailyMetadata_WhenSaveFails_RestoresHistoryAndDailySnapshot" fullname="JT.Domain.Tests.GameProgressionTests.TryRepairDailyMetadata_WhenSaveFails_RestoresHistoryAndDailySnapshot" methodname="TryRepairDailyMetadata_WhenSaveFails_RestoresHistoryAndDailySnapshot" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="959411400" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004063" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[JT save failed: Cannot create 'C:\Users\Admin\AppData\Local\Temp\jt-progression-tests-c11cbd9c4def48a7a17983147bc88689\not-a-directory' because a file or directory with the same name already exists.
+]]></output>
+              </test-case>
+              <test-case id="1051" name="TryRestoreSuspendedProgression_RejectsInvalidSuspendedIdentityWithoutMutation" fullname="JT.Domain.Tests.GameProgressionTests.TryRestoreSuspendedProgression_RejectsInvalidSuspendedIdentityWithoutMutation" methodname="TryRestoreSuspendedProgression_RejectsInvalidSuspendedIdentityWithoutMutation" classname="JT.Domain.Tests.GameProgressionTests" runstate="Runnable" seed="114855995" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.001467" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1142" name="HapticFeedbackTests" fullname="JT.Domain.Tests.HapticFeedbackTests" classname="JT.Domain.Tests.HapticFeedbackTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.010585" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1146" name="ShouldVibrate_AllConditionsEnabled" fullname="JT.Domain.Tests.HapticFeedbackTests.ShouldVibrate_AllConditionsEnabled" methodname="ShouldVibrate_AllConditionsEnabled" classname="JT.Domain.Tests.HapticFeedbackTests" runstate="Runnable" seed="1191600291" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1143" name="ShouldVibrate_RequiresEnabledPreference" fullname="JT.Domain.Tests.HapticFeedbackTests.ShouldVibrate_RequiresEnabledPreference" methodname="ShouldVibrate_RequiresEnabledPreference" classname="JT.Domain.Tests.HapticFeedbackTests" runstate="Runnable" seed="1669197563" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000040" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1144" name="ShouldVibrate_RequiresMobilePlatform" fullname="JT.Domain.Tests.HapticFeedbackTests.ShouldVibrate_RequiresMobilePlatform" methodname="ShouldVibrate_RequiresMobilePlatform" classname="JT.Domain.Tests.HapticFeedbackTests" runstate="Runnable" seed="436672186" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000034" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1145" name="ShouldVibrate_RequiresVibrationCapability" fullname="JT.Domain.Tests.HapticFeedbackTests.ShouldVibrate_RequiresVibrationCapability" methodname="ShouldVibrate_RequiresVibrationCapability" classname="JT.Domain.Tests.HapticFeedbackTests" runstate="Runnable" seed="1382196651" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000036" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1147" name="HardModeTests" fullname="JT.Domain.Tests.HardModeTests" classname="JT.Domain.Tests.HardModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.005742" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1150" name="HardGenerationResult_ValidatesConstructiveWitnessAndResetClearsCoins" fullname="JT.Domain.Tests.HardModeTests.HardGenerationResult_ValidatesConstructiveWitnessAndResetClearsCoins" methodname="HardGenerationResult_ValidatesConstructiveWitnessAndResetClearsCoins" classname="JT.Domain.Tests.HardModeTests" runstate="Runnable" seed="525546587" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000257" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1151" name="HardGenerator_IsDeterministicAndProducesAValidHardWitness" fullname="JT.Domain.Tests.HardModeTests.HardGenerator_IsDeterministicAndProducesAValidHardWitness" methodname="HardGenerator_IsDeterministicAndProducesAValidHardWitness" classname="JT.Domain.Tests.HardModeTests" runstate="Runnable" seed="320826237" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000456" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1148" name="HardSession_AllowsStackingOnlyUpToNumberedCellRequirement" fullname="JT.Domain.Tests.HardModeTests.HardSession_AllowsStackingOnlyUpToNumberedCellRequirement" methodname="HardSession_AllowsStackingOnlyUpToNumberedCellRequirement" classname="JT.Domain.Tests.HardModeTests" runstate="Runnable" seed="916821326" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1149" name="HardSession_CollectsAllCoinCellsAndCompletesOnExactHitCounts" fullname="JT.Domain.Tests.HardModeTests.HardSession_CollectsAllCoinCellsAndCompletesOnExactHitCounts" methodname="HardSession_CollectsAllCoinCellsAndCompletesOnExactHitCounts" classname="JT.Domain.Tests.HardModeTests" runstate="Runnable" seed="722884743" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1152" name="HomeScreenLayoutDesignTests" fullname="JT.Domain.Tests.HomeScreenLayoutDesignTests" classname="JT.Domain.Tests.HomeScreenLayoutDesignTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.005625" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1153" name="DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress" fullname="JT.Domain.Tests.HomeScreenLayoutDesignTests.DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress" methodname="DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress" classname="JT.Domain.Tests.HomeScreenLayoutDesignTests" runstate="Runnable" seed="1594206156" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000581" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.HomeScreenLayoutDesignTests.DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress () [0x00043] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\HomeScreenLayoutDesignTests.cs:36
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1154" name="DailyCardAppliesDateAndCompletionProgressFromOneUtcSnapshot" fullname="JT.Domain.Tests.HomeScreenLayoutDesignTests.DailyCardAppliesDateAndCompletionProgressFromOneUtcSnapshot" methodname="DailyCardAppliesDateAndCompletionProgressFromOneUtcSnapshot" classname="JT.Domain.Tests.HomeScreenLayoutDesignTests" runstate="Runnable" seed="1538269510" result="Failed" label="Error" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000281" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.NullReferenceException : Object reference not set to an instance of an object]]></message>
+                  <stack-trace><![CDATA[  at JT.Domain.Tests.HomeScreenLayoutDesignTests.DailyCardAppliesDateAndCompletionProgressFromOneUtcSnapshot () [0x00049] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\HomeScreenLayoutDesignTests.cs:62 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 ]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1155" name="LevelCompleteLocalizationTests" fullname="JT.Domain.Tests.LevelCompleteLocalizationTests" classname="JT.Domain.Tests.LevelCompleteLocalizationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.016726" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1156" name="DailyMode_RefreshesTitleAndActionFromCurrentCatalog" fullname="JT.Domain.Tests.LevelCompleteLocalizationTests.DailyMode_RefreshesTitleAndActionFromCurrentCatalog" methodname="DailyMode_RefreshesTitleAndActionFromCurrentCatalog" classname="JT.Domain.Tests.LevelCompleteLocalizationTests" runstate="Runnable" seed="117564668" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.005422" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected string length 22 but was 15. Strings differ at index 0.
+  Expected: "RETO DIARIO COMPLETADO"
+  But was:  "DAILY COMPLETE!"
+  -----------^
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.LevelCompleteLocalizationTests.DailyMode_RefreshesTitleAndActionFromCurrentCatalog () [0x00036] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\LevelCompleteLocalizationTests.cs:39
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1157" name="HardMode_RefreshesTitleActionAndDynamicRewardFromCurrentCatalog" fullname="JT.Domain.Tests.LevelCompleteLocalizationTests.HardMode_RefreshesTitleActionAndDynamicRewardFromCurrentCatalog" methodname="HardMode_RefreshesTitleActionAndDynamicRewardFromCurrentCatalog" classname="JT.Domain.Tests.LevelCompleteLocalizationTests" runstate="Runnable" seed="1479610502" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004525" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected string length 23 but was 14. Strings differ at index 0.
+  Expected: "MODO DIFICIL COMPLETADO"
+  But was:  "HARD COMPLETE!"
+  -----------^
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.LevelCompleteLocalizationTests.HardMode_RefreshesTitleActionAndDynamicRewardFromCurrentCatalog () [0x00047] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\LevelCompleteLocalizationTests.cs:54
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1158" name="ModalScreenLayoutDesignTests" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.012403" total="6" passed="2" failed="4" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1160" name="DailyCompletionAction_ReturnsToCalendarOnlyAfterDurableDailyCompletion" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.DailyCompletionAction_ReturnsToCalendarOnlyAfterDurableDailyCompletion" methodname="DailyCompletionAction_ReturnsToCalendarOnlyAfterDurableDailyCompletion" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="1098645268" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000117" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1162" name="GameOver_UsesRetryAndHomeActionsWithoutInventedScoreRows" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.GameOver_UsesRetryAndHomeActionsWithoutInventedScoreRows" methodname="GameOver_UsesRetryAndHomeActionsWithoutInventedScoreRows" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="1466553813" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000591" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.ModalScreenLayoutDesignTests.GameOver_UsesRetryAndHomeActionsWithoutInventedScoreRows () [0x00032] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\ModalScreenLayoutDesignTests.cs:96
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1161" name="HardDialog_UsesApprovedCopyAndRaisesConfirmAction" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.HardDialog_UsesApprovedCopyAndRaisesConfirmAction" methodname="HardDialog_UsesApprovedCopyAndRaisesConfirmAction" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="55092092" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000301" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.ModalScreenLayoutDesignTests.HardDialog_UsesApprovedCopyAndRaisesConfirmAction () [0x00032] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\ModalScreenLayoutDesignTests.cs:73
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1159" name="LevelComplete_BuildsResultPanelStarsRewardAndNextAction" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.LevelComplete_BuildsResultPanelStarsRewardAndNextAction" methodname="LevelComplete_BuildsResultPanelStarsRewardAndNextAction" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="386305204" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000297" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.ModalScreenLayoutDesignTests.LevelComplete_BuildsResultPanelStarsRewardAndNextAction () [0x00032] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\ModalScreenLayoutDesignTests.cs:31
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1164" name="Pause_ProvidesResumeRestartAndHomeActions" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.Pause_ProvidesResumeRestartAndHomeActions" methodname="Pause_ProvidesResumeRestartAndHomeActions" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="1353717420" result="Failed" label="Error" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000249" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.NullReferenceException : Object reference not set to an instance of an object]]></message>
+                  <stack-trace><![CDATA[  at JT.Domain.Tests.ModalScreenLayoutDesignTests.Pause_ProvidesResumeRestartAndHomeActions () [0x00066] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\ModalScreenLayoutDesignTests.cs:153 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 ]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1163" name="RemoveAds_ExplainsUnavailableStoreAndDoesNotExposeFakePurchase" fullname="JT.Domain.Tests.ModalScreenLayoutDesignTests.RemoveAds_ExplainsUnavailableStoreAndDoesNotExposeFakePurchase" methodname="RemoveAds_ExplainsUnavailableStoreAndDoesNotExposeFakePurchase" classname="JT.Domain.Tests.ModalScreenLayoutDesignTests" runstate="Runnable" seed="1611196602" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.002549" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1165" name="ProgressionScheduleTests" fullname="JT.Domain.Tests.ProgressionScheduleTests" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.011056" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1176" name="HardMode_IsScheduledOnlyOnEveryTenthLevel" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.003890" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1166" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(1,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(1,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="1562703420" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000118" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1167" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(9,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(9,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="540067336" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1168" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(10,True)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(10,True)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="1502173653" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1169" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(19,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(19,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="769966327" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1170" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(20,True)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(20,True)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="83601729" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1171" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(29,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(29,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="246464980" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000059" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1172" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(30,True)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(30,True)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="1884214817" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000054" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1173" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(31,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(31,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="730552501" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000059" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1174" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(0,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(0,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="1962121866" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000054" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1175" name="HardMode_IsScheduledOnlyOnEveryTenthLevel(-10,False)" fullname="JT.Domain.Tests.ProgressionScheduleTests.HardMode_IsScheduledOnlyOnEveryTenthLevel(-10,False)" methodname="HardMode_IsScheduledOnlyOnEveryTenthLevel" classname="JT.Domain.Tests.ProgressionScheduleTests" runstate="Runnable" seed="1938358730" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000055" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1177" name="SecondaryScreenLayoutDesignTests" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.102325" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1182" name="Daily_RebuildsCalendarWhenUtcMonthChanges" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.Daily_RebuildsCalendarWhenUtcMonthChanges" methodname="Daily_RebuildsCalendarWhenUtcMonthChanges" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="644946649" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.036886" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1183" name="Daily_UsesMockupCalendarAndStreakPositionsWithoutWeekdayHeader" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.Daily_UsesMockupCalendarAndStreakPositionsWithoutWeekdayHeader" methodname="Daily_UsesMockupCalendarAndStreakPositionsWithoutWeekdayHeader" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="17977900" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.028415" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1180" name="Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions" methodname="Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="361484418" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.007780" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1178" name="Settings_UsesModalCardWithoutSecondaryHeader_AndCloseRaisesBack" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.Settings_UsesModalCardWithoutSecondaryHeader_AndCloseRaisesBack" methodname="Settings_UsesModalCardWithoutSecondaryHeader_AndCloseRaisesBack" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="1802880063" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.004023" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1181" name="Shop_OnlyBuildsRetainedOffers_AndUsesTwoColumnLayout" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.Shop_OnlyBuildsRetainedOffers_AndUsesTwoColumnLayout" methodname="Shop_OnlyBuildsRetainedOffers_AndUsesTwoColumnLayout" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="2095719882" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.008272" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1179" name="ShopConfirmation_UsesFullScreenDimmerAndCanBeDismissed" fullname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests.ShopConfirmation_UsesFullScreenDimmerAndCanBeDismissed" methodname="ShopConfirmation_UsesFullScreenDimmerAndCanBeDismissed" classname="JT.Domain.Tests.SecondaryScreenLayoutDesignTests" runstate="Runnable" seed="281808752" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.010721" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1184" name="UiAccessibilityAuditTests" fullname="JT.Domain.Tests.UiAccessibilityAuditTests" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.009111" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1190" name="ContrastRatio_BlackOnWhite_MeetsNormalTextRequirement" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.ContrastRatio_BlackOnWhite_MeetsNormalTextRequirement" methodname="ContrastRatio_BlackOnWhite_MeetsNormalTextRequirement" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="1112594893" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000259" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1191" name="ContrastRatio_MediumGrayOnWhite_FailsNormalButPassesLargeTextRequirement" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.ContrastRatio_MediumGrayOnWhite_FailsNormalButPassesLargeTextRequirement" methodname="ContrastRatio_MediumGrayOnWhite_FailsNormalButPassesLargeTextRequirement" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="141468734" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000138" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1185" name="HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits" methodname="HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="2118173478" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000134" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1187" name="HasMinimumTouchTarget_AccountsForParentScale" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.HasMinimumTouchTarget_AccountsForParentScale" methodname="HasMinimumTouchTarget_AccountsForParentScale" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="1087790629" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1186" name="HasMinimumTouchTarget_RejectsUndersizedControls" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.HasMinimumTouchTarget_RejectsUndersizedControls" methodname="HasMinimumTouchTarget_RejectsUndersizedControls" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="1368222658" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000133" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1189" name="WouldOverflowHorizontally_DetectsTextBeyondContainer" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.WouldOverflowHorizontally_DetectsTextBeyondContainer" methodname="WouldOverflowHorizontally_DetectsTextBeyondContainer" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="1531450273" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000130" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1188" name="WouldOverflowVertically_DetectsTruncatedText" fullname="JT.Domain.Tests.UiAccessibilityAuditTests.WouldOverflowVertically_DetectsTruncatedText" methodname="WouldOverflowVertically_DetectsTruncatedText" classname="JT.Domain.Tests.UiAccessibilityAuditTests" runstate="Runnable" seed="2081213335" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000128" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1192" name="UiButtonFeedbackTests" fullname="JT.Domain.Tests.UiButtonFeedbackTests" classname="JT.Domain.Tests.UiButtonFeedbackTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.010354" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1193" name="AttachToAllButtons_IncludesInactiveButtons_AndDoesNotDuplicateFeedback" fullname="JT.Domain.Tests.UiButtonFeedbackTests.AttachToAllButtons_IncludesInactiveButtons_AndDoesNotDuplicateFeedback" methodname="AttachToAllButtons_IncludesInactiveButtons_AndDoesNotDuplicateFeedback" classname="JT.Domain.Tests.UiButtonFeedbackTests" runstate="Runnable" seed="113334994" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000805" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1194" name="PointerDown_OnInteractableButton_UsesPressedScale" fullname="JT.Domain.Tests.UiButtonFeedbackTests.PointerDown_OnInteractableButton_UsesPressedScale" methodname="PointerDown_OnInteractableButton_UsesPressedScale" classname="JT.Domain.Tests.UiButtonFeedbackTests" runstate="Runnable" seed="515731278" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000775" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 0.95999997854232788d +/- 9.9999997473787516E-05d
+  But was:  1.0d
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.UiButtonFeedbackTests.PointerDown_OnInteractableButton_UsesPressedScale () [0x00019] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\UiButtonFeedbackTests.cs:54
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1195" name="PointerDown_OnNonInteractableButton_DoesNotUsePressedScale" fullname="JT.Domain.Tests.UiButtonFeedbackTests.PointerDown_OnNonInteractableButton_DoesNotUsePressedScale" methodname="PointerDown_OnNonInteractableButton_DoesNotUsePressedScale" classname="JT.Domain.Tests.UiButtonFeedbackTests" runstate="Runnable" seed="1637939895" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1196" name="ReduceMotion_SuppressesPointerScale" fullname="JT.Domain.Tests.UiButtonFeedbackTests.ReduceMotion_SuppressesPointerScale" methodname="ReduceMotion_SuppressesPointerScale" classname="JT.Domain.Tests.UiButtonFeedbackTests" runstate="Runnable" seed="2029765532" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000408" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1197" name="UiTextCatalogTests" fullname="JT.Domain.Tests.UiTextCatalogTests" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.010224" total="7" passed="5" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1200" name="BoundText_CanReplaceItsSourceForDynamicStatusMessages" fullname="JT.Domain.Tests.UiTextCatalogTests.BoundText_CanReplaceItsSourceForDynamicStatusMessages" methodname="BoundText_CanReplaceItsSourceForDynamicStatusMessages" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1278625001" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000534" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1199" name="BoundText_RefreshesWhenTranslationsChange" fullname="JT.Domain.Tests.UiTextCatalogTests.BoundText_RefreshesWhenTranslationsChange" methodname="BoundText_RefreshesWhenTranslationsChange" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1905523508" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000533" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected string length 5 but was 4. Strings differ at index 0.
+  Expected: "JUGAR"
+  But was:  "PLAY"
+  -----------^
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.UiTextCatalogTests.BoundText_RefreshesWhenTranslationsChange () [0x0001a] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\UiTextCatalogTests.cs:45
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1202" name="FormattedBinding_UsesTranslatedTemplateAndRuntimeArguments" fullname="JT.Domain.Tests.UiTextCatalogTests.FormattedBinding_UsesTranslatedTemplateAndRuntimeArguments" methodname="FormattedBinding_UsesTranslatedTemplateAndRuntimeArguments" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1172493199" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000255" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1203" name="MalformedTranslatedTemplate_FallsBackToSourceFormat" fullname="JT.Domain.Tests.UiTextCatalogTests.MalformedTranslatedTemplate_FallsBackToSourceFormat" methodname="MalformedTranslatedTemplate_FallsBackToSourceFormat" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1551879584" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000269" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1204" name="MissingOrEmptyTranslation_FallsBackToSourceCopy" fullname="JT.Domain.Tests.UiTextCatalogTests.MissingOrEmptyTranslation_FallsBackToSourceCopy" methodname="MissingOrEmptyTranslation_FallsBackToSourceCopy" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1788329141" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000243" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1201" name="Reset_RestoresSourceCopyAndRefreshesActiveBindings" fullname="JT.Domain.Tests.UiTextCatalogTests.Reset_RestoresSourceCopyAndRefreshesActiveBindings" methodname="Reset_RestoresSourceCopyAndRefreshesActiveBindings" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1375477425" result="Failed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000392" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected string length 5 but was 4. Strings differ at index 0.
+  Expected: "JUGAR"
+  But was:  "PLAY"
+  -----------^
+]]></message>
+                  <stack-trace><![CDATA[at JT.Domain.Tests.UiTextCatalogTests.Reset_RestoresSourceCopyAndRefreshesActiveBindings () [0x0001a] in C:\Users\Admin\gits\jt\Assets\JT\Tests\EditMode\UiTextCatalogTests.cs:63
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1198" name="Resolve_WhenNoTranslation_ReturnsSourceCopy" fullname="JT.Domain.Tests.UiTextCatalogTests.Resolve_WhenNoTranslation_ReturnsSourceCopy" methodname="Resolve_WhenNoTranslation_ReturnsSourceCopy" classname="JT.Domain.Tests.UiTextCatalogTests" runstate="Runnable" seed="1083139035" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000244" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1205" name="UiTransitionTests" fullname="JT.Domain.Tests.UiTransitionTests" classname="JT.Domain.Tests.UiTransitionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.008103" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1208" name="SetHidden_WhenReducedMotionEnabled_DisablesInputImmediately" fullname="JT.Domain.Tests.UiTransitionTests.SetHidden_WhenReducedMotionEnabled_DisablesInputImmediately" methodname="SetHidden_WhenReducedMotionEnabled_DisablesInputImmediately" classname="JT.Domain.Tests.UiTransitionTests" runstate="Runnable" seed="93645599" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000336" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1206" name="SetVisible_WhenReducedMotionEnabled_AppliesVisibleStateImmediately" fullname="JT.Domain.Tests.UiTransitionTests.SetVisible_WhenReducedMotionEnabled_AppliesVisibleStateImmediately" methodname="SetVisible_WhenReducedMotionEnabled_AppliesVisibleStateImmediately" classname="JT.Domain.Tests.UiTransitionTests" runstate="Runnable" seed="1349536613" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000187" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1207" name="SetVisible_WhenReducedMotionEnabled_DoesNotStartTransition" fullname="JT.Domain.Tests.UiTransitionTests.SetVisible_WhenReducedMotionEnabled_DoesNotStartTransition" methodname="SetVisible_WhenReducedMotionEnabled_DoesNotStartTransition" classname="JT.Domain.Tests.UiTransitionTests" runstate="Runnable" seed="938590119" result="Passed" start-time="2026-12-02 09:59:08Z" end-time="2026-12-02 09:59:08Z" duration="0.000167" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
