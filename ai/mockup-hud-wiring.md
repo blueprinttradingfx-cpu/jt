@@ -74,6 +74,13 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - BannerReservation is a layout reservation only. SetBannerReservationVisible(false) is available for a future no-ads entitlement integration.
 - EventSystem must use the Input System UI module matching the package actually installed by Unity. The drag controller uses uGUI EventSystem interfaces for a shared pointer path.
 
+## Development auto play control
+
+In the Unity Editor and Development Builds, `GameplayHudLayout` adds a compact **AUTO** button beside the Hint control. `MockupHudController` wires it to `PuzzleGameFlow.AutoPlayCurrentLevel()`.
+
+The button applies the active level's generated witness through each live `PieceDragController`, `PuzzleLevelPresenter`, and the existing `PlacementCommitted` / `LevelCompleted` event path. This means board visuals, hard-mode hit state, save snapshots, completion rewards, and result-screen navigation use the same runtime handlers as manual play. The action solves only the current level; use the normal Next Level flow between levels.
+
+If a placement is rejected, rolled back by persistence, or the witness does not complete the session, the Unity Console receives a `[AUTO PLAY]` error with the level, seed, piece, translation, and failure context. The button is compiled out of non-development production builds. This is a testing aid, not a production gameplay feature.
 ## Acceptance checks
 
 - Compare a 390 × 844 screenshot against the official mockup.
