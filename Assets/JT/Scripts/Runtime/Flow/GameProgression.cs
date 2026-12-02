@@ -808,7 +808,7 @@ namespace JT.Runtime.Flow
             {
                 if (_data.currentLevelCompleted) return true;
 
-                SavedPlacement[] previousPlacements = _data.activePlacements;
+                SavedPlacement[] previousReplayPlacements = _data.activePlacements;
                 _data.currentLevelCompleted = true;
                 _data.activePlacements = new SavedPlacement[0];
                 if (SaveAndNotify())
@@ -818,7 +818,7 @@ namespace JT.Runtime.Flow
                 }
 
                 _data.currentLevelCompleted = false;
-                _data.activePlacements = previousPlacements;
+                _data.activePlacements = previousReplayPlacements;
                 return false;
             }
 
@@ -889,13 +889,13 @@ namespace JT.Runtime.Flow
                     return false;
                 if (_data.currentLevelCompleted) return true;
 
-                SavedPlacement[] previousPlacements = _data.hardActivePlacements;
+                SavedPlacement[] previousReplayPlacements = _data.hardActivePlacements;
                 _data.currentLevelCompleted = true;
                 _data.hardActivePlacements = new SavedPlacement[0];
                 if (SaveAndNotify()) return true;
 
                 _data.currentLevelCompleted = false;
-                _data.hardActivePlacements = previousPlacements;
+                _data.hardActivePlacements = previousReplayPlacements;
                 return false;
             }
 
@@ -1039,7 +1039,7 @@ namespace JT.Runtime.Flow
 
         public bool RecordDailyCompletion(string dateKey, int reward = DefaultDailyReward)
         {
-            if (_data == null || !HasCoherentDailyMetadata() ||
+            if (_data == null || !HasCoherentDailyMetadata ||
                 !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey) ||
                 !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
                 _data.dailyActiveSeed != GetDailySeed(dateKey) ||
