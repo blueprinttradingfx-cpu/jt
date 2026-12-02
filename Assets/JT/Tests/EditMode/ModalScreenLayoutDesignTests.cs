@@ -26,6 +26,7 @@ namespace JT.Domain.Tests
         {
             CreateHost("LevelComplete");
             LevelCompleteLayout layout = _host.AddComponent<LevelCompleteLayout>();
+            layout.Build();
 
             Transform panel = _host.transform.Find("ResultPanel");
             Assert.That(panel, Is.Not.Null);
@@ -68,6 +69,7 @@ namespace JT.Domain.Tests
         {
             CreateHost("HardDialog");
             HardDialogLayout layout = _host.AddComponent<HardDialogLayout>();
+            layout.Build();
 
             Transform panel = _host.transform.Find("HardPanel");
             Assert.That(panel, Is.Not.Null);
@@ -91,6 +93,7 @@ namespace JT.Domain.Tests
         {
             CreateHost("GameOver");
             GameOverLayout layout = _host.AddComponent<GameOverLayout>();
+            layout.Build();
 
             Transform panel = _host.transform.Find("Content/GameOverPanel");
             Assert.That(panel, Is.Not.Null);
@@ -142,6 +145,7 @@ namespace JT.Domain.Tests
         {
             CreateHost("Pause");
             PauseScreenLayout layout = _host.AddComponent<PauseScreenLayout>();
+            layout.Build();
 
             bool resumed = false;
             bool restarted = false;
