@@ -40,9 +40,14 @@ namespace JT.Runtime.Flow
 
         private void Awake()
         {
-            _rect = transform as RectTransform;
-            _button = GetComponent<Button>();
-            _restScale = transform.localScale;
+            EnsureInitialized();
+        }
+
+        private void EnsureInitialized()
+        {
+            if (_rect == null) _rect = transform as RectTransform;
+            if (_button == null) _button = GetComponent<Button>();
+            if (_restScale == Vector3.zero) _restScale = transform.localScale;
         }
 
         private void Update()
@@ -60,6 +65,7 @@ namespace JT.Runtime.Flow
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            EnsureInitialized();
             if (!CanRespond(eventData)) return;
             _pointerPressed = true;
             if (_rect != null && !UiMotionPreferences.ReduceMotion)
@@ -97,6 +103,7 @@ namespace JT.Runtime.Flow
 
         private bool CanRespond(PointerEventData eventData)
         {
+            EnsureInitialized();
             return _button != null && _button.interactable &&
                 (eventData == null || eventData.button == PointerEventData.InputButton.Left);
         }
