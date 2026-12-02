@@ -871,7 +871,7 @@ namespace JT.Domain.Tests
         public void Load_UnsupportedSchemaWithoutBackup_PreservesOriginalAndBlocksWrites()
         {
             string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
-            string unsupportedJson = "{\\"schemaVersion\\":99,\\"coins\\":12345}";
+            string unsupportedJson = "{\"schemaVersion\":99,\"coins\":12345}";
             File.WriteAllText(primaryPath, unsupportedJson);
             SetPrivateField(_progression, "_initialized", false);
             SetPrivateField(_progression, "_data", null);
@@ -896,7 +896,7 @@ namespace JT.Domain.Tests
         {
             string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
             string backupPath = Path.Combine(_temporaryDirectory, "jt-profile-v1.backup.json");
-            File.WriteAllText(primaryPath, "{\\"schemaVersion\\":99,\\"coins\\":99999}");
+            File.WriteAllText(primaryPath, "{\"schemaVersion\":99,\"coins\":99999}");
             SetProfileValue("coins", 80);
             File.WriteAllText(backupPath, JsonUtility.ToJson(_profile));
             SetPrivateField(_progression, "_initialized", false);
@@ -920,7 +920,7 @@ namespace JT.Domain.Tests
         public void TryRead_LegacyVersionOneMissingFieldsRetainsDeclaredDefaults()
         {
             string legacyPath = Path.Combine(_temporaryDirectory, "missing-fields.json");
-            File.WriteAllText(legacyPath, "{\\"schemaVersion\\":1,\\"coins\\":321}");
+            File.WriteAllText(legacyPath, "{\"schemaVersion\":1,\"coins\":321}");
 
             object loaded = ReadProfile(legacyPath);
 
