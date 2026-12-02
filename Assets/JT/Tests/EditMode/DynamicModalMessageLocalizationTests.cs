@@ -20,7 +20,9 @@ namespace JT.Domain.Tests
             _gameOverHost = new GameObject("GameOverLocalizationTests", typeof(RectTransform));
             _hardHost = new GameObject("HardDialogLocalizationTests", typeof(RectTransform));
             _gameOver = _gameOverHost.AddComponent<GameOverLayout>();
+            _gameOver.Build();
             _hard = _hardHost.AddComponent<HardDialogLayout>();
+            _hard.Build();
         }
 
         [TearDown]
