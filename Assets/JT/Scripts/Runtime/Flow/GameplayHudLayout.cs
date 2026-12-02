@@ -28,6 +28,9 @@ namespace JT.Runtime.Flow
         public Button RewardChestButton { get; private set; }
         public Button NoAdsButton { get; private set; }
         public Button HintButton { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public Button AutoPlayButton { get; private set; }
+#endif
         public Text HintCountLabel { get; private set; }
         public GameObject BannerReservation { get; private set; }
 
@@ -210,6 +213,15 @@ namespace JT.Runtime.Flow
 
             Img(c, "HintBadge", 214f, 10f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Hex("FF5A5F")));
             HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Image autoPlay = Img(c, "AutoPlayButton", 66f, 38f, 78f, 36f,
+                FaceSprites.Box(78f, 36f, 12f, Hex("0F6B66")));
+            autoPlay.raycastTarget = true;
+            AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
+            AutoPlayButton.targetGraphic = autoPlay;
+            Txt(c, "AutoPlayLabel", "AUTO", 66f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
+#endif
 
             var banner = NewRect("BannerReservation", c);
             Place(banner, 35f, 124f, 320f, 50f);
