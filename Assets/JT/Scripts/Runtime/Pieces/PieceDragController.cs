@@ -63,6 +63,30 @@ namespace JT.Runtime.Pieces
             EnsureInitialized();
         }
 
+        /// <summary>Places this piece through the same session, board, and commit-event path as a successful drag.</summary>
+        public bool TryAutoPlace(CellCoord translation, out PlacementValidity validity)
+        {
+            EnsureInitialized();
+            validity = PlacementValidity.OutOfTarget;
+            if (_dragging || _pieceView == null || boardView == null ||
+                (_session == null && _hardSession == null) || string.IsNullOrEmpty(_pieceView.PieceId) ||
+                IsPiecePlaced(_pieceView.PieceId))
+                return false;
+
+            validity = PreviewPlacement(translation);
+            if (validity != PlacementValidity.Valid)
+                return false;
+
+            if (TryPlace(translation) != PlacementValidity.Valid)
+                return false;
+
+            CommitToBoard(translation);
+            _committed = true;
+            RefreshBoardState();
+            boardView.ClearPreview();
+            PlacementCommitted?.Invoke();
+            return true;
+        }
         public void OnBeginDrag(PointerEventData eventData)
         {
             EnsureInitialized();
