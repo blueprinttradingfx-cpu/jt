@@ -33,6 +33,9 @@ namespace JT.Runtime.Flow
         [Header("Actions")]
         [SerializeField] private Button noAdsButton;
         [SerializeField] private Button hintButton;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        [SerializeField] private Button autoPlayButton;
+#endif
         [SerializeField] private Text hintCountLabel;
         [SerializeField, Min(0)] private int remainingHints = 1;
         [SerializeField] private Button restartButton;
@@ -133,6 +136,9 @@ namespace JT.Runtime.Flow
             rewardChestButton = _raileyHud.RewardChestButton;
             noAdsButton = _raileyHud.NoAdsButton;
             hintButton = _raileyHud.HintButton;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            autoPlayButton = _raileyHud.AutoPlayButton;
+#endif
             hintCountLabel = _raileyHud.HintCountLabel;
             bannerReservation = _raileyHud.BannerReservation;
         }
@@ -165,6 +171,9 @@ namespace JT.Runtime.Flow
             Add(resumeButton, HidePause);
             Add(noAdsButton, HandleNoAds);
             Add(hintButton, HandleHint);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Add(autoPlayButton, HandleAutoPlay);
+#endif
             Add(rewardChestButton, HandleRewardChest);
             Add(restartButton, HandleRestart);
             Add(nextLevelButton, HandleNextLevel);
@@ -177,6 +186,9 @@ namespace JT.Runtime.Flow
             Remove(resumeButton, HidePause);
             Remove(noAdsButton, HandleNoAds);
             Remove(hintButton, HandleHint);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Remove(autoPlayButton, HandleAutoPlay);
+#endif
             Remove(rewardChestButton, HandleRewardChest);
             Remove(restartButton, HandleRestart);
             Remove(nextLevelButton, HandleNextLevel);
@@ -306,6 +318,14 @@ namespace JT.Runtime.Flow
         }
 
         private void HandleHint() => TryActivateHint();
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void HandleAutoPlay()
+        {
+            if (gameFlow == null || !gameFlow.AutoPlayCurrentLevel())
+                Debug.LogWarning("[AUTO PLAY] Current level was not completed. See preceding diagnostics for the cause.", this);
+        }
+#endif
 
         private void HandleRestart()
         {
