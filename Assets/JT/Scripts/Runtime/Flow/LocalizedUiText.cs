@@ -6,7 +6,7 @@ namespace JT.Runtime.Flow
     /// <summary>Keeps one uGUI Text synchronized with the active UI string catalog.</summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(Text))
+    [RequireComponent(typeof(Text))]
     public sealed class LocalizedUiText : MonoBehaviour
     {
         [SerializeField, TextArea] private string sourceText;
