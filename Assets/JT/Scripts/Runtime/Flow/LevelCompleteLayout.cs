@@ -44,7 +44,7 @@ namespace JT.Runtime.Flow
             Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
             Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
             if (title != null) LocalizedUiText.Bind(title, "HARD COMPLETE!");
-            if (action != null) LocalizedUiText.Bind(action, "Next level");
+            if (action != null) LocalizedUiText.Bind(action, "Next Hard level");
             if (reward != null) LocalizedUiText.Bind(reward, bonusCoins > 0 ? "+25 +" + bonusCoins : "+25");
         }
 
