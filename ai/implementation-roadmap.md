@@ -202,6 +202,6 @@ Status: release acceptance sequence documented in `ai/phase-i-release-gate.md`; 
 
 - [ ] Unity Editor compile and full EditMode/PlayMode regression suite.
 - [ ] Android build using the final package/settings configuration.
-- [ ] Physical-device touch, safe-area, lifecycle, audio, ad, purchase, and persistence checks.
+- [ ] Physical-device touch, safe-area, lifecycle, production audio/vibration, and persistence checks; verify GPGS only after its Play Console/plugin setup is complete. Ads and purchases remain out of scope while Phase E is skipped.
 - [ ] Store listing, privacy policy, Data safety, consent, and release configuration.
 - No APK iteration is required for routine feature implementation; Android validation is performed as a consolidated release gate.
