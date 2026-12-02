@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rug and grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+<div style="{{gridStyle}}">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="25">
+<div style="{{t.box}}">
+<div style="{{t.frame}}">
+<div style="{{t.num}}">{{t.text}}</div>
+<div style="{{t.yarn}}"></div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mask":{"editor":"text","default":"..#../.###./#####/.###./..#.."},"marks":{"editor":"text","default":""},"cell":{"editor":"int","default":46},"pad":{"editor":"int","default":18},"$preview":{"width":266,"height":266}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props;
+const mask = String(p.mask ?? '..#../.###./#####/.###./..#..').split('/');
+const marks = String(p.marks ?? '').split('/');
+const cell = Math.round(Number(p.cell ?? 46));
+const pad = Math.round(Number(p.pad ?? 18));
+const R = mask.length;
+const C = Math.max(...mask.map(r => r.length));
+const W = C * cell + 2 * pad;
+const H = R * cell + 2 * pad;
+const tiles = [];
+for (let r = 0; r < R; r++) {
+for (let c = 0; c < C; c++) {
+const ch = (mask[r] || '')[c] || '.';
+const m = (marks[r] || '')[c] || '.';
+const box = 'box-sizing:border-box;width:' + cell + 'px;height:' + cell + 'px;padding:2px';
+if (ch === '.') { tiles.push({ box, frame: 'display:none', num: 'display:none', yarn: 'display:none', text: '' }); continue; }
+const isNum = m >= '0' && m <= '9';
+const d = Math.round(cell * 0.62);
+const d2 = Math.round(cell * 0.5);
+tiles.push({
+box,
+frame: 'position:relative;box-sizing:border-box;width:100%;height:100%;border:2.5px solid #fff;border-radius:8px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center',
+num: isNum ? 'width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE6A0,#FFC83D);box-shadow:inset 0 -3px 0 rgba(150,90,0,.35),0 2px 0 rgba(120,60,10,.3);display:flex;align-items:center;justify-content:center;font:700 ' + Math.round(cell * 0.38) + 'px Fredoka,system-ui,sans-serif;color:#5A3300' : 'display:none',
+yarn: m === 'o' ? 'width:' + d2 + 'px;height:' + d2 + 'px;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 2px,rgba(255,255,255,0) 2px 7px),#7FD1D8;box-shadow:inset 0 -3px 0 rgba(0,90,100,.3),0 2px 0 rgba(0,90,100,.25)' : 'display:none',
+text: isNum ? m : ''
+});
+}
+}
+const zig = 'rgba(255,255,255,.2)';
+const rootStyle = 'position:relative;box-sizing:border-box;width:' + W + 'px;height:' + H + 'px;border-radius:26px;background-color:#F6A9BC;background-image:linear-gradient(135deg,' + zig + ' 25%,rgba(0,0,0,0) 25%),linear-gradient(225deg,' + zig + ' 25%,rgba(0,0,0,0) 25%),linear-gradient(315deg,' + zig + ' 25%,rgba(0,0,0,0) 25%),linear-gradient(45deg,' + zig + ' 25%,rgba(0,0,0,0) 25%);background-size:48px 48px;background-position:-24px 0,-24px 0,0 0,0 0;box-shadow:inset 0 0 0 5px #EE86A0,inset 0 0 0 8px rgba(255,255,255,.5),0 8px 0 #B85A74,0 16px 22px rgba(70,30,10,.3)';
+const gridStyle = 'position:absolute;left:' + pad + 'px;top:' + pad + 'px;display:grid;grid-template-columns:repeat(' + C + ',' + cell + 'px)';
+return { rootStyle, gridStyle, tiles };
+}
+}
+</script>
+</body>
+</html>

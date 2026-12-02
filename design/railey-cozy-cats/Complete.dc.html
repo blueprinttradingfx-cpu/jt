@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level complete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A">
+<dc-import name="Play" level="11" hud-mood="happy" placed="..O../.OOB./GGGB./.KKB./..K.." placed-mood="happy" tray="" hint-size="390px,844px"></dc-import>
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(74,36,12,.5)"></div>
+<div style="position:absolute;left:30px;right:30px;top:230px;height:380px;box-sizing:border-box;padding:26px 24px;text-align:center;border-radius:28px;background:linear-gradient(#FFFBF2,#FFEFD6);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 8px 0 #D9A877">
+<div style="position:absolute;left:calc(50% - 60px);top:-100px;width:120px;height:120px">
+<dc-import name="Mascot" mood="cheer" size="120" hint-size="120px,120px"></dc-import>
+</div>
+<div style="height:30px"></div>
+<div style="font-weight:700;font-size:30px;color:#B5530E;margin-top:4px">ALL CATS PURRING!</div>
+<div style="display:flex;justify-content:center;gap:8px;margin:10px 0">
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4l6.5 14 15 1.8-11 10.4 2.9 15L26 37.6 12.6 45.2l2.9-15L4.5 19.8l15-1.8Z" fill="#FFC72E" stroke="#C58E00" stroke-width="2" stroke-linejoin="round"/></svg>
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4l6.5 14 15 1.8-11 10.4 2.9 15L26 37.6 12.6 45.2l2.9-15L4.5 19.8l15-1.8Z" fill="#FFC72E" stroke="#C58E00" stroke-width="2" stroke-linejoin="round"/></svg>
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4l6.5 14 15 1.8-11 10.4 2.9 15L26 37.6 12.6 45.2l2.9-15L4.5 19.8l15-1.8Z" fill="#FFC72E" stroke="#C58E00" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+<div style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:24px;color:#B5530E;margin-bottom:20px"><span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(#FFD66B,#F5A623);box-shadow:inset 0 0 0 4px rgba(255,255,255,.4)"></span>+25</div>
+<a href="Main.dc.html" style="display:flex;width:220px;height:54px;border-radius:27px;background:linear-gradient(#FFB066,#FF8A3D);box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 5px 0 #A84A10;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#3A1A00;margin:0 auto">Next level</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

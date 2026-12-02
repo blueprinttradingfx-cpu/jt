@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mascot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes mbob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.015,.985)}}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes mear{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-7deg)}94%{transform:rotate(3deg)}97%{transform:rotate(-2deg)}}
+@keyframes mjump0{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-14px) scale(.95,1.08)}50%{transform:translateY(0) scale(1.08,.92)}70%{transform:translateY(-6px) scale(1)}100%{transform:translateY(0)}}
+@keyframes mjump1{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(-14px) scale(.95,1.08)}50%{transform:translateY(0) scale(1.08,.92)}70%{transform:translateY(-6px) scale(1)}100%{transform:translateY(0)}}
+@keyframes mshake0{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes mshake1{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes mpop0{0%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes mpop1{0%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes mnod0{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(4px) rotate(3deg)}}
+@keyframes mnod1{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(4px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+<div style="{{bobStyle}}">
+<div style="{{reactStyle}}">
+<svg viewBox="0 0 120 120" width="{{size}}" height="{{size}}" role="img" aria-label="Whisker the cat" style="display:block;overflow:visible">
+<g opacity="{{sparkOp}}" fill="#FFD43B" stroke="#C58E00" stroke-width="1" stroke-linejoin="round"><path d="M10 20 l2.5 5 5 2.5 -5 2.5 -2.5 5 -2.5 -5 -5 -2.5 5 -2.5z"/><path d="M110 14 l2.5 5 5 2.5 -5 2.5 -2.5 5 -2.5 -5 -5 -2.5 5 -2.5z"/></g>
+<path d="M28 120 Q28 94 60 94 Q92 94 92 120 Z" fill="{{fur}}"/>
+<g opacity="{{pawsUp}}"><circle cx="14" cy="54" r="9" fill="#FFE6C9" stroke="{{furDark}}" stroke-width="2"/><circle cx="106" cy="54" r="9" fill="#FFE6C9" stroke="{{furDark}}" stroke-width="2"/></g>
+<g style="{{earLStyle}}">
+<path d="M22 52 Q18 20 30 15 Q46 20 54 34 Z" fill="{{fur}}" stroke="{{fur}}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M28 44 Q27 28 31 25 Q40 29 45 37 Z" fill="{{ear}}"/>
+</g>
+<g style="{{earRStyle}}">
+<path d="M98 52 Q102 20 90 15 Q74 20 66 34 Z" fill="{{fur}}" stroke="{{fur}}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 44 Q93 28 89 25 Q80 29 75 37 Z" fill="{{ear}}"/>
+</g>
+<ellipse cx="60" cy="68" rx="44" ry="38" fill="{{fur}}"/>
+<path d="M60 31 V43 M49 33 Q51 39 53 43 M71 33 Q69 39 67 43" stroke="{{furDark}}" stroke-width="3" stroke-linecap="round" fill="none"/>
+<ellipse cx="60" cy="82" rx="16" ry="11" fill="#FFEBD0" opacity=".9"/>
+<circle cx="28" cy="78" r="6.5" fill="#FF8FA3" opacity=".4"/>
+<circle cx="92" cy="78" r="6.5" fill="#FF8FA3" opacity=".4"/>
+<path d="{{eyeL}}" fill="{{eyeLFill}}" stroke="{{eyeLStroke}}" stroke-width="3.4" stroke-linecap="round" style="{{eyeLAnim}}"/>
+<path d="{{eyeR}}" fill="{{eyeRFill}}" stroke="{{eyeRStroke}}" stroke-width="3.4" stroke-linecap="round" style="{{eyeRAnim}}"/>
+<circle cx="{{glintLx}}" cy="{{glintY}}" r="1.9" fill="#fff" opacity="{{glintLop}}"/>
+<circle cx="{{glintRx}}" cy="{{glintY}}" r="1.9" fill="#fff" opacity="{{glintRop}}"/>
+<path d="{{browL}}" stroke="#4A2A1A" stroke-width="3" stroke-linecap="round" fill="none" opacity="{{browLop}}"/>
+<path d="{{browR}}" stroke="#4A2A1A" stroke-width="3" stroke-linecap="round" fill="none" opacity="{{browRop}}"/>
+<path d="M55.5 74 Q60 72 64.5 74 Q62 80 60 80.5 Q58 80 55.5 74Z" fill="#FF8FA3"/>
+<path d="{{mouth}}" fill="{{mouthFill}}" stroke="#5A2230" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55 90 Q60 96 65 90 Z" fill="#FF8FA3" opacity="{{tongueOp}}"/>
+<path d="M22 78 L40 80 M22 87 L40 84 M98 78 L80 80 M98 87 L80 84" stroke="#4A2A1A" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>
+<path d="M38 74 Q34.5 80 38 83 Q41.5 80 38 74Z" fill="#8FD3F4" opacity="{{tearOp}}"/>
+<g opacity="{{pawsDown}}"><circle cx="44" cy="112" r="8" fill="#FFE6C9" stroke="{{furDark}}" stroke-width="2"/><circle cx="76" cy="112" r="8" fill="#FFE6C9" stroke="{{furDark}}" stroke-width="2"/></g>
+</svg>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mood":{"editor":"enum","default":"happy","options":["happy","wink","cheer","sad","worried","thinking","surprised"]},"size":{"editor":"int","default":120},"fur":{"editor":"color","default":"#F6A04D"},"animate":{"editor":"boolean","default":true},"loop":{"editor":"boolean","default":false},"loopMoods":{"editor":"text","default":"happy,thinking,wink,thinking"},"furDark":{"editor":null,"default":"#D9772A"},"ear":{"editor":null,"default":"#FF9AAE"},"react":{"editor":null,"default":""},"$preview":{"width":120,"height":120}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this._last = this.props.react || '';
+this.sync();
+}
+componentDidUpdate() {
+const r = this.props.react || '';
+if (r && r !== this._last) {
+this._last = r;
+const parts = r.split(':');
+this.ov = { mood: parts[0], key: Number(parts[1]) || 0 };
+clearTimeout(this._ot);
+this._ot = setTimeout(() => { this.ov = null; this.forceUpdate(); }, 1700);
+this.forceUpdate();
+}
+this.sync();
+}
+componentWillUnmount() {
+clearInterval(this._t);
+clearTimeout(this._ot);
+}
+sync() {
+const on = String(this.props.loop) === 'true';
+if (on && !this._t) {
+this._t = setInterval(() => { this.idx = (this.idx || 0) + 1; this.forceUpdate(); }, 2600);
+} else if (!on && this._t) {
+clearInterval(this._t);
+this._t = null;
+}
+}
+renderVals() {
+const p = this.props;
+const size = Number(p.size ?? 120);
+const animate = String(p.animate) !== 'false';
+const loopOn = String(p.loop) === 'true';
+const list = String(p.loopMoods ?? 'happy,thinking,wink,thinking').split(',').map(s => s.trim()).filter(Boolean);
+const base = loopOn && list.length ? list[(this.idx || 0) % list.length] : (p.mood ?? 'happy');
+const ov = this.ov || null;
+const mood = ov ? ov.mood : base;
+const dark = '#2A1A12';
+const sz = mood === 'surprised' ? 1.25 : 1;
+const open = (x, y) => 'M' + (x - 5 * sz) + ' ' + y + ' a' + (5 * sz) + ' ' + (6.4 * sz) + ' 0 1 0 ' + (10 * sz) + ' 0 a' + (5 * sz) + ' ' + (6.4 * sz) + ' 0 1 0 ' + (-10 * sz) + ' 0';
+const arc = (x, y) => 'M' + (x - 6.5) + ' ' + (y + 3) + ' Q' + x + ' ' + (y - 8) + ' ' + (x + 6.5) + ' ' + (y + 3);
+const none = 'M0 0';
+const eyeY = mood === 'sad' ? 69 : 66;
+let L = 'open', R = 'open';
+if (mood === 'cheer') { L = 'arc'; R = 'arc'; }
+if (mood === 'wink') { R = 'arc'; }
+let browL = none, browR = none, browLop = 0, browRop = 0;
+if (mood === 'sad') { browL = 'M33 60 L50 54'; browR = 'M87 60 L70 54'; browLop = 1; browRop = 1; }
+if (mood === 'worried') { browL = 'M34 58 Q42 52 50 56'; browR = 'M86 58 Q78 52 70 56'; browLop = 1; browRop = 1; }
+if (mood === 'thinking') { browR = 'M68 54 L86 50'; browRop = 1; }
+if (mood === 'surprised') { browL = 'M35 53 Q42 47 50 51'; browR = 'M85 53 Q78 47 70 51'; browLop = 1; browRop = 1; }
+const mouths = {
+happy: 'M51 80 Q55.5 87 60 82 Q64.5 87 69 80',
+wink: 'M51 80 Q55.5 87 60 82 Q64.5 87 69 80',
+cheer: 'M50 80 Q60 100 70 80 Z',
+sad: 'M52 89 Q60 80 68 89',
+worried: 'M52 87 Q56 83 60 87 Q64 91 68 87',
+thinking: 'M57.5 85 a2.6 3.2 0 1 0 5.2 0 a2.6 3.2 0 1 0 -5.2 0',
+surprised: 'M56.8 83 a3.2 4.2 0 1 0 6.4 0 a3.2 4.2 0 1 0 -6.4 0'
+};
+const blink = 'transform-box:fill-box;transform-origin:50% 50%;animation:mblink 4.4s infinite;';
+let reactStyle = 'width:100%;height:100%;';
+if (ov) {
+const k = ov.key % 2;
+const name = { cheer: 'mjump', sad: 'mshake', worried: 'mshake', surprised: 'mpop', wink: 'mnod', happy: 'mnod' }[ov.mood];
+if (name) reactStyle += 'transform-origin:50% 90%;animation:' + name + k + ' .75s ease-out;';
+}
+return {
+rootStyle: 'position:relative;width:' + size + 'px;height:' + size + 'px',
+bobStyle: 'width:100%;height:100%;' + (animate ? 'transform-origin:50% 92%;animation:mbob 3.2s ease-in-out infinite;' : ''),
+reactStyle,
+earLStyle: animate ? 'transform-box:fill-box;transform-origin:50% 100%;animation:mear 7s ease-in-out infinite;animation-delay:-2s' : '',
+earRStyle: animate ? 'transform-box:fill-box;transform-origin:50% 100%;animation:mear 7s ease-in-out infinite;animation-delay:-5.5s' : '',
+size,
+fur: p.fur ?? '#F6A04D',
+furDark: p.furDark ?? '#D9772A',
+ear: p.ear ?? '#FF9AAE',
+eyeL: L === 'open' ? open(44, eyeY) : arc(44, eyeY),
+eyeR: R === 'open' ? open(76, eyeY) : arc(76, eyeY),
+eyeLFill: L === 'open' ? dark : 'none',
+eyeLStroke: L === 'open' ? 'none' : dark,
+eyeRFill: R === 'open' ? dark : 'none',
+eyeRStroke: R === 'open' ? 'none' : dark,
+eyeLAnim: animate && L === 'open' ? blink : '',
+eyeRAnim: animate && R === 'open' ? blink + 'animation-delay:.05s;' : '',
+glintLx: 45.6,
+glintRx: 77.6,
+glintY: eyeY - 2.6,
+glintLop: L === 'open' ? 1 : 0,
+glintRop: R === 'open' ? 1 : 0,
+browL, browR, browLop, browRop,
+mouth: mouths[mood] || mouths.happy,
+mouthFill: (mood === 'cheer' || mood === 'surprised') ? '#5A2230' : 'none',
+tongueOp: mood === 'cheer' ? 1 : 0,
+tearOp: mood === 'sad' ? 1 : 0,
+pawsUp: mood === 'cheer' ? 1 : 0,
+pawsDown: mood === 'cheer' ? 0 : 1,
+sparkOp: mood === 'cheer' ? 1 : 0
+};
+}
+}
+</script>
+</body>
+</html>

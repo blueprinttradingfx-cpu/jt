@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat pieces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes catblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes tailwag{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(-10deg)}}
+@keyframes tailwagf{0%,100%{transform:rotate(-44deg)}50%{transform:rotate(2deg)}}
+@keyframes catz{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-5px);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+<sc-for list="{{back}}" as="b" hint-placeholder-count="0">
+<div style="{{b.style}}"><div style="{{b.inner}}"></div></div>
+</sc-for>
+<div style="{{gridStyle}}">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="4">
+<div style="{{c.style}}"></div>
+</sc-for>
+</div>
+<sc-for list="{{faces}}" as="f" hint-placeholder-count="0">
+<div style="{{f.box}}">
+<div style="{{f.cheekL}}"></div>
+<div style="{{f.cheekR}}"></div>
+<div style="{{f.eyeL}}"><div style="{{f.glint}}"></div></div>
+<div style="{{f.eyeR}}"><div style="{{f.glint}}"></div></div>
+<div style="{{f.browL}}"></div>
+<div style="{{f.browR}}"></div>
+<div style="{{f.nose}}"></div>
+<div style="{{f.mouth}}"></div>
+<sc-for list="{{f.whiskers}}" as="w" hint-placeholder-count="4">
+<div style="{{w.style}}"></div>
+</sc-for>
+<div style="{{f.zzz}}">Zz</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rows":{"editor":"text","default":"OO/O."},"cell":{"editor":"int","default":44},"mood":{"editor":"enum","default":"curious","options":["sleepy","happy","curious","grumpy","surprised"]},"outline":{"editor":"text","default":""},"tail":{"editor":"enum","default":"calm","options":["calm","fast","still"]},"lift":{"editor":"boolean","default":false},"$preview":{"width":124,"height":124}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props;
+const rows = String(p.rows ?? 'OO/O.').split('/');
+const cell = Math.round(Number(p.cell ?? 44));
+const mood = p.mood ?? 'curious';
+const oc = p.outline ? String(p.outline) : '';
+const lift = String(p.lift) === 'true';
+const R = rows.length;
+const C = Math.max(...rows.map(r => r.length));
+const g = rows.map(r => Array.from({ length: C }, (_, i) => (r[i] || '.').toUpperCase()));
+const pad = Math.round(cell * 0.4);
+const W = C * cell + 2 * pad;
+const H = R * cell + 2 * pad;
+const pal = {
+O: { b: '#F6A04D', d: '#D9772A', ear: '#FF9AAE', paw: '#FFE6C9', st: 'rgba(170,80,15,.38)', wh: 'rgba(74,42,26,.5)' },
+K: { b: '#3E3A4A', d: '#27232F', ear: '#FF9AAE', paw: '#27232F', st: '', wh: 'rgba(255,255,255,.7)' },
+G: { b: '#AEB3C0', d: '#868C9C', ear: '#F7B6C4', paw: '#EDEFF4', st: 'rgba(90,96,115,.35)', wh: 'rgba(74,42,26,.5)' },
+C: { b: '#FFF4E6', d: '#E7D2B8', ear: '#FF9AAE', paw: '#FFFFFF', st: '', wh: 'rgba(74,42,26,.5)' },
+W: { b: '#FFEBC9', d: '#E4C99B', ear: '#FFA9BA', paw: '#FFFFFF', st: '', wh: 'rgba(74,42,26,.5)' },
+B: { b: '#A8714F', d: '#7E5035', ear: '#FF9AAE', paw: '#E9CDB5', st: 'rgba(60,30,15,.3)', wh: 'rgba(255,255,255,.7)' }
+};
+const cid = g.map(r => r.map(() => -1));
+const comps = [];
+for (let r = 0; r < R; r++) {
+for (let c = 0; c < C; c++) {
+const ch = g[r][c];
+if (ch === '.' || cid[r][c] !== -1) continue;
+const id = comps.length;
+const cp = { id, key: ch, cells: [] };
+const stack = [[r, c]];
+cid[r][c] = id;
+while (stack.length) {
+const [a, b] = stack.pop();
+cp.cells.push([a, b]);
+[[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]].forEach(([x, y]) => {
+if (x >= 0 && x < R && y >= 0 && y < C && cid[x][y] === -1 && g[x][y] === ch) { cid[x][y] = id; stack.push([x, y]); }
+});
+}
+comps.push(cp);
+}
+}
+const rad = Math.round(cell * 0.38);
+const same = (r, c, id) => r >= 0 && r < R && c >= 0 && c < C && cid[r][c] === id;
+const sw = Math.max(2, Math.round(cell * 0.07));
+const per = Math.max(6, Math.round(cell / 4));
+const cells = [];
+for (let r = 0; r < R; r++) {
+for (let c = 0; c < C; c++) {
+const base = 'box-sizing:border-box;width:' + cell + 'px;height:' + cell + 'px;';
+if (g[r][c] === '.') { cells.push({ style: base }); continue; }
+const id = cid[r][c];
+const k = pal[g[r][c]] || pal.O;
+const U = same(r - 1, c, id), D = same(r + 1, c, id), L = same(r, c - 1, id), Rt = same(r, c + 1, id);
+const radius = (!U && !L ? rad : 0) + 'px ' + (!U && !Rt ? rad : 0) + 'px ' + (!D && !Rt ? rad : 0) + 'px ' + (!D && !L ? rad : 0) + 'px';
+const layers = [];
+if (!U && !L) layers.push('radial-gradient(circle at 30% 24%,rgba(255,255,255,.38),rgba(255,255,255,0) 58%)');
+if (k.st) layers.push('repeating-linear-gradient(90deg,' + k.st + ' 0 ' + sw + 'px,transparent ' + sw + 'px ' + per + 'px)');
+if (g[r][c] === 'C') {
+const h = (r * 7 + c * 13) % 5;
+if (h === 0) layers.push('radial-gradient(circle at 30% 35%,#F29A4A 0 28%,rgba(0,0,0,0) 30%)');
+if (h === 1) layers.push('radial-gradient(circle at 70% 60%,#4A4452 0 24%,rgba(0,0,0,0) 26%)');
+if (h === 2) layers.push('radial-gradient(circle at 40% 70%,#F29A4A 0 22%,rgba(0,0,0,0) 24%)');
+if (h === 4) layers.push('radial-gradient(circle at 62% 30%,#4A4452 0 20%,rgba(0,0,0,0) 22%)');
+}
+const sh = [];
+if (!U) sh.push('inset 0 3px 0 rgba(255,255,255,.4)');
+if (!D) sh.push('inset 0 -4px 0 rgba(0,0,0,.15)');
+if (!L) sh.push('inset 3px 0 0 rgba(255,255,255,.16)');
+if (!Rt) sh.push('inset -3px 0 0 rgba(0,0,0,.09)');
+cells.push({ style: base + 'background-color:' + k.b + ';' + (layers.length ? 'background-image:' + layers.join(',') + ';' : '') + 'border-radius:' + radius + ';' + (sh.length ? 'box-shadow:' + sh.join(',') + ';' : '') });
+}
+}
+const back = [];
+const faces = [];
+comps.forEach(cp => {
+const k = pal[cp.key] || pal.O;
+const isK = cp.key === 'K';
+let hr = 999, hc = 999;
+cp.cells.forEach(([a, b]) => { if (a < hr || (a === hr && b < hc)) { hr = a; hc = b; } });
+const tailMode = p.tail ?? 'calm';
+const tailAnim = tailMode === 'still' ? '' : ';animation:' + (tailMode === 'fast' ? 'tailwagf .42s' : 'tailwag 2.6s') + ' ease-in-out infinite;animation-delay:-' + (((hr + hc) % 5) * 0.5) + 's';
+const bdelay = ((hr * 3 + hc * 5) % 7) * 0.7;
+const bottoms = {};
+cp.cells.forEach(([a, b]) => { if (bottoms[b] === undefined || a > bottoms[b]) bottoms[b] = a; });
+const pw = Math.round(cell * 0.36), ph = Math.round(cell * 0.24);
+Object.keys(bottoms).forEach(key => {
+const b = Number(key), a = bottoms[key];
+back.push({ style: 'position:absolute;left:' + Math.round(pad + b * cell + cell / 2 - pw / 2) + 'px;top:' + Math.round(pad + (a + 1) * cell - ph * 0.55) + 'px;width:' + pw + 'px;height:' + ph + 'px;border-radius:50%;background:' + k.paw + ';box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)', inner: 'display:none' });
+});
+let tr = -1, tc = -1;
+cp.cells.forEach(([a, b]) => { if (a > tr || (a === tr && b > tc)) { tr = a; tc = b; } });
+const tw = Math.round(cell * 0.58), th = Math.max(4, Math.round(cell * 0.2));
+back.push({ style: 'position:absolute;left:' + Math.round(pad + (tc + 1) * cell - tw * 0.3) + 'px;top:' + Math.round(pad + tr * cell + cell * 0.5 - th / 2) + 'px;width:' + tw + 'px;height:' + th + 'px;border-radius:99px;background:' + k.b + ';transform:rotate(-32deg);transform-origin:' + Math.round(tw * 0.3) + 'px 50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)' + tailAnim, inner: 'position:absolute;right:0;top:0;width:' + Math.round(th * 1.3) + 'px;height:' + th + 'px;border-radius:99px;background:' + k.d });
+const ew = Math.max(3, Math.round(cell * 0.19)), eh = Math.round(cell * 0.3);
+const ey = -Math.round(eh * 0.55);
+[[Math.round(cell * 0.06), -12], [Math.round(cell * 0.94 - ew * 2), 12]].forEach(([x, rot]) => {
+const iw = Math.round(ew * 0.55);
+back.push({ style: 'position:absolute;left:' + (pad + hc * cell + x) + 'px;top:' + (pad + hr * cell + ey) + 'px;width:0;height:0;border-left:' + ew + 'px solid transparent;border-right:' + ew + 'px solid transparent;border-bottom:' + eh + 'px solid ' + k.b + ';transform:rotate(' + rot + 'deg);transform-origin:50% 100%', inner: 'position:absolute;left:' + (-iw) + 'px;top:' + Math.round(eh * 0.34) + 'px;width:0;height:0;border-left:' + iw + 'px solid transparent;border-right:' + iw + 'px solid transparent;border-bottom:' + Math.round(eh * 0.58) + 'px solid ' + k.ear });
+});
+const eyeCol = isK ? '#FFD43B' : '#2A1A12';
+const mc = isK ? '#FF8FA3' : '#5A2230';
+const arcW = Math.max(6, Math.round(cell * 0.26)), arcH = Math.max(3, Math.round(cell * 0.13)), tk = Math.max(2, Math.round(cell * 0.055));
+let re = Math.max(4, Math.round(cell * 0.19));
+if (mood === 'surprised') re = Math.round(re * 1.3);
+const lx = Math.round(cell * 0.29), rx = Math.round(cell * 0.71);
+const eyeY = Math.round(cell * 0.47);
+const eye = cx => {
+if (mood === 'sleepy') return 'position:absolute;box-sizing:border-box;left:' + Math.round(cx - arcW / 2) + 'px;top:' + Math.round(eyeY - arcH / 2) + 'px;width:' + arcW + 'px;height:' + arcH + 'px;border-bottom:' + tk + 'px solid ' + eyeCol + ';border-radius:0 0 99px 99px';
+if (mood === 'happy') return 'position:absolute;box-sizing:border-box;left:' + Math.round(cx - arcW / 2) + 'px;top:' + Math.round(eyeY - arcH / 2) + 'px;width:' + arcW + 'px;height:' + arcH + 'px;border-top:' + tk + 'px solid ' + eyeCol + ';border-radius:99px 99px 0 0';
+return 'position:absolute;box-sizing:border-box;left:' + Math.round(cx - re / 2) + 'px;top:' + Math.round(eyeY - re / 2) + 'px;width:' + re + 'px;height:' + re + 'px;border-radius:50%;background:' + eyeCol + ';transform-origin:50% 50%;animation:catblink 5.2s infinite;animation-delay:-' + bdelay + 's';
+};
+const closed = mood === 'sleepy' || mood === 'happy';
+const glint = closed ? 'display:none' : (isK
+? 'position:absolute;left:50%;top:12%;width:' + Math.max(2, Math.round(re * 0.3)) + 'px;height:76%;margin-left:' + (-Math.round(re * 0.15)) + 'px;border-radius:50%;background:#27232F'
+: 'position:absolute;right:' + Math.round(re * 0.12) + 'px;top:' + Math.round(re * 0.12) + 'px;width:' + Math.max(2, Math.round(re * 0.38)) + 'px;height:' + Math.max(2, Math.round(re * 0.38)) + 'px;border-radius:50%;background:#fff');
+const brow = (cx, rot) => mood === 'grumpy' ? 'position:absolute;left:' + Math.round(cx - cell * 0.1) + 'px;top:' + Math.round(eyeY - re * 1.15) + 'px;width:' + Math.round(cell * 0.2) + 'px;height:' + Math.max(2, Math.round(cell * 0.06)) + 'px;border-radius:2px;background:' + eyeCol + ';transform:rotate(' + rot + 'deg)' : 'display:none';
+const nw = Math.max(2, Math.round(cell * 0.06)), nh = Math.max(2, Math.round(cell * 0.05));
+let mouth;
+if (mood === 'happy') mouth = 'position:absolute;left:' + Math.round(cell / 2 - cell * 0.09) + 'px;top:' + Math.round(cell * 0.65) + 'px;width:' + Math.round(cell * 0.18) + 'px;height:' + Math.round(cell * 0.11) + 'px;background:' + mc + ';border-radius:0 0 99px 99px';
+else if (mood === 'surprised') mouth = 'position:absolute;left:' + Math.round(cell / 2 - cell * 0.05) + 'px;top:' + Math.round(cell * 0.66) + 'px;width:' + Math.round(cell * 0.1) + 'px;height:' + Math.round(cell * 0.1) + 'px;background:' + mc + ';border-radius:50%';
+else if (mood === 'grumpy') mouth = 'position:absolute;left:' + Math.round(cell / 2 - cell * 0.08) + 'px;top:' + Math.round(cell * 0.7) + 'px;width:' + Math.round(cell * 0.16) + 'px;height:2px;background:' + mc + ';border-radius:2px';
+else mouth = 'position:absolute;box-sizing:border-box;left:' + Math.round(cell / 2 - cell * 0.07) + 'px;top:' + Math.round(cell * 0.66) + 'px;width:' + Math.round(cell * 0.14) + 'px;height:' + Math.round(cell * 0.07) + 'px;border-bottom:2px solid ' + mc + ';border-radius:0 0 99px 99px';
+const wl = Math.round(cell * 0.3);
+const wk = (left, top, rot, origin) => ({ style: 'position:absolute;left:' + left + 'px;top:' + top + 'px;width:' + wl + 'px;height:1.5px;background:' + k.wh + ';transform:rotate(' + rot + 'deg);transform-origin:' + origin });
+const whiskers = [
+wk(-Math.round(cell * 0.2), Math.round(cell * 0.6), 8, '100% 50%'),
+wk(-Math.round(cell * 0.2), Math.round(cell * 0.7), -8, '100% 50%'),
+wk(Math.round(cell * 0.9), Math.round(cell * 0.6), -8, '0 50%'),
+wk(Math.round(cell * 0.9), Math.round(cell * 0.7), 8, '0 50%')
+];
+const cheek = left => 'position:absolute;left:' + left + 'px;top:' + Math.round(cell * 0.58) + 'px;width:' + Math.round(cell * 0.2) + 'px;height:' + Math.round(cell * 0.13) + 'px;border-radius:50%;background:#FF8FA3;opacity:.4';
+faces.push({
+box: 'position:absolute;pointer-events:none;left:' + (pad + hc * cell) + 'px;top:' + (pad + hr * cell) + 'px;width:' + cell + 'px;height:' + cell + 'px',
+cheekL: cheek(Math.round(cell * 0.08)),
+cheekR: cheek(Math.round(cell * 0.72)),
+eyeL: eye(lx),
+eyeR: eye(rx),
+glint,
+browL: brow(lx, 18),
+browR: brow(rx, -18),
+nose: 'position:absolute;left:' + (Math.round(cell / 2) - nw) + 'px;top:' + Math.round(cell * 0.58) + 'px;width:0;height:0;border-left:' + nw + 'px solid transparent;border-right:' + nw + 'px solid transparent;border-top:' + nh + 'px solid #FF8FA3',
+mouth,
+whiskers,
+zzz: mood === 'sleepy' ? 'position:absolute;left:' + Math.round(cell * 0.72) + 'px;top:' + (-Math.round(cell * 0.5)) + 'px;font:700 ' + Math.max(8, Math.round(cell * 0.3)) + 'px Fredoka,system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(74,42,26,.7);letter-spacing:1px;white-space:nowrap;animation:catz 2.4s ease-in-out infinite' : 'display:none'
+});
+});
+const ol = oc ? 'drop-shadow(0 2px 0 ' + oc + ') drop-shadow(0 -2px 0 ' + oc + ') drop-shadow(2px 0 0 ' + oc + ') drop-shadow(-2px 0 0 ' + oc + ') ' : '';
+const filter = ol + (lift ? 'drop-shadow(0 10px 8px rgba(60,30,10,.4))' : 'drop-shadow(0 3px 2px rgba(80,40,10,.3))');
+return {
+rootStyle: 'position:relative;width:' + W + 'px;height:' + H + 'px;filter:' + filter,
+gridStyle: 'position:absolute;left:' + pad + 'px;top:' + pad + 'px;display:grid;grid-template-columns:repeat(' + C + ',' + cell + 'px)',
+cells, back, faces
+};
+}
+}
+</script>
+</body>
+</html>

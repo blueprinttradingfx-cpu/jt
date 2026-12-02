@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hard level dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A">
+<dc-import name="Play" level="11" hard="true" hud-mood="thinking" hint-size="390px,844px"></dc-import>
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(74,36,12,.5)"></div>
+<div style="position:absolute;left:30px;right:30px;top:250px;height:330px;box-sizing:border-box;padding:26px 24px;text-align:center;border-radius:28px;background:linear-gradient(#FFFBF2,#FFEFD6);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 8px 0 #D9A877">
+<div style="position:absolute;left:calc(50% - 60px);top:-100px;width:120px;height:120px">
+<dc-import name="Mascot" mood="cheer" size="120" hint-size="120px,120px"></dc-import>
+</div>
+<div style="height:30px"></div>
+<div style="font-weight:700;font-size:28px;color:#B3261E;margin-top:6px">HARD LEVEL</div>
+<div style="font-size:17px;color:#7A5238;margin:10px 0 22px;line-height:1.3">This one is tricky! Numbered mats need more than one cat nap.</div>
+<a href="Main.dc.html" style="display:flex;width:220px;height:54px;border-radius:27px;background:linear-gradient(#8EEA9E,#47C26A);box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 5px 0 #2A7F44;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#0F3A1E;margin:0 auto;text-decoration:none">Let's go!</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

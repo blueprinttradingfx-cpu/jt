@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound toggle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<button type="button" aria-label="Sound" aria-pressed="{{pressed}}" onClick="{{toggle}}" style="{{btnStyle}}">
+<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+<path d="M4 9v6h4l5 4V5L8 9H4z" fill="#FFF3DE"/>
+<path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.8 7.8 0 0 1 0 10.8" stroke="#FFF3DE" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="{{waveOp}}"/>
+<path d="M4.5 3.5l15 17" stroke="#FFF3DE" stroke-width="2.6" stroke-linecap="round" opacity="{{slashOp}}"/>
+</svg>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"music":{"editor":"boolean","default":false},"cue":{"editor":null,"default":""},"$preview":{"width":52,"height":52}}'>
+class Component extends DCLogic {
+componentDidMount() {
+this.on = true;
+this._last = this.props.cue || '';
+this._unlock = () => {
+const c = this.ensure();
+if (c && c.state === 'suspended' && this.on) c.resume();
+};
+this._vis = () => {
+if (!this.ctx) return;
+if (document.hidden) this.ctx.suspend();
+else if (this.on) this.ctx.resume();
+};
+document.addEventListener('pointerdown', this._unlock, true);
+document.addEventListener('visibilitychange', this._vis);
+}
+componentDidUpdate() {
+const cue = this.props.cue || '';
+if (cue && cue !== this._last) {
+this._last = cue;
+if (this.on) this.fire(cue);
+}
+if (String(this.props.music) !== 'true' && this._mt) this.stopMusic();
+}
+componentWillUnmount() {
+document.removeEventListener('pointerdown', this._unlock, true);
+document.removeEventListener('visibilitychange', this._vis);
+this.stopMusic();
+if (this.ctx) { try { this.ctx.close(); } catch (e) {} }
+}
+ensure() {
+if (this.ctx) return this.ctx;
+try {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return null;
+const c = new AC();
+this.ctx = c;
+const comp = c.createDynamicsCompressor();
+comp.connect(c.destination);
+this.master = c.createGain();
+this.master.gain.value = this.on ? 0.9 : 0;
+this.master.connect(comp);
+this.sfx = c.createGain();
+this.sfx.gain.value = 0.8;
+this.sfx.connect(this.master);
+this.mus = c.createGain();
+this.mus.gain.value = 0;
+this.mus.connect(this.master);
+const d = c.createDelay(1);
+d.delayTime.value = 0.36;
+const fb = c.createGain();
+fb.gain.value = 0.3;
+const wet = c.createGain();
+wet.gain.value = 0.35;
+d.connect(fb);
+fb.connect(d);
+d.connect(wet);
+wet.connect(this.mus);
+this.musDelay = d;
+const len = c.sampleRate;
+const buf = c.createBuffer(1, len, c.sampleRate);
+const data = buf.getChannelData(0);
+for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+this.noiseBuf = buf;
+return c;
+} catch (e) {
+return null;
+}
+}
+tone(o) {
+const c = this.ctx;
+const t = o.t;
+const osc = c.createOscillator();
+osc.type = o.type || 'sine';
+osc.frequency.setValueAtTime(o.f, t);
+if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + o.d);
+const g = c.createGain();
+const v = o.v || 0.2;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.linearRampToValueAtTime(v, t + (o.a || 0.01));
+if (o.hold) g.gain.setValueAtTime(v, t + o.d * 0.7);
+g.gain.exponentialRampToValueAtTime(0.0001, t + o.d);
+let node = osc;
+if (o.lp) {
+const f = c.createBiquadFilter();
+f.type = 'lowpass';
+f.frequency.value = o.lp;
+osc.connect(f);
+node = f;
+}
+node.connect(g);
+g.connect(o.bus || this.sfx);
+if (o.send) g.connect(this.musDelay);
+osc.start(t);
+osc.stop(t + o.d + 0.05);
+}
+noise(o) {
+const c = this.ctx;
+const src = c.createBufferSource();
+src.buffer = this.noiseBuf;
+const f = c.createBiquadFilter();
+f.type = o.type || 'bandpass';
+f.frequency.setValueAtTime(o.f, o.t);
+if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, o.t + o.d);
+f.Q.value = o.q || 1;
+const g = c.createGain();
+g.gain.setValueAtTime(0.0001, o.t);
+g.gain.linearRampToValueAtTime(o.v, o.t + (o.a || 0.005));
+g.gain.exponentialRampToValueAtTime(0.0001, o.t + o.d);
+src.connect(f);
+f.connect(g);
+g.connect(o.bus || this.sfx);
+src.start(o.t);
+src.stop(o.t + o.d + 0.05);
+}
+meow(t, base, sad) {
+const c = this.ctx;
+const osc = c.createOscillator();
+osc.type = 'sawtooth';
+osc.frequency.setValueAtTime(base * 0.8, t);
+osc.frequency.linearRampToValueAtTime(sad ? base * 0.7 : base * 1.25, t + 0.12);
+osc.frequency.linearRampToValueAtTime(sad ? base * 0.5 : base * 0.85, t + 0.32);
+const lfo = c.createOscillator();
+lfo.frequency.value = 6.5;
+const lg = c.createGain();
+lg.gain.value = 14;
+lfo.connect(lg);
+lg.connect(osc.frequency);
+const bp = c.createBiquadFilter();
+bp.type = 'bandpass';
+bp.Q.value = 4;
+bp.frequency.setValueAtTime(900, t);
+bp.frequency.linearRampToValueAtTime(1800, t + 0.14);
+bp.frequency.linearRampToValueAtTime(1000, t + 0.32);
+const g = c.createGain();
+g.gain.setValueAtTime(0.0001, t);
+g.gain.linearRampToValueAtTime(0.3, t + 0.05);
+g.gain.setValueAtTime(0.3, t + 0.2);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+osc.connect(bp);
+bp.connect(g);
+g.connect(this.sfx);
+osc.start(t);
+lfo.start(t);
+osc.stop(t + 0.4);
+lfo.stop(t + 0.4);
+}
+purr(t) {
+const c = this.ctx;
+const src = c.createBufferSource();
+src.buffer = this.noiseBuf;
+src.loop = true;
+const lp = c.createBiquadFilter();
+lp.type = 'lowpass';
+lp.frequency.value = 260;
+const mod = c.createGain();
+mod.gain.value = 0.5;
+const lfo = c.createOscillator();
+lfo.frequency.value = 24;
+const lg = c.createGain();
+lg.gain.value = 0.5;
+lfo.connect(lg);
+lg.connect(mod.gain);
+const env = c.createGain();
+env.gain.setValueAtTime(0.0001, t);
+env.gain.linearRampToValueAtTime(0.5, t + 0.15);
+env.gain.setValueAtTime(0.5, t + 0.6);
+env.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+src.connect(lp);
+lp.connect(mod);
+mod.connect(env);
+env.connect(this.sfx);
+src.start(t);
+lfo.start(t);
+src.stop(t + 1.1);
+lfo.stop(t + 1.1);
+}
+play(name, t) {
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+if (name === 'tap') {
+this.tone({ f: 620, to: 900, t, d: 0.07, v: 0.16 });
+} else if (name === 'pick') {
+this.meow(t, 700, false);
+} else if (name === 'tickup') {
+this.tone({ f: 880, to: 1180, t, d: 0.08, v: 0.09, type: 'triangle' });
+} else if (name === 'tickdown') {
+this.tone({ f: 220, to: 160, t, d: 0.09, v: 0.12 });
+} else if (name === 'plot') {
+this.tone({ f: 210, to: 70, t, d: 0.18, v: 0.42 });
+this.noise({ t, d: 0.09, f: 700, type: 'lowpass', v: 0.2 });
+} else if (name === 'purr') {
+this.purr(t + 0.12);
+} else if (name === 'cheer') {
+[72, 76, 79].forEach((m, i) => this.tone({ f: hz(m), t: t + 0.1 + i * 0.07, d: 0.4, v: 0.15, type: 'triangle', send: true }));
+} else if (name === 'nope') {
+this.tone({ f: 300, to: 170, t, d: 0.22, v: 0.13, type: 'sawtooth', lp: 700 });
+this.meow(t + 0.08, 520, true);
+} else if (name === 'hint') {
+this.tone({ f: 1318.5, t, d: 0.28, v: 0.12, send: true });
+this.tone({ f: 1760, t: t + 0.09, d: 0.34, v: 0.1, send: true });
+} else if (name === 'swish') {
+this.noise({ t, d: 0.26, f: 400, to: 2600, q: 1.2, v: 0.14 });
+} else if (name === 'win') {
+[72, 76, 79, 84, 88].forEach((m, i) => this.tone({ f: hz(m), t: t + 0.12 + i * 0.09, d: 0.7, v: 0.17, type: 'triangle', send: true }));
+this.meow(t + 0.6, 800, false);
+this.purr(t + 0.9);
+}
+}
+fire(cue) {
+const c = this.ensure();
+if (!c) return;
+try {
+if (c.state === 'suspended') c.resume();
+if (String(this.props.music) === 'true') this.startMusic();
+const t = c.currentTime + 0.01;
+cue.split(':')[0].split('+').forEach(n => this.play(n, t));
+} catch (e) {}
+}
+startMusic() {
+if (this._mt || !this.on) return;
+const c = this.ensure();
+if (!c) return;
+this.mus.gain.setTargetAtTime(0.55, c.currentTime, 0.5);
+this.step = 0;
+this.eighth = 60 / 84 / 2;
+this.next = c.currentTime + 0.15;
+this._mt = setInterval(() => this.sched(), 120);
+this.sched();
+}
+stopMusic() {
+if (this._mt) { clearInterval(this._mt); this._mt = null; }
+if (this.ctx && this.mus) this.mus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+}
+sched() {
+const c = this.ctx;
+if (!c) return;
+try {
+while (this.next < c.currentTime + 0.6) {
+this.beat(this.step, this.next);
+this.next += this.eighth;
+this.step++;
+}
+} catch (e) {}
+}
+beat(step, t) {
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const CH = [
+{ root: 48, pad: [64, 67, 71] },
+{ root: 45, pad: [60, 64, 67] },
+{ root: 41, pad: [57, 60, 64] },
+{ root: 43, pad: [59, 62, 64] }
+];
+const MEL = [
+[76, 0, 0, 79, 0, 76, 0, 74],
+[72, 0, 76, 0, 0, 74, 0, 0],
+[69, 0, 72, 0, 76, 0, 74, 0],
+[79, 0, 74, 0, 71, 0, 0, 0]
+];
+const e = this.eighth;
+const s = step % 8;
+const bar = Math.floor(step / 8) % 4;
+const ch = CH[bar];
+if (s === 0) ch.pad.forEach(m => this.tone({ f: hz(m), t, d: e * 8 * 0.98, a: 0.7, v: 0.035, type: 'triangle', lp: 1100, bus: this.mus, send: true, hold: true }));
+if (s === 0 || s === 4) {
+this.tone({ f: hz(ch.root), t, d: e * 2.2, a: 0.02, v: 0.2, bus: this.mus });
+this.tone({ f: 120, to: 48, t, d: 0.16, v: 0.13, bus: this.mus });
+}
+if (s === 2 || s === 6) this.noise({ t, d: 0.09, f: 1800, q: 0.8, v: 0.04, bus: this.mus });
+if (s % 2 === 1) this.noise({ t, d: 0.035, f: 6500, type: 'highpass', v: 0.022, bus: this.mus });
+const mel = MEL[bar][s];
+if (mel && Math.random() > 0.12) this.tone({ f: hz(mel), t, d: 0.55, a: 0.005, v: 0.075, type: 'triangle', bus: this.mus, send: true });
+}
+toggle() {
+this.on = !this.on;
+const c = this.ensure();
+if (this.on) {
+if (c) {
+c.resume();
+this.master.gain.setTargetAtTime(0.9, c.currentTime, 0.05);
+if (String(this.props.music) === 'true') this.startMusic();
+try { this.play('tap', c.currentTime + 0.01); } catch (e) {}
+}
+} else {
+if (c) this.master.gain.setTargetAtTime(0, c.currentTime, 0.05);
+this.stopMusic();
+}
+this.forceUpdate();
+}
+renderVals() {
+const on = this.on !== false;
+return {
+pressed: on,
+toggle: () => this.toggle(),
+waveOp: on ? 1 : 0,
+slashOp: on ? 0 : 1,
+btnStyle: 'width:52px;height:52px;border:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:' + (on ? '#98592C' : '#B9A08A') + ';box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 ' + (on ? '#6A3A18' : '#7A6450')
+};
+}
+}
+</script>
+</body>
+</html>

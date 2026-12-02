@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gameplay screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes pbreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035,.97)}}
+@keyframes pplot{0%{transform:scale(1.18,.78)}35%{transform:scale(.9,1.12)}65%{transform:scale(1.05,.97)}100%{transform:scale(1)}}
+@keyframes ppull{0%{transform:scale(.45)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes pwiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pnope{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes ppulse{0%{transform:scale(.4);opacity:.95}100%{transform:scale(1.7);opacity:0}}
+@keyframes phint{0%,100%{opacity:.35}50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div data-play-root="1" style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A;font-family:'Fredoka',system-ui,sans-serif;user-select:none;-webkit-user-select:none">
+<div style="position:absolute;left:0;top:0">
+<dc-import name="Room" deco="true" hint-size="390px,844px"></dc-import>
+</div>
+<div style="position:absolute;left:17px;top:38px;width:356px;height:70px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 10px 0 98px;border-radius:24px;color:#FFF3DE;background:linear-gradient(180deg,#B97642 0%,#98592C 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 5px 0 #6A3A18,0 10px 18px rgba(60,30,10,.35)">
+<div style="position:absolute;left:9px;top:-22px;width:84px;height:84px">
+<dc-import name="Mascot" mood="{{hudMood}}" size="84" loop="{{loop}}" react="{{reactVal}}" hint-size="84px,84px"></dc-import>
+</div>
+<div style="flex:1;min-width:0;height:52px;border-radius:18px;background:#6B3A1B;box-shadow:inset 0 3px 5px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div style="font-weight:700;font-size:26px;line-height:1;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.35)">{{levelText}}</div>
+<div style="display:flex;align-items:center;gap:4px;margin-top:3px;font-weight:600;font-size:13px;color:#FFD66B"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFD43B"/><circle cx="12" cy="12" r="6" fill="none" stroke="#C58E00" stroke-width="2"/></svg><span>{{coins}}</span></div>
+</div>
+<button type="button" aria-label="Pause" onClick="{{tapTap}}" style="width:48px;height:48px;flex:none;border-radius:50%;border:0;padding:0;background:#7C4521;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 3px 0 #4A2410"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFF3DE" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button>
+</div>
+<sc-if value="{{hard}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:157px;top:16px;width:76px;height:22px;border-radius:11px;background:linear-gradient(#FFA3A3,#FF7676);box-shadow:0 3px 0 #A63A3A;color:#3A0A0C;font-weight:700;font-size:12px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;z-index:2">HARD</div>
+</sc-if>
+<div style="position:absolute;left:52px;right:52px;top:149px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#8A4F2A 0 8px,rgba(0,0,0,0) 8px 14px)"></div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+<div style="{{d.style}}">{{d.n}}</div>
+</sc-for>
+<svg style="position:absolute;left:312px;top:128px" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Reward box"><rect x="6" y="16" width="36" height="26" rx="6" fill="#F58BA6" stroke="#B85A74" stroke-width="2"/><rect x="6" y="16" width="36" height="9" rx="5" fill="#FFB7C5" stroke="#B85A74" stroke-width="2"/><rect x="19" y="14" width="10" height="28" fill="#FFD84A"/><rect x="21" y="25" width="6" height="7" rx="2" fill="#A86A00"/></svg>
+<button type="button" aria-label="Remove ads" onClick="{{tapTap}}" style="position:absolute;right:0;top:196px;width:76px;height:64px;border:0;padding:0;border-radius:32px 0 0 32px;background:#98592C;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 #6A3A18;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#FF9A8A" stroke-width="4"/><path d="M9.5 34.5 34.5 9.5" stroke="#FF9A8A" stroke-width="4" stroke-linecap="round"/><text x="22" y="26" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="11" fill="#FFF3DE">ADS</text></svg></button>
+<div style="{{matStyle}}">
+<dc-import name="Mat" mask="{{mask}}" marks="{{marks}}" cell="46" pad="18" hint-size="266px,266px"></dc-import>
+</div>
+<sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}">
+<div style="{{matStyle}}">
+<dc-import name="Cat" rows="{{placed}}" cell="46" mood="{{placedMood}}" hint-size="266px,266px"></dc-import>
+</div>
+</sc-if>
+<sc-for list="{{hintCells}}" as="h" hint-placeholder-count="0">
+<div style="{{h.style}}"></div>
+</sc-for>
+<sc-for list="{{preview}}" as="v" hint-placeholder-count="0">
+<div style="{{v.style}}"></div>
+</sc-for>
+<sc-for list="{{placedItems}}" as="q" hint-placeholder-count="0">
+<div style="{{q.box}}" onPointerDown="{{q.down}}">
+<div style="{{q.pulse}}"></div>
+<div style="{{q.plot}}">
+<div style="{{q.breathe}}">
+<dc-import name="Cat" rows="{{q.rows}}" cell="46" mood="{{q.mood}}" hint-size="120px,120px"></dc-import>
+</div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{showTray}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:17px;top:520px;width:356px;display:flex;gap:8px">
+<sc-for list="{{wells}}" as="w" hint-placeholder-count="4">
+<div style="{{w.style}}" onPointerDown="{{w.down}}">
+<sc-if value="{{w.showCat}}" hint-placeholder-val="{{ true }}">
+<div style="{{w.wrap}}">
+<dc-import name="Cat" rows="{{w.rows}}" cell="{{w.cell}}" mood="{{w.mood}}" hint-size="80px,80px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{w.ghost}}" hint-placeholder-val="{{ false }}">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="opacity:.45"><ellipse cx="17" cy="23" rx="8" ry="6.5" fill="#7A5238"/><circle cx="7.5" cy="14" r="3.4" fill="#7A5238"/><circle cx="13" cy="8.5" r="3.4" fill="#7A5238"/><circle cx="21" cy="8.5" r="3.4" fill="#7A5238"/><circle cx="26.5" cy="14" r="3.4" fill="#7A5238"/></svg>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:17px;top:520px;width:356px;height:112px;box-sizing:border-box;border-radius:26px;background:linear-gradient(#FFFBF2,#FFEFD6);box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 0 #D9A877;display:flex;align-items:center;justify-content:space-between;padding:0 22px">
+<div>
+<div style="font-weight:700;font-size:22px;color:#B5530E;line-height:1.1">All cats purring!</div>
+<div style="font-size:14px;color:#7A5238;margin-top:4px">Every cat has a cozy spot.</div>
+</div>
+<a href="Complete.dc.html" style="display:flex;width:110px;height:50px;border-radius:25px;background:linear-gradient(#FFB066,#FF8A3D);box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 4px 0 #A84A10;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#3A1A00">Next</a>
+</div>
+</sc-if>
+<sc-if value="{{dragging}}" hint-placeholder-val="{{ false }}">
+<div style="{{floatBox}}">
+<div style="transform-origin:50% 60%;animation:ppull .22s ease-out forwards">
+<div style="transform-origin:50% 60%;animation:pwiggle .5s ease-in-out infinite">
+<dc-import name="Cat" rows="{{floatRows}}" cell="46" mood="{{floatMood}}" lift="true" tail="fast" hint-size="120px,120px"></dc-import>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{interactive}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Restart level" onClick="{{resetTap}}" style="position:absolute;left:78px;top:684px;width:52px;height:52px;border:0;padding:0;border-radius:50%;background:#98592C;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 #6A3A18;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9" stroke="#FFF3DE" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M20 4v5h-5" stroke="#FFF3DE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+</sc-if>
+<sc-if value="{{interactive}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:8px;top:200px;width:52px;height:52px">
+<dc-import name="Sound" cue="{{cueVal}}" music="{{musicOn}}" hint-size="52px,52px"></dc-import>
+</div>
+</sc-if>
+<button type="button" aria-label="Hint" onClick="{{hintTap}}" style="position:absolute;left:157px;top:672px;width:76px;height:76px;border:0;padding:0;border-radius:50%;background:#98592C;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 5px 0 #6A3A18;display:flex;align-items:center;justify-content:center"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 3a12 12 0 0 0-7 21.8V30h14v-5.2A12 12 0 0 0 17 3Z" fill="#FFD43B"/><rect x="10" y="32" width="14" height="4" rx="2" fill="#FFE9C9"/></svg></button>
+<div style="position:absolute;left:216px;top:664px;min-width:24px;height:24px;border-radius:99px;background:#D93B45;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 6px">{{hints}}</div>
+<div style="position:absolute;left:35px;top:778px;width:320px;height:50px;border-radius:8px;background:#FFF1DA;color:#7A5238;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:.5px">Banner ad 320 x 50</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"level":{"editor":"int","default":11},"hard":{"editor":"boolean","default":false},"interactive":{"editor":"boolean","default":false},"coins":{"editor":null,"default":"655"},"hudMood":{"editor":null,"default":"thinking"},"mask":{"editor":null,"default":"..#../.###./#####/.###./..#.."},"marks":{"editor":null,"default":""},"placed":{"editor":null,"default":""},"placedMood":{"editor":null,"default":"sleepy"},"tray":{"editor":null,"default":".O./OOO|BB/B.|GGG|KK/.K"},"trayMoods":{"editor":null,"default":"curious,happy,curious,surprised"},"sols":{"editor":null,"default":"0,1|2,3|2,0|3,1"},"hints":{"editor":null,"default":"1"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+init() {
+const p = this.props;
+const maskRows = String(p.mask ?? '..#../.###./#####/.###./..#..').split('/');
+const cols = Math.max(...maskRows.map(r => r.length));
+const tray = String(p.tray ?? '.O./OOO|BB/B.|GGG|KK/.K').split('|').filter(s => s.trim() !== '');
+const moods = String(p.trayMoods ?? 'curious,happy,curious,surprised').split(',').map(s => s.trim());
+const sols = String(p.sols ?? '0,1|2,3|2,0|3,1').split('|').map(s => s.split(',').map(Number));
+const pieces = tray.map((rows, i) => {
+const rs = rows.split('/');
+const cells = [];
+rs.forEach((r, dr) => { for (let dc = 0; dc < r.length; dc++) { if (r[dc] !== '.') cells.push([dr, dc]); } });
+return { id: i, rows, cells, w: Math.max(...rs.map(r => r.length)), h: rs.length, mood: moods[i] || 'curious', sol: sols[i] || [0, 0] };
+});
+return { interactive: String(p.interactive) === 'true', maskRows, matLeft: Math.round((390 - (cols * 46 + 36)) / 2), pieces, placed: [], drag: null, nope: null, hint: null, hints: Number(p.hints ?? 1), done: false, react: '', rk: 0, timers: [], stamp: 0, ck: 0, cue: '' };
+}
+componentWillUnmount() {
+this.cleanup();
+}
+cleanup() {
+const m = this.m;
+if (m) { m.timers.forEach(t => clearTimeout(t)); m.timers = []; }
+if (this._doc) {
+this._doc.removeEventListener('pointermove', this._mv);
+this._doc.removeEventListener('pointerup', this._up);
+this._doc.removeEventListener('pointercancel', this._up);
+this._doc = null;
+}
+}
+later(fn, ms) {
+const m = this.m;
+const t = setTimeout(() => { fn(); this.forceUpdate(); }, ms);
+m.timers.push(t);
+}
+say(mood) {
+const m = this.m;
+m.rk++;
+m.react = mood + ':' + m.rk;
+}
+snd(names) {
+const m = this.m;
+m.ck++;
+m.cue = names + ':' + m.ck;
+}
+inMask(r, c) {
+const row = this.m.maskRows[r];
+return !!row && row[c] === '#';
+}
+occ() {
+const m = this.m;
+const o = {};
+m.placed.forEach(q => m.pieces[q.id].cells.forEach(([dr, dc]) => { o[(q.r + dr) + ',' + (q.c + dc)] = 1; }));
+return o;
+}
+track(ev) {
+const m = this.m, d = m.drag;
+if (!d) return;
+const rect = d.root.getBoundingClientRect();
+const s = (rect.width / 390) || 1;
+const x = (ev.clientX - rect.left) / s, y = (ev.clientY - rect.top) / s;
+const pc = m.pieces[d.id];
+const W = pc.w * 46 + 36, H = pc.h * 46 + 36;
+d.fx = Math.round(x - W / 2);
+d.fy = Math.round(y - H / 2 - 48);
+d.c0 = Math.round((d.fx - m.matLeft) / 46);
+d.r0 = Math.round((d.fy - 210) / 46);
+}
+judge(silent) {
+const m = this.m, d = m.drag;
+if (!d) return;
+const pc = m.pieces[d.id];
+const occ = this.occ();
+let inside = 0, ok = true;
+pc.cells.forEach(([dr, dc]) => {
+const r = d.r0 + dr, c = d.c0 + dc;
+if (this.inMask(r, c)) { inside++; if (occ[r + ',' + c]) ok = false; } else { ok = false; }
+});
+d.st = inside === 0 ? 'none' : (ok ? 'valid' : 'invalid');
+if (d.st !== d.last) {
+d.last = d.st;
+if (!silent) {
+if (d.st === 'valid') { this.say('wink'); this.snd('tickup'); }
+else if (d.st === 'invalid') { this.say('worried'); this.snd('tickdown'); }
+}
+}
+}
+start(id, e) {
+const m = this.m;
+if (!m.interactive || m.drag || m.done) return;
+const el = e.currentTarget;
+const root = el && el.closest ? el.closest('[data-play-root]') : null;
+if (!root) return;
+if (e.preventDefault) e.preventDefault();
+const doc = el.ownerDocument;
+m.placed = m.placed.filter(q => q.id !== id);
+m.nope = null;
+m.hint = null;
+m.drag = { id, root, fx: 0, fy: 0, r0: 0, c0: 0, st: 'none', last: 'none' };
+this.track(e);
+this.judge(true);
+this.say('surprised');
+this.snd('pick');
+this._mv = ev => { this.track(ev); this.judge(false); this.forceUpdate(); };
+this._up = ev => { this.track(ev); this.drop(); };
+this._doc = doc;
+doc.addEventListener('pointermove', this._mv);
+doc.addEventListener('pointerup', this._up);
+doc.addEventListener('pointercancel', this._up);
+this.forceUpdate();
+}
+drop() {
+const m = this.m, d = m.drag;
+if (!d) return;
+if (this._doc) {
+this._doc.removeEventListener('pointermove', this._mv);
+this._doc.removeEventListener('pointerup', this._up);
+this._doc.removeEventListener('pointercancel', this._up);
+this._doc = null;
+}
+this.judge(true);
+const id = d.id;
+m.drag = null;
+if (d.st === 'valid') {
+m.stamp++;
+m.placed.push({ id, r: d.r0, c: d.c0, mood: 'happy', fresh: true });
+this.say('cheer');
+this.snd(m.placed.length === m.pieces.length ? 'plot+win' : 'plot+purr+cheer');
+this.later(() => { const q = m.placed.find(x => x.id === id); if (q) q.fresh = false; }, 700);
+if (m.placed.length === m.pieces.length) {
+m.done = true;
+m.placed.forEach(q => { q.mood = 'happy'; });
+} else {
+this.later(() => { const q = m.placed.find(x => x.id === id); if (q && !m.done) q.mood = 'sleepy'; }, 1300);
+}
+} else {
+m.nope = id;
+this.say('sad');
+this.snd('nope');
+this.later(() => { if (m.nope === id) m.nope = null; }, 800);
+}
+this.forceUpdate();
+}
+tapTap() {
+const m = this.m;
+if (!m || !m.interactive) return;
+this.snd('tap');
+this.forceUpdate();
+}
+hintTap() {
+const m = this.m;
+if (!m || !m.interactive || m.done || m.drag || m.hints <= 0) return;
+const next = m.pieces.find(pc => !m.placed.some(q => q.id === pc.id));
+if (!next) return;
+m.hint = next.id;
+m.hints -= 1;
+this.say('wink');
+this.snd('hint');
+this.later(() => { m.hint = null; }, 2800);
+this.forceUpdate();
+}
+resetTap() {
+this.cleanup();
+const old = this.m;
+this.m = this.init();
+this.m.rk = old.rk;
+this.m.react = old.react;
+this.m.ck = old.ck;
+this.snd('swish');
+this.forceUpdate();
+}
+renderVals() {
+const p = this.props;
+const m = this.m || (this.m = this.init());
+const interactive = m.interactive;
+const level = Number(p.level ?? 11);
+const hard = String(p.hard) === 'true';
+const mask = String(p.mask ?? '..#../.###./#####/.###./..#..');
+const marks = String(p.marks ?? '');
+const placedStr = String(p.placed ?? '');
+const pieces = m.pieces;
+const n = pieces.length;
+const cellFor = { 1: 36, 2: 32, 3: 26, 4: 20 };
+const wellW = n ? Math.floor((356 - 8 * (n - 1)) / n) : 0;
+const matLeft = m.matLeft;
+const wells = pieces.map((pc, i) => {
+const placedHere = m.placed.some(q => q.id === i);
+const dragging = !!(m.drag && m.drag.id === i);
+const showCat = interactive ? (!placedHere && !dragging) : true;
+const nope = m.nope === i;
+let style = 'width:' + wellW + 'px;height:112px;flex:none;box-sizing:border-box;border-radius:26px;display:flex;align-items:center;justify-content:center;';
+if (showCat) style += 'background:rgba(255,244,222,.55);box-shadow:inset 0 3px 6px rgba(120,60,10,.18),0 3px 0 rgba(150,80,20,.25);';
+else style += 'background:rgba(255,244,222,.2);border:3px dashed rgba(122,82,56,.45);';
+if (interactive) style += 'cursor:grab;touch-action:none;';
+if (nope) style += 'animation:pnope .5s ease-in-out;';
+return {
+rows: pc.rows,
+cell: cellFor[n] || 20,
+mood: nope ? 'grumpy' : pc.mood,
+style, showCat, ghost: !showCat,
+wrap: 'transform-origin:50% 90%;animation:pbreathe 3.2s ease-in-out infinite;animation-delay:-' + (i * 0.8) + 's',
+down: e => this.start(i, e)
+};
+});
+const placedItems = interactive ? m.placed.map(q => {
+const pc = pieces[q.id];
+const W = pc.w * 46 + 36, H = pc.h * 46 + 36;
+return {
+rows: pc.rows,
+mood: q.mood,
+box: 'position:absolute;left:' + (matLeft + q.c * 46) + 'px;top:' + (210 + q.r * 46) + 'px;width:' + W + 'px;height:' + H + 'px;cursor:grab;touch-action:none',
+pulse: q.fresh ? 'position:absolute;pointer-events:none;box-sizing:border-box;left:' + (W / 2 - 34) + 'px;top:' + (H / 2 - 34) + 'px;width:68px;height:68px;border-radius:50%;border:4px solid #FFE08A;animation:ppulse .6s ease-out forwards' : 'display:none',
+plot: q.fresh ? 'transform-origin:50% 88%;animation:pplot .55s ease-out' : '',
+breathe: 'transform-origin:50% 90%;animation:pbreathe 3.4s ease-in-out infinite;animation-delay:-' + (q.id * 0.9) + 's',
+down: e => this.start(q.id, e)
+};
+}) : [];
+const cellBox = (r, c, border, bg, extra) => ({ style: 'position:absolute;box-sizing:border-box;left:' + (matLeft + 18 + c * 46) + 'px;top:' + (228 + r * 46) + 'px;width:46px;height:46px;border-radius:10px;pointer-events:none;border:3px solid ' + border + ';background:' + bg + ';' + (extra || '') });
+const preview = [];
+const d = m.drag;
+if (d && d.st !== 'none') {
+pieces[d.id].cells.forEach(([dr, dc]) => {
+const r = d.r0 + dr, c = d.c0 + dc;
+if (this.inMask(r, c)) preview.push(d.st === 'valid' ? cellBox(r, c, '#2A7F44', 'rgba(142,234,158,.6)') : cellBox(r, c, '#B3261E', 'rgba(255,120,100,.5)'));
+});
+}
+const hintCells = [];
+if (interactive && m.hint !== null && pieces[m.hint]) {
+const pc = pieces[m.hint];
+pc.cells.forEach(([dr, dc]) => hintCells.push(cellBox(pc.sol[0] + dr, pc.sol[1] + dc, '#E59A00', 'rgba(255,214,90,.55)', 'animation:phint .9s ease-in-out infinite')));
+}
+let floatBox = 'display:none', floatRows = '.', floatMood = 'surprised';
+if (d) {
+floatBox = 'position:absolute;left:' + d.fx + 'px;top:' + d.fy + 'px;pointer-events:none;z-index:30';
+floatRows = pieces[d.id].rows;
+floatMood = d.st === 'valid' ? 'happy' : (d.st === 'invalid' ? 'grumpy' : 'surprised');
+}
+const dots = [0, 1, 2, 3].map(i => ({
+n: level + i,
+style: 'position:absolute;left:' + (34 + 70 * i) + 'px;top:134px;width:36px;height:36px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;' + (i === 0 ? 'background:linear-gradient(#FFB066,#FF8A3D);box-shadow:0 0 0 4px rgba(255,216,74,.45);color:#3a2a00' : 'background:#7C4521;border:3px solid #B97642;color:#FFE9C9')
+}));
+const matW = Math.max(...mask.split('/').map(r => r.length)) * 46 + 36;
+return {
+levelText: 'LEVEL ' + level,
+coins: p.coins ?? '655',
+hudMood: m.done ? 'cheer' : (p.hudMood ?? 'thinking'),
+loop: interactive && !m.done,
+reactVal: m.react,
+hard, mask, marks,
+placed: placedStr,
+hasPlaced: !interactive && placedStr !== '',
+placedMood: p.placedMood ?? 'sleepy',
+matStyle: 'position:absolute;left:' + Math.round((390 - matW) / 2) + 'px;top:210px',
+wells, placedItems, preview, hintCells, dots,
+interactive,
+dragging: !!d,
+floatBox, floatRows, floatMood,
+done: m.done,
+showTray: !m.done && n > 0,
+hints: interactive ? String(m.hints) : (p.hints ?? '1'),
+cueVal: m.cue,
+musicOn: interactive,
+tapTap: () => this.tapTap(),
+hintTap: () => this.hintTap(),
+resetTap: () => this.resetTap()
+};
+}
+}
+</script>
+</body>
+</html>

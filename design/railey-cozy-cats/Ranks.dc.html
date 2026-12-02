@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ranks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+a{text-decoration:none;color:inherit}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A">
+<div style="position:absolute;left:0;top:0">
+<dc-import name="Room" hint-size="390px,844px"></dc-import>
+</div>
+<a href="Home.dc.html" aria-label="Back" style="position:absolute;left:20px;top:27px;width:50px;height:50px;border-radius:16px;background:#98592C;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 #6A3A18;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" stroke="#FFF3DE" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
+<div style="position:absolute;left:84px;top:27px;height:50px;display:flex;align-items:center;font-weight:700;font-size:32px">Ranks</div>
+<div style="position:absolute;right:20px;top:33px;height:38px;display:flex;align-items:center;gap:8px;background:#FFF6E6;border-radius:99px;padding:0 16px 0 12px;box-shadow:0 3px 0 #D9A877;font-weight:600;font-size:18px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFD43B"/><circle cx="12" cy="12" r="6" fill="none" stroke="#C58E00" stroke-width="2"/></svg>655</div>
+<div style="position:absolute;left:60px;right:60px;top:92px;height:44px;border-radius:22px;background:#FFF1DA;box-shadow:inset 0 3px 0 rgba(120,60,10,.25);display:flex;padding:4px;gap:4px;box-sizing:border-box;font-weight:700;font-size:15px">
+<div style="flex:1;border-radius:18px;background:#98592C;color:#FFE9C9;display:flex;align-items:center;justify-content:center">TODAY</div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#7A5238">ALL TIME</div>
+</div>
+<div style="position:absolute;left:20px;right:20px;top:160px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="{{r.rowStyle}}">
+<div style="{{r.rankStyle}}">{{r.rank}}</div>
+<dc-import name="Mascot" mood="{{r.mood}}" size="46" fur="{{r.fur}}" fur-dark="{{r.furDark}}" hint-size="46px,46px"></dc-import>
+<div style="flex:1;font-weight:600;font-size:20px">{{r.name}}</div>
+<div style="{{r.scoreStyle}}">{{r.score}}</div>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:84px;background:#FFF1DA;box-shadow:0 -4px 0 #D9A877;display:flex;justify-content:space-around;align-items:center">
+<a href="Home.dc.html" style="width:74px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:1px;color:#7A5238">HOME</a>
+<a href="Daily.dc.html" style="width:74px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:1px;color:#7A5238">DAILY</a>
+<a href="Ranks.dc.html" style="width:74px;height:50px;border-radius:16px;background:#98592C;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:1px;color:#FFE9C9">RANKS</a>
+<a href="Shop.dc.html" style="width:74px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:1px;color:#7A5238">SHOP</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const data = [
+['Mika', '12,480', '#FFF4E6', '#E7D2B8', 'happy'],
+['Jonas', '11,950', '#AEB3C0', '#868C9C', 'wink'],
+['Bea', '10,300', '#F6A04D', '#D9772A', 'happy'],
+['You', '9,820', '#D9A066', '#B07838', 'cheer'],
+['Paolo', '8,740', '#FFEBC9', '#E4C99B', 'happy'],
+['Lia', '7,990', '#E8C9A0', '#C79F6C', 'wink']
+];
+const rows = data.map((d, i) => {
+const me = d[0] === 'You';
+return {
+rank: i + 1, name: d[0], score: d[1], fur: d[2], furDark: d[3], mood: d[4],
+rowStyle: 'display:flex;align-items:center;gap:12px;height:62px;border-radius:20px;padding:0 14px;margin-bottom:10px;box-sizing:border-box;' + (me ? 'background:#98592C;color:#FFF3DE;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 4px 0 #6A3A18' : 'background:#FFF1DA;color:#4A2A1A;box-shadow:0 3px 0 #D9A877'),
+rankStyle: 'width:26px;font-weight:700;font-size:22px;text-align:center;color:' + (me ? '#FFE08A' : '#B5530E'),
+scoreStyle: 'font-weight:700;font-size:20px;color:' + (me ? '#FFE08A' : '#B5530E')
+};
+});
+return { rows };
+}
+}
+</script>
+</body>
+</html>

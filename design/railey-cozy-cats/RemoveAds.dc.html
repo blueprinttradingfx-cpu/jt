@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remove ads dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A">
+<dc-import name="Play" level="11" hud-mood="thinking" hint-size="390px,844px"></dc-import>
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(74,36,12,.5)"></div>
+<div style="position:absolute;left:30px;right:30px;top:240px;height:360px;box-sizing:border-box;padding:26px 24px;text-align:center;border-radius:28px;background:linear-gradient(#FFFBF2,#FFEFD6);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 8px 0 #D9A877">
+<div style="font-weight:700;font-size:28px">REMOVE ADS</div>
+<div style="margin:14px 0"><svg width="90" height="90" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="#FFE1D6" stroke="#E5604C" stroke-width="3.5"/><path d="M9.5 34.5 34.5 9.5" stroke="#E5604C" stroke-width="3.5" stroke-linecap="round"/><text x="22" y="26" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="11" fill="#9E2A1A">ADS</text></svg></div>
+<div style="font-size:16px;color:#7A5238;margin-bottom:18px">Play without banners and pop-ups. One-time purchase.</div>
+<div style="display:flex;width:250px;height:54px;border-radius:27px;background:linear-gradient(#FFB066,#FF8A3D);box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 5px 0 #A84A10;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#3A1A00;margin:0 auto">Remove ads · $2.99</div>
+<div style="margin-top:14px;font-size:15px;color:#7A5238">Restore purchase</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

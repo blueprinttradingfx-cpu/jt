@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game over</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;color:#4A2A1A">
+<dc-import name="Play" level="11" hud-mood="sad" hint-size="390px,844px"></dc-import>
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(74,36,12,.5)"></div>
+<div style="position:absolute;left:30px;right:30px;top:230px;height:400px;box-sizing:border-box;text-align:center;border-radius:28px;background:linear-gradient(#FFFBF2,#FFEFD6);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 8px 0 #D9A877">
+<div style="position:absolute;left:calc(50% - 65px);top:-104px;width:130px;height:130px">
+<dc-import name="Mascot" mood="sad" size="130" hint-size="130px,130px"></dc-import>
+</div>
+<div style="padding-top:44px;font-weight:700;font-size:32px">GAME OVER</div>
+<div style="margin-top:8px;font-size:16px;color:#7A5238">No room left for your cats</div>
+<div style="margin-top:14px;font-weight:700;font-size:54px;line-height:1;color:#B5530E">9,820</div>
+<div style="margin-top:8px;font-size:16px;color:#7A5238;margin-bottom:26px">Best 12,480</div>
+<a href="Main.dc.html" style="display:flex;width:250px;height:56px;border-radius:28px;background:linear-gradient(#8EEA9E,#47C26A);box-shadow:inset 0 4px 0 rgba(255,255,255,.4),0 5px 0 #2A7F44;align-items:center;justify-content:center;font-weight:700;font-size:21px;color:#0F3A1E;margin:0 auto">PLAY AGAIN</a>
+<div style="height:16px"></div>
+<a href="Home.dc.html" style="display:flex;width:250px;height:56px;border-radius:28px;background:linear-gradient(#FFF1DA,#F3D7AE);box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 5px 0 #D9A877;align-items:center;justify-content:center;font-weight:700;font-size:21px;color:#4A2A1A;margin:0 auto">HOME</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

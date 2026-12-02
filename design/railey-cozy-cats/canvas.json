@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-02T01:30:00Z" },
+  "title": "Railey's Jigsaw Blocks Puzzle Screens · Cozy Cats",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Level 11 · Gameplay", "is_interactive": true },
+    "Hard.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Level 10 · Hard level" },
+    "Progress.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Level 3 · Mid-play" },
+    "Complete.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "Level complete", "is_interactive": true },
+    "HardDialog.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "Hard level dialog" },
+    "RemoveAds.dc.html": { "x": 2350, "y": 0, "w": 390, "h": 844, "title": "Remove ads dialog" },
+    "Settings.dc.html": { "x": 2820, "y": 0, "w": 390, "h": 844, "title": "Settings dialog" },
+    "Home.dc.html": { "x": 3290, "y": 0, "w": 390, "h": 844, "title": "Home", "is_interactive": true },
+    "Daily.dc.html": { "x": 3760, "y": 0, "w": 390, "h": 844, "title": "Daily", "is_interactive": true },
+    "Ranks.dc.html": { "x": 4230, "y": 0, "w": 390, "h": 844, "title": "Ranks", "is_interactive": true },
+    "Shop.dc.html": { "x": 4700, "y": 0, "w": 390, "h": 844, "title": "Shop", "is_interactive": true },
+    "GameOver.dc.html": { "x": 5170, "y": 0, "w": 390, "h": 844, "title": "Game over", "is_interactive": true },
+    "Play.dc.html": { "x": 0, "y": 964, "w": 390, "h": 844, "title": "Play · shared gameplay screen" },
+    "Room.dc.html": { "x": 470, "y": 964, "w": 390, "h": 844, "title": "Room · wood floor" },
+    "Mat.dc.html": { "x": 940, "y": 964, "w": 266, "h": 266, "title": "Mat · rug and grid" },
+    "Cat.dc.html": { "x": 1286, "y": 964, "w": 124, "h": 124, "title": "Cat · puzzle pieces" },
+    "Mascot.dc.html": { "x": 1490, "y": 964, "w": 120, "h": 120, "title": "Mascot" },
+    "Sound.dc.html": { "x": 2080, "y": 964, "w": 52, "h": 52, "title": "Sound · toggle and audio" }
+  },
+  "order": [
+    "Main.dc.html",
+    "Hard.dc.html",
+    "Progress.dc.html",
+    "Complete.dc.html",
+    "HardDialog.dc.html",
+    "RemoveAds.dc.html",
+    "Settings.dc.html",
+    "Home.dc.html",
+    "Daily.dc.html",
+    "Ranks.dc.html",
+    "Shop.dc.html",
+    "GameOver.dc.html",
+    "Play.dc.html",
+    "Room.dc.html",
+    "Mat.dc.html",
+    "Cat.dc.html",
+    "Mascot.dc.html",
+    "Sound.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -260,
+      "text": "Railey's Jigsaw Blocks Puzzle · Cozy cat style",
+      "kind": "title1",
+      "maxW": 5560
+    },
+    "kit": {
+      "x": 1700,
+      "y": 964,
+      "w": 300,
+      "text": "Building blocks. Play is the gameplay screen every dialog sits on; Cat, Mat, Room, Mascot and Sound feed it. Edit them here to restyle every screen.",
+      "fill": "orange"
+    }
+  },
+  "designSystems": []
+}
