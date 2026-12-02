@@ -196,6 +196,61 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        /// <summary>Completes the active level by applying its validated witness through the live gameplay views.</summary>
+        public bool AutoPlayCurrentLevel()
+        {
+            if (_isPaused || _isDailyChallenge || presenter == null || IsCurrentLevelComplete)
+                return false;
+
+            IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
+            if (witness == null || (_isHardMode && _hardSession == null) || (!_isHardMode && _session == null))
+            {
+                Debug.LogError($"[AUTO PLAY] No validated witness for level {CurrentModeLevelNumber} (seed {_currentSeed}).", this);
+                return false;
+            }
+
+            int placedCount = 0;
+            for (int i = 0; i < witness.Count; i++)
+            {
+                PiecePlacement placement = witness[i];
+                bool alreadyPlaced = _isHardMode
+                    ? _hardSession.IsPiecePlaced(placement.PieceId)
+                    : _session.IsPiecePlaced(placement.PieceId);
+                if (alreadyPlaced) continue;
+
+                if (!presenter.TryAutoPlace(placement, out PlacementValidity validity))
+                {
+                    Debug.LogError(
+                        $"[AUTO PLAY] Failed at level {CurrentModeLevelNumber} ({(_isHardMode ? "HARD" : "NORMAL")}), seed {_currentSeed}, " +
+                        $"piece '{placement.PieceId}', translation {placement.Translation}, validity {validity}, step {i + 1}/{witness.Count}.",
+                        this);
+                    return false;
+                }
+
+                placedCount++;
+                bool committed = _isHardMode
+                    ? _hardSession != null && _hardSession.IsPiecePlaced(placement.PieceId)
+                    : _session != null && _session.IsPiecePlaced(placement.PieceId);
+                if (!committed)
+                {
+                    Debug.LogError(
+                        $"[AUTO PLAY] Placement '{placement.PieceId}' was rolled back after commit. Check save/persistence logs for level {CurrentModeLevelNumber}, seed {_currentSeed}.",
+                        this);
+                    return false;
+                }
+            }
+
+            if (!IsCurrentLevelComplete)
+            {
+                Debug.LogError(
+                    $"[AUTO PLAY] Witness exhausted without completing {(_isHardMode ? "HARD " : "NORMAL ")}{CurrentModeLevelNumber}, seed {_currentSeed}. Placed {placedCount}/{witness.Count} this run.",
+                    this);
+                return false;
+            }
+
+            Debug.Log($"[AUTO PLAY] Completed {(_isHardMode ? "HARD " : "NORMAL ")}{CurrentModeLevelNumber}, seed {_currentSeed}; placed {placedCount} piece(s).", this);
+            return true;
+        }
         public bool PresentHint(PiecePlacement hint)
         {
             if (presenter == null || IsCurrentLevelComplete) return false;
