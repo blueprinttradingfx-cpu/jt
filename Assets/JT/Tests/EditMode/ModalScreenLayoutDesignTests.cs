@@ -71,7 +71,7 @@ namespace JT.Domain.Tests
             HardDialogLayout layout = _host.AddComponent<HardDialogLayout>();
             layout.Build();
 
-            Transform panel = _host.transform.Find("HardPanel");
+            Transform panel = _host.transform.Find("Content/HardPanel");
             Assert.That(panel, Is.Not.Null);
             Assert.That(panel.Find("Railey"), Is.Not.Null);
             Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("HARD LEVEL"));
