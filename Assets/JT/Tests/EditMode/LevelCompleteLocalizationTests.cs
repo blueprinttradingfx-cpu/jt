@@ -17,6 +17,7 @@ namespace JT.Domain.Tests
             UiTextCatalog.Reset();
             _host = new GameObject("LevelCompleteLocalizationTests", typeof(RectTransform));
             _layout = _host.AddComponent<LevelCompleteLayout>();
+            _layout.Build();
         }
 
         [TearDown]
