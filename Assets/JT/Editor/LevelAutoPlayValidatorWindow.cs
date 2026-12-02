@@ -197,7 +197,7 @@ namespace JT.Editor
         private static string RenderNormalGrid(PuzzleLevel level)
         {
             CellCoord[] cells = level.CopyTargetCells();
-            return RenderGrid(cells, null, null);
+            return RenderGrid(cells, null);
         }
 
         private static string RenderHardGrid(HardModeLevel level)
@@ -206,10 +206,10 @@ namespace JT.Editor
             foreach (KeyValuePair<CellCoord, int> cell in level.NumberedCells)
                 labels[cell.Key] = cell.Value.ToString()[0];
             foreach (CellCoord cell in level.CoinCells) labels[cell] = '$';
-            return RenderGrid(level.CopyTargetCells(), labels, null);
+            return RenderGrid(level.CopyTargetCells(), labels);
         }
 
-        private static string RenderGrid(CellCoord[] cells, IDictionary<CellCoord, char> labels, object unused)
+        private static string RenderGrid(CellCoord[] cells, IDictionary<CellCoord, char> labels)
         {
             if (cells == null || cells.Length == 0) return "GRID: empty";
             int minX = cells[0].X, maxX = cells[0].X, minY = cells[0].Y, maxY = cells[0].Y;
