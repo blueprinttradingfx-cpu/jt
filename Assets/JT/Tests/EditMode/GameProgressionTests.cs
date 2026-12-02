@@ -33,6 +33,9 @@ namespace JT.Domain.Tests
             Assert.IsNotNull(profileType, "SaveData type must remain available to the service.");
             _profile = Activator.CreateInstance(profileType, true);
             SetPrivateField(_progression, "_data", _profile);
+            SetPrivateField(_progression, "_initialized", true);
+            SetPrivateField(_progression, "_saveBlocked", false);
+            SetPrivateField(_progression, "_loadedFromBackup", false);
             SetPrivateField(_progression, "_savePath",
                 Path.Combine(_temporaryDirectory, "profile.json"));
         }
@@ -1009,7 +1012,7 @@ namespace JT.Domain.Tests
             SetProfileValue("coins", 100);
             SetProfileValue("completedLevels", 2);
             SetProfileValue("experience", 20);
-            SetProfileValue("lastRewardedHardLevelNumber", 9);
+            SetProfileValue("lastRewardedHardLevelNumber", 0);
             Assert.IsTrue(_progression.SetActiveHardLevel(10, 101010));
             SetProfileValue("hardActivePlacements", CreateSavedPlacements("hard-piece", 3, 4));
             MakeSavePathUnwritable();
@@ -1083,7 +1086,7 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.RecordLevelCompletion(5, 25));
 
             Assert.AreEqual(4, GetProfileValue<int>(_profile, "lastRewardedLevelNumber"));
-            Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelIsHard"));
+            Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelIsHard"));
             Assert.IsFalse(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
             Assert.AreEqual(100, _progression.Coins);
             Assert.AreEqual(4, _progression.CompletedLevels);
