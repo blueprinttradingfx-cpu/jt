@@ -1949,7 +1949,7 @@ namespace JT.Domain.Tests
             SetProfileValue("suspendedLevelCompleted", false);
             SetProfileValue("currentLevelCompleted", true);
             SetProfileValue("activePlacements", CreateSavedPlacements("hard-piece", 2, 3));
-            SetProfileValue("suspendedPlacements", new Array[0]);
+            SetProfileValue("suspendedPlacements", CreatePlacementArray());
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
