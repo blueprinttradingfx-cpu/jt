@@ -42,7 +42,7 @@ namespace JT.Domain.Tests
                 { "No moves left.", "No quedan movimientos." }
             });
 
-            Assert.AreEqual("No quedan movimientos.", GetText(_gameOverHost, "GameOverPanel/Message"));
+            Assert.AreEqual("No quedan movimientos.", GetText(_gameOverHost, "Content/GameOverPanel/Message"));
         }
 
         [Test]
