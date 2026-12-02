@@ -130,15 +130,15 @@ namespace JT.Domain.Tests
             {
                 new CellCoord(0, 0), new CellCoord(1, 0)
             }));
-            var vertical = new PieceDefinition("vertical", new PolyominoShape(new[]
+            var secondHorizontal = new PieceDefinition("second-horizontal", new PolyominoShape(new[]
             {
-                new CellCoord(0, 0), new CellCoord(0, 1)
+                new CellCoord(0, 0), new CellCoord(1, 0)
             }));
             var level = new PuzzleLevel(9, 1, new[]
             {
                 new CellCoord(0, 0), new CellCoord(1, 0),
                 new CellCoord(0, 1), new CellCoord(1, 1)
-            }, new[] { horizontal, vertical });
+            }, new[] { horizontal, secondHorizontal });
 
             SolverResult result = new PuzzleSolver().Solve(level, 1000);
 
