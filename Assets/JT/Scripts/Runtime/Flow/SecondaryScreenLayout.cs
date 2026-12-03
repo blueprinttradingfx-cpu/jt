@@ -51,14 +51,14 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color AquaBackground = Hex("C6EFEE");
-        private static readonly Color PanelSurface = Hex("FFFFFF");
-        private static readonly Color Card = Hex("FFFFFF");
-        private static readonly Color Muted = Hex("5E8590");
+        private static readonly Color AquaBackground = Hex("8A5A36");
+        private static readonly Color PanelSurface = Hex("FFFBF2");
+        private static readonly Color Card = Hex("FFFBF2");
+        private static readonly Color Muted = Hex("7A5238");
         private static readonly Color Gold = Hex("FFD43B");
         private static readonly Color Orange = Hex("FF8E3A");
-        private static readonly Color Ink = Hex("12404F");
-        private static readonly Color Edge = Hex("A9D4D8");
+        private static readonly Color Ink = Hex("4A2A1A");
+        private static readonly Color Edge = Hex("D9A877");
 
         public void SetCurrency(int amount)
         {
@@ -88,7 +88,7 @@ namespace JT.Runtime.Flow
             _shopConfirmation = overlay;
             Stretch(overlay);
             Image backdrop = overlay.gameObject.AddComponent<Image>();
-            backdrop.color = new Color(0.07f, 0.25f, 0.31f, 0.45f);
+            backdrop.color = new Color(0.17f, 0.09f, 0.04f, 0.55f);
             backdrop.raycastTarget = true;
 
             RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", overlay);
@@ -108,7 +108,7 @@ namespace JT.Runtime.Flow
                 "Buy {0} Hints for {1:N0} coins?", quantity, cost);
 
             RectTransform cancel = Panel("Cancel", dialog, 20f, 148f, 125f, 42f,
-                Hex("D5F0F0"), Hex("A9D4D8"));
+                Hex("FFEFD6"), Hex("D9A877"));
             Label("Label", cancel, "CANCEL", 0f, 0f, 125f, 42f, 15,
                 Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button cancelButton = cancel.gameObject.AddComponent<Button>();
@@ -207,7 +207,7 @@ namespace JT.Runtime.Flow
             Transform toggle = transform.Find("SafeAreaRoot/Content/SettingsCard/" + setting + "Toggle");
             if (toggle == null) return;
             Image track = toggle.GetComponent<Image>();
-            if (track != null) track.color = enabled ? Hex("2FC46C") : Hex("A9D4D8");
+            if (track != null) track.color = enabled ? Hex("2FC46C") : Hex("D9A877");
             RectTransform knob = toggle.Find("Knob") as RectTransform;
             if (knob != null) knob.anchoredPosition = new Vector2(enabled ? 28f : 2f, -2f);
         }
@@ -243,9 +243,15 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.07f, 0.25f, 0.31f, 0.45f) : AquaBackground, screenKind == ScreenKind.Settings);
+            Image background = MakeImage("Background", host, screenKind == ScreenKind.Settings ? new Color(0.17f, 0.09f, 0.04f, 0.55f) : AquaBackground, screenKind == ScreenKind.Settings);
             Stretch(background.rectTransform);
-            Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(0.95f, 0.99f, 0.98f, 1f), false);
+            if (screenKind != ScreenKind.Settings)
+            {
+                background.sprite = CozySprites.WoodFloor();
+                background.type = Image.Type.Tiled;
+                background.color = Color.white;
+            }
+            Image glow = MakeImage("TopGlow", host, screenKind == ScreenKind.Settings ? new Color(0.16f, 0.22f, 0.62f, 0f) : new Color(1f, 0.96f, 0.88f, 1f), false);
             glow.sprite = VerticalFade();
             glow.rectTransform.anchorMin = new Vector2(0f, 0.25f);
             glow.rectTransform.anchorMax = Vector2.one;
@@ -299,7 +305,7 @@ namespace JT.Runtime.Flow
         private void BuildHeader(RectTransform root)
         {
             RectTransform back = Panel("BackButton", root, 20f, 27f, 50f, 50f,
-                Hex("1B8A93"), Hex("0F5666"));
+                Hex("98592C"), Hex("4A2A1A"));
             Label("Glyph", back, "‹", 0f, 0f, 50f, 50f, 34, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = back.gameObject.AddComponent<Button>();
@@ -315,7 +321,7 @@ namespace JT.Runtime.Flow
 
             // Balance chip, top right as in the design; ScreenFlowController supplies the saved coin balance.
             RectTransform currency = Panel("CurrencyChip", root, dailyHeader ? 258f : 248f, 33f,
-                dailyHeader ? 112f : 122f, 38f, Hex("FFFFFF"), Hex("A9D4D8"));
+                dailyHeader ? 112f : 122f, 38f, Hex("FFFBF2"), Hex("D9A877"));
             RectTransform coin = CreateRect("Coin", currency);
             Place(coin, 12f, 10f, 18f, 18f);
             Image ring = coin.gameObject.AddComponent<Image>();
@@ -328,7 +334,7 @@ namespace JT.Runtime.Flow
         // HOME / DAILY / RANKS / SHOP bar from the design; the current screen is highlighted
         private void BuildBottomNav(RectTransform root)
         {
-            Panel("NavBar", root, 0f, 760f, DesignWidth, 84f, Hex("FFFFFF"), Hex("A9D4D8"));
+            Panel("NavBar", root, 0f, 760f, DesignWidth, 84f, Hex("FFFBF2"), Hex("D9A877"));
             string[] names = { "HOME", "DAILY", "RANKS", "SHOP" };
             ScreenKind?[] kinds = { null, ScreenKind.Daily, ScreenKind.Ranks, ScreenKind.Shop };
             Action[] actions =
@@ -342,8 +348,8 @@ namespace JT.Runtime.Flow
                 bool active = kinds[i].HasValue && kinds[i].Value == screenKind;
                 float w = 74f;
                 RectTransform item = Panel("Nav" + names[i], root, centres[i] - w / 2f, 777f, w, 50f,
-                    active ? Hex("1B8A93") : new Color(0f, 0f, 0f, 0f),
-                    active ? Hex("0F5666") : new Color(0f, 0f, 0f, 0f));
+                    active ? Hex("98592C") : new Color(0f, 0f, 0f, 0f),
+                    active ? Hex("4A2A1A") : new Color(0f, 0f, 0f, 0f));
                 Label("Text", item, names[i], 0f, 0f, w, 50f, 13,
                     active ? Gold : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
                 Button button = item.gameObject.AddComponent<Button>();
@@ -362,7 +368,7 @@ namespace JT.Runtime.Flow
 
             BuildDailyCalendar(root);
 
-            Panel("StreakCard", root, 20f, 440f, 350f, 150f, PanelSurface, Hex("A9D4D8"));
+            Panel("StreakCard", root, 20f, 440f, 350f, 150f, PanelSurface, Hex("D9A877"));
             Label("StreakTitle", root, "Daily streak · UTC", 40f, 458f, 310f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
@@ -404,7 +410,7 @@ namespace JT.Runtime.Flow
                 if (existing == null)
                 {
                     tile = Panel("Day" + day, root, 23f + col * 50f,
-                        146f + row * 46f, 44f, 40f, Card, Hex("A9D4D8"));
+                        146f + row * 46f, 44f, 40f, Card, Hex("D9A877"));
                     Label("Number", tile, day.ToString(), 0f, 0f, 44f, 40f, 16,
                         Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
                 }
@@ -439,7 +445,7 @@ namespace JT.Runtime.Flow
                 if (image != null)
                 {
                     image.color = completed ? Hex("37D67A") :
-                        isToday ? Orange : date.Date > _dailyUtcDate.Date ? Hex("FFFFFF") : Card;
+                        isToday ? Orange : date.Date > _dailyUtcDate.Date ? Hex("FFFBF2") : Card;
                 }
                 if (number != null)
                     number.color = completed ? Hex("0D4A27") :
@@ -471,7 +477,7 @@ namespace JT.Runtime.Flow
                 Image image = play.GetComponent<Image>();
                 Button button = play.GetComponent<Button>();
                 if (label != null) LocalizedUiText.Bind(label, _todayDailyCompleted ? "COMPLETED" : "PLAY TODAY");
-                if (image != null) image.color = _todayDailyCompleted ? Hex("A9D4D8") : Orange;
+                if (image != null) image.color = _todayDailyCompleted ? Hex("D9A877") : Orange;
                 if (button != null) button.interactable = !_todayDailyCompleted;
             }
         }
@@ -488,10 +494,10 @@ namespace JT.Runtime.Flow
         private void BuildRanks(RectTransform root)
         {
             RectTransform tabs = Panel("RankTabs", root, 60f, 92f, 270f, 44f,
-                Hex("D5F0F0"), Hex("A9D4D8"));
+                Hex("FFEFD6"), Hex("D9A877"));
 
             RectTransform today = Panel("TodayButton", tabs, 4f, 4f, 131f, 36f,
-                Hex("1B8A93"), Hex("A9D4D8"));
+                Hex("98592C"), Hex("D9A877"));
             Label("Label", today, "TODAY", 0f, 0f, 131f, 36f, 14, Color.white,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button todayButton = today.gameObject.AddComponent<Button>();
@@ -499,14 +505,14 @@ namespace JT.Runtime.Flow
             todayButton.onClick.AddListener(() => SelectLeaderboard(LeaderboardPeriod.Today));
 
             RectTransform allTime = Panel("AllTimeButton", tabs, 135f, 4f, 131f, 36f,
-                Hex("D5F0F0"), Hex("A9D4D8"));
+                Hex("FFEFD6"), Hex("D9A877"));
             Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, Muted,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button allTimeButton = allTime.gameObject.AddComponent<Button>();
             allTimeButton.targetGraphic = allTime.GetComponent<Image>();
             allTimeButton.onClick.AddListener(() => SelectLeaderboard(LeaderboardPeriod.AllTime));
 
-            Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("A9D4D8"));
+            Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("D9A877"));
             Label("Trophy", root, "★", 40f, 198f, 310f, 76f, 58, Gold,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Heading", root, "Global Leaderboards", 42f, 282f, 306f, 42f,
@@ -534,7 +540,7 @@ namespace JT.Runtime.Flow
             if (tab == null) return;
             Image image = tab.GetComponent<Image>();
             if (image != null)
-                image.color = selected ? Hex("1B8A93") : Hex("D5F0F0");
+                image.color = selected ? Hex("98592C") : Hex("FFEFD6");
             Text label = tab.Find("Label")?.GetComponent<Text>();
             if (label != null)
                 label.color = selected ? Color.white : Muted;
@@ -565,7 +571,7 @@ namespace JT.Runtime.Flow
             Color face, BlockFaceKind kind, string actionLabel, Action open)
         {
             RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
-                PanelSurface, Hex("A9D4D8"));
+                PanelSurface, Hex("D9A877"));
             BlockFaceView.Build(card, "Icon", 50f, 22f, 64f, face, kind);
             Label("Name", card, title, 0f, 98f, 165f, 30f, 19, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
@@ -575,7 +581,7 @@ namespace JT.Runtime.Flow
                 Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             bool tappable = open != null;
             RectTransform pill = Panel("Action", card, 18f, 172f, 129f, 30f,
-                tappable ? Orange : Hex("D5F0F0"), tappable ? Hex("A84A10") : Hex("A9D4D8"));
+                tappable ? Orange : Hex("FFEFD6"), tappable ? Hex("A84A10") : Hex("D9A877"));
             Label("Text", pill, actionLabel, 0f, 0f, 129f, 30f, 14,
                 tappable ? Hex("2A2200") : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             if (tappable)
@@ -591,7 +597,7 @@ namespace JT.Runtime.Flow
             // Modal composition from Settings.dc.html: dim the owning screen, then
             // present one centered card with the three persisted device preferences.
             RectTransform card = Panel("SettingsCard", root, 30f, 190f, 330f, 440f,
-                Card, Hex("A9D4D8"));
+                Card, Hex("D9A877"));
             Label("SettingsHeading", card, "SETTINGS", 0f, 20f, 330f, 42f, 28,
                 Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
 
@@ -607,7 +613,7 @@ namespace JT.Runtime.Flow
                 Muted, FontStyle.Normal, TextAnchor.MiddleRight);
 
             RectTransform close = Panel("CloseButton", card, 85f, 360f, 160f, 54f,
-                Hex("1B8A93"), Hex("A9D4D8"));
+                Hex("98592C"), Hex("D9A877"));
             Label("CloseLabel", close, "CLOSE", 0f, 0f, 160f, 54f, 20,
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button closeButton = close.gameObject.AddComponent<Button>();
@@ -622,8 +628,8 @@ namespace JT.Runtime.Flow
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
 
             RectTransform track = Panel(setting + "Toggle", root, 250f, y + 9f, 56f, 30f,
-                enabled ? Hex("2FC46C") : Hex("A9D4D8"),
-                Hex("A9D4D8"));
+                enabled ? Hex("2FC46C") : Hex("D9A877"),
+                Hex("D9A877"));
             RectTransform knob = CreateRect("Knob", track);
             Place(knob, enabled ? 28f : 2f, 2f, 26f, 26f);
             Image knobImage = knob.gameObject.AddComponent<Image>();
@@ -639,7 +645,7 @@ namespace JT.Runtime.Flow
             float x, float y, float width, float height)
         {
             RectTransform action = Panel(name, root, x, y, width, height,
-                Hex("D5F0F0"), Hex("A9D4D8"));
+                Hex("FFEFD6"), Hex("D9A877"));
             Label("Label", action, caption, 0f, 0f, width, height, 18,
                 Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
         }

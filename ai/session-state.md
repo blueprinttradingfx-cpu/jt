@@ -377,3 +377,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `PieceDragController.TryAutoPlace` is now quiet by default (no sound, puffs or confetti for AutoPlay); drag drops still announce.
 - No-Ads tab rebuilt as a compact pill fully inside the 390 design width, with the ring, slash and label centred on it. The dev-only AUTO button moved to the right of the hint.
 - Not yet implemented from the design: yarn-ball and plant decorations. Nothing was compiled or run; the undo arrow icon and tile sizing need a visual check on device.
+
+
+## Cozy restyle of the remaining screens — 2026-12-04
+
+- Home, Daily, Ranks, Shop, Settings, Pause, Level complete, Game over, Hard dialog and Remove ads now use the cozy palette: wood floor background (Home, Daily, Ranks, Shop), cream panels (FFFBF2/FFEFD6), tan edges (D9A877), brown ink (4A2A1A/7A5238) and a brown secondary accent in place of teal. Done as a colour remap of each layout's `Hex` literals plus warm dimmers; orange, gold, green and pink accents are unchanged.
+- `RaileyAvatarView` is replaced on every screen by `MascotCatView` (`BuildLocked(size, mood)` holds a mood on dialogs; Home runs the mood loop). Home's block cluster now uses the cat coat colours; the puzzle cap and the grid overlay are gone.
+- Title is now "Jiga Cats" (Home) and "RAILEY'S JIGA CATS" (Pause). The camera clear colour is wood brown.
+- Secondary layout test updated for the new active-tab colours. Not compiled, run or visually checked. The design's per-screen details beyond colour (e.g. new decorations) are not ported; expect a polish pass after looking at each screen on a device.

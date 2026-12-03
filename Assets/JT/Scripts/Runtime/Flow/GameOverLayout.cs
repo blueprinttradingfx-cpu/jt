@@ -31,9 +31,9 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Panel = Hex("FFFFFF");
-        private static readonly Color PanelShadow = Hex("A9D4D8");
-        private static readonly Color Muted = Hex("5E8590");
+        private static readonly Color Panel = Hex("FFFBF2");
+        private static readonly Color PanelShadow = Hex("D9A877");
+        private static readonly Color Muted = Hex("7A5238");
 
         private void Awake() { Build(); }
 
@@ -63,7 +63,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image dim = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.45f));
+            Image dim = MakeImage("Dimmer", host, new Color(0.17f, 0.09f, 0.04f, 0.55f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
@@ -77,15 +77,15 @@ namespace JT.Runtime.Flow
             // Sad Railey on the panel's top edge; his lower body is cut 20 px inside it
             RectTransform railey = CreateRect("Railey", panel);
             Place(railey, 100f, -104f, 130f, 130f);
-            railey.gameObject.AddComponent<RaileyAvatarView>().Build(130f, RaileyMood.Sad);
+            railey.gameObject.AddComponent<MascotCatView>().BuildLocked(130f, CatMood.Sad);
 
-            Label("Title", panel, "GAME OVER", 0f, 54f, 330f, 50f, 32, Hex("12404F"), FontStyle.Bold);
+            Label("Title", panel, "GAME OVER", 0f, 54f, 330f, 50f, 32, Hex("4A2A1A"), FontStyle.Bold);
             _message = Label("Message", panel, "No space left for your pieces", 20f, 110f, 290f, 56f, 16, Muted, FontStyle.Normal);
 
             AddButton(panel, "RetryButton", "PLAY AGAIN", 40f, 190f, 250f, 56f,
                 Hex("6FE9A0"), Hex("1C7A42"), Hex("0D4A27"), () => RetryPressed?.Invoke());
             AddButton(panel, "HomeButton", "HOME", 40f, 262f, 250f, 50f,
-                Hex("2EC4B6"), Hex("17786F"), Color.white, () => HomePressed?.Invoke());
+                Hex("98592C"), Hex("4A2A1A"), Color.white, () => HomePressed?.Invoke());
         }
 
         private void AddButton(RectTransform parent, string name, string caption, float x, float y,

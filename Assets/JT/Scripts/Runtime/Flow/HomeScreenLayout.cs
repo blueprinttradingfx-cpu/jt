@@ -28,17 +28,17 @@ namespace JT.Runtime.Flow
         public event Action ShopPressed;
         public event Action SettingsPressed;
 
-        private RaileyAvatarView _avatar;
+        private MascotCatView _avatar;
         private bool _built;
         private RectTransform _content;
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
         // Light theme (see ai/design/level-mode-screens/Home.dc.html)
-        private static readonly Color Ink = Hex("12404F");
-        private static readonly Color Soft = Hex("5E8590");
+        private static readonly Color Ink = Hex("4A2A1A");
+        private static readonly Color Soft = Hex("7A5238");
         private static readonly Color Orange = Hex("FF8A3D");
-        private static readonly Color Edge = Hex("A9D4D8");
+        private static readonly Color Edge = Hex("D9A877");
         private static readonly Color Gold = Hex("FFD43B");
 
         private void Awake()
@@ -91,25 +91,28 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image background = MakeImage("Background", host, Hex("C6EFEE"), Vector2.zero,
+            Image background = MakeImage("Background", host, Hex("8A5A36"), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
             Stretch(background.rectTransform);
+            // Warm wood floor, shared with the gameplay screen.
+            background.sprite = CozySprites.WoodFloor();
+            background.type = Image.Type.Tiled;
+            background.color = Color.white;
 
-            // Pale glow at the top and a deeper aqua at the bottom, as in the design's gradient
-            Image glow = MakeImage("TopGlow", host, new Color(0.95f, 0.99f, 0.98f, 1f), Vector2.zero,
+            // Window light at the top and warm shade at the bottom
+            Image glow = MakeImage("TopGlow", host, new Color(1f, 0.96f, 0.88f, 1f), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
             glow.sprite = FaceSprites.Fade(true, Color.white);
             glow.rectTransform.anchorMin = new Vector2(0f, 0.4f);
             glow.rectTransform.anchorMax = Vector2.one;
             glow.rectTransform.offsetMin = glow.rectTransform.offsetMax = Vector2.zero;
-            Image shade = MakeImage("BottomShade", host, Hex("93D8DD"), Vector2.zero,
+            Image shade = MakeImage("BottomShade", host, Hex("D9A877"), Vector2.zero,
                 new Vector2(DesignWidth, DesignHeight), false);
             shade.sprite = FaceSprites.Fade(false, Color.white);
             shade.rectTransform.anchorMin = Vector2.zero;
             shade.rectTransform.anchorMax = new Vector2(1f, 0.55f);
             shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
 
-            BuildGridOverlay(host);
 
             RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", host);
             safeAreaRoot.gameObject.AddComponent<SafeAreaFitter>();
@@ -168,7 +171,7 @@ namespace JT.Runtime.Flow
             Text brand = Label("Brand", root, "Railey's", 20f, 46f, 350f, 28f, 22,
                 Hex("E8731C"), FontStyle.Bold, TextAnchor.MiddleCenter);
             AddShadow(brand, new Color(1f, 1f, 1f, 0.8f), 2f);
-            Text title = Label("Title", root, "<color=#12404F>Jigsaw </color><color=#FF8A3D>Blocks</color>",
+            Text title = Label("Title", root, "<color=#4A2A1A>Jiga </color><color=#FF8A3D>Cats</color>",
                 12f, 72f, 366f, 58f, 43, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             AddShadow(title, Color.white, 4f);
 
@@ -207,23 +210,23 @@ namespace JT.Runtime.Flow
 
             RectTransform avatarRt = CreateRect("Railey", stage);
             Place(avatarRt, 120f, 173f, 150f, 150f);
-            _avatar = avatarRt.gameObject.AddComponent<RaileyAvatarView>();
-            _avatar.Build(150f, RaileyMood.Wink);
-            BuildCap(stage, 150f, 170f, 90f);
+            // The orange cat peeks over the block cluster and runs its mood loop.
+            _avatar = avatarRt.gameObject.AddComponent<MascotCatView>();
+            _avatar.Build(150f);
 
             // 4 x 4 cluster: cell 48 at (96, 281). Each piece: origin cell, its cells and the face cell.
             const float cell = 48f, ox = 96f, oy = 281f;
-            CreatePal(stage, "OrangePal", ox, oy, cell, Hex("FF9F43"), false, new Vector2Int(1, 0),
+            CreatePal(stage, "OrangePal", ox, oy, cell, CozyPalette.Fur(0).Body, false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1));
-            CreatePal(stage, "CyanPal", ox + 2 * cell, oy, cell, Hex("2FC4F0"), false, new Vector2Int(1, 0),
+            CreatePal(stage, "CyanPal", ox + 2 * cell, oy, cell, CozyPalette.Fur(2).Body, false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1));
-            CreatePal(stage, "PurplePal", ox + cell, oy + cell, cell, Hex("A56BFF"), false, new Vector2Int(1, 0),
+            CreatePal(stage, "PurplePal", ox + cell, oy + cell, cell, CozyPalette.Fur(4).Body, false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1));
-            CreatePal(stage, "GreenPal", ox, oy + 2 * cell, cell, Hex("37D67A"), false, new Vector2Int(1, 0),
+            CreatePal(stage, "GreenPal", ox, oy + 2 * cell, cell, CozyPalette.Fur(1).Body, false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0));
-            CreatePal(stage, "BluePal", ox + 3 * cell, oy + 2 * cell, cell, Hex("4F7BFF"), false, new Vector2Int(0, 1),
+            CreatePal(stage, "BluePal", ox + 3 * cell, oy + 2 * cell, cell, CozyPalette.Fur(3).Body, false, new Vector2Int(0, 1),
                 new Vector2Int(0, 0), new Vector2Int(0, 1));
-            CreatePal(stage, "PinkPal", ox + cell, oy + 3 * cell, cell, Hex("FF6FB7"), true, new Vector2Int(0, 0),
+            CreatePal(stage, "PinkPal", ox + cell, oy + 3 * cell, cell, CozyPalette.Fur(5).Body, true, new Vector2Int(0, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0));
         }
 
@@ -237,9 +240,9 @@ namespace JT.Runtime.Flow
             Place(clip, 0f, 0f, width, h * 0.8f);
             clip.gameObject.AddComponent<RectMask2D>();
             AddSprite(clip, "Dome", 0f, 0f, width, width * 0.95f,
-                FaceSprites.Ellipse(width, width * 0.95f, Hex("1B8A93")));
+                FaceSprites.Ellipse(width, width * 0.95f, Hex("98592C")));
             AddSprite(cap, "Band", -width * 0.01f, h * 0.76f, width * 1.02f, h * 0.2f,
-                FaceSprites.Box(width * 1.02f, h * 0.2f, h * 0.1f, Hex("0F5666")));
+                FaceSprites.Box(width * 1.02f, h * 0.2f, h * 0.1f, Hex("4A2A1A")));
             float badge = width * 0.3f;
             AddSprite(cap, "Badge", width * 0.5f - badge * 0.7f, h * 0.1f, badge * 1.4f, badge * 1.4f,
                 FaceSprites.Jigsaw(badge, 1, 1, -1, 0, Orange));
@@ -308,7 +311,7 @@ namespace JT.Runtime.Flow
             RectTransform card = Panel("DailyCard", root, 20f, 496f, 350f, 92f,
                 Color.white, Edge, 24f);
             RectTransform date = Panel("Date", card, 16f, 14f, 58f, 64f,
-                Color.white, Hex("DCE9EA"), 12f);
+                Color.white, Hex("F3E3C8"), 12f);
             date.GetComponent<Image>().raycastTarget = false;
             DateTime today = DateTime.UtcNow.Date;
             Label("Month", date, today.ToString("MMM").ToUpperInvariant(),
@@ -344,7 +347,7 @@ namespace JT.Runtime.Flow
 
         private void BuildNavigation(RectTransform root)
         {
-            BuildNavItem(root, "Ranks", 32f, Hex("2EC4B6"), Hex("17786F"), 1, 0, 0, 0, DrawRanksIcon,
+            BuildNavItem(root, "Ranks", 32f, Hex("98592C"), Hex("4A2A1A"), 1, 0, 0, 0, DrawRanksIcon,
                 () => RanksPressed?.Invoke());
             BuildNavItem(root, "Shop", 157f, Hex("FF5C7A"), Hex("A52A47"), -1, 1, 0, -1, DrawShopIcon,
                 () => ShopPressed?.Invoke());

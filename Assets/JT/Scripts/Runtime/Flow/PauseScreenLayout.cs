@@ -28,13 +28,13 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color PanelFace = Hex("FFFFFF");
-        private static readonly Color PanelShadow = Hex("A9D4D8");
+        private static readonly Color PanelFace = Hex("FFFBF2");
+        private static readonly Color PanelShadow = Hex("D9A877");
         private static readonly Color Gold = Hex("FF8E3A");
         private static readonly Color GoldShadow = Hex("A84A10");
-        private static readonly Color Blue = Hex("2EC4B6");
-        private static readonly Color BlueShadow = Hex("17786F");
-        private static readonly Color Muted = Hex("5E8590");
+        private static readonly Color Blue = Hex("98592C");
+        private static readonly Color BlueShadow = Hex("4A2A1A");
+        private static readonly Color Muted = Hex("7A5238");
 
         private void Awake()
         {
@@ -62,7 +62,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image dimmer = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.45f), false);
+            Image dimmer = MakeImage("Dimmer", host, new Color(0.17f, 0.09f, 0.04f, 0.55f), false);
             Stretch(dimmer.rectTransform);
             dimmer.raycastTarget = true;
 
@@ -77,12 +77,12 @@ namespace JT.Runtime.Flow
             // Railey peeks over the panel, thinking. Inferred extension: the design has no Pause screen.
             RectTransform railey = CreateRect("Railey", _content);
             Place(railey, 135f, 130f, 120f, 120f);
-            railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Thinking);
+            railey.gameObject.AddComponent<MascotCatView>().BuildLocked(120f, CatMood.Thinking);
 
-            Label("Eyebrow", _content, "RAILEY'S JIGSAW BLOCKS", 35f, 276f, 320f, 26f,
-                13, Hex("1B8A93"), FontStyle.Bold, TextAnchor.MiddleCenter);
+            Label("Eyebrow", _content, "RAILEY'S JIGA CATS", 35f, 276f, 320f, 26f,
+                13, Hex("98592C"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Title", _content, "PAUSED", 35f, 309f, 320f, 62f,
-                40, Hex("12404F"), FontStyle.Bold, TextAnchor.MiddleCenter);
+                40, Hex("4A2A1A"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", _content, "Your puzzle is saved right where you left it.", 52f, 380f, 286f, 44f,
                 15, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
 
@@ -91,7 +91,7 @@ namespace JT.Runtime.Flow
             BuildAction("RestartButton", "RESTART LEVEL", 64f, 532f, 262f, 58f,
                 Blue, BlueShadow, Color.white, () => RestartPressed?.Invoke());
             BuildAction("HomeButton", "HOME", 64f, 606f, 262f, 54f,
-                Hex("D5F0F0"), Hex("A9D4D8"), Hex("12404F"), () => HomePressed?.Invoke());
+                Hex("FFEFD6"), Hex("D9A877"), Hex("4A2A1A"), () => HomePressed?.Invoke());
 
             Label("Footer", _content, "Progress is kept when you return home.", 35f, 684f, 320f, 28f,
                 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);

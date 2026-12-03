@@ -38,6 +38,23 @@ namespace JT.Runtime.Presentation
         private float _blinkIn = 2f, _blinkT = -1f;
         private float _earIn = 3f, _earT = -1f;
 
+        /// <summary>Holds one mood and stops the auto loop (used on dialogs, where the cat reacts to the outcome).</summary>
+        public void LockMood(CatMood mood)
+        {
+            _lockLoop = true;
+            _loopMood = mood;
+            if (_built) ApplyMood(mood);
+        }
+
+        /// <summary>Build and hold a mood in one call.</summary>
+        public void BuildLocked(float size, CatMood mood)
+        {
+            Build(size);
+            LockMood(mood);
+        }
+
+        private bool _lockLoop;
+
         public CatMood Mood => _face != null ? _face.Mood : CatMood.Happy;
 
         /// <summary>Builds into this object's RectTransform. size is the square the cat peeks out of, in design px.</summary>
@@ -186,7 +203,7 @@ namespace JT.Runtime.Presentation
             else
             {
                 _loopT += dt;
-                if (_loopT >= LoopSeconds)
+                if (!_lockLoop && _loopT >= LoopSeconds)
                 {
                     _loopT = 0f;
                     _loopIndex = (_loopIndex + 1) % LoopMoods.Length;

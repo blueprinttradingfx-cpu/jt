@@ -28,9 +28,9 @@ namespace JT.Runtime.Flow
         private Vector2Int _lastScreenSize;
         private Vector2 _lastHostSize;
 
-        private static readonly Color Panel = Hex("FFFFFF");
-        private static readonly Color PanelShadow = Hex("A9D4D8");
-        private static readonly Color Muted = Hex("5E8590");
+        private static readonly Color Panel = Hex("FFFBF2");
+        private static readonly Color PanelShadow = Hex("D9A877");
+        private static readonly Color Muted = Hex("7A5238");
 
         private void Awake() { Build(); }
 
@@ -60,7 +60,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image dim = MakeImage("Dimmer", host, new Color(0.07f, 0.25f, 0.31f, 0.45f));
+            Image dim = MakeImage("Dimmer", host, new Color(0.17f, 0.09f, 0.04f, 0.55f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
@@ -74,7 +74,7 @@ namespace JT.Runtime.Flow
             // Cheering Railey on the panel's top edge; his lower body is cut 20 px inside it
             RectTransform railey = CreateRect("Railey", panel);
             Place(railey, 105f, -100f, 120f, 120f);
-            railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Cheer);
+            railey.gameObject.AddComponent<MascotCatView>().BuildLocked(120f, CatMood.Cheer);
 
             Label("Title", panel, "HARD LEVEL", 0f, 46f, 330f, 44f, 30, Hex("E5484D"), FontStyle.Bold);
             _message = Label("Message", panel, "This one is tricky! Numbered tiles need more than one hit.",

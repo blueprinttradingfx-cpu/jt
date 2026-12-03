@@ -108,7 +108,7 @@ namespace JT.Runtime.Flow
             _built = true;
 
             RectTransform host = (RectTransform)transform;
-            Image dim = ImageObject("Dim", host, new Color(0.07f, 0.25f, 0.31f, 0.45f));
+            Image dim = ImageObject("Dim", host, new Color(0.17f, 0.09f, 0.04f, 0.55f));
             Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
@@ -117,7 +117,7 @@ namespace JT.Runtime.Flow
             Image shadow = panelShadow.gameObject.AddComponent<Image>();
             shadow.sprite = RoundedCellSpriteFactory.GetSprite();
             shadow.type = Image.Type.Sliced;
-            shadow.color = Hex("A9D4D8");
+            shadow.color = Hex("D9A877");
             shadow.raycastTarget = false;
 
             RectTransform panel = RectObject("ResultPanel", host);
@@ -125,12 +125,12 @@ namespace JT.Runtime.Flow
             Image panelImage = panel.gameObject.AddComponent<Image>();
             panelImage.sprite = RoundedCellSpriteFactory.GetSprite();
             panelImage.type = Image.Type.Sliced;
-            panelImage.color = Hex("FFFFFF");
+            panelImage.color = Hex("FFFBF2");
 
             // Railey sits on the top edge of the panel; his lower body is cut 20 px inside it
             RectTransform railey = RectObject("Railey", panel);
             Place(railey, 105f, -100f, 120f, 120f);
-            railey.gameObject.AddComponent<RaileyAvatarView>().Build(120f, RaileyMood.Cheer);
+            railey.gameObject.AddComponent<MascotCatView>().BuildLocked(120f, CatMood.Cheer);
 
             Label("Title", panel, "LEVEL COMPLETE!", 12f, 74f, 306f, 42f,
                 28, Hex("D9830B"), TextAnchor.MiddleCenter, FontStyle.Bold);
