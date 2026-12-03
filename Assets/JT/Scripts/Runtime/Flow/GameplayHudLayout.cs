@@ -275,15 +275,16 @@ namespace JT.Runtime.Flow
             Img(c, "HintBadge", 214f, 10f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Hex("FF5A5F")));
             HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
 
+            BuildFloorProps(c);
             BuildUndoButton(c);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Image autoPlay = Img(c, "AutoPlayButton", 292f, 38f, 78f, 36f,
-                FaceSprites.Box(78f, 36f, 12f, PlankDark));
+            Image autoPlay = Img(c, "AutoPlayButton", 14f, 100f, 78f, 28f,
+                FaceSprites.Box(78f, 28f, 10f, PlankDark));
             autoPlay.raycastTarget = true;
             AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
             AutoPlayButton.targetGraphic = autoPlay;
-            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 292f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
+            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 14f, 100f, 78f, 28f, 13, Color.white, TextAnchor.MiddleCenter);
             autoPlayLabel.raycastTarget = false;
 #endif
 
@@ -294,6 +295,13 @@ namespace JT.Runtime.Flow
                 TextAnchor.MiddleCenter);
             BannerReservation = banner.gameObject;
             BannerReservation.SetActive(false);
+        }
+
+        // Yarn ball bottom-left and a potted flower bottom-right, like the design's floor props.
+        private static void BuildFloorProps(RectTransform c)
+        {
+            CozyProps.Yarn(c, 16f, 24f, 60f);
+            CozyProps.Flower(c, 306f, 10f);
         }
 
         // A round "take back" button left of the hint bulb: an open ring with an arrowhead.

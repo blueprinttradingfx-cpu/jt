@@ -208,14 +208,23 @@ namespace JT.Runtime.Flow
             AddSprite(stage, "Glow", 45f, 200f, 300f, 300f,
                 FaceSprites.Glow(300f, Color.white, 0.75f));
 
+            // Pink rug under the cats, with the mascot peeking over its top-right corner.
+            RectTransform rug = CreateRect("Rug", stage);
+            Place(rug, 76f, 262f, 238f, 250f);
+            AddSprite(rug, "RugShadow", 0f, 8f, 238f, 250f, CozySprites.Slice(26, Hex("C65F82"), Hex("C65F82"), 0)).type = Image.Type.Sliced;
+            AddSprite(rug, "RugBody", 0f, 0f, 238f, 250f, CozySprites.Slice(26, Hex("F5A3B8"), Hex("EC86A3"), 4)).type = Image.Type.Sliced;
+            AddSprite(rug, "RugTrim", 7f, 7f, 224f, 236f, CozySprites.Slice(20, new Color(1f, 0.93f, 0.95f, 0.28f), new Color(1f, 0.93f, 0.95f, 1f), 3)).type = Image.Type.Sliced;
+            CozyProps.Yarn(_content, 17f, 676f, 58f);
+            CozyProps.Flower(_content, 302f, 664f);
+
             RectTransform avatarRt = CreateRect("Railey", stage);
-            Place(avatarRt, 120f, 173f, 150f, 150f);
+            Place(avatarRt, 226f, 168f, 100f, 100f);
             // The orange cat peeks over the block cluster and runs its mood loop.
             _avatar = avatarRt.gameObject.AddComponent<MascotCatView>();
-            _avatar.Build(150f);
+            _avatar.Build(100f);
 
             // 4 x 4 cluster: cell 48 at (96, 281). Each piece: origin cell, its cells and the face cell.
-            const float cell = 48f, ox = 96f, oy = 281f;
+            const float cell = 48f, ox = 97f, oy = 275f;
             CreatePal(stage, "OrangePal", ox, oy, cell, CozyPalette.Fur(0).Body, false, new Vector2Int(1, 0),
                 new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1));
             CreatePal(stage, "CyanPal", ox + 2 * cell, oy, cell, CozyPalette.Fur(2).Body, false, new Vector2Int(1, 0),
@@ -322,7 +331,7 @@ namespace JT.Runtime.Flow
 
             Label("Title", card, "Daily challenge", 88f, 15f, 160f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("Description", card, "Same 40 pieces for everyone", 88f, 44f,
+            Label("Description", card, "Same cats for everyone", 88f, 44f,
                 190f, 24f, 12, Soft, FontStyle.Normal, TextAnchor.MiddleLeft);
             RectTransform progress = Panel("ProgressPill", card, 270f, 27f, 68f, 34f,
                 Gold, Hex("C58E00"), 18f);
@@ -347,28 +356,26 @@ namespace JT.Runtime.Flow
 
         private void BuildNavigation(RectTransform root)
         {
-            BuildNavItem(root, "Ranks", 32f, Hex("98592C"), Hex("4A2A1A"), 1, 0, 0, 0, DrawRanksIcon,
+            BuildNavItem(root, "Ranks", 40f, Hex("FFD43B"), Hex("C58E00"), DrawRanksIcon,
                 () => RanksPressed?.Invoke());
-            BuildNavItem(root, "Shop", 157f, Hex("FF5C7A"), Hex("A52A47"), -1, 1, 0, -1, DrawShopIcon,
+            BuildNavItem(root, "Shop", 163f, Hex("FF9AAE"), Hex("B8506A"), DrawShopIcon,
                 () => ShopPressed?.Invoke());
-            BuildNavItem(root, "Settings", 282f, Hex("7B6CF6"), Hex("463BB0"), 0, 0, 1, -1, DrawSettingsIcon,
+            BuildNavItem(root, "Settings", 286f, Hex("9AD7D9"), Hex("4FA3AE"), DrawSettingsIcon,
                 () => SettingsPressed?.Invoke());
         }
 
-        // Navigation tiles are jigsaw pieces; the sprite carries a 15 px margin for the tabs
+        // Round, chunky navigation buttons with a darker lip and a brown icon.
         private void BuildNavItem(RectTransform root, string title, float x, Color face, Color shadow,
-            int top, int right, int bottom, int left, Action<RectTransform, Color> drawIcon, Action clicked)
+            Action<RectTransform, Color> drawIcon, Action clicked)
         {
-            const float size = 76f, margin = size * 0.2f;
-            AddSprite(root, title + "Shadow", x - margin, 712f - margin + 5f, size * 1.4f, size * 1.4f,
-                FaceSprites.Jigsaw(size, top, right, bottom, left, shadow));
-            Image tile = AddSprite(root, title + "Tile", x - margin, 712f - margin, size * 1.4f, size * 1.4f,
-                FaceSprites.Jigsaw(size, top, right, bottom, left, face));
+            const float size = 64f, top = 730f;
+            AddSprite(root, title + "Shadow", x, top + 5f, size, size, FaceSprites.Ellipse(size, size, shadow));
+            Image tile = AddSprite(root, title + "Tile", x, top, size, size, FaceSprites.Ellipse(size, size, face));
             tile.raycastTarget = true;
             RectTransform icon = CreateRect("Icon", tile.rectTransform);
-            Place(icon, margin + 18f, margin + 18f, 40f, 40f);
-            drawIcon(icon, Color.white);
-            Label(title + "Label", root, title, x - 8f, 798f, 92f, 24f, 14,
+            Place(icon, 12f, 12f, 40f, 40f);
+            drawIcon(icon, Hex("4A2A1A"));
+            Label(title + "Label", root, title, x - 14f, 798f, 92f, 24f, 14,
                 Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = tile.gameObject.AddComponent<Button>();
             button.targetGraphic = tile;
