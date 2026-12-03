@@ -43,6 +43,17 @@ namespace JT.Runtime.Audio
             _instance = this;
             _sfxSource = CreateSource("SfxSource", AudioChannel.SoundEffect, false, SfxVolume);
             _musicSource = CreateSource("MusicSource", AudioChannel.Music, true, MusicVolume);
+            EnsureAudioListener();
+        }
+
+        // The scene may have no AudioListener (the game was silent before), and Unity plays nothing
+        // without one. Prefer the main camera; otherwise put one on this object.
+        private void EnsureAudioListener()
+        {
+            if (FindFirstObjectByType<AudioListener>() != null) return;
+            Camera main = Camera.main;
+            GameObject host = main != null ? main.gameObject : gameObject;
+            host.AddComponent<AudioListener>();
         }
 
         private void Start()
