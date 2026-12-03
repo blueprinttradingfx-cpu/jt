@@ -1,7 +1,7 @@
 {
   "v": 3,
   "createdOnFiles": { "v": 1, "at": "2026-12-02T01:30:00Z" },
-  "title": "Railey's Jigsaw Blocks Puzzle Screens · Cozy Cats",
+  "title": "Railey's Jiga Cats Puzzle",
   "launch": { "view": "canvas" },
   "pages": [],
   "boards": {
@@ -48,7 +48,7 @@
     "title": {
       "x": 0,
       "y": -260,
-      "text": "Railey's Jigsaw Blocks Puzzle · Cozy cat style",
+      "text": "Railey's Jiga Cats Puzzle",
       "kind": "title1",
       "maxW": 5560
     },

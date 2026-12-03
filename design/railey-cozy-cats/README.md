@@ -1,4 +1,4 @@
-# Railey's Jigsaw Blocks · Cozy Cats
+# Railey's Jiga Cats Puzzle
 
 Catamino-style restyle of all Railey's Jigsaw Blocks Puzzle screens.
 
