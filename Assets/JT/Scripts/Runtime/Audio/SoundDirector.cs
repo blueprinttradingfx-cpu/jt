@@ -74,6 +74,8 @@ namespace JT.Runtime.Audio
             GameplayFeedback.HintShown += HandleHint;
             GameplayFeedback.LevelRestarted += HandleRestarted;
             GameplayFeedback.PlacementUndone += HandleUndone;
+            GameplayFeedback.ScreenChanged += HandleScreenChanged;
+            GameplayFeedback.GameOverShown += HandleGameOver;
             GameplayFeedback.UiTapped += HandleTap;
         }
 
@@ -88,6 +90,8 @@ namespace JT.Runtime.Audio
             GameplayFeedback.HintShown -= HandleHint;
             GameplayFeedback.LevelRestarted -= HandleRestarted;
             GameplayFeedback.PlacementUndone -= HandleUndone;
+            GameplayFeedback.ScreenChanged -= HandleScreenChanged;
+            GameplayFeedback.GameOverShown -= HandleGameOver;
             GameplayFeedback.UiTapped -= HandleTap;
         }
 
@@ -116,6 +120,8 @@ namespace JT.Runtime.Audio
         private void HandleRejected() => Play(SfxCue.Nope);
         private void HandleHint() => Play(SfxCue.Hint);
         private void HandleRestarted() => Play(SfxCue.Swish);
+        private void HandleScreenChanged() => Play(SfxCue.Swish, 0.45f);
+        private void HandleGameOver() => Play(SfxCue.Nope);
         private void HandleUndone() => Play(SfxCue.Swish, 0.6f);
         private void HandleTap() => Play(SfxCue.Tap);
 

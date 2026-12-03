@@ -34,6 +34,12 @@ namespace JT.Runtime.Flow
         /// <summary>The last placed piece was taken back to the tray.</summary>
         public static event Action PlacementUndone;
 
+        /// <summary>The player moved to another screen or opened a dialog.</summary>
+        public static event Action ScreenChanged;
+
+        /// <summary>The Game Over dialog opened.</summary>
+        public static event Action GameOverShown;
+
         /// <summary>A UI button was pressed.</summary>
         public static event Action UiTapped;
 
@@ -46,6 +52,8 @@ namespace JT.Runtime.Flow
         public static void RaiseLevelRestarted() => LevelRestarted?.Invoke();
         public static void RaiseLevelPresented() => LevelPresented?.Invoke();
         public static void RaisePlacementUndone() => PlacementUndone?.Invoke();
+        public static void RaiseScreenChanged() => ScreenChanged?.Invoke();
+        public static void RaiseGameOverShown() => GameOverShown?.Invoke();
         public static void RaiseUiTapped() => UiTapped?.Invoke();
     }
 }

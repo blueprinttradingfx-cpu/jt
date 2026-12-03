@@ -543,6 +543,7 @@ namespace JT.Runtime.Flow
             if (_transitioning) return;
             CloseAllModalsInternal();
             SetPrimaryScreen(screen);
+            GameplayFeedback.RaiseScreenChanged();
         }
 
         private void SetPrimaryScreen(PrimaryScreen screen)
@@ -609,6 +610,8 @@ namespace JT.Runtime.Flow
             _currentModal = modal;
             SetGroup(GetModalGroup(modal), true);
             BringToFront(GetModalGroup(modal));
+            GameplayFeedback.RaiseScreenChanged();
+            if (modal == ModalScreen.GameOver) GameplayFeedback.RaiseGameOverShown();
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
                  modal == ModalScreen.GameOver || modal == ModalScreen.HardDialog ||

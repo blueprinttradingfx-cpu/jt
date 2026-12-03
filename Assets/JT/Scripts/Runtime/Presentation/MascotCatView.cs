@@ -131,6 +131,7 @@ namespace JT.Runtime.Presentation
             GameplayFeedback.HintShown += HandleHint;
             GameplayFeedback.LevelRestarted += HandleRestarted;
             GameplayFeedback.PlacementUndone += HandleUndone;
+            GameplayFeedback.GameOverShown += HandleGameOver;
             GameplayFeedback.LevelPresented += HandlePresented;
         }
 
@@ -145,6 +146,7 @@ namespace JT.Runtime.Presentation
             GameplayFeedback.HintShown -= HandleHint;
             GameplayFeedback.LevelRestarted -= HandleRestarted;
             GameplayFeedback.PlacementUndone -= HandleUndone;
+            GameplayFeedback.GameOverShown -= HandleGameOver;
             GameplayFeedback.LevelPresented -= HandlePresented;
         }
 
@@ -166,6 +168,7 @@ namespace JT.Runtime.Presentation
             React(CatMood.Cheer, Motion.Jump, completesLevel ? 4f : 1.7f);
         private void HandleRejected() => React(CatMood.Sad, Motion.Shake, 1.7f);
         private void HandleHint() => React(CatMood.Wink, Motion.Nod, 1.7f);
+        private void HandleGameOver() => React(CatMood.Sad, Motion.Shake, 2f);
         private void HandleUndone() => React(CatMood.Thinking, Motion.Nod, 0.9f);
         private void HandleRestarted() => React(CatMood.Surprised, Motion.Pop, 1.2f);
 

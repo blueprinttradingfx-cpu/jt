@@ -56,6 +56,28 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ScreenChanged_And_GameOverShown_NotifySubscribers()
+        {
+            int screens = 0, gameOvers = 0;
+            System.Action a = () => screens++;
+            System.Action b = () => gameOvers++;
+            GameplayFeedback.ScreenChanged += a;
+            GameplayFeedback.GameOverShown += b;
+            try
+            {
+                GameplayFeedback.RaiseScreenChanged();
+                GameplayFeedback.RaiseGameOverShown();
+            }
+            finally
+            {
+                GameplayFeedback.ScreenChanged -= a;
+                GameplayFeedback.GameOverShown -= b;
+            }
+            Assert.AreEqual(1, screens);
+            Assert.AreEqual(1, gameOvers);
+        }
+
+        [Test]
         public void Raising_WithNoSubscribers_DoesNotThrow()
         {
             Assert.DoesNotThrow(() =>
@@ -67,6 +89,8 @@ namespace JT.Domain.Tests
                 GameplayFeedback.RaiseLevelPresented();
                 GameplayFeedback.RaiseUiTapped();
                 GameplayFeedback.RaisePlacementUndone();
+                GameplayFeedback.RaiseScreenChanged();
+                GameplayFeedback.RaiseGameOverShown();
             });
         }
     }
