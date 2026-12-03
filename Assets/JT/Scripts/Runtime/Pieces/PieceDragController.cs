@@ -347,6 +347,7 @@ namespace JT.Runtime.Pieces
                 (float)anchorLocal.Y - (_pieceView.AnchorLocalPosition.y * boardScale) - stackOffset,
                 0f);
             _pieceView.SetRaycastEnabled(false);
+            Cat()?.SetOnBoard(true);
         }
 
         private void CaptureOrigin()
@@ -364,6 +365,7 @@ namespace JT.Runtime.Pieces
             _pieceRect.SetSiblingIndex(Mathf.Clamp(_originSiblingIndex, 0, _originParent.childCount - 1));
             _pieceRect.anchoredPosition = _originAnchoredPosition;
             _pieceRect.localScale = _originLocalScale;
+            Cat()?.SetOnBoard(false);
         }
 
         private Camera EventCamera(PointerEventData eventData)

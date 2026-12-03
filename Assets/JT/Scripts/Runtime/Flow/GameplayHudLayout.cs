@@ -147,11 +147,11 @@ namespace JT.Runtime.Flow
             Mascot = mascot.gameObject.AddComponent<MascotCatView>();
             Mascot.Build(84f);
 
-            Image hardBadge = Img(c, "HardBadge", 129f, 20f, 76f, 22f,
+            Image hardBadge = Img(c, "HardBadge", 161f, 18f, 76f, 22f,
                 FaceSprites.Box(76f, 22f, 11f, Hex("E5484D")));
             hardBadge.color = Color.white;
             HardBadge = hardBadge.gameObject;
-            Txt(c, "HardBadgeText", "HARD", 129f, 20f, 76f, 22f, 12, Color.white,
+            Txt(c, "HardBadgeText", "HARD", 161f, 18f, 76f, 22f, 12, Color.white,
                 TextAnchor.MiddleCenter);
             HardBadge.SetActive(false);
         }
@@ -216,24 +216,25 @@ namespace JT.Runtime.Flow
         // A round speaker button at the board's top-left. The controller owns the behaviour.
         private void BuildSoundButton(RectTransform c)
         {
-            Img(c, "SoundShadow", 14f, 205f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, PlankDark));
-            Image face = Img(c, "SoundButton", 14f, 201f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, Plank));
+            Img(c, "SoundShadow", 12f, 202f, 56f, 56f, FaceSprites.Ellipse(56f, 56f, PlankDark));
+            Image face = Img(c, "SoundButton", 12f, 197f, 56f, 56f, FaceSprites.Ellipse(56f, 56f, Plank));
             face.raycastTarget = true;
             SoundButton = face.gameObject.AddComponent<Button>();
             SoundButton.targetGraphic = face;
 
-            Img(c, "SpeakerBody", 25f, 217f, 8f, 14f, FaceSprites.Box(8f, 14f, 2f, Cream));
-            Img(c, "SpeakerCone", 31f, 213f, 11f, 22f, FaceSprites.Box(11f, 22f, 4f, Cream));
+            // Speaker sits left of centre so the larger sound waves have room on the right.
+            Img(c, "SpeakerBody", 19f, 217f, 9f, 16f, FaceSprites.Box(9f, 16f, 2f, Cream));
+            Img(c, "SpeakerCone", 26f, 212f, 13f, 26f, FaceSprites.Box(13f, 26f, 4f, Cream));
 
             var waves = NewRect("SpeakerWaves", c);
             Place(waves, 0f, 0f, 1f, 1f);
-            Image wave1 = Img(waves, "Wave1", 40f, 218f, 10f, 12f, FaceSprites.Arch(10f, 12f, 2.5f, Cream));
+            Image wave1 = Img(waves, "Wave1", 42f, 218f, 14f, 14f, FaceSprites.Arch(14f, 14f, 3f, Cream));
             Rotate(wave1, -90f);
-            Image wave2 = Img(waves, "Wave2", 43f, 214f, 14f, 20f, FaceSprites.Arch(14f, 20f, 2.5f, Cream));
+            Image wave2 = Img(waves, "Wave2", 45f, 215f, 20f, 20f, FaceSprites.Arch(20f, 20f, 3f, Cream));
             Rotate(wave2, -90f);
             _soundWaves = waves.gameObject;
 
-            Image slash = Img(c, "SpeakerSlash", 36f, 211f, 4f, 30f, FaceSprites.Box(4f, 30f, 2f, Cream));
+            Image slash = Img(c, "SpeakerSlash", 38f, 205f, 4f, 40f, FaceSprites.Box(4f, 40f, 2f, Cream));
             Rotate(slash, -45f);
             _soundSlash = slash.gameObject;
             _soundSlash.SetActive(false);

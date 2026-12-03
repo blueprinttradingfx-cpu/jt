@@ -25,6 +25,8 @@ namespace JT.Runtime.Presentation
         private RectTransform _earL, _earR, _tail;
         private float _tailBaseAngle;
         private float _tailFlip = 1f;
+        private Vector2 _tailOffset;
+        private bool _onBoard;
         private float _pitch;
 
         private float _clock, _phase, _lift;
@@ -191,7 +193,8 @@ namespace JT.Runtime.Presentation
             float amplitude = _pulled ? 24f : (_plotT >= 0f ? 9f : 10f);
             float speed = _pulled ? 12f : (_plotT >= 0f ? 2.2f : 2.4f);
             float wag = calm ? 0f : Mathf.Sin((_clock * speed) + _phase) * amplitude;
-            _tail.localRotation = Quaternion.Euler(0f, 0f, _tailBaseAngle + (wag * _tailFlip));
+            float curl = _onBoard && Mathf.Approximately(_tailBaseAngle, 0f) ? 55f * _tailFlip : 0f;
+            _tail.localRotation = Quaternion.Euler(0f, 0f, _tailBaseAngle + curl + (wag * _tailFlip));
         }
 
         private void ApplyDeform(bool calm, float dt)
@@ -307,6 +310,19 @@ namespace JT.Runtime.Presentation
             SetEarAngles(0f);
         }
 
+        /// <summary>
+        /// On the board the tail tucks in and curls up over the back so it never pokes past the rug's edge.
+        /// </summary>
+        public void SetOnBoard(bool onBoard)
+        {
+            _onBoard = onBoard;
+            if (_tail == null) return;
+            // Pull the tail root inward by 0.3 of a cell and shrink it a little while on the board.
+            Vector2 inward = -_tailOffset.normalized * (_pitch * 0.3f);
+            _tail.anchoredPosition = onBoard ? _tailOffset + inward : _tailOffset;
+            _tail.localScale = new Vector3(_tailFlip * (onBoard ? 0.8f : 1f), onBoard ? 0.8f : 1f, 1f);
+        }
+
         private void AddTail(CatFur fur, IList<CellCoord> coords, int head, int tail, RectTransform tailCell)
         {
             CellCoord c = coords[tail];
@@ -343,6 +359,7 @@ namespace JT.Runtime.Presentation
             _tail.sizeDelta = new Vector2(size, size);
             // Set the pivot first, then place it, so the tail root sits exactly at the offset.
             _tail.pivot = new Vector2(0.1f, 0.12f);
+            _tailOffset = offset;
             _tail.anchoredPosition = offset;
             _tail.localScale = new Vector3(_tailFlip, 1f, 1f);
         }
