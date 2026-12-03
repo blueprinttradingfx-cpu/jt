@@ -1,6 +1,6 @@
 ﻿<Solution>
-  <Project Path="JT.Domain.Tests.csproj" />
   <Project Path="JT.Runtime.csproj" />
+  <Project Path="JT.Domain.Tests.csproj" />
   <Project Path="JT.Editor.csproj" />
   <Project Path="JT.Domain.csproj" />
 </Solution>
