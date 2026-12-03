@@ -373,9 +373,15 @@ namespace JT.Runtime.Flow
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
             Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
                 Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-            BlockFaceView.Build(root, "PalOrange", 40f, 530f, 40f, Hex("FF9A4D"), BlockFaceKind.Happy);
-            BlockFaceView.Build(root, "PalYellow", 90f, 530f, 40f, Hex("FFD43B"), BlockFaceKind.Cool);
-            BlockFaceView.Build(root, "PalGreen", 140f, 530f, 40f, Hex("37D67A"), BlockFaceKind.Happy);
+            // Three cats cheering the streak on (orange, gray, cream).
+            int[] coats = { 0, 2, 5 };
+            CatMood[] moods = { CatMood.Happy, CatMood.Wink, CatMood.Cheer };
+            for (int i = 0; i < coats.Length; i++)
+            {
+                RectTransform cat = CreateRect("StreakCat" + i, root);
+                Place(cat, 40f + (i * 62f), 524f, 52f, 52f);
+                cat.gameObject.AddComponent<MascotCatView>().BuildLocked(52f, moods[i], coats[i]);
+            }
 
             RectTransform play = Panel("PlayDailyButton", root, 45f, 640f, 300f, 56f,
                 Orange, Hex("A84A10"));
@@ -556,23 +562,67 @@ namespace JT.Runtime.Flow
         {
             // Swap and Bomb were explicitly removed from the product. Reflow the two
             // retained offers into the first row instead of leaving their old lower-row slots.
-            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 110f, Hex("FFD43B"),
-                BlockFaceKind.Cool, GameProgression.HintPackCost.ToString("N0"),
+            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 110f, Hex("FFE08A"),
+                ShopGlyph.Bulb, GameProgression.HintPackCost.ToString("N0"),
                 () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
-            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 110f, Hex("FF79B8"),
-                BlockFaceKind.Happy, "VIEW", () => RemoveAdsPressed?.Invoke());
+            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 110f, Hex("FFB3C6"),
+                ShopGlyph.NoAds, "VIEW", () => RemoveAdsPressed?.Invoke());
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
                 Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             SetShopState(_shopHints);
         }
 
+        private enum ShopGlyph { Bulb, NoAds }
+
+        // Rounded icon tile with a brown glyph, like the design's Shop cards.
+        private void BuildShopIcon(RectTransform card, float x, float y, float size, Color face, ShopGlyph glyph)
+        {
+            Color brown = Hex("4A2A1A");
+            RectTransform tile = CreateRect("Icon", card);
+            Place(tile, x, y, size, size + 6f);
+            Image lip = MakeShopImage(tile, "Lip", 0f, 6f, size, size,
+                CozySprites.Slice(16, Color.Lerp(face, brown, 0.28f), Color.clear, 0));
+            Image body = MakeShopImage(tile, "Face", 0f, 0f, size, size, CozySprites.Slice(16, face, Color.clear, 0));
+            lip.type = body.type = Image.Type.Sliced;
+            if (glyph == ShopGlyph.Bulb)
+            {
+                MakeShopImage(tile, "Glass", size * 0.31f, size * 0.2f, size * 0.38f, size * 0.38f,
+                    FaceSprites.Ellipse(size * 0.38f, size * 0.38f, brown));
+                MakeShopImage(tile, "Neck", size * 0.4f, size * 0.5f, size * 0.2f, size * 0.12f,
+                    FaceSprites.Box(size * 0.2f, size * 0.12f, 3f, brown));
+                MakeShopImage(tile, "Base", size * 0.41f, size * 0.66f, size * 0.18f, size * 0.07f,
+                    FaceSprites.Box(size * 0.18f, size * 0.07f, 2f, brown));
+            }
+            else
+            {
+                float d = size * 0.56f;
+                MakeShopImage(tile, "Ring", (size - d) * 0.5f, (size - d) * 0.5f, d, d, FaceSprites.Ring(d, 3.5f, brown));
+                Image slash = MakeShopImage(tile, "Slash", (size - 3.5f) * 0.5f, (size - d) * 0.5f, 3.5f, d,
+                    FaceSprites.Box(3.5f, d, 1.75f, brown));
+                RectTransform rt = slash.rectTransform;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(size * 0.5f, -size * 0.5f);
+                rt.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            }
+        }
+
+        private static Image MakeShopImage(RectTransform parent, string name, float x, float y, float w, float h, Sprite sprite)
+        {
+            RectTransform rt = CreateRect(name, parent);
+            Place(rt, x, y, w, h);
+            Image image = rt.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            return image;
+        }
+
         private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
-            Color face, BlockFaceKind kind, string actionLabel, Action open)
+            Color face, ShopGlyph glyph, string actionLabel, Action open)
         {
             RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
                 PanelSurface, Hex("D9A877"));
-            BlockFaceView.Build(card, "Icon", 50f, 22f, 64f, face, kind);
+            BuildShopIcon(card, 50f, 22f, 64f, face, glyph);
             Label("Name", card, title, 0f, 98f, 165f, 30f, 19, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
                 FontStyle.Normal, TextAnchor.MiddleCenter);
@@ -624,7 +674,7 @@ namespace JT.Runtime.Flow
         private void BuildSettingToggle(RectTransform root, string setting, float y,
             bool enabled, Action onClick)
         {
-            Label(setting, root, setting, 24f, y, 210f, 48f, 19,
+            Label(setting, root, setting == "Music" ? "Purrs & music" : setting, 24f, y, 210f, 48f, 19,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
 
             RectTransform track = Panel(setting + "Toggle", root, 250f, y + 9f, 56f, 30f,

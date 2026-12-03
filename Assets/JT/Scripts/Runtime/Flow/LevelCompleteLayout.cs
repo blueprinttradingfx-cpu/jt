@@ -31,7 +31,7 @@ namespace JT.Runtime.Flow
             if (!_built) Build();
             Text title = transform.Find("ResultPanel/Title")?.GetComponent<Text>();
             Text action = transform.Find("ResultPanel/NextLevelButton/NextLevelText")?.GetComponent<Text>();
-            if (title != null) LocalizedUiText.Bind(title, daily ? "DAILY COMPLETE!" : "LEVEL COMPLETE!");
+            if (title != null) LocalizedUiText.Bind(title, daily ? "DAILY COMPLETE!" : "ALL CATS PURRING!");
             if (action != null) LocalizedUiText.Bind(action, daily ? "Back to Daily" : "Next level");
             Text reward = transform.Find("ResultPanel/Reward")?.GetComponent<Text>();
             if (reward != null) LocalizedUiText.Bind(reward, "+25");
@@ -132,7 +132,7 @@ namespace JT.Runtime.Flow
             Place(railey, 105f, -100f, 120f, 120f);
             railey.gameObject.AddComponent<MascotCatView>().BuildLocked(120f, CatMood.Cheer);
 
-            Label("Title", panel, "LEVEL COMPLETE!", 12f, 74f, 306f, 42f,
+            Label("Title", panel, "ALL CATS PURRING!", 12f, 74f, 306f, 42f,
                 28, Hex("D9830B"), TextAnchor.MiddleCenter, FontStyle.Bold);
 
             // Three rating stars, drawn (no font glyph)

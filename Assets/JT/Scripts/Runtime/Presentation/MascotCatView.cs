@@ -47,9 +47,9 @@ namespace JT.Runtime.Presentation
         }
 
         /// <summary>Build and hold a mood in one call.</summary>
-        public void BuildLocked(float size, CatMood mood)
+        public void BuildLocked(float size, CatMood mood, int furIndex = 0)
         {
-            Build(size);
+            Build(size, furIndex);
             LockMood(mood);
         }
 
@@ -58,7 +58,7 @@ namespace JT.Runtime.Presentation
         public CatMood Mood => _face != null ? _face.Mood : CatMood.Happy;
 
         /// <summary>Builds into this object's RectTransform. size is the square the cat peeks out of, in design px.</summary>
-        public void Build(float size)
+        public void Build(float size, int furIndex = 0)
         {
             if (_built) return;
             _built = true;
@@ -83,16 +83,16 @@ namespace JT.Runtime.Presentation
             _rig.offsetMin = new Vector2(0.2f * size, 0f);
             _rig.offsetMax = new Vector2(-0.2f * size, -0.3f * size);
 
-            Color fur = CozyPalette.Fur(0).Body;
-            Color shade = CozyPalette.Fur(0).Shade;
+            Color fur = CozyPalette.Fur(furIndex).Body;
+            Color shade = CozyPalette.Fur(furIndex).Shade;
 
             Part(_rig, "Body", 0.5f, 0.12f, 0.86f, 0.7f, FaceSprites.Ellipse(size * 0.86f, size * 0.7f, fur));
             Part(_rig, "PawL", 0.3f, 0.06f, 0.2f, 0.14f, FaceSprites.Ellipse(size * 0.2f, size * 0.14f, CozyPalette.Cream));
             Part(_rig, "PawR", 0.7f, 0.06f, 0.2f, 0.14f, FaceSprites.Ellipse(size * 0.2f, size * 0.14f, CozyPalette.Cream));
 
             _head = Part(_rig, "Head", 0.5f, 0.5f, 0.92f, 0.74f, FaceSprites.Ellipse(size * 0.92f, size * 0.74f, fur));
-            _earL = EarPart(_rig, "EarL", 0.25f, 0.86f, fur, CozyPalette.Fur(0).InnerEar, 8f);
-            _earR = EarPart(_rig, "EarR", 0.75f, 0.86f, fur, CozyPalette.Fur(0).InnerEar, -8f);
+            _earL = EarPart(_rig, "EarL", 0.25f, 0.86f, fur, CozyPalette.Fur(furIndex).InnerEar, 8f);
+            _earR = EarPart(_rig, "EarR", 0.75f, 0.86f, fur, CozyPalette.Fur(furIndex).InnerEar, -8f);
 
             Sprite bar = FaceSprites.Box(size * 0.05f, size * 0.13f, size * 0.025f, new Color(shade.r, shade.g, shade.b, 0.7f));
             Part(_head, "Stripe0", 0.4f, 0.9f, 0.05f, 0.13f, bar);

@@ -100,7 +100,7 @@ namespace JT.Domain.Tests
             Assert.That(panel.Find("Railey"), Is.Not.Null);
             Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("GAME OVER"));
             Assert.That(panel.Find("Message").GetComponent<Text>().text,
-                Is.EqualTo("No space left for your pieces"));
+                Is.EqualTo("No room left for your cats"));
             Assert.That(panel.Find("Score"), Is.Null);
             Assert.That(panel.Find("BestScore"), Is.Null);
 

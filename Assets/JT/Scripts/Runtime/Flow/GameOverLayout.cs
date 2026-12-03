@@ -80,7 +80,7 @@ namespace JT.Runtime.Flow
             railey.gameObject.AddComponent<MascotCatView>().BuildLocked(130f, CatMood.Sad);
 
             Label("Title", panel, "GAME OVER", 0f, 54f, 330f, 50f, 32, Hex("4A2A1A"), FontStyle.Bold);
-            _message = Label("Message", panel, "No space left for your pieces", 20f, 110f, 290f, 56f, 16, Muted, FontStyle.Normal);
+            _message = Label("Message", panel, "No room left for your cats", 20f, 110f, 290f, 56f, 16, Muted, FontStyle.Normal);
 
             AddButton(panel, "RetryButton", "PLAY AGAIN", 40f, 190f, 250f, 56f,
                 Hex("6FE9A0"), Hex("1C7A42"), Hex("0D4A27"), () => RetryPressed?.Invoke());
