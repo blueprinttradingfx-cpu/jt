@@ -42,6 +42,16 @@ namespace JT.Runtime.Pieces
 
         public event Action PlacementCommitted;
 
+        /// <summary>Raised just before <see cref="PlacementCommitted"/>, identifying the piece for undo bookkeeping.</summary>
+        public event Action<PieceDragController> Committed;
+
+        public string PieceId
+        {
+            get { EnsureInitialized(); return _pieceView != null ? _pieceView.PieceId : null; }
+        }
+
+        public bool IsCommitted => _committed;
+
         public void Configure(PuzzleSession session, BoardView board, BoardCoordinateAdapter adapter,
             RectTransform pieceTray, Canvas targetCanvas)
         {
@@ -67,7 +77,7 @@ namespace JT.Runtime.Pieces
         }
 
         /// <summary>Places this piece through the same session, board, and commit-event path as a successful drag.</summary>
-        public bool TryAutoPlace(CellCoord translation, out PlacementValidity validity)
+        public bool TryAutoPlace(CellCoord translation, out PlacementValidity validity, bool quiet = true)
         {
             EnsureInitialized();
             validity = PlacementValidity.OutOfTarget;
@@ -83,12 +93,27 @@ namespace JT.Runtime.Pieces
             if (TryPlace(translation) != PlacementValidity.Valid)
                 return false;
 
+            CaptureOrigin();
             CommitToBoard(translation);
             _committed = true;
             RefreshBoardState();
             boardView.ClearPreview();
-            AnnouncePlacement();
+            if (!quiet) AnnouncePlacement();
+            Committed?.Invoke(this);
             PlacementCommitted?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Takes a committed piece back to its tray slot. The caller owns the session rollback.
+        /// </summary>
+        public bool UndoPlacement()
+        {
+            if (!_committed || _dragging || _originParent == null) return false;
+            RestoreToTray();
+            _pieceView.SetRaycastEnabled(true);
+            _committed = false;
+            Cat()?.SetPulled(false);
             return true;
         }
         public void OnBeginDrag(PointerEventData eventData)
@@ -100,10 +125,7 @@ namespace JT.Runtime.Pieces
                 eventData.button != PointerEventData.InputButton.Left)
                 return;
 
-            _originParent = _pieceRect.parent;
-            _originSiblingIndex = _pieceRect.GetSiblingIndex();
-            _originAnchoredPosition = _pieceRect.anchoredPosition;
-            _originLocalScale = _pieceRect.localScale;
+            CaptureOrigin();
 
             // Match the board's on-screen cell pitch while dragging so the piece
             // does not resize abruptly when it is committed to the board.
@@ -158,6 +180,7 @@ namespace JT.Runtime.Pieces
                 StartCoroutine(PlayPlacementFeedback());
                 RefreshBoardState();
                 AnnouncePlacement();
+                Committed?.Invoke(this);
                 PlacementCommitted?.Invoke();
             }
             else
@@ -324,6 +347,14 @@ namespace JT.Runtime.Pieces
                 (float)anchorLocal.Y - (_pieceView.AnchorLocalPosition.y * boardScale) - stackOffset,
                 0f);
             _pieceView.SetRaycastEnabled(false);
+        }
+
+        private void CaptureOrigin()
+        {
+            _originParent = _pieceRect.parent;
+            _originSiblingIndex = _pieceRect.GetSiblingIndex();
+            _originAnchoredPosition = _pieceRect.anchoredPosition;
+            _originLocalScale = _pieceRect.localScale;
         }
 
         private void RestoreToTray()

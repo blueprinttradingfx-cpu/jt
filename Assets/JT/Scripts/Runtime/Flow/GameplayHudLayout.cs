@@ -28,6 +28,8 @@ namespace JT.Runtime.Flow
         public Button RewardChestButton { get; private set; }
         public Button NoAdsButton { get; private set; }
         public Button HintButton { get; private set; }
+        public Button UndoButton { get; private set; }
+        public GameObject UndoIcon { get; private set; }
         public Button SoundButton { get; private set; }
         public MascotCatView Mascot { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -190,19 +192,23 @@ namespace JT.Runtime.Flow
 
         private void BuildNoAdsTab(RectTransform c)
         {
-            // The tab is wider than the screen edge so only its left side is rounded
-            Img(c, "NoAdsShadow", 314f, 200f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, PlankDark));
-            Image tab = Img(c, "NoAdsButton", 314f, 196f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Plank));
+            // A compact pill fully inside the safe area, so the ring, slash and label stay centred on it.
+            const float x = 322f, y = 204f, w = 62f, h = 46f;
+            float cx = x + (w * 0.5f), cy = y + (h * 0.5f);
+            Img(c, "NoAdsShadow", x, y + 4f, w, h, FaceSprites.Box(w, h, h * 0.5f, PlankDark));
+            Image tab = Img(c, "NoAdsButton", x, y, w, h, FaceSprites.Box(w, h, h * 0.5f, Plank));
             tab.raycastTarget = true;
             NoAdsButton = tab.gameObject.AddComponent<Button>();
             NoAdsButton.targetGraphic = tab;
 
-            Img(c, "NoAdsRing", 330f, 206f, 44f, 44f, FaceSprites.Ring(44f, 4f, Hex("FF6B6B")));
-            Image slash = Img(c, "NoAdsSlash", 350f, 203f, 4f, 50f, FaceSprites.Box(4f, 50f, 2f, Hex("FF6B6B")));
-            slash.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            slash.rectTransform.anchoredPosition = new Vector2(352f, -228f);
-            slash.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -45f);
-            Txt(c, "NoAdsText", "ADS", 330f, 206f, 44f, 44f, 11, Cream, TextAnchor.MiddleCenter);
+            const float ring = 34f;
+            Color red = Hex("FF6B6B");
+            Img(c, "NoAdsRing", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, FaceSprites.Ring(ring, 3.5f, red));
+            Image slash = Img(c, "NoAdsSlash", cx - 1.75f, cy - 17f, 3.5f, 34f, FaceSprites.Box(3.5f, 34f, 1.75f, red));
+            Rotate(slash, -45f);
+            Text label = Txt(c, "NoAdsText", "ADS", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, 10, Cream,
+                TextAnchor.MiddleCenter);
+            label.raycastTarget = false;
         }
 
         // ---- sound toggle ---------------------------------------------------
@@ -268,13 +274,15 @@ namespace JT.Runtime.Flow
             Img(c, "HintBadge", 214f, 10f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Hex("FF5A5F")));
             HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
 
+            BuildUndoButton(c);
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Image autoPlay = Img(c, "AutoPlayButton", 66f, 38f, 78f, 36f,
+            Image autoPlay = Img(c, "AutoPlayButton", 292f, 38f, 78f, 36f,
                 FaceSprites.Box(78f, 36f, 12f, PlankDark));
             autoPlay.raycastTarget = true;
             AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
             AutoPlayButton.targetGraphic = autoPlay;
-            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 66f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
+            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 292f, 38f, 78f, 36f, 13, Color.white, TextAnchor.MiddleCenter);
             autoPlayLabel.raycastTarget = false;
 #endif
 
@@ -285,6 +293,28 @@ namespace JT.Runtime.Flow
                 TextAnchor.MiddleCenter);
             BannerReservation = banner.gameObject;
             BannerReservation.SetActive(false);
+        }
+
+        // A round "take back" button left of the hint bulb: an open ring with an arrowhead.
+        private void BuildUndoButton(RectTransform c)
+        {
+            const float x = 84f, y = 26f, d = 60f;
+            float cx = x + (d * 0.5f), cy = y + (d * 0.5f);
+            Img(c, "UndoShadow", x, y + 5f, d, d, FaceSprites.Ellipse(d, d, PlankDark));
+            Image face = Img(c, "UndoButton", x, y, d, d, FaceSprites.Ellipse(d, d, Plank));
+            face.raycastTarget = true;
+            UndoButton = face.gameObject.AddComponent<Button>();
+            UndoButton.targetGraphic = face;
+
+            const float ring = 28f;
+            var icon = NewRect("UndoIcon", c);
+            Place(icon, 0f, 0f, 1f, 1f);
+            Img(icon, "UndoRing", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, FaceSprites.Ring(ring, 4.5f, Cream));
+            // Gap in the ring at the upper left, closed off by a plank-coloured patch, then the arrowhead.
+            Img(icon, "UndoGap", cx - 15f, cy - 15f, 11f, 11f, FaceSprites.Box(11f, 11f, 0f, Plank));
+            Image head = Img(icon, "UndoHead", cx - 15f, cy - 10f, 11f, 11f, FaceSprites.Box(11f, 11f, 2.5f, Cream));
+            Rotate(head, 45f);
+            UndoIcon = icon.gameObject;
         }
 
         // ---- layout ---------------------------------------------------------
@@ -325,10 +355,9 @@ namespace JT.Runtime.Flow
                 Image back = tray.GetComponent<Image>();
                 if (back != null)
                 {
-                    // Cream cushion under the sleeping cats.
-                    back.sprite = CozySprites.Slice(22, new Color(1f, 0.96f, 0.9f, 0.88f), Hex("E8D2AA"), 3);
-                    back.type = Image.Type.Sliced;
-                    back.color = Color.white;
+                    // Each cat gets its own cushion tile (PieceTrayLayout), so the panel itself is invisible.
+                    back.sprite = null;
+                    back.color = new Color(1f, 1f, 1f, 0f);
                 }
             }
         }

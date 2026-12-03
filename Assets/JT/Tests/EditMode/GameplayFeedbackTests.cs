@@ -45,6 +45,17 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PlacementUndone_NotifiesSubscribers()
+        {
+            int calls = 0;
+            System.Action handler = () => calls++;
+            GameplayFeedback.PlacementUndone += handler;
+            try { GameplayFeedback.RaisePlacementUndone(); }
+            finally { GameplayFeedback.PlacementUndone -= handler; }
+            Assert.AreEqual(1, calls);
+        }
+
+        [Test]
         public void Raising_WithNoSubscribers_DoesNotThrow()
         {
             Assert.DoesNotThrow(() =>
@@ -55,6 +66,7 @@ namespace JT.Domain.Tests
                 GameplayFeedback.RaiseLevelRestarted();
                 GameplayFeedback.RaiseLevelPresented();
                 GameplayFeedback.RaiseUiTapped();
+                GameplayFeedback.RaisePlacementUndone();
             });
         }
     }

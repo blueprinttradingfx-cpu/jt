@@ -73,6 +73,7 @@ namespace JT.Runtime.Audio
             GameplayFeedback.PieceRejected += HandleRejected;
             GameplayFeedback.HintShown += HandleHint;
             GameplayFeedback.LevelRestarted += HandleRestarted;
+            GameplayFeedback.PlacementUndone += HandleUndone;
             GameplayFeedback.UiTapped += HandleTap;
         }
 
@@ -86,6 +87,7 @@ namespace JT.Runtime.Audio
             GameplayFeedback.PieceRejected -= HandleRejected;
             GameplayFeedback.HintShown -= HandleHint;
             GameplayFeedback.LevelRestarted -= HandleRestarted;
+            GameplayFeedback.PlacementUndone -= HandleUndone;
             GameplayFeedback.UiTapped -= HandleTap;
         }
 
@@ -114,6 +116,7 @@ namespace JT.Runtime.Audio
         private void HandleRejected() => Play(SfxCue.Nope);
         private void HandleHint() => Play(SfxCue.Hint);
         private void HandleRestarted() => Play(SfxCue.Swish);
+        private void HandleUndone() => Play(SfxCue.Swish, 0.6f);
         private void HandleTap() => Play(SfxCue.Tap);
 
         private void HandlePlotted(Vector3 worldPosition, bool completesLevel)

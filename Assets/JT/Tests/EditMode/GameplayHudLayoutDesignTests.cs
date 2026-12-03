@@ -46,6 +46,13 @@ namespace JT.Domain.Tests
             Assert.That(background.type, Is.EqualTo(Image.Type.Tiled));
             Assert.That(hud.Mascot, Is.Not.Null, "The animated mascot cat should be built into the HUD.");
             Assert.That(hud.SoundButton, Is.Not.Null, "The speaker toggle should exist.");
+            Assert.That(hud.UndoButton, Is.Not.Null, "The undo button should sit beside the hint button.");
+            RectTransform undo = (RectTransform)hud.UndoButton.transform;
+            RectTransform hint = (RectTransform)hud.HintButton.transform;
+            Assert.That(undo.anchoredPosition.x + undo.sizeDelta.x, Is.LessThanOrEqualTo(hint.anchoredPosition.x));
+            RectTransform noAds = (RectTransform)hud.NoAdsButton.transform;
+            Assert.That(noAds.anchoredPosition.x + noAds.sizeDelta.x, Is.LessThanOrEqualTo(390f),
+                "The No-Ads tab must stay inside the design width.");
             Assert.That(background.transform.Find("TopGlow"), Is.Not.Null);
             Assert.That(background.transform.Find("BottomShade"), Is.Not.Null);
         }

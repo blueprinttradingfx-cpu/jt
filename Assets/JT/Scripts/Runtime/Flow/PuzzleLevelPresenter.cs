@@ -38,6 +38,7 @@ namespace JT.Runtime.Flow
         [SerializeField] private Color hintPieceColor = new Color(1f, 0.84f, 0.28f, 1f);
 
         private readonly List<PieceView> _activePieces = new List<PieceView>();
+        private readonly List<PieceDragController> _placementOrder = new List<PieceDragController>();
         private PuzzleSession _session;
         private HardModeSession _hardSession;
         private PieceView _hintedPiece;
@@ -74,6 +75,7 @@ namespace JT.Runtime.Flow
                 if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
                 drag.Configure(_session, boardView, coordinateAdapter, trayRoot, canvas);
                 drag.PlacementCommitted += HandlePlacementCommitted;
+                drag.Committed += HandlePieceCommitted;
 
                 _activePieces.Add(view);
                 trayPieces.Add(view);
@@ -113,6 +115,7 @@ namespace JT.Runtime.Flow
                 if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
                 drag.Configure(_hardSession, boardView, coordinateAdapter, trayRoot, canvas);
                 drag.PlacementCommitted += HandlePlacementCommitted;
+                drag.Committed += HandlePieceCommitted;
 
                 _activePieces.Add(view);
                 trayPieces.Add(view);
@@ -178,6 +181,51 @@ namespace JT.Runtime.Flow
             if (boardView != null) boardView.ClearPreview();
         }
 
+        private void HandlePieceCommitted(PieceDragController drag)
+        {
+            if (drag != null) _placementOrder.Remove(drag);
+            if (drag != null) _placementOrder.Add(drag);
+        }
+
+        private bool LevelComplete =>
+            (_session != null && _session.IsComplete) || (_hardSession != null && _hardSession.IsComplete);
+
+        /// <summary>True when a piece placed this round can be taken back.</summary>
+        public bool CanUndo => _placementOrder.Count > 0 && !LevelComplete;
+
+        /// <summary>Takes the most recently placed cat back to its tray tile and rolls the session back.</summary>
+        public bool UndoLastPlacement()
+        {
+            if (!CanUndo) return false;
+            PieceDragController drag = _placementOrder[_placementOrder.Count - 1];
+            if (drag == null) { _placementOrder.RemoveAt(_placementOrder.Count - 1); return false; }
+            string undoneId = drag.PieceId;
+
+            ClearHint();
+            if (!drag.UndoPlacement()) return false;
+            _placementOrder.RemoveAt(_placementOrder.Count - 1);
+
+            // The domain sessions have no remove, so rebuild them without the undone piece.
+            if (_hardSession != null)
+            {
+                var keep = new List<PiecePlacement>(_hardSession.Placements);
+                _hardSession.Reset();
+                for (int i = 0; i < keep.Count; i++)
+                    if (keep[i].PieceId != undoneId) _hardSession.TryPlace(keep[i].PieceId, keep[i].Translation);
+            }
+            else if (_session != null)
+            {
+                var keep = new List<PiecePlacement>(_session.Placements);
+                _session.Reset();
+                for (int i = 0; i < keep.Count; i++)
+                    if (keep[i].PieceId != undoneId) _session.TryPlace(keep[i].PieceId, keep[i].Translation);
+            }
+
+            RefreshBoardState();
+            GameplayFeedback.RaisePlacementUndone();
+            return true;
+        }
+
         private void HandlePlacementCommitted()
         {
             ClearHint();
@@ -231,6 +279,7 @@ namespace JT.Runtime.Flow
                 else DestroyImmediate(_activePieces[i].gameObject);
             }
             _activePieces.Clear();
+            _placementOrder.Clear();
 
 
         }

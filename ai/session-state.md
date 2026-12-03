@@ -368,3 +368,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Tests added/updated: `ProceduralSynthTests`, `GameplayFeedbackTests`, `CozyPaletteTests`, `GameplayHudLayoutDesignTests` (now asserts the wood floor, mascot and speaker button).
 - Nothing was compiled or run: no Unity, EditMode/PlayMode, device or visual check. New files have no `.meta` yet; open the project once in the Editor so Unity generates them, then commit them. Expect to tune sprite sizes, animation feel, mix levels and the tray cushion on a device.
 - Other screens (Home, dialogs) still use Railey avatars and the aqua palette; the music plays on all screens while Music is enabled.
+
+
+## Gameplay footer cushions, undo and No-Ads fix — 2026-12-03
+
+- Footer now matches the cozy design: `PieceTrayLayout.Arrange` builds one cream cushion tile per cat (equal slots that never move, so a placed cat leaves an empty tile). The old wide tray panel is made transparent in `GameplayHudLayout.PlacePlayfield`.
+- Undo: new round button left of the hint bulb (`GameplayHudLayout.UndoButton`, dimmed when unavailable via `MockupHudController`). `PuzzleLevelPresenter` keeps a placement-order stack; `UndoLastPlacement` returns the last cat to its tile and rebuilds the session without it (domain sessions have no remove API, so it `Reset`s and replays the other placements, which also fixes Hard-mode hit counts and coins). `PuzzleGameFlow.UndoLastMove` saves the shorter list through the new `PersistProgress`. Undo is refused when paused or complete and only covers pieces placed since the level was presented. Raises `GameplayFeedback.PlacementUndone` (soft swish, mascot nod).
+- `PieceDragController.TryAutoPlace` is now quiet by default (no sound, puffs or confetti for AutoPlay); drag drops still announce.
+- No-Ads tab rebuilt as a compact pill fully inside the 390 design width, with the ring, slash and label centred on it. The dev-only AUTO button moved to the right of the hint.
+- Not yet implemented from the design: yarn-ball and plant decorations. Nothing was compiled or run; the undo arrow icon and tile sizing need a visual check on device.

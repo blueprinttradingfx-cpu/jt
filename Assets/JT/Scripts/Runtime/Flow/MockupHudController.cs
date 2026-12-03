@@ -146,9 +146,37 @@ namespace JT.Runtime.Flow
             currentLevelColor = JT.Runtime.Presentation.CozyPalette.Orange;
             upcomingLevelColor = JT.Runtime.Presentation.CozyPalette.Brown;
 
+            if (_raileyHud.UndoButton != null)
+                _raileyHud.UndoButton.onClick.AddListener(HandleUndo);
             if (_raileyHud.SoundButton != null)
                 _raileyHud.SoundButton.onClick.AddListener(ToggleSound);
             RefreshSoundIcon();
+        }
+
+        // Undo: takes the last placed cat back to its tile. Dimmed when there is nothing to take back.
+        private void HandleUndo()
+        {
+            if (gameFlow != null) gameFlow.UndoLastMove();
+            RefreshUndoState();
+        }
+
+        private void RefreshUndoState()
+        {
+            if (_raileyHud == null || _raileyHud.UndoButton == null) return;
+            bool can = gameFlow != null && gameFlow.CanUndo;
+            if (_raileyHud.UndoButton.interactable != can)
+            {
+                _raileyHud.UndoButton.interactable = can;
+                var group = _raileyHud.UndoIcon != null ? _raileyHud.UndoIcon.GetComponent<CanvasGroup>() : null;
+                if (group == null && _raileyHud.UndoIcon != null)
+                    group = _raileyHud.UndoIcon.AddComponent<CanvasGroup>();
+                if (group != null) group.alpha = can ? 1f : 0.4f;
+            }
+        }
+
+        private void Update()
+        {
+            RefreshUndoState();
         }
 
         // Speaker button: mutes or restores both sound effects and music. Vibration is left alone.

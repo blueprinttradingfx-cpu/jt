@@ -663,9 +663,27 @@ namespace JT.Runtime.Flow
             return true;
         }
 
+        public bool CanUndo => !_isPaused && presenter != null && !IsCurrentLevelComplete && presenter.CanUndo;
+
+        /// <summary>Takes back the last placed piece and saves the shorter placement list.</summary>
+        public bool UndoLastMove()
+        {
+            if (!CanUndo || !presenter.UndoLastPlacement()) return false;
+            if (PersistProgress()) SetStatus(string.Empty);
+            return true;
+        }
+
         private void HandlePlacementCommitted()
         {
             if (_progression == null) return;
+            if (!PersistProgress()) return;
+            HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+        }
+
+        // Saves the active session; on failure rolls back to the last durable snapshot.
+        private bool PersistProgress()
+        {
+            if (_progression == null) return true;
 
             if (_isHardMode && _hardSession != null)
             {
@@ -674,7 +692,7 @@ namespace JT.Runtime.Flow
                 {
                     RestoreLastDurableHardSession();
                     SetStatus("SAVE FAILED — LAST MOVE REVERTED");
-                    return;
+                    return false;
                 }
             }
             else if (_isDailyChallenge && _session != null)
@@ -684,7 +702,7 @@ namespace JT.Runtime.Flow
                 {
                     RestoreLastDurableDailySession();
                     SetStatus("SAVE FAILED — LAST MOVE REVERTED");
-                    return;
+                    return false;
                 }
             }
             else if (_session != null)
@@ -693,11 +711,11 @@ namespace JT.Runtime.Flow
                 {
                     RestoreLastDurablePuzzleSession();
                     SetStatus("SAVE FAILED — LAST MOVE REVERTED");
-                    return;
+                    return false;
                 }
             }
 
-            HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+            return true;
         }
 
         private void RestoreLastDurableDailySession()

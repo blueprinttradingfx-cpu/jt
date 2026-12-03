@@ -31,6 +31,9 @@ namespace JT.Runtime.Flow
         /// <summary>A level or restarted level has been laid out on the board.</summary>
         public static event Action LevelPresented;
 
+        /// <summary>The last placed piece was taken back to the tray.</summary>
+        public static event Action PlacementUndone;
+
         /// <summary>A UI button was pressed.</summary>
         public static event Action UiTapped;
 
@@ -42,6 +45,7 @@ namespace JT.Runtime.Flow
         public static void RaiseHintShown() => HintShown?.Invoke();
         public static void RaiseLevelRestarted() => LevelRestarted?.Invoke();
         public static void RaiseLevelPresented() => LevelPresented?.Invoke();
+        public static void RaisePlacementUndone() => PlacementUndone?.Invoke();
         public static void RaiseUiTapped() => UiTapped?.Invoke();
     }
 }
