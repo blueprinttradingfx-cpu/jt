@@ -68,6 +68,7 @@ namespace JT.Runtime.Flow
             EnsureInitialized();
             if (!CanRespond(eventData)) return;
             _pointerPressed = true;
+            GameplayFeedback.RaiseUiTapped();
             if (_rect != null && !UiMotionPreferences.ReduceMotion)
             {
                 _targetScale = PressScale;

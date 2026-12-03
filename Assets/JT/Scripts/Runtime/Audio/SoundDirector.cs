@@ -1,0 +1,179 @@
+using System.Threading.Tasks;
+using JT.Runtime.Flow;
+using UnityEngine;
+
+namespace JT.Runtime.Audio
+{
+    /// <summary>
+    /// Plays the procedural sound effects and music loop. Samples are rendered once on a worker
+    /// thread at startup, so the build ships no audio files. Both AudioSources carry an
+    /// <see cref="AudioChannelSource"/>, so the Sound and Music settings mute them independently.
+    /// Presentation only: it listens to <see cref="GameplayFeedback"/> and never changes game state.
+    /// Not verified in Unity.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SoundDirector : MonoBehaviour
+    {
+        private const float MusicVolume = 0.5f;
+        private const float SfxVolume = 1f;
+        private const int CueCount = 11;
+
+        private static SoundDirector _instance;
+
+        private AudioSource _sfxSource;
+        private AudioSource _musicSource;
+        private readonly AudioClip[] _clips = new AudioClip[CueCount];
+        private float[][] _pendingCues;
+        private float[] _pendingMusic;
+        private volatile bool _rendered;
+        private bool _clipsBuilt;
+        private bool _subscribed;
+
+        public static SoundDirector Instance => _instance;
+        public bool IsReady => _clipsBuilt;
+
+        private void Awake()
+        {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+
+            _instance = this;
+            _sfxSource = CreateSource("SfxSource", AudioChannel.SoundEffect, false, SfxVolume);
+            _musicSource = CreateSource("MusicSource", AudioChannel.Music, true, MusicVolume);
+        }
+
+        private void Start()
+        {
+            if (_instance != this) return;
+            // Rendering uses no Unity APIs, so it is safe off the main thread.
+            Task.Run(RenderAll);
+        }
+
+        private void OnEnable()
+        {
+            if (_instance != this || _subscribed) return;
+            _subscribed = true;
+            GameplayFeedback.PiecePicked += HandlePicked;
+            GameplayFeedback.PlacementHover += HandleHover;
+            GameplayFeedback.PiecePlotted += HandlePlotted;
+            GameplayFeedback.PieceRejected += HandleRejected;
+            GameplayFeedback.HintShown += HandleHint;
+            GameplayFeedback.LevelRestarted += HandleRestarted;
+            GameplayFeedback.UiTapped += HandleTap;
+        }
+
+        private void OnDisable()
+        {
+            if (!_subscribed) return;
+            _subscribed = false;
+            GameplayFeedback.PiecePicked -= HandlePicked;
+            GameplayFeedback.PlacementHover -= HandleHover;
+            GameplayFeedback.PiecePlotted -= HandlePlotted;
+            GameplayFeedback.PieceRejected -= HandleRejected;
+            GameplayFeedback.HintShown -= HandleHint;
+            GameplayFeedback.LevelRestarted -= HandleRestarted;
+            GameplayFeedback.UiTapped -= HandleTap;
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
+        }
+
+        private void Update()
+        {
+            if (_rendered && !_clipsBuilt) BuildClips();
+        }
+
+        /// <summary>Plays one cue now. Safe to call before the clips are ready (it is skipped).</summary>
+        public void Play(SfxCue cue, float volume = 1f)
+        {
+            if (!_clipsBuilt || _sfxSource == null) return;
+            AudioClip clip = _clips[(int)cue];
+            if (clip != null) _sfxSource.PlayOneShot(clip, volume);
+        }
+
+        // ---- event handlers ----------------------------------------------------
+
+        private void HandlePicked() => Play(SfxCue.Pick);
+        private void HandleHover(bool valid) => Play(valid ? SfxCue.TickUp : SfxCue.TickDown);
+        private void HandleRejected() => Play(SfxCue.Nope);
+        private void HandleHint() => Play(SfxCue.Hint);
+        private void HandleRestarted() => Play(SfxCue.Swish);
+        private void HandleTap() => Play(SfxCue.Tap);
+
+        private void HandlePlotted(Vector3 worldPosition, bool completesLevel)
+        {
+            Play(SfxCue.Plot);
+            if (completesLevel)
+            {
+                Play(SfxCue.Win);
+                return;
+            }
+            Play(SfxCue.Purr, 0.8f);
+            Play(SfxCue.Cheer, 0.7f);
+        }
+
+        // ---- setup -------------------------------------------------------------
+
+        private void RenderAll()
+        {
+            try
+            {
+                var cues = new float[CueCount][];
+                for (int i = 0; i < CueCount; i++)
+                    cues[i] = ProceduralSynth.RenderCue((SfxCue)i);
+                _pendingMusic = ProceduralSynth.RenderMusic();
+                _pendingCues = cues;
+                _rendered = true;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception); // stay silent rather than break the game
+            }
+        }
+
+        private void BuildClips()
+        {
+            _clipsBuilt = true;
+            for (int i = 0; i < CueCount; i++)
+            {
+                float[] data = _pendingCues[i];
+                AudioClip clip = AudioClip.Create("Cue_" + (SfxCue)i, data.Length, 1, ProceduralSynth.SampleRate, false);
+                clip.SetData(data, 0);
+                _clips[i] = clip;
+            }
+
+            AudioClip music = AudioClip.Create("CozyLoop", _pendingMusic.Length, 1, ProceduralSynth.SampleRate, false);
+            music.SetData(_pendingMusic, 0);
+            _pendingCues = null;
+            _pendingMusic = null;
+
+            if (_musicSource != null)
+            {
+                _musicSource.clip = music;
+                _musicSource.Play();
+            }
+        }
+
+        private AudioSource CreateSource(string objectName, AudioChannel channel, bool loop, float volume)
+        {
+            // Build inactive so the channel is set before AudioChannelSource registers with the service.
+            var go = new GameObject(objectName);
+            go.SetActive(false);
+            go.transform.SetParent(transform, false);
+            AudioSource source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.volume = volume;
+            source.spatialBlend = 0f;
+            AudioChannelSource routing = go.AddComponent<AudioChannelSource>();
+            routing.SetChannel(channel);
+            go.SetActive(true);
+            return source;
+        }
+    }
+}

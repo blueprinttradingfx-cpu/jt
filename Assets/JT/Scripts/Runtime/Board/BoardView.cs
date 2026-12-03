@@ -19,6 +19,9 @@ namespace JT.Runtime.Board
             "in the light Jigsaw theme. Overrides the cell colours below at runtime.")]
         [SerializeField] private bool silhouetteLook = true;
 
+        [Tooltip("Lay a pink cat rug behind the target cells. Applies together with Silhouette Look.")]
+        [SerializeField] private bool cozyRug = true;
+
         [Header("Cell presentation")]
         [SerializeField] private RectTransform cellContainer;
         [SerializeField] private Image cellPrefab;
@@ -89,6 +92,7 @@ namespace JT.Runtime.Board
             float width = ((maxX - minX) * pitch) + cellSize;
             float height = ((maxY - minY) * pitch) + cellSize;
             _rectTransform.sizeDelta = new Vector2(width, height);
+            if (silhouetteLook && cozyRug) BuildRug(width, height, pitch);
             if (hardLevel != null)
                 CreateMarkerContainer();
 
@@ -244,8 +248,61 @@ namespace JT.Runtime.Board
         private void ApplyLook()
         {
             if (!silhouetteLook) return;
+            if (cozyRug)
+            {
+                // Cozy look: pale cells set into the pink rug, with soft candy preview colours.
+                targetCellColor = new Color(1f, 1f, 1f, 0.3f);
+                occupiedCellColor = targetCellColor;
+                validPreviewColor = new Color(0.55f, 0.93f, 0.62f, 0.85f);
+                invalidPreviewColor = new Color(1f, 0.45f, 0.45f, 0.85f);
+                hintCellColor = new Color(1f, 0.83f, 0.3f, 0.95f);
+                return;
+            }
             targetCellColor = new Color(0.07f, 0.25f, 0.31f, 0.2f);
             occupiedCellColor = targetCellColor;
+        }
+
+        // A rounded pink rug (shadow, body and inner trim) sized to the target's bounding box.
+        private void BuildRug(float width, float height, float pitch)
+        {
+            float pad = pitch * 0.55f;
+            var size = new Vector2(width + (pad * 2f), height + (pad * 2f));
+            SetRugLayer("RugShadow", 0, new Vector2(0f, -10f), size,
+                CozySprites.Slice(26, CozyPalette.Hex("C45C82"), Color.clear, 0));
+            SetRugLayer("Rug", 1, Vector2.zero, size,
+                CozySprites.Slice(26, CozyPalette.RugPink, new Color(CozyPalette.RugLight.r,
+                    CozyPalette.RugLight.g, CozyPalette.RugLight.b, 0.9f), 4));
+            SetRugLayer("RugTrim", 2, Vector2.zero, size - new Vector2(pad * 0.9f, pad * 0.9f),
+                CozySprites.Slice(20, new Color(1f, 1f, 1f, 0.1f), new Color(1f, 1f, 1f, 0.35f), 2));
+        }
+
+        private void SetRugLayer(string layerName, int siblingIndex, Vector2 offset, Vector2 size, Sprite sprite)
+        {
+            Transform existing = _rectTransform.Find(layerName);
+            RectTransform rect;
+            Image image;
+            if (existing == null)
+            {
+                var go = new GameObject(layerName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                go.transform.SetParent(_rectTransform, false);
+                rect = (RectTransform)go.transform;
+                image = go.GetComponent<Image>();
+            }
+            else
+            {
+                rect = (RectTransform)existing;
+                image = existing.GetComponent<Image>();
+            }
+
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = offset;
+            rect.sizeDelta = size;
+            rect.SetSiblingIndex(siblingIndex);
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
+            image.raycastTarget = false;
         }
 
         private Image CreateCell(CellCoord cell)

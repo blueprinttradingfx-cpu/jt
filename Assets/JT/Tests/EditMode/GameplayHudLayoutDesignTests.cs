@@ -17,7 +17,7 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void Gameplay_UsesLightAquaBackgroundWithTopAndBottomFades()
+        public void Gameplay_UsesCozyWoodFloorWithTopAndBottomFades()
         {
             _screen = new GameObject("GameplayScreen", typeof(RectTransform));
             var backgroundObject = new GameObject("GameplayBackground",
@@ -42,7 +42,10 @@ namespace JT.Domain.Tests
 #endif
 
             Image background = backgroundObject.GetComponent<Image>();
-            Assert.That(ColorUtility.ToHtmlStringRGB(background.color), Is.EqualTo("C6EFEE"));
+            Assert.That(background.sprite, Is.Not.Null, "The cozy wood floor sprite should be applied.");
+            Assert.That(background.type, Is.EqualTo(Image.Type.Tiled));
+            Assert.That(hud.Mascot, Is.Not.Null, "The animated mascot cat should be built into the HUD.");
+            Assert.That(hud.SoundButton, Is.Not.Null, "The speaker toggle should exist.");
             Assert.That(background.transform.Find("TopGlow"), Is.Not.Null);
             Assert.That(background.transform.Find("BottomShade"), Is.Not.Null);
         }

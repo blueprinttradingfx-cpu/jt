@@ -158,6 +158,9 @@ namespace JT.Runtime.Flow
             GameAudioService audioService = GetComponent<GameAudioService>();
             if (audioService == null) audioService = gameObject.AddComponent<GameAudioService>();
             audioService.SetPreferences(SoundEnabled, MusicEnabled);
+            // Procedural sound effects and music; skipped outside Play mode so EditMode tests stay silent.
+            if (Application.isPlaying && GetComponent<JT.Runtime.Audio.SoundDirector>() == null)
+                gameObject.AddComponent<JT.Runtime.Audio.SoundDirector>();
         }
 
         public void Initialize(int defaultLevel, int defaultSeed)

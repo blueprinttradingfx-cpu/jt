@@ -141,6 +141,30 @@ namespace JT.Runtime.Flow
 #endif
             hintCountLabel = _raileyHud.HintCountLabel;
             bannerReservation = _raileyHud.BannerReservation;
+
+            // Cozy cat palette for the progress nodes (overrides any older serialized colours).
+            currentLevelColor = JT.Runtime.Presentation.CozyPalette.Orange;
+            upcomingLevelColor = JT.Runtime.Presentation.CozyPalette.Brown;
+
+            if (_raileyHud.SoundButton != null)
+                _raileyHud.SoundButton.onClick.AddListener(ToggleSound);
+            RefreshSoundIcon();
+        }
+
+        // Speaker button: mutes or restores both sound effects and music. Vibration is left alone.
+        private void ToggleSound()
+        {
+            if (_progression == null) return;
+            bool anyOn = _progression.SoundEnabled || _progression.MusicEnabled;
+            _progression.SetAudioSettings(!anyOn, !anyOn, _progression.VibrationEnabled);
+            RefreshSoundIcon();
+        }
+
+        private void RefreshSoundIcon()
+        {
+            if (_raileyHud == null) return;
+            bool on = _progression == null || _progression.SoundEnabled || _progression.MusicEnabled;
+            _raileyHud.SetSoundIcon(on);
         }
 
         private static void Hide(Component component)
@@ -218,6 +242,7 @@ namespace JT.Runtime.Flow
             remainingHints = _progression.Hints;
             if (currencyLabel != null) LocalizedUiText.BindFormat(currencyLabel, "{0:N0}", displayedCurrency);
             RefreshHintCount();
+            RefreshSoundIcon();
         }
 
         private void RefreshLevel(int level)

@@ -20,6 +20,8 @@ namespace JT.Runtime.Pieces
         [SerializeField] private float cellSize = 56f;
         [SerializeField] private float cellSpacing = 4f;
         [SerializeField] private float faceScale = 0.58f;
+        [Tooltip("Draw the piece as a cat (ears, face, tail, animation). Overrides the plain block face.")]
+        [SerializeField] private bool catStyle = true;
 
         private RectTransform _rectTransform;
         private readonly List<Image> _cellImages = new List<Image>();
@@ -32,7 +34,7 @@ namespace JT.Runtime.Pieces
         public float CellPitch => cellSize + cellSpacing;
 
 
-        public void Build(PieceDefinition definition, Color pieceColor)
+        public void Build(PieceDefinition definition, Color pieceColor, int coatIndex = 0)
         {
             if (definition == null) throw new System.ArgumentNullException(nameof(definition));
             EnsureInitialized();
@@ -61,6 +63,8 @@ namespace JT.Runtime.Pieces
             float pitch = cellSize + cellSpacing;
             float centerX = (minX + maxX) * 0.5f;
             float centerY = (minY + maxY) * 0.5f;
+            var catCells = new List<RectTransform>(shape.Count);
+            var catCoords = new List<CellCoord>(shape.Count);
             AnchorLocalPosition = new Vector2(-centerX * pitch, -centerY * pitch);
             _rectTransform.sizeDelta = new Vector2(
                 ((maxX - minX) * pitch) + cellSize,
@@ -82,13 +86,22 @@ namespace JT.Runtime.Pieces
                 image.color = pieceColor;
                 image.raycastTarget = true;
                 _cellImages.Add(image);
+                catCells.Add(cellRect);
+                catCoords.Add(cell);
 
-                if (i == 0)
+                if (i == 0 && !catStyle)
                 {
                     _faceCell = cellRect;
                     if (characterFaceSprite != null) AddFaceOverlay(cellRect);
                     else BlockFaceView.AddFace(cellRect, cellSize, FaceKindFor(definition.Id));
                 }
+            }
+
+            if (catStyle)
+            {
+                CatPieceView cat = GetComponent<CatPieceView>();
+                if (cat == null) cat = gameObject.AddComponent<CatPieceView>();
+                cat.Setup(catCells, catCoords, pitch, coatIndex);
             }
         }
 
@@ -122,6 +135,7 @@ namespace JT.Runtime.Pieces
 
         public void SetCharacterFace(Sprite faceSprite)
         {
+            if (catStyle) return; // cat pieces draw their own animated face
             characterFaceSprite = faceSprite;
             if (faceSprite == null)
             {

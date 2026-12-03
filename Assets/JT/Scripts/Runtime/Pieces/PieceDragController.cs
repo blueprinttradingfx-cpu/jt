@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using JT.Domain;
 using JT.Runtime.Board;
 using JT.Runtime.Flow;
+using JT.Runtime.Presentation;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -36,6 +37,8 @@ namespace JT.Runtime.Pieces
         private Vector2 _pointerToAnchorScreenOffset;
         private bool _dragging;
         private bool _committed;
+        private int _hoverState; // 1 valid, -1 invalid, 0 not over the board
+        private CatPieceView _cat;
 
         public event Action PlacementCommitted;
 
@@ -84,6 +87,7 @@ namespace JT.Runtime.Pieces
             _committed = true;
             RefreshBoardState();
             boardView.ClearPreview();
+            AnnouncePlacement();
             PlacementCommitted?.Invoke();
             return true;
         }
@@ -121,6 +125,9 @@ namespace JT.Runtime.Pieces
             _pieceRect.SetAsLastSibling();
             _dragging = true;
             _committed = false;
+            _hoverState = 0;
+            Cat()?.SetPulled(true);
+            GameplayFeedback.RaisePiecePicked();
             UpdatePreview(eventData.position, eventData);
         }
 
@@ -150,15 +157,27 @@ namespace JT.Runtime.Pieces
                 _committed = true;
                 StartCoroutine(PlayPlacementFeedback());
                 RefreshBoardState();
+                AnnouncePlacement();
                 PlacementCommitted?.Invoke();
             }
             else
             {
                 RestoreToTray();
+                // Dropping outside the board is a quiet cancel; only a drop onto the board is a "no".
+                if (mapped)
+                {
+                    Cat()?.PlayRejected();
+                    GameplayFeedback.RaisePieceRejected();
+                }
+                else
+                {
+                    Cat()?.SetPulled(false);
+                }
             }
 
             boardView.ClearPreview();
             _dragging = false;
+            _hoverState = 0;
         }
 
         private void UpdatePreview(Vector2 pointerScreen, PointerEventData eventData)
@@ -167,15 +186,50 @@ namespace JT.Runtime.Pieces
             if (!coordinateAdapter.TryScreenToCell(anchorScreen, EventCamera(eventData), out CellCoord translation))
             {
                 boardView.ClearPreview();
+                SetHoverState(0);
                 return;
             }
 
             PlacementValidity validity = PreviewPlacement(translation);
+            SetHoverState(validity == PlacementValidity.Valid ? 1 : -1);
             _candidateCells.Clear();
             for (int i = 0; i < _pieceView.Shape.Cells.Count; i++)
                 _candidateCells.Add(_pieceView.Shape.Cells[i] + translation);
 
             boardView.ShowPreview(_candidateCells, validity == PlacementValidity.Valid);
+        }
+
+        private CatPieceView Cat()
+        {
+            if (_cat == null) _cat = GetComponent<CatPieceView>();
+            return _cat;
+        }
+
+        // Raises the hover cue only when the valid/invalid state actually changes.
+        private void SetHoverState(int state)
+        {
+            if (state == _hoverState) return;
+            _hoverState = state;
+            Cat()?.SetHover(state);
+            if (state != 0) GameplayFeedback.RaisePlacementHover(state > 0);
+        }
+
+        // Cat reaction, sound, mascot and particles for a piece that has just been committed.
+        private void AnnouncePlacement()
+        {
+            bool completesLevel = _hardSession != null
+                ? _hardSession.IsComplete
+                : _session != null && _session.IsComplete;
+            Vector3 center = _pieceRect.position;
+            Cat()?.PlayPlotted();
+            UiFxLayer fx = UiFxLayer.For(canvas);
+            if (fx != null)
+            {
+                fx.Puff(center);
+                fx.Delight(center);
+                if (completesLevel) fx.Confetti();
+            }
+            GameplayFeedback.RaisePiecePlotted(center, completesLevel);
         }
 
         private bool IsPiecePlaced(string pieceId)
@@ -316,7 +370,9 @@ namespace JT.Runtime.Pieces
             if (!_dragging) return;
             if (!_committed) RestoreToTray();
             if (boardView != null) boardView.ClearPreview();
+            Cat()?.SetPulled(false);
             _dragging = false;
+            _hoverState = 0;
         }
     }
 }

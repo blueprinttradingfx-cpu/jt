@@ -289,6 +289,7 @@ namespace JT.Runtime.Flow
                 _hardSession.Reset();
                 presenter.Present(_hardSession);
                 presenter.SetInteractionEnabled(!_isPaused);
+                GameplayFeedback.RaiseLevelRestarted();
                 SetStatus("LEVEL RESTARTED");
                 return true;
             }
@@ -310,6 +311,7 @@ namespace JT.Runtime.Flow
             _session.Reset();
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
+            GameplayFeedback.RaiseLevelRestarted();
             SetStatus("LEVEL RESTARTED");
             return true;
         }

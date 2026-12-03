@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using JT.Domain;
 using JT.Runtime.Board;
 using JT.Runtime.Pieces;
+using JT.Runtime.Presentation;
 using UnityEngine;
 
 namespace JT.Runtime.Flow
@@ -24,6 +25,8 @@ namespace JT.Runtime.Flow
         [SerializeField] private Canvas canvas;
 
         [Header("Original piece palette")]
+        [Tooltip("Colour pieces with the cozy cat coats (orange, brown, gray, black, calico, cream) instead of the colours below.")]
+        [SerializeField] private bool useCozyCats = true;
         [SerializeField] private Color[] pieceColors =
         {
             new Color(1f, 0.48f, 0.16f, 1f),
@@ -62,7 +65,7 @@ namespace JT.Runtime.Flow
                 PieceDefinition definition = session.Level.Pieces[i];
                 PieceView view = Instantiate(piecePrefab, trayRoot, false);
                 view.name = $"Piece_{definition.Id}";
-                view.Build(definition, ColorFor(i));
+                view.Build(definition, ColorFor(i), i);
 
                 if (characterFaces != null && characterFaces.Length > 0)
                     view.SetCharacterFace(characterFaces[i % characterFaces.Length]);
@@ -78,6 +81,7 @@ namespace JT.Runtime.Flow
 
             trayLayout.Arrange(trayPieces);
             boardView.RefreshOccupiedCells(session.OccupiedCells);
+            GameplayFeedback.RaiseLevelPresented();
         }
 
         public void Present(HardModeSession session)
@@ -100,7 +104,7 @@ namespace JT.Runtime.Flow
                 PieceDefinition definition = session.Level.Pieces[i];
                 PieceView view = Instantiate(piecePrefab, trayRoot, false);
                 view.name = $"Piece_{definition.Id}";
-                view.Build(definition, ColorFor(i));
+                view.Build(definition, ColorFor(i), i);
 
                 if (characterFaces != null && characterFaces.Length > 0)
                     view.SetCharacterFace(characterFaces[i % characterFaces.Length]);
@@ -116,6 +120,7 @@ namespace JT.Runtime.Flow
 
             trayLayout.Arrange(trayPieces);
             boardView.RefreshHardState(session);
+            GameplayFeedback.RaiseLevelPresented();
         }
 
         /// <summary>Auto-places one validated witness placement using its live PieceDragController.</summary>
@@ -156,6 +161,7 @@ namespace JT.Runtime.Flow
                 for (int cellIndex = 0; cellIndex < piece.Shape.Count; cellIndex++)
                     cells.Add(piece.Shape.Cells[cellIndex] + placement.Translation);
                 boardView.ShowHint(cells);
+                GameplayFeedback.RaiseHintShown();
                 return true;
             }
             return false;
@@ -201,6 +207,7 @@ namespace JT.Runtime.Flow
 
         private Color ColorFor(int index)
         {
+            if (useCozyCats) return CozyPalette.Fur(index).Body;
             if (pieceColors == null || pieceColors.Length == 0) return Color.white;
             return pieceColors[index % pieceColors.Length];
         }

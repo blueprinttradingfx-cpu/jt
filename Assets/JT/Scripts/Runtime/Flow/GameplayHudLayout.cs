@@ -5,10 +5,10 @@ using JT.Runtime.Presentation;
 namespace JT.Runtime.Flow
 {
     /// <summary>
-    /// Builds the gameplay HUD in the Railey Games / Block Pals style from
-    /// ai/design/level-mode-screens/Main.dc.html: a blue header panel with Railey, the level and
-    /// balance in an inset box and a round pause button; the level progress strip with the reward
-    /// chest; the Remove ads tab; the hint button with its count badge; and the banner reservation.
+    /// Builds the gameplay HUD in the cozy cat style (ai/design/cozy-cats): a wooden header plank
+    /// with the animated orange mascot cat, the level and balance in an inset box and a round pause
+    /// button; the level progress strip with the pink reward chest; the Remove ads tab; a speaker
+    /// toggle; the hint button with its count badge; and the banner reservation.
     /// It also moves the board area and piece tray to the design's vertical positions.
     /// Everything is built at runtime (the sprites are procedural) and the controls are exposed
     /// for <see cref="MockupHudController"/>, which owns the behaviour. View only. Not verified in Unity.
@@ -28,6 +28,8 @@ namespace JT.Runtime.Flow
         public Button RewardChestButton { get; private set; }
         public Button NoAdsButton { get; private set; }
         public Button HintButton { get; private set; }
+        public Button SoundButton { get; private set; }
+        public MascotCatView Mascot { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public Button AutoPlayButton { get; private set; }
 #endif
@@ -38,9 +40,14 @@ namespace JT.Runtime.Flow
         private bool _built;
         private Vector2 _lastSize;
 
-        private static readonly Color Ink = Hex("0F5666");
-        private static readonly Color Gold = Hex("FFD43B");
-        private static readonly Color Orange = Hex("FF8E3A");
+        private static readonly Color Ink = CozyPalette.BrownDeep;
+        private static readonly Color Gold = CozyPalette.Gold;
+        private static readonly Color Orange = CozyPalette.Orange;
+        private static readonly Color Cream = CozyPalette.Cream;
+        private static readonly Color Plank = CozyPalette.Brown;
+        private static readonly Color PlankDark = CozyPalette.BrownDark;
+
+        private GameObject _soundWaves, _soundSlash;
 
         private void Awake() { Build(); }
 
@@ -75,6 +82,7 @@ namespace JT.Runtime.Flow
             BuildHeader(_top);
             BuildProgress(_top);
             BuildNoAdsTab(_top);
+            BuildSoundButton(_top);
             BuildHintAndBanner(_bottom);
             Fit();
             PlacePlayfield();
@@ -112,29 +120,30 @@ namespace JT.Runtime.Flow
 
         private void BuildHeader(RectTransform c)
         {
-            Img(c, "PanelShadow", 17f, 43f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("0F6B66")));
-            Img(c, "Panel", 17f, 38f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Hex("2EC4B6")));
+            Img(c, "PanelShadow", 17f, 43f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, PlankDark));
+            Img(c, "Panel", 17f, 38f, 356f, 70f, FaceSprites.Box(356f, 70f, 24f, Plank));
             Img(c, "PanelGloss", 23f, 41f, 344f, 26f,
                 FaceSprites.Box(344f, 26f, 13f, new Color(1f, 1f, 1f, 0.14f)));
 
             Img(c, "Inset", 115f, 47f, 168f, 52f, FaceSprites.Box(168f, 52f, 18f, Ink));
-            LevelLabel = Txt(c, "LevelLabel", "LEVEL 11", 115f, 49f, 168f, 32f, 26, Color.white,
+            LevelLabel = Txt(c, "LevelLabel", "LEVEL 11", 115f, 49f, 168f, 32f, 26, Cream,
                 TextAnchor.MiddleCenter);
             Img(c, "CoinIcon", 178f, 83f, 14f, 14f, FaceSprites.Ellipse(14f, 14f, Gold));
             CurrencyLabel = Txt(c, "CurrencyLabel", "655", 196f, 80f, 60f, 20f, 13, Gold,
                 TextAnchor.MiddleLeft);
 
-            Image pause = Img(c, "PauseButton", 315f, 49f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, Hex("1B8A93")));
+            Image pause = Img(c, "PauseButton", 315f, 49f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, PlankDark));
             pause.raycastTarget = true;
-            Img(c, "PauseBarL", 330f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Color.white));
-            Img(c, "PauseBarR", 343f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Color.white));
+            Img(c, "PauseBarL", 330f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Cream));
+            Img(c, "PauseBarR", 343f, 65f, 5f, 16f, FaceSprites.Box(5f, 16f, 2.5f, Cream));
             PauseButton = pause.gameObject.AddComponent<Button>();
             PauseButton.targetGraphic = pause;
 
-            // Railey leans over the panel's top-left corner; his lower body is cut 22 px inside it
-            RectTransform railey = NewRect("Railey", c);
-            Place(railey, 26f, 16f, 84f, 84f);
-            railey.gameObject.AddComponent<RaileyAvatarView>().Build(84f, RaileyMood.Thinking);
+            // The mascot cat leans over the plank's top-left corner; its lower body is cut inside it
+            RectTransform mascot = NewRect("MascotCat", c);
+            Place(mascot, 26f, 16f, 84f, 84f);
+            Mascot = mascot.gameObject.AddComponent<MascotCatView>();
+            Mascot.Build(84f);
 
             Image hardBadge = Img(c, "HardBadge", 129f, 20f, 76f, 22f,
                 FaceSprites.Box(76f, 22f, 11f, Hex("E5484D")));
@@ -149,25 +158,25 @@ namespace JT.Runtime.Flow
 
         private void BuildProgress(RectTransform c)
         {
-            Img(c, "ProgressTrack", 52f, 149f, 286f, 6f, FaceSprites.Box(286f, 6f, 3f, Hex("A9D4D8")));
+            Img(c, "ProgressTrack", 52f, 149f, 286f, 6f, FaceSprites.Box(286f, 6f, 3f, CozyPalette.TrackWood));
 
             float[] xs = { 34f, 104f, 174f, 244f };
             ProgressLabels = new Text[4];
             ProgressNodes = new Image[4];
             Sprite disc = FaceSprites.Ellipse(36f, 36f, Color.white);
-            Sprite ring = FaceSprites.Ring(36f, 3f, Hex("1B8A93"));
+            Sprite ring = FaceSprites.Ring(36f, 3f, PlankDark);
             for (int i = 0; i < 4; i++)
             {
                 ProgressNodes[i] = Img(c, "ProgressNode_" + i, xs[i], 134f, 36f, 36f, disc);
-                ProgressNodes[i].color = i == 0 ? Orange : Ink;
+                ProgressNodes[i].color = i == 0 ? Orange : Plank;
                 Img(c, "NodeRing_" + i, xs[i], 134f, 36f, 36f, ring);
                 ProgressLabels[i] = Txt(c, "LevelNumber_" + i, (11 + i).ToString(), xs[i], 134f, 36f, 36f,
-                    16, i == 0 ? Hex("3A2A00") : Hex("CFF1F0"), TextAnchor.MiddleCenter);
+                    16, i == 0 ? Hex("3A2A00") : Cream, TextAnchor.MiddleCenter);
             }
 
             // Reward chest, drawn from boxes
-            Img(c, "ChestBody", 318f, 144f, 36f, 26f, FaceSprites.Box(36f, 26f, 6f, Hex("9A5FE0")));
-            Img(c, "ChestLid", 318f, 144f, 36f, 9f, FaceSprites.Box(36f, 9f, 5f, Hex("B98BFF")));
+            Img(c, "ChestBody", 318f, 144f, 36f, 26f, FaceSprites.Box(36f, 26f, 6f, CozyPalette.RugPink));
+            Img(c, "ChestLid", 318f, 144f, 36f, 9f, FaceSprites.Box(36f, 9f, 5f, CozyPalette.RugLight));
             Img(c, "ChestBand", 331f, 142f, 10f, 28f, FaceSprites.Box(10f, 28f, 2f, Gold));
             Img(c, "ChestLock", 333f, 153f, 6f, 7f, FaceSprites.Box(6f, 7f, 2f, Hex("A86A00")));
             Image chestHit = Img(c, "RewardChest", 312f, 128f, 48f, 48f,
@@ -182,8 +191,8 @@ namespace JT.Runtime.Flow
         private void BuildNoAdsTab(RectTransform c)
         {
             // The tab is wider than the screen edge so only its left side is rounded
-            Img(c, "NoAdsShadow", 314f, 200f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("0F5666")));
-            Image tab = Img(c, "NoAdsButton", 314f, 196f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Hex("1B8A93")));
+            Img(c, "NoAdsShadow", 314f, 200f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, PlankDark));
+            Image tab = Img(c, "NoAdsButton", 314f, 196f, 106f, 64f, FaceSprites.Box(106f, 64f, 32f, Plank));
             tab.raycastTarget = true;
             NoAdsButton = tab.gameObject.AddComponent<Button>();
             NoAdsButton.targetGraphic = tab;
@@ -193,15 +202,60 @@ namespace JT.Runtime.Flow
             slash.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             slash.rectTransform.anchoredPosition = new Vector2(352f, -228f);
             slash.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -45f);
-            Txt(c, "NoAdsText", "ADS", 330f, 206f, 44f, 44f, 11, Color.white, TextAnchor.MiddleCenter);
+            Txt(c, "NoAdsText", "ADS", 330f, 206f, 44f, 44f, 11, Cream, TextAnchor.MiddleCenter);
+        }
+
+        // ---- sound toggle ---------------------------------------------------
+
+        // A round speaker button at the board's top-left. The controller owns the behaviour.
+        private void BuildSoundButton(RectTransform c)
+        {
+            Img(c, "SoundShadow", 14f, 205f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, PlankDark));
+            Image face = Img(c, "SoundButton", 14f, 201f, 48f, 48f, FaceSprites.Ellipse(48f, 48f, Plank));
+            face.raycastTarget = true;
+            SoundButton = face.gameObject.AddComponent<Button>();
+            SoundButton.targetGraphic = face;
+
+            Img(c, "SpeakerBody", 25f, 217f, 8f, 14f, FaceSprites.Box(8f, 14f, 2f, Cream));
+            Img(c, "SpeakerCone", 31f, 213f, 11f, 22f, FaceSprites.Box(11f, 22f, 4f, Cream));
+
+            var waves = NewRect("SpeakerWaves", c);
+            Place(waves, 0f, 0f, 1f, 1f);
+            Image wave1 = Img(waves, "Wave1", 40f, 218f, 10f, 12f, FaceSprites.Arch(10f, 12f, 2.5f, Cream));
+            Rotate(wave1, -90f);
+            Image wave2 = Img(waves, "Wave2", 43f, 214f, 14f, 20f, FaceSprites.Arch(14f, 20f, 2.5f, Cream));
+            Rotate(wave2, -90f);
+            _soundWaves = waves.gameObject;
+
+            Image slash = Img(c, "SpeakerSlash", 36f, 211f, 4f, 30f, FaceSprites.Box(4f, 30f, 2f, Cream));
+            Rotate(slash, -45f);
+            _soundSlash = slash.gameObject;
+            _soundSlash.SetActive(false);
+        }
+
+        // Rotates an image about its own centre (images are placed with a top-left pivot).
+        private static void Rotate(Image image, float degrees)
+        {
+            RectTransform rt = image.rectTransform;
+            Vector2 centre = rt.anchoredPosition + new Vector2(rt.sizeDelta.x * 0.5f, -rt.sizeDelta.y * 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = centre;
+            rt.localRotation = Quaternion.Euler(0f, 0f, degrees);
+        }
+
+        /// <summary>Shows the speaker with sound waves (on) or struck through (off).</summary>
+        public void SetSoundIcon(bool soundOn)
+        {
+            if (_soundWaves != null) _soundWaves.SetActive(soundOn);
+            if (_soundSlash != null) _soundSlash.SetActive(!soundOn);
         }
 
         // ---- hint and banner ------------------------------------------------
 
         private void BuildHintAndBanner(RectTransform c)
         {
-            Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("0F5666")));
-            Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Hex("1B8A93")));
+            Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, PlankDark));
+            Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Plank));
             hint.raycastTarget = true;
             HintButton = hint.gameObject.AddComponent<Button>();
             HintButton.targetGraphic = hint;
@@ -209,14 +263,14 @@ namespace JT.Runtime.Flow
             // Light bulb: glass, neck and base
             Img(c, "BulbGlass", 182f, 32f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Gold));
             Img(c, "BulbNeck", 189f, 50f, 12f, 8f, FaceSprites.Box(12f, 8f, 3f, Gold));
-            Img(c, "BulbBase", 188f, 60f, 14f, 6f, FaceSprites.Box(14f, 6f, 3f, Hex("B9C2F2")));
+            Img(c, "BulbBase", 188f, 60f, 14f, 6f, FaceSprites.Box(14f, 6f, 3f, Hex("E8D2AA")));
 
             Img(c, "HintBadge", 214f, 10f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Hex("FF5A5F")));
             HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Image autoPlay = Img(c, "AutoPlayButton", 66f, 38f, 78f, 36f,
-                FaceSprites.Box(78f, 36f, 12f, Hex("0F6B66")));
+                FaceSprites.Box(78f, 36f, 12f, PlankDark));
             autoPlay.raycastTarget = true;
             AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
             AutoPlayButton.targetGraphic = autoPlay;
@@ -226,8 +280,8 @@ namespace JT.Runtime.Flow
 
             var banner = NewRect("BannerReservation", c);
             Place(banner, 35f, 124f, 320f, 50f);
-            Img(banner, "BannerBack", 0f, 0f, 320f, 50f, FaceSprites.Box(320f, 50f, 8f, Hex("FFFFFF")));
-            Txt(banner, "BannerText", "Banner ad 320 x 50", 0f, 0f, 320f, 50f, 13, Hex("5E8590"),
+            Img(banner, "BannerBack", 0f, 0f, 320f, 50f, FaceSprites.Box(320f, 50f, 8f, CozyPalette.CreamPanel));
+            Txt(banner, "BannerText", "Banner ad 320 x 50", 0f, 0f, 320f, 50f, 13, Hex("7A5238"),
                 TextAnchor.MiddleCenter);
             BannerReservation = banner.gameObject;
             BannerReservation.SetActive(false);
@@ -269,7 +323,13 @@ namespace JT.Runtime.Flow
                 tray.anchorMax = new Vector2(0.96f, 0.385f);
                 tray.offsetMin = tray.offsetMax = Vector2.zero;
                 Image back = tray.GetComponent<Image>();
-                if (back != null) back.color = new Color(1f, 1f, 1f, 0.55f);
+                if (back != null)
+                {
+                    // Cream cushion under the sleeping cats.
+                    back.sprite = CozySprites.Slice(22, new Color(1f, 0.96f, 0.9f, 0.88f), Hex("E8D2AA"), 3);
+                    back.type = Image.Type.Sliced;
+                    back.color = Color.white;
+                }
             }
         }
 
@@ -284,15 +344,17 @@ namespace JT.Runtime.Flow
                 Image background = bgTransform.GetComponent<Image>();
                 if (background != null)
                 {
-                    background.sprite = null;
-                    background.color = Hex("C6EFEE");
+                    // Warm wood floor planks, with window light at the top and shade at the bottom.
+                    background.sprite = CozySprites.WoodFloor();
+                    background.type = Image.Type.Tiled;
+                    background.color = Color.white;
                     background.raycastTarget = false;
                 }
 
                 EnsureBackgroundFade(bgTransform, "TopGlow",
-                    FaceSprites.Fade(true, Color.white), new Vector2(0f, 0.4f), Vector2.one);
+                    FaceSprites.Fade(true, new Color(1f, 0.95f, 0.8f)), new Vector2(0f, 0.4f), Vector2.one);
                 EnsureBackgroundFade(bgTransform, "BottomShade",
-                    FaceSprites.Fade(false, Hex("93D8DD")), Vector2.zero, new Vector2(1f, 0.55f));
+                    FaceSprites.Fade(false, Hex("B9742F")), Vector2.zero, new Vector2(1f, 0.55f));
                 return;
             }
         }

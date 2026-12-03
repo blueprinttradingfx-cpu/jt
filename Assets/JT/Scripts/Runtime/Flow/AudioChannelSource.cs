@@ -36,6 +36,12 @@ namespace JT.Runtime.Flow
                 GameAudioService.Instance.Unregister(this);
         }
 
+        /// <summary>Selects which preference mutes this source. Call before the component is enabled.</summary>
+        public void SetChannel(AudioChannel value)
+        {
+            channel = value;
+        }
+
         public void Apply(bool soundEnabled, bool musicEnabled)
         {
             if (_source == null) _source = GetComponent<AudioSource>();
