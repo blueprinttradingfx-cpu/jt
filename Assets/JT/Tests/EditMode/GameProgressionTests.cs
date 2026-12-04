@@ -182,6 +182,44 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleLevelPresenter_EventListenerExceptionsDoNotBlockOtherSubscribers()
+        {
+            PuzzleLevelPresenter presenter = _host.AddComponent<PuzzleLevelPresenter>();
+            int committedCalls = 0;
+            int removedCalls = 0;
+            int completedCalls = 0;
+
+            presenter.PlacementCommitted += () =>
+                throw new InvalidOperationException("placement committed listener failed");
+            presenter.PlacementCommitted += () => committedCalls++;
+            presenter.PlacementRemoved += () =>
+                throw new InvalidOperationException("placement removed listener failed");
+            presenter.PlacementRemoved += () => removedCalls++;
+            presenter.LevelCompleted += () =>
+                throw new InvalidOperationException("presenter completion listener failed");
+            presenter.LevelCompleted += () => completedCalls++;
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: placement committed listener failed"));
+            typeof(PuzzleLevelPresenter).GetMethod("RaisePlacementCommitted",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(presenter, null);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: placement removed listener failed"));
+            typeof(PuzzleLevelPresenter).GetMethod("RaisePlacementRemoved",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(presenter, null);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: presenter completion listener failed"));
+            typeof(PuzzleLevelPresenter).GetMethod("RaiseLevelCompleted",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(presenter, null);
+
+            Assert.AreEqual(1, committedCalls);
+            Assert.AreEqual(1, removedCalls);
+            Assert.AreEqual(1, completedCalls);
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
