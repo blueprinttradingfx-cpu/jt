@@ -134,3 +134,45 @@ These checks require Unity execution and/or listening; source inspection is not 
 - Google Play Games service data handling overview: https://support.google.com/android/answer/12461859
 
 Recheck these official documents when selecting/importing the plugin release and completing Data safety. The exact SDK version and actual app configuration govern the final declarations.
+
+
+
+## 8. Release configuration audit — source preflight
+
+### Identity and build scene
+
+- Confirmed serialized identity matches the approved project values: company RaileyGames, product Railey's Jiga Cats Puzzle, Android application ID com.raileygames.jigacatspuzzle, bundle version 1.0, and Android version code 1. These values were audited, not changed.
+- ProjectSettings/EditorBuildSettings.asset contains exactly one enabled scene: Assets/JT/Scenes/JT_FirstPlayable.unity. The scene path exists in the repository. This is a serialized build-list check, not a Unity build verification.
+- The scene contains GameRoot and ScreenFlowController; no GooglePlayGamesLeaderboardService component is serialized there. GPGS remains deferred until plugin installation.
+- Serialized orientation settings permit portrait rotation and do not permit landscape rotation; confirm the effective orientation in the Editor on the target platform.
+
+### Android architecture and scripting configuration
+
+- AndroidTargetArchitectures: 2 is present. The serialized numeric enum/bitmask was not decoded or changed; confirm the selected ABI(s) in Android Player Settings and inspect the resulting package after the plugin is installed.
+- scriptingBackend: {} and managedStrippingLevel: {} contain no explicit per-platform override in this snapshot. The effective Android backend and stripping level remain unresolved; inspect the Editor UI and generated build output rather than assuming defaults.
+- AndroidTargetSdkVersion: 0 remains unresolved; minimum API is 26. See the Android preflight above.
+
+### Logging and diagnostics
+
+- Player log output is enabled by serialized usePlayerLog: 1.
+- enableCrashReportAPI: 0; Unity Connect Cloud Diagnostics was separately found disabled. This does not establish the behavior of Android OS crash reporting or any future SDK.
+- Runtime source contains deliberate warnings, errors, and exception logging for save recovery, rejected placements, generation failures, subscriber exceptions, and optional GPGS authentication. The accessibility and autoplay validators also log Editor diagnostics.
+- No app-owned Application.logMessageReceived handler was found in the bounded repository search. The serialized stack-trace settings were not decoded from their compact representation.
+- Do not strip diagnostics blindly. Before release, review whether verbose autoplay/debug logging is reachable in a non-development player, confirm exception messages do not expose sensitive data, and inspect the actual Player.log behavior. Keep actionable save and integration failures diagnosable.
+
+### Release asset completeness
+
+- Android platform icon entries are present but their texture arrays are empty. No custom Android app icon is assigned in the serialized PlayerSettings snapshot.
+- Unity splash screen is enabled, but m_SplashScreenLogos is empty and no custom Android splash image is assigned (androidSplashScreen is null). Unity's default splash behavior is not the same as a finished branded launch screen.
+- Assets/JT/Resources/Branding/railey_blank.png is present as runtime mascot source art. Face details and many game/UI sprites are generated at runtime. This file is not an app icon or store listing asset.
+- Mockups and design references exist in the repository, but no approved Play Store icon, feature graphic, or final screenshot set is assigned by this project-settings inventory. Store listing art remains an owner/release input.
+
+### Required follow-up
+
+- [ ] In Unity 6000.6.5f1, confirm Android ABI selection, scripting backend (IL2CPP/Mono), managed stripping, and target API.
+- [ ] Assign approved Android app icon/adaptive icon assets and branded splash assets, then verify on device; do not substitute the mascot source image without design approval.
+- [ ] Prepare final Play Store icon, feature graphic, and screenshots from approved production captures.
+- [ ] Review runtime log volume and sensitive-data exposure in a release player; confirm Player.log and platform crash behavior.
+- [ ] Recheck scene inclusion and first-scene startup in the actual Android build.
+
+This audit is repository-source-only. No serialized PlayerSettings, scene, build target, signing, or asset assignments were changed. Phase 2 remains skipped; Phase 3 Editor verification and all Android build/device work remain pending.
