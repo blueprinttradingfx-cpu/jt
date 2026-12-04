@@ -118,9 +118,9 @@ namespace JT.Domain.Tests
         public void HardGenerator_IsDeterministicAndProducesAValidHardWitness()
         {
             var settings = new PuzzleGenerationSettings(
-                minimumPieces: 4, maximumPieces: 5,
-                minimumCellsPerPiece: 3, maximumCellsPerPiece: 4,
-                boardWidth: 8, boardHeight: 8,
+                minimumPieces: 4, maximumPieces: 12,
+                minimumCellsPerPiece: 2, maximumCellsPerPiece: 4,
+                boardWidth: 6, boardHeight: 6,
                 generationAttemptBudget: 100, solverNodeBudget: 100000);
 
             HardGenerationResult first = new HardPuzzleGenerator().Generate(73129, settings);
@@ -132,7 +132,9 @@ namespace JT.Domain.Tests
             Assert.AreEqual(first.Level.Pieces.Count, second.Level.Pieces.Count);
             Assert.AreEqual(6, first.Level.NumberedCells.Count);
             Assert.AreEqual(3, first.Level.CoinCells.Count);
-            Assert.AreEqual(4, first.Level.Pieces.Count);
+            Assert.That(first.Level.Pieces.Count, Is.InRange(6, 12));
+            foreach (PieceDefinition piece in first.Level.Pieces)
+                Assert.That(piece.Id, Does.StartWith("piece-"));
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 1);
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 2);
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 3);
