@@ -195,6 +195,39 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleGameFlow_InitialDailySnapshotFailureAfterUtcRolloverPausesRun()
+        {
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_isDailyChallenge", true);
+            SetPrivateField(flow, "_dailyDateKey",
+                GameProgression.GetUtcDateKey(DateTime.UtcNow.AddDays(-1)));
+
+            MethodInfo handler = typeof(PuzzleGameFlow).GetMethod(
+                "HandleDailySnapshotSaveFailure", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(handler);
+            handler.Invoke(flow, null);
+
+            Assert.IsTrue((bool)GetPrivateField(flow, "_isPaused"),
+                "A failed initial snapshot for an expired Daily date must pause the run.");
+        }
+
+        [Test]
+        public void PuzzleGameFlow_InitialDailySnapshotFailureOnCurrentDateDoesNotPauseRun()
+        {
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_isDailyChallenge", true);
+            SetPrivateField(flow, "_dailyDateKey", GameProgression.GetUtcDateKey(DateTime.UtcNow));
+
+            MethodInfo handler = typeof(PuzzleGameFlow).GetMethod(
+                "HandleDailySnapshotSaveFailure", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(handler);
+            handler.Invoke(flow, null);
+
+            Assert.IsFalse((bool)GetPrivateField(flow, "_isPaused"),
+                "A same-day persistence failure should remain retryable rather than expire the run.");
+        }
+
+        [Test]
         public void PuzzleGameFlow_ExpiredDailyPlacementSavePausesRun()
         {
             string expiredDate = GameProgression.GetUtcDateKey(DateTime.UtcNow.AddDays(-1));
