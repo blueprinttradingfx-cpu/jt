@@ -93,6 +93,28 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void AttachToAllButtons_InitializesHitAreaOnInactiveScreens()
+        {
+            var canvasObject = new GameObject("InactiveHitAreaCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+            var buttonObject = new GameObject("InactiveSmallButton", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(canvasObject.transform, false);
+            buttonObject.GetComponent<RectTransform>().sizeDelta = new Vector2(35f, 35f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+
+            canvasObject.SetActive(false);
+            UiButtonFeedback.AttachToAllButtons();
+
+            RectTransform hitRect = buttonObject.transform.Find("AccessibilityHitArea").GetComponent<RectTransform>();
+            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(44f));
+            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(44f));
+            Assert.AreEqual(0, UiAccessibilityAudit.LogReport(canvasObject.transform));
+        }
+
+        [Test]
         public void HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits()
         {
             RectTransform rect = _host.GetComponent<RectTransform>();
