@@ -127,7 +127,7 @@ namespace JT.Runtime.Board
                     if (hardLevel.IsNumberedCell(cell))
                         _numberLabels.Add(cell, CreateCellLabel(_markerContainer,
                             cellRect.anchoredPosition, drawn, requiredHits.ToString(), 32,
-                            new Color(0.85f, 0.51f, 0.04f, 1f)));
+                            Color.white));
 
                     if (hardLevel.IsCoinCell(cell))
                         _coinMarkers.Add(cell, CreateCoinMarker(_markerContainer, cellRect.anchoredPosition));
@@ -173,6 +173,13 @@ namespace JT.Runtime.Board
             label.color = color;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
+            // White digits with a dark brown outline read on every cat colour, orange cats included.
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0.29f, 0.16f, 0.1f, 1f);
+            outline.effectDistance = new Vector2(2.5f, -2.5f);
+            var outline2 = go.AddComponent<Outline>();
+            outline2.effectColor = new Color(0.29f, 0.16f, 0.1f, 1f);
+            outline2.effectDistance = new Vector2(-2.5f, 2.5f);
             return label;
         }
 
