@@ -10,7 +10,9 @@ Improve production quality after the initial gameplay foundation and Android bui
 
 Phase 2 Android APK/AAB builds, installation, logcat review, and physical-device QA are explicitly deferred. Continue source and documentation work that can be reviewed without claiming runtime verification.
 
-See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-review evidence, limitations, and next actions.\n\n## Phase 3.1 — Accessibility audit findings
+See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-review evidence, limitations, and next actions.
+
+## Phase 3.1 — Accessibility audit findings
 
 ### Finding A11Y-001 — Audit inspected the wrong hierarchy
 
@@ -20,11 +22,12 @@ See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-revie
 
 **Change:** The development audit now enumerates root Canvases and audits each Canvas hierarchy. It falls back to the controller root only when no root Canvas exists. The audit also traverses inactive descendants, so initially hidden screens and modal groups are included in touch-target, target-graphic, navigation, text-overflow, and estimated-contrast checks.
 
-**Regression coverage:** Added `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` to verify that a deliberately undersized Button under a Canvas is detected. This test is committed but has not yet been executed in Unity.
+**Regression coverage:** `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` verifies an active Canvas control; `LogReport_IncludesUndersizedButtonsOnInactiveScreens` verifies hidden-screen controls are also inspected. The new test is committed and requires a fresh Unity TestRunner execution.
 
 **Commits:**
 - `ff00ad9` — audit root Canvas hierarchies.
 - `ec964ff`, `5ccc01b`, `362482d` — add and correct the Canvas hierarchy regression test.
+- `9164533`, `91d99c0`, `8570c2a` — include inactive UI and add the regression test.
 
 ### Remaining 3.1 checks
 
