@@ -158,8 +158,9 @@ namespace JT.Runtime.Flow
 
                 Debug.LogWarning(
                     $"[UI Accessibility] Text '{GetPath(label.transform)}' has estimated contrast " +
-                    $"{ratio:0.00}:1 against nearest opaque Image; target is {minimum:0.0}:1. " +
-                    "Verify the actual composited background visually.",
+                    $"{ratio:0.00}:1 against ancestor Image '{GetPath(background.transform)}'; " +
+                    $"foreground RGBA {FormatColor(label.color)}, background RGBA {FormatColor(background.color)}, " +
+                    $"target {minimum:0.0}:1. This compares Image.color values only; verify rendered pixels visually.",
                     label);
                 issues++;
             }
@@ -179,6 +180,11 @@ namespace JT.Runtime.Flow
             }
 
             return null;
+        }
+
+        private static string FormatColor(Color color)
+        {
+            return $"({color.r:0.###}, {color.g:0.###}, {color.b:0.###}, {color.a:0.###})";
         }
 
         private static float RelativeLuminance(Color color)
