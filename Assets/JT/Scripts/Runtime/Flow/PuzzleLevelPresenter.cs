@@ -82,6 +82,13 @@ namespace JT.Runtime.Flow
             }
 
             trayLayout.Arrange(trayPieces);
+            for (int i = 0; i < trayPieces.Count; i++)
+            {
+                PieceDragController drag = trayPieces[i] != null
+                    ? trayPieces[i].GetComponent<PieceDragController>()
+                    : null;
+                if (drag != null) drag.CaptureTrayOrigin();
+            }
             boardView.RefreshOccupiedCells(session.OccupiedCells);
             GameplayFeedback.RaiseLevelPresented();
         }
@@ -122,6 +129,13 @@ namespace JT.Runtime.Flow
             }
 
             trayLayout.Arrange(trayPieces);
+            for (int i = 0; i < trayPieces.Count; i++)
+            {
+                PieceDragController drag = trayPieces[i] != null
+                    ? trayPieces[i].GetComponent<PieceDragController>()
+                    : null;
+                if (drag != null) drag.CaptureTrayOrigin();
+            }
             boardView.RefreshHardState(session);
             GameplayFeedback.RaiseLevelPresented();
         }
