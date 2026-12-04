@@ -84,6 +84,15 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
                 Does.Contain("Google Play Games"));
 
+            Text allTimeLabel = content.Find("RankTabs/AllTimeButton/Label").GetComponent<Text>();
+            Image allTimeFace = content.Find("RankTabs/AllTimeButton").GetComponent<Image>();
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(allTimeLabel.color, allTimeFace.color, false), Is.True,
+                "The unselected All Time tab must retain readable dark text on its pale face.");
+            Text activeNavLabel = content.Find("NavRANKS/Text").GetComponent<Text>();
+            Image activeNavFace = content.Find("NavRANKS").GetComponent<Image>();
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(activeNavLabel.color, activeNavFace.color, false), Is.True,
+                "The active navigation label must meet normal-text contrast.");
+
             LeaderboardPeriod selected = LeaderboardPeriod.Today;
             int selectionCount = 0;
             _layout.LeaderboardSelected += period =>
@@ -101,6 +110,9 @@ namespace JT.Domain.Tests
                 Is.EqualTo(new Color(152f / 255f, 89f / 255f, 44f / 255f, 1f)));
             Assert.That(content.Find("RankTabs/AllTimeButton/Label").GetComponent<Text>().color,
                 Is.EqualTo(new Color(1f, 251f / 255f, 242f / 255f, 1f)));
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(
+                content.Find("RankTabs/AllTimeButton/Label").GetComponent<Text>().color,
+                content.Find("RankTabs/AllTimeButton").GetComponent<Image>().color, false), Is.True);
 
             _layout.SetLeaderboardStatus("Test status");
             Assert.That(content.Find("LeaderboardStatus").GetComponent<Text>().text,
