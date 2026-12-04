@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `de96f9bf1d5a5f63b0bf783c80cda7dc669a7d53` (latest source commit reviewed in this pass)  
+**Audited source head:** `86474f9c6627313c512f25c1c28239e18c3c0b1f` (latest source/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -109,7 +109,7 @@ Scene-wide searches are used during setup or the development-only accessibility 
 
 `ScreenFlowController.SetPrimaryScreen` set `_transitioning = true` while starting CanvasGroup fades, but then immediately reset it to false. That bypassed the existing `LateUpdate` transition-settlement check and allowed subsequent navigation calls while a primary-screen fade was still active. The immediate reset was removed; `LateUpdate` now owns releasing the lock after `HasActiveTransitions()` reports no active fades. With reduced motion, transitions settle immediately and the next `LateUpdate` releases the lock.
 
-A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Commits: `abcb5a3` (runtime fix), `de96f9b` (test). The test still needs Unity execution.
+A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Commits: `abcb5a3` (runtime fix), `de96f9b` (regression test), `86474f9` (isolate the test from scene bootstrap/camera creation). The test still needs Unity execution.
 
 ### Performance boundary
 
