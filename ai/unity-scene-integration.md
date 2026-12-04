@@ -110,11 +110,13 @@ Avoid assigning a second pause panel to this component when using the central mo
 
 Add this component to GameRoot and assign ScreenFlowController (or leave blank for singleton resolution).
 
-Create an Input System action named **Back** in the project's PlayerInput actions:
+**Preferred Input System route (optional while the legacy fallback remains enabled):** create an Input System action named **Back** in the project's PlayerInput actions:
 - Action Type: Button.
 - Binding: use the Android Back/Escape control supported by the installed Input System package and verify the binding on an Android device.
-- Add PlayerInput to GameRoot if not already present and set its Behavior to **Invoke Unity Events**.
+- Add PlayerInput to GameRoot and set its Behavior to **Invoke Unity Events**.
 - In PlayerInput's Events list, expand the Back action's **performed** event and bind `GameRoot / AndroidBackNavigationRelay.OnBackPerformed()`.
+
+The current project has `activeInputHandler: 2` (Both), and `ScreenFlowController` compiles its legacy Escape fallback. The checked-in scene currently contains `InputSystemUIInputModule` and `AndroidBackNavigationRelay`, but no PlayerInput Back action. The scene validator therefore emits a warning rather than an error when the legacy input fallback is enabled. Do not treat that warning as proof that the physical Android Back button works; verify it on-device when Phase 2 is resumed.
 
 Do not guess the exact Android device control path from an editor-only test. Confirm that pressing the physical Android Back button triggers the action on a device. The relay deliberately has no compile-time Input System dependency, so the runtime assembly does not need a speculative package reference.
 
@@ -153,7 +155,7 @@ Run **Tools → Railey's Jigsaw Blocks → Create First Playable Scene** first. 
 
 ## 6. Acceptance evidence to record
 
-Do not mark this phase complete until the user has run it in Unity 6000.5.1f1 and supplied/confirmed:
+Do not mark this phase complete until the user has run it in Unity 6000.6.5f1 and supplied/confirmed:
 - Unity import and compile result.
 - Play Mode smoke-test result.
 - 390 × 844 screenshot compared with the official design.
