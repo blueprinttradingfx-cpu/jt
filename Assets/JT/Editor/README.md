@@ -4,7 +4,7 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 
 ## Requirements
 
-- Unity Editor **6000.5.1f1**.
+- Unity Editor **6000.6.5f1**.
 - Initialize the repository as a Unity project using [Unity Project Initialization](../../../ai/unity-project-initialization.md). The repository intentionally does not contain hand-authored ProjectSettings or a package manifest.
 - Runtime scripts and assembly definitions must compile before the menu command is available.
 - The Input System package (`com.unity.inputsystem`) is required. The builder refuses to generate a scene when `InputSystemUIInputModule` is unavailable; it does not add a legacy `StandaloneInputModule` fallback.
@@ -18,7 +18,7 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 5. Open `Assets/JT/Scenes/JT_FirstPlayable.unity` and inspect the hierarchy and serialized references.
 6. Add a `PlayerInput` component to `GameRoot`, assign an Input Action Asset containing an action named `Back`, and set Behavior to **Invoke Unity Events**.
 7. Connect the Back action's **Performed** event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
-8. Run **Tools → Railey's Jigsaw Blocks → Validate First Playable Scene**. The validator checks for the Input System UI module, rejects the legacy StandaloneInputModule, and checks that PlayerInput exposes a Back action. It reminds you to confirm the UnityEvent connection manually.
+8. Run **Tools → Railey's Jigsaw Blocks → Validate First Playable Scene**. The validator checks for the Input System UI module and rejects the legacy StandaloneInputModule. A PlayerInput Back action is preferred; when the legacy Input Manager is also enabled, the validator accepts the compiled Escape fallback but warns that physical Android Back mapping still needs device verification. If switching to Input System-only mode, add PlayerInput with a Back action and connect its performed event to the relay.
 9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
