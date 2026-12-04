@@ -519,3 +519,12 @@ If UTC midnight occurs between the gameplay preflight and the progression servic
 - Historical-date fixture updates: `b14190dbd99c79db6a2adca05262cd2469a958c0`
 
 **Verification:** source and regression test are committed; Unity compilation, TestRunner, and Play Mode UTC rollover checks remain pending.
+
+### Expired Daily run interaction guard
+
+A placement save rejected after UTC rollover now pauses the expired Daily run and displays the Daily-expired state. The last durable snapshot is retained; a generic save-failure message is reserved for failures that occur while the challenge date is still current. Added EditMode coverage for the stale placement path.
+
+- Runtime: `cc117ff60730e504085d41465a31848ece1cb0d0`
+- Test: `6e654bf19afe55b3e6006fbdc3381b5243d7c930`
+
+**Verification:** source and test are committed; Unity compilation, TestRunner, and Play Mode rollover checks remain pending.
