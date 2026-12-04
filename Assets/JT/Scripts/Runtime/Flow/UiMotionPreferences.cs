@@ -7,6 +7,13 @@ namespace JT.Runtime.Flow
     /// </summary>
     public static class UiMotionPreferences
     {
+        [UnityEngine.RuntimeInitializeOnLoadMethod(
+            UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetForSubsystemRegistration()
+        {
+            ReduceMotion = false;
+        }
+
         /// <summary>When true, suppresses decorative UI scale animations.</summary>
         public static bool ReduceMotion { get; set; }
     }
