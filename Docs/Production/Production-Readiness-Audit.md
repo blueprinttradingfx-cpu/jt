@@ -348,3 +348,14 @@ Added EditMode regression tests for the `GameProgression.OnApplicationPause` lif
 - Phase 3 source audit update: `a10da4a1287b07765431a98db9ef8322de25946e`
 
 Unity execution is pending; no new test pass is claimed.
+
+
+## 2026-12-05 follow-up — drag cancellation lifecycle regression coverage
+
+`PieceDragController` already cancels an active drag on application focus loss, application pause, and component disable. Added two EditMode regression tests specifically for the dangerous case where a previously committed piece has been temporarily removed from the authoritative session during a drag. The focus-loss and pause tests verify cancellation restores the original session placement, returns the visual to the board, and clears the active-drag state.
+
+- Test commit: `12dee8f3a1cd18cf8ead4e7551506dd9c8990652`
+- Test import correction: `ae44f424d13d0738ee91f6645a74a7f836aca366`
+- Phase 3 source audit: `07259b5efd11c6bdd2b96905c517f9a6890c2277`
+
+Unity execution is pending. These tests do not replace real OS focus/pause or Android lifecycle verification.
