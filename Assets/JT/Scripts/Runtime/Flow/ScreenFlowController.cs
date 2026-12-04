@@ -241,6 +241,11 @@ namespace JT.Runtime.Flow
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!_accessibilityAuditPending) return;
             _accessibilityAuditPending = false;
+            // Some secondary screens and modal controls are created lazily after the
+            // initial layout pass. Re-scan immediately before the audit so those late
+            // buttons also receive their transparent minimum hit areas.
+            UiButtonFeedback.AttachToAllButtons();
+
             // The controller lives on GameRoot, while the UI Canvas is a separate
             // scene hierarchy. Auditing transform.root here can therefore inspect GameRoot
             // and report zero controls. Audit each root Canvas instead.
