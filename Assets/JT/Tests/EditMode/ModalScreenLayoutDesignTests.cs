@@ -141,27 +141,11 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void RemoveAds_ExplainsUnavailableStoreAndDoesNotExposeFakePurchase()
+        public void RemoveAds_IsNotAnAvailableModalOrNavigationRoute()
         {
-            CreateHost("RemoveAds");
-            RemoveAdsLayout layout = _host.AddComponent<RemoveAdsLayout>();
-            layout.Build();
-
-            Transform panel = _host.transform.Find("Content/RemoveAdsPanel");
-            Assert.That(panel, Is.Not.Null);
-            Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("REMOVE ADS"));
-            Assert.That(panel.Find("PurchaseUnavailable").GetComponentInChildren<Text>().text,
-                Is.EqualTo("STORE NOT CONNECTED"));
-            Assert.That(panel.Find("PurchaseUnavailable").GetComponent<Button>(), Is.Null);
-            Assert.That(panel.Find("RestoreUnavailable").GetComponent<Text>().text,
-                Does.Contain("unavailable"));
-
-            bool closed = false;
-            layout.ClosePressed += ThrowUiObserver;
-            layout.ClosePressed += () => closed = true;
-            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
-            _host.transform.Find("Content/CloseButton").GetComponent<Button>().onClick.Invoke();
-            Assert.That(closed, Is.True);
+            Assert.That(Enum.GetNames(typeof(ScreenFlowController.ModalScreen)),
+                Does.Not.Contain("RemoveAds"));
+            Assert.That(typeof(ScreenFlowController).GetMethod("OpenRemoveAds"), Is.Null);
         }
 
         [Test]
