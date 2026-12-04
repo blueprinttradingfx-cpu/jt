@@ -125,6 +125,32 @@ namespace JT.Runtime.Pieces
         }
 
         /// <summary>
+        /// Restores the visual position of a placement already present in the authoritative session.
+        /// Used when presenting a level with saved placements; does not mutate session state.
+        /// </summary>
+        public bool RestoreExistingPlacement(PiecePlacement placement)
+        {
+            EnsureInitialized();
+            if (_pieceView == null || placement.PieceId != _pieceView.PieceId ||
+                (_session == null && _hardSession == null))
+                return false;
+
+            bool exists = _hardSession != null
+                ? _hardSession.TryGetPlacement(_pieceView.PieceId, out PiecePlacement current)
+                : _session.TryGetPlacement(_pieceView.PieceId, out current);
+            if (!exists || current.Translation != placement.Translation)
+                return false;
+
+            CaptureOrigin();
+            _originPlacement = placement;
+            _originWasCommitted = true;
+            CommitToBoard(placement.Translation);
+            _committed = true;
+            Cat()?.SetPulled(false);
+            return true;
+        }
+
+        /// <summary>
         /// Takes a committed piece back to its tray slot. The caller owns the session rollback.
         /// </summary>
         public bool UndoPlacement()
