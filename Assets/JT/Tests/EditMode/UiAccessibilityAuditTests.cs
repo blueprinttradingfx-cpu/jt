@@ -79,9 +79,13 @@ namespace JT.Domain.Tests
             button.targetGraphic = buttonObject.GetComponent<Image>();
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
 
-            buttonObject.AddComponent<UiButtonFeedback>();
+            // The EditMode runner does not guarantee Awake for ordinary MonoBehaviours.
+            // Exercise the same explicit installer used after runtime layout generation.
+            UiButtonFeedback.AttachToAllButtons();
 
-            RectTransform hitRect = buttonObject.transform.Find("AccessibilityHitArea").GetComponent<RectTransform>();
+            Transform hitArea = buttonObject.transform.Find("AccessibilityHitArea");
+            Assert.IsNotNull(hitArea, "The installer must create the transparent hit area.");
+            RectTransform hitRect = hitArea.GetComponent<RectTransform>();
             Image hitImage = hitRect.GetComponent<Image>();
             Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(44f));
             Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(44f));
