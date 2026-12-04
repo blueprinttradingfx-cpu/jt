@@ -302,3 +302,13 @@ Unity execution is pending; no new test pass is claimed.
 - Source audit: `95c54b32697b9479cc6dd5f3f4cf7da931577cb5`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — HUD action event isolation
+
+`MockupHudController` now isolates subscribers for its `Action` and `Action<PowerUpKind>` events. A failing observer is logged without interrupting other observers or unwinding a button/hint action after the underlying state change. Regression test: `MockupHudController_ActionEventListenerExceptionsDoNotBlockOtherSubscribers`.
+
+- Runtime: `c86d81aba2e9728c40a063590d6af9c3e8ee5cf5`
+- Test: `138bf4b4cc86d94c3ced92bb20a036ac268dfdd7`
+- Source audit: `580a98441c1752404031ac9fb963320f755b693b`
+
+Unity execution is pending; no new test pass is claimed.
