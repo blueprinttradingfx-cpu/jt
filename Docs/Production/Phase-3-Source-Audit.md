@@ -3,9 +3,9 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `8570c2ad63ef8cddd10f8c19d39203bc8479b75c`  
+**Audited source head:** `65407617dc9df671b6bfb2cf62f7ba5e5e1902dc` (source reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
-**Evidence level:** Source inspection only, plus project-owner confirmation that Phase 1 compilation, TestRunner, and gameplay regression passed.
+**Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
 This audit is not a Unity runtime, visual, performance, or device certification. Phase 2 Android build hardening was explicitly skipped by the project owner.
 
@@ -36,10 +36,11 @@ Related commits: `ff00ad9`, `ec964ff`, `5ccc01b`, `362482d`, `9164533`, `91d99c0
 
 ### Remaining UI verification
 
-- Capture the full accessibility report after generated layouts initialize.
-- Inspect Home, Gameplay, Daily, Ranks, Shop, Settings, Pause, Level Complete, Game Over, Hard dialog, and Remove Ads.
+The owner-reported Play Mode audit now inspects 48 buttons and 137 text labels and reports 0 findings. The owner also reports the full TestRunner passed after the latest audit changes. This clears the automated checks currently implemented in `UiAccessibilityAudit`; it does not certify rendered contrast, sprite-based text, visual layout fidelity, focus order, or physical touch usability.
+
+- Inspect Home, Gameplay, Daily, Ranks, Shop, Settings, Pause, Level Complete, Game Over, Hard dialog, and Remove Ads visually.
 - Compare approved 390 × 844 layouts with narrow and short portrait reference sizes.
-- Review focus/navigation order and touch target sizes, not just the count of warnings.
+- Review focus/navigation order and touch usability when Unity/device verification resumes.
 
 ## 3. Localization and dynamic text
 
@@ -50,20 +51,22 @@ Related commits: `ff00ad9`, `ec964ff`, `5ccc01b`, `362482d`, `9164533`, `91d99c0
 - `LocalizedUiText` subscribes to language changes while enabled and unsubscribes on disable.
 - Runtime layouts bind dynamic labels through `LocalizedUiText.Bind` / `BindFormat` in the inspected paths.
 
-**Open:** No approved additional languages or locale-selection UX is currently established. Keep English as the fallback and do not expose a language selector until a supported translation set and UX are approved. Audit all newly introduced dynamic strings as they are added.
+**Audit result:** The inspected generated screen layouts bind their dynamic UI labels through `LocalizedUiText.Bind` / `BindFormat`; `UiTextCatalog` uses exact source-copy keys, empty/missing-entry fallback, culture-aware numeric formatting, and source-template fallback for malformed translated formats. `LocalizedUiText` refreshes on catalog changes and unsubscribes when disabled. Home's month abbreviation is formatted with the active .NET current culture and uppercased invariantly; a future locale provider must set the culture consistently with its translation dictionary.
+
+**Accepted boundary:** No approved additional languages or locale-selection UX is currently established. Settings therefore remains display-only English. Do not add a language selector or claim translated-language support until a language set, culture policy, and UX are approved. Continue routing all new dynamic labels through the catalog.
 
 ## 4. Audio and sensory feedback
 
-**Source assessment:** Audio is generated procedurally; the inspected runtime does not depend on imported music/SFX files.
+**Source assessment:** Current runtime audio is procedurally generated; no imported production audio clips are required by the current `SoundDirector` implementation.
 
 - `ProceduralSynth` is pure C# and renders mono PCM at 32 kHz.
-- `SoundDirector` renders eleven cue slots and a looping music track on a worker task, then creates Unity AudioClips on the main thread in `Update`.
+- `SoundDirector` renders eleven cue slots and a looping ~23-second music track on a worker task, then creates Unity AudioClips on the main thread in `Update`. Playback is presentation-only and listens to `GameplayFeedback`.
 - Sound effects and music use separate `AudioChannelSource` routing.
 - `GameAudioService` applies independent persisted Sound and Music preferences to registered sources, including late registrations.
 - `HapticFeedback` checks the user's preference, mobile platform, and vibration capability before calling `Handheld.Vibrate()`.
 - Gameplay feedback events are presentation-only; the sound listener does not own puzzle state.
 
-**Open / device-only:** perceived loudness, mix quality, music loop audibility, interruptions, background/foreground behavior, Android audio focus, and vibration behavior have not been certified on physical devices. The procedural implementation is source-complete, not an approved final audio mix until listening QA is performed.
+**Open / device-only:** perceived loudness, mix quality, music loop audibility, interruptions, background/foreground behavior, Android audio focus, and vibration behavior have not been certified on physical devices. EditMode synthesis tests verify finite, audible-range samples, but do not establish that the mix sounds good or that Unity playback works correctly on target devices. The older MegaScenes audio prompts are optional replacement-asset drafts, not the current runtime audio implementation.
 
 No external audio license is currently required for the inspected generated waveforms; if external assets are added later, record provenance and license before import.
 
@@ -97,8 +100,8 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 
 | ID | Finding | Status | Next action |
 |---|---|---|---|
-| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed in source | Capture current full report after layout initialization |
-| A11Y-003 | Initially inactive screens were omitted from the one-time audit | Fixed in source; new EditMode test added | Run the updated test suite and review the full Editor report |
+| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed; owner reports 48 buttons / 137 labels / 0 findings | Visual layout, focus-order, and device touch review remain open |
+| A11Y-003 | Initially inactive screens were omitted from the one-time audit | Fixed; owner reports full TestRunner passed | Keep inactive descendants in sizing/overflow checks; contrast only evaluates active labels |
 | A11Y-002 | Contrast estimate can be inaccurate for layered backgrounds | Known diagnostic limitation | Visually inspect actual composited screens |
 | LOC-001 | Localization foundation exists; English only is approved | Accepted | Keep source strings catalog-bound; no unapproved locale UI |
 | AUD-001 | Procedural audio and independent channel routing exist | Source reviewed | Listening/interruption QA later |
