@@ -487,3 +487,15 @@ The loader now distinguishes parseable unsupported-schema JSON from unreadable/c
 - Regression: `a927cf0`
 
 The regression verifies that a schema-99 primary and valid schema-1 backup both remain unchanged, while persistence readiness is denied. Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — rollback non-durable grant mutations
+
+Review of every `SaveAndNotify` caller found that most transactional mutations already restore in-memory state after a failed write, but the void grant methods `GrantCoins` and `GrantHints` did not. A failed save therefore left the current process showing a grant that was not durable and could disappear on restart.
+
+Both methods now snapshot the previous value and restore it if `SaveAndNotify` fails. Added regression tests for failed coin and hint grants, verifying the in-memory values remain unchanged and no profile is created.
+
+- Runtime: `359e839`
+- Tests: `18fcd32`
+
+Unity compilation and TestRunner execution remain pending.
