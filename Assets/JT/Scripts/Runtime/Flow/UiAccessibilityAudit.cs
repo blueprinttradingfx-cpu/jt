@@ -147,6 +147,11 @@ namespace JT.Runtime.Flow
                     }
                 }
 
+                // Contrast estimation is meaningful only for currently visible labels.
+                // Inactive screens are still audited for touch targets and layout overflow,
+                // but their contrast belongs to a screen that is not presently rendered.
+                if (!label.gameObject.activeInHierarchy) continue;
+
                 Image background = FindOpaqueBackground(label.transform);
                 if (background == null || label.color.a < 0.999f) continue;
 
@@ -175,7 +180,9 @@ namespace JT.Runtime.Flow
                  parent != null; parent = parent.parent)
             {
                 Image image = parent.GetComponent<Image>();
-                if (image != null && image.enabled && image.color.a >= 0.999f)
+                // A sprite's texture can provide the actual background pixels. Image.color
+                // is only a tint and cannot be used as the background luminance in that case.
+                if (image != null && image.enabled && image.sprite == null && image.color.a >= 0.999f)
                     return image;
             }
 
