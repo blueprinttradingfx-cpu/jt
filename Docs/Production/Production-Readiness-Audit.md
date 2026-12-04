@@ -53,35 +53,38 @@ The earlier discrepancy recorded against `d152b5d` is historical and resolved in
 
 Resolved: `ai/unity-project-initialization.md` and `ai/phase-i-release-gate.md` now specify Unity `6000.6.5f1`.
 
-## 3. Latest automated test evidence
+## 3. Latest uploaded automated test evidence
 
-Latest uploaded test report:
-`testRunner/TestResults_20261204_191956.xml`
+Latest uploaded report in the repository:
+`testRunner/TestResults_20261204_193558.xml`
 
-Run window: **2026-12-04 11:19:50Z–11:19:53Z**
+Run window: **2026-12-04 11:35:51Z–11:35:55Z**
 
 | Result | Count |
 |---|---:|
 | Total | 210 |
-| Passed | 206 |
-| Failed | 4 |
+| Passed | 207 |
+| Failed | 3 |
 | Inconclusive | 0 |
 | Skipped | 0 |
-| Pass rate | 98.10% |
+| Pass rate | 98.57% |
 
-### Failures in the uploaded report (follow-up fixes committed; rerun required)
+### Failures in the uploaded report
 
 | Test | Failure | Initial classification |
 |---|---|---|
-| `CompletedDatesMarkCalendarAndDisablePlayToday` | Future calendar day expected pure white but received `RGBA(255, 251, 242, 255)` | Calendar presentation assertion / expected design color mismatch |
-| `Gameplay_UsesCozyWoodFloorWithTopAndBottomFades` | `NullReferenceException` at `GameplayHudLayoutDesignTests.cs:41` | Test fixture or expected scene-object lookup; inspect exact null object |
-| `DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress` | Expected object not found at `HomeScreenLayoutDesignTests.cs:41` | Home screen hierarchy/design assertion or fixture drift |
-| `Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions` | Expected `RGBA(1.000, 0.984, 0.949, 1.000)`, received white | Ranks screen presentation assertion / expected design color mismatch |
+| `Gameplay_UsesCozyWoodFloorWithTopAndBottomFades` | Expected the Undo button beside Hint; lookup returned null | Test/design hierarchy assertion or fixture drift; inspect the current generated HUD hierarchy |
+| `DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress` | Expected Home Daily card object; lookup returned null | Test/design hierarchy assertion or fixture drift |
+| `Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions` | Expected selected tab cream `#FFFBF2`, received white | Ranks presentation assertion or selected-state implementation mismatch |
 
-These four failures belong to the historical uploaded report, not a current run. The project owner subsequently reported that the full TestRunner passed after the accessibility-audit updates. Two additional EditMode tests for primary-screen transition locking and completion-modal sequencing were added afterward and still require execution. Do not treat the historical report as the current test status. Do not assume those four historical failures were all production-code defects: determine whether each assertion is stale, the scene hierarchy changed, a fixture is incomplete, or the implementation is incorrect. Do not weaken tests merely to obtain a green result; align tests and implementation with approved UI specifications.
+An earlier uploaded report, `TestResults_20261204_191956.xml`, recorded 206 passed / 4 failed. The 19:35 report above is the latest uploaded XML currently in the repository.
 
-**Gate:** Re-run the complete EditMode suite after fixes. Require zero unexpected failures. Then run PlayMode tests and smoke tests.
+**Owner-reported follow-up:** The project owner subsequently confirmed that the full TestRunner passed after the accessibility-audit precision changes. That later pass has not yet been represented by a newer XML file in the repository, so the uploaded report and owner-reported result are separate evidence records. Two additional EditMode tests for primary-screen transition locking and completion-modal sequencing were committed after these reports and still require Unity execution.
 
+Do not assume historical failures are all production-code defects: determine whether each assertion is stale, the scene hierarchy changed, a fixture is incomplete, or the implementation is incorrect. Do not weaken tests merely to obtain a green result; align tests and implementation with approved UI specifications.
+
+**Gate:** Upload a fresh complete EditMode report after the latest navigation and scene-validator changes. Require zero unexpected failures. Then run PlayMode tests and smoke tests.
+ 
 ## 4. Architecture and codebase observations
 
 The source is organized into distinct domain and runtime responsibilities. Key systems include:
