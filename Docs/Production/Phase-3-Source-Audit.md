@@ -535,3 +535,12 @@ Added `SaveActiveDailyPuzzle_RejectsExpiredDateWithoutOverwritingCurrentSnapshot
 - Historical fixture updates: `b14190dbd99c79db6a2adca05262cd2469a958c0`
 
 Unity compilation and TestRunner execution remain pending; UTC rollover behavior still needs Play Mode validation.
+
+### Expired Daily placement-save handling
+
+When a placement save is rejected because UTC rolled over, `PuzzleGameFlow.PersistProgress` now restores the last durable Daily board where a presenter is available, pauses the expired run, and reports the Daily-expired message instead of a generic save failure. Added `PuzzleGameFlow_ExpiredDailyPlacementSavePausesRun` to verify the stale write is rejected, the flow pauses, and the durable Daily snapshot remains unchanged.
+
+- Runtime: `cc117ff60730e504085d41465a31848ece1cb0d0`
+- Regression test: `6e654bf19afe55b3e6006fbdc3381b5243d7c930`
+
+Unity compilation and TestRunner execution remain pending.
