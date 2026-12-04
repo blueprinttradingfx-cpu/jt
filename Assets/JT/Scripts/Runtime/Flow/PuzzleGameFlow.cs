@@ -123,12 +123,15 @@ namespace JT.Runtime.Flow
 
         private void NormalizeGenerationSettings()
         {
-            minimumPieces = Mathf.Max(1, minimumPieces);
-            maximumPieces = Mathf.Max(minimumPieces, maximumPieces);
+            // Normal progression uses a fixed 6x6 / 4-12 piece profile.
+            // HardPuzzleGenerator applies its own fixed 8x8 / 6-12 piece profile.
+            // DailyGenerationSettings remains an independent shared contract.
+            minimumPieces = 4;
+            maximumPieces = 12;
             minimumCellsPerPiece = Mathf.Max(1, minimumCellsPerPiece);
             maximumCellsPerPiece = Mathf.Max(minimumCellsPerPiece, maximumCellsPerPiece);
-            boardWidth = Mathf.Max(maximumCellsPerPiece, boardWidth);
-            boardHeight = Mathf.Max(maximumCellsPerPiece, boardHeight);
+            boardWidth = 6;
+            boardHeight = 6;
             generationAttemptBudget = Mathf.Max(1, generationAttemptBudget);
             solverNodeBudget = Mathf.Max(1, solverNodeBudget);
         }
