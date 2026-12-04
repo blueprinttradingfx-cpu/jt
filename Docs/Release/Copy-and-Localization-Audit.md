@@ -62,7 +62,7 @@ The Ranks screen also says players must sign in with Google Play Games. This is 
 - [x] Removed Swap/Bomb offers are absent from the runtime Shop builder.
 - [x] Dynamic generated UI text uses the localization binding layer in the inspected screens.
 - [x] Settings identifies English as the current display language without implying a working selector.
-- [ ] Remove all active Remove Ads/one-time-purchase/banner-removal claims before release.
+- [x] Removed the active Remove Ads HUD tab, Shop card, modal route, purchase/restore copy, and layout class. The ad-free launch does not advertise banners or a paid ad-removal product.
 - [ ] Verify Google Play Games Today reset semantics against the actual configured resource; simplify or remove the timezone claim.
 - [ ] Verify all leaderboard authentication/error statuses are understandable and accurately describe setup state.
 - [ ] Run text clipping, wrapping, and contrast checks in Unity at 390 × 844 and narrow/short portrait sizes.
@@ -80,6 +80,6 @@ When additional languages are approved:
 
 ## 6. Verification boundary
 
-This audit is based on repository source and tests only. No source files were changed by the audit itself. Unity compilation, EditMode/PlayMode execution, runtime screenshots, and device rendering remain unverified. The existing test suite includes Shop, leaderboard, modal, and localization coverage, but its latest execution must be performed in the agreed Unity Editor.
+This audit began as a source inspection. The follow-up implementation removed the obsolete Remove Ads UI and route, retained the Hint purchase flow, and updated regression tests and active documentation. Unity compilation, EditMode/PlayMode execution, runtime screenshots, and device rendering remain unverified after these changes. The existing test suite includes Shop, leaderboard, modal, and localization coverage, but its latest execution must be performed in the agreed Unity Editor.
 
 Phase 2 remains skipped. Phase 3 Editor verification remains pending. GPGS plugin installation/configuration remains deferred until the owner installs the plugin. Android build/signing/device QA remains deferred.
