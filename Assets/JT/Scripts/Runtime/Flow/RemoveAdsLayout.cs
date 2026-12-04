@@ -94,7 +94,7 @@ namespace JT.Runtime.Flow
                 Hex("4A2A1A"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button closeButton = close.gameObject.AddComponent<Button>();
             closeButton.targetGraphic = close.GetComponent<Image>();
-            closeButton.onClick.AddListener(() => ClosePressed?.Invoke());
+            closeButton.onClick.AddListener(() => UiEventDispatcher.Raise(ClosePressed, this));
         }
 
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
