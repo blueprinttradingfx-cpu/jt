@@ -2794,5 +2794,34 @@ namespace JT.Domain.Tests
             Assert.IsNotNull(field, "Missing private field: " + name);
             return field.GetValue(target);
         }
+        [Test]
+        public void Load_WhenPrimaryWasRotatedAndInterruptedTemporaryExists_RecoversBackup()
+        {
+            string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
+            string backupPath = Path.Combine(_temporaryDirectory, "jt-profile-v1.backup.json");
+            SetProfileValue("coins", 77);
+            File.WriteAllText(backupPath, JsonUtility.ToJson(_profile));
+            File.WriteAllText(primaryPath + ".tmp", "{ incomplete interrupted write");
+
+            SetPrivateField(_progression, "_initialized", false);
+            SetPrivateField(_progression, "_data", null);
+            SetPrivateField(_progression, "_savePath", primaryPath);
+
+            MethodInfo load = typeof(GameProgression).GetMethod("Load",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(load);
+            load.Invoke(_progression, null);
+
+            Assert.AreEqual(77, _progression.Coins,
+                "When the primary is absent, the last known-good backup must win over an interrupted temp file.");
+            Assert.IsTrue((bool)GetPrivateField(_progression, "_loadedFromBackup"));
+
+            _progression.GrantCoins(1);
+
+            Assert.AreEqual(78, GetProfileValue<int>(ReadProfile(primaryPath), "coins"));
+            Assert.AreEqual(77, GetProfileValue<int>(ReadProfile(backupPath), "coins"));
+            Assert.IsFalse(File.Exists(primaryPath + ".tmp"));
+        }
+
     }
 }
