@@ -149,7 +149,10 @@ namespace JT.Domain.Tests
             Assert.AreEqual(3, first.Level.CoinCells.Count);
             Assert.That(first.Level.Pieces.Count, Is.InRange(6, 12));
             foreach (PieceDefinition piece in first.Level.Pieces)
+            {
                 Assert.That(piece.Id, Does.StartWith("piece-"));
+                Assert.That(piece.Shape.Count, Is.InRange(2, 4));
+            }
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 1);
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 2);
             CollectionAssert.Contains(first.Level.NumberedCells.Values, 3);
