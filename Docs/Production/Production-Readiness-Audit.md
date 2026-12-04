@@ -455,3 +455,13 @@ Unity compilation remains pending.
 Daily completion tests now capture one UTC instant and pass it through the internal deterministic overload. This prevents a flaky date mismatch if a test crosses UTC midnight between setup and assertion. The active-run mismatch regression now supplies today's date to reach the intended predicate.
 
 Test commits: `8a48b0d`, `fa125ce`. Unity execution remains pending.
+
+
+## 2026-12-05 follow-up — leaderboard callback hardening
+
+Added typed isolated callback dispatch for the optional Google Play Games service. Status and authentication callbacks no longer allow a throwing UI observer to unwind the provider callback; asynchronous authentication and score callbacks check that the Unity service component still exists before touching instance state.
+
+- Runtime: `78843ba`, `a98feab`
+- Test: `2f2ec7a`
+
+The GPGS plugin remains unimported/unconfigured, so provider and Android behavior are not verified. Unity compilation and TestRunner execution remain pending.
