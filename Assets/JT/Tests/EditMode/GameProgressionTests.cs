@@ -1364,6 +1364,35 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SaveActivePuzzle_RejectsWriteWhileHardModeOwnsEndlessProgression()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", false);
+            SetProfileValue("activePlacements", CreateSavedPlacements("normal-piece", 1, 2));
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("hard-piece", 3, 4));
+
+            var piece = new JT.Domain.PieceDefinition("misrouted-normal-piece",
+                new JT.Domain.PolyominoShape(new[] { new JT.Domain.CellCoord(0, 0) }));
+            var level = new JT.Domain.PuzzleLevel(303030, 1,
+                new[] { new JT.Domain.CellCoord(0, 0) }, new[] { piece });
+            var session = new JT.Domain.PuzzleSession(level);
+            Assert.AreEqual(JT.Domain.PlacementValidity.Valid,
+                session.TryPlace("misrouted-normal-piece", new JT.Domain.CellCoord(0, 0)));
+
+            Assert.IsFalse(_progression.SaveActivePuzzle(31, 313131, session));
+
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(303030, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Array normal = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Array hard = (Array)GetProfileValue<object>(_profile, "hardActivePlacements");
+            Assert.AreEqual("normal-piece", GetSavedPlacementValue(normal.GetValue(0), "pieceId"));
+            Assert.AreEqual("hard-piece", GetSavedPlacementValue(hard.GetValue(0), "pieceId"));
+        }
+
+        [Test]
         public void SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements()
         {
             SetProfileValue("currentLevelNumber", 4);
