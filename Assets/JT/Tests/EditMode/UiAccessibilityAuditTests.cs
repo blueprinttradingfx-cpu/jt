@@ -66,6 +66,33 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void LogReport_AcceptsButtonWithTransparentMinimumHitArea()
+        {
+            var canvasObject = new GameObject("HitAreaCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+            var buttonObject = new GameObject("SmallVisualButton", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+            buttonRect.sizeDelta = new Vector2(32f, 30f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+
+            buttonObject.AddComponent<UiButtonFeedback>();
+
+            RectTransform hitRect = buttonObject.transform.Find("AccessibilityHitArea").GetComponent<RectTransform>();
+            Image hitImage = hitRect.GetComponent<Image>();
+            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(44f));
+            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(44f));
+            Assert.IsTrue(hitImage.raycastTarget);
+            Assert.AreEqual(0f, hitImage.color.a, 0.001f);
+            Assert.AreSame(hitRect, UiAccessibilityAudit.GetEffectiveHitTarget(button, buttonRect));
+
+            Assert.AreEqual(0, UiAccessibilityAudit.LogReport(canvasObject.transform));
+        }
+
+        [Test]
         public void HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits()
         {
             RectTransform rect = _host.GetComponent<RectTransform>();
