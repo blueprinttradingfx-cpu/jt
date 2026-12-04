@@ -38,6 +38,7 @@ namespace JT.Domain.Tests
                 true);
 
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
+            Assert.That(content.Find("StreakMessage").GetComponent<RectTransform>().rect.height, Is.EqualTo(40f));
             Assert.That((Color32)content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
             Assert.That((Color32)content.Find("Day2").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
             Assert.That((Color32)content.Find("Day3").GetComponent<Image>().color, Is.EqualTo(new Color32(255, 251, 242, 255)),
