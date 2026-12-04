@@ -1,12 +1,12 @@
 # Phase E — Monetization integration contract
 
-Status: **not integrated; provider/account and store configuration are prerequisites.** The current Remove Ads modal is presentation-only. The banner reservation is layout-only. Do not show an ad, grant a rewarded-ad reward, or claim an entitlement until a real provider callback has been verified.
+Status: **skipped for the approved ad-free launch.** This document is retained as a future, unapproved monetization reference only. The former Remove Ads modal was deleted, the runtime has no ad or billing integration, and the inactive banner reservation is not an ad placement. Do not implement this contract unless the product decision is explicitly reopened.
 
 ## Decisions required before SDK integration
 
 1. Ad provider and supported Unity package/version.
 2. Publisher account and app approval status.
-3. Google Play billing product ID for Remove Ads, localized price, and subscription-vs-one-time confirmation (the current design assumes a one-time purchase).
+3. If monetization is explicitly reopened, define product IDs, localized pricing, and purchase model only after a new product decision.
 4. Rewarded-ad reward definition and amount; do not infer this from the banner reservation.
 5. Consent/age/privacy approach and required disclosures.
 6. Test-device IDs, test placement IDs, and production placement IDs.
