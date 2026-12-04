@@ -7,7 +7,7 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 ## Repository-side preparation
 
 - [x] Central CanvasGroup navigation and modal stack.
-- [x] Runtime Home, Pause, Complete, Daily, Ranks, Shop, Settings, and Remove Ads compositions.
+- [x] Runtime Home, Pause, Complete, Daily, Ranks, Shop, and Settings compositions. Remove Ads composition was later deleted.
 - [x] Session-preserving pause/Home navigation.
 - [x] Input-System-independent Android Back relay.
 - [x] Scene hierarchy and Inspector wiring specification.
@@ -24,7 +24,7 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 - [ ] Confirm valid/invalid drag, snapping, no rotation, exact completion, and deterministic regeneration.
 - [ ] Confirm pause/resume/restart/Home-preserve/resume behavior.
 - [ ] Confirm secondary screen and nested modal restoration.
-- [ ] Confirm Remove Ads and Hard Dialog pause Gameplay; closing the top nested modal must not resume the session until the final blocking modal closes.
+- [x] Confirm active blocking modals (Pause, Hard Dialog, Settings, and result overlays) preserve modal-stack pause ownership. Remove Ads is retired.
 - [ ] Confirm Back on physical Android device.
 - [ ] Capture reference-size and narrow/short portrait screenshots.
 - [ ] Produce Android build and record result.
