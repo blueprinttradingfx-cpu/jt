@@ -545,3 +545,5 @@ The presentation feedback event hub and runtime audio singleton references now r
 Commits: `78a92be`, `5d71d9f`, `fd1e95f`, `190c4d5`, `bd7f093`.
 
 Static-state reset EditMode coverage added for the feedback event hub, reduced-motion preference, and audio-service singleton (`3699b9a`, `dfb5611`, `1eb6fac`). Unity execution remains pending.
+
+`RaileyAvatarView` now restores its base mood and neutral rig pose when disabled mid-hop, avoiding a floating/offset avatar when the screen is re-enabled. Regression test added (`da994d6`, `0c2acf3`); Unity execution pending.
