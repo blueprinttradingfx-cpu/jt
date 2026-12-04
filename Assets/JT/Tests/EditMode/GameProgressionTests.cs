@@ -234,6 +234,43 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleGameFlow_RestartExpiredDailyRunKeepsSnapshotAndPauses()
+        {
+            string expiredDate = GameProgression.GetUtcDateKey(DateTime.UtcNow.AddDays(-1));
+            int expiredSeed = GameProgression.GetDailySeed(expiredDate);
+            SetProfileValue("dailyActiveDateKey", expiredDate);
+            SetProfileValue("dailyActiveSeed", expiredSeed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("durable-daily-piece", 1, 2));
+
+            var piece = new PieceDefinition("expired-daily-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(expiredSeed, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("expired-daily-piece", new CellCoord(0, 0)));
+
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_progression", _progression);
+            SetPrivateField(flow, "_session", session);
+            SetPrivateField(flow, "_isDailyChallenge", true);
+            SetPrivateField(flow, "_dailyDateKey", expiredDate);
+            SetPrivateField(flow, "_isPaused", false);
+
+            Assert.IsFalse(flow.RestartLevel());
+
+            Assert.IsTrue((bool)GetPrivateField(flow, "_isPaused"));
+            Assert.IsTrue(session.IsPiecePlaced("expired-daily-piece"),
+                "An expired restart request must not mutate the in-memory board.");
+            Assert.AreEqual(expiredDate,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual("durable-daily-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "dailyActivePlacements")).GetValue(0), "pieceId"));
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
         public void PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOtherSubscribers()
         {
             PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
@@ -1964,6 +2001,30 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ResetActiveDailyPuzzle_RejectsExpiredDateWithoutClearingSnapshot()
+        {
+            DateTime utcNow = DateTime.UtcNow;
+            string expiredDate = GameProgression.GetUtcDateKey(utcNow.AddDays(-1));
+            int expiredSeed = GameProgression.GetDailySeed(expiredDate);
+            SetProfileValue("dailyActiveDateKey", expiredDate);
+            SetProfileValue("dailyActiveSeed", expiredSeed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("expired-daily-piece", 4, 5));
+
+            Assert.IsFalse(_progression.ResetActiveDailyPuzzle(
+                expiredDate, expiredSeed, utcNow));
+
+            Assert.AreEqual(expiredDate,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(expiredSeed,
+                GetProfileValue<int>(_profile, "dailyActiveSeed"));
+            Assert.AreEqual("expired-daily-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "dailyActivePlacements")).GetValue(0), "pieceId"));
+            Assert.IsFalse(File.Exists(GetSavePath()),
+                "A rejected expired reset must not write or rotate the profile.");
+        }
+
+        [Test]
         public void ResetActiveDailyPuzzle_ClearsOnlyTheDailySnapshot()
         {
             const string dateKey = "2026-12-01";
@@ -1976,7 +2037,7 @@ namespace JT.Domain.Tests
                 CreateSavedPlacements("daily-piece", 4, 5));
 
             Assert.IsTrue(_progression.ResetActiveDailyPuzzle(
-                dateKey, GameProgression.GetDailySeed(dateKey)));
+                dateKey, GameProgression.GetDailySeed(dateKey), UtcDate(dateKey)));
 
             Assert.AreEqual(string.Empty, GetProfileValue<string>(_profile, "dailyActiveDateKey"));
             Assert.AreEqual(0, ((Array)GetProfileValue<object>(
@@ -1999,7 +2060,7 @@ namespace JT.Domain.Tests
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
             Assert.IsFalse(_progression.ResetActiveDailyPuzzle(
-                dateKey, GameProgression.GetDailySeed(dateKey)));
+                dateKey, GameProgression.GetDailySeed(dateKey), UtcDate(dateKey)));
 
             Assert.AreEqual(dateKey, GetProfileValue<string>(_profile, "dailyActiveDateKey"));
             Assert.AreEqual(GameProgression.GetDailySeed(dateKey),
