@@ -128,8 +128,8 @@ namespace JT.Runtime.Flow
             // DailyGenerationSettings remains an independent shared contract.
             minimumPieces = 4;
             maximumPieces = 12;
-            minimumCellsPerPiece = Mathf.Max(1, minimumCellsPerPiece);
-            maximumCellsPerPiece = Mathf.Max(minimumCellsPerPiece, maximumCellsPerPiece);
+            minimumCellsPerPiece = Mathf.Clamp(minimumCellsPerPiece, 1, 6);
+            maximumCellsPerPiece = Mathf.Clamp(maximumCellsPerPiece, minimumCellsPerPiece, 6);
             boardWidth = 6;
             boardHeight = 6;
             generationAttemptBudget = Mathf.Max(1, generationAttemptBudget);
