@@ -112,6 +112,50 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void NormalSession_RemovePlacementReleasesItsCells()
+        {
+            var level = CreateLevel(out _).BaseLevel;
+            var session = new PuzzleSession(level);
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("base-0-0", new CellCoord(0, 0)));
+            Assert.AreEqual(1, session.OccupiedCells.Count);
+            Assert.IsTrue(session.RemovePlacement("base-0-0"));
+            Assert.AreEqual(0, session.OccupiedCells.Count);
+            Assert.IsFalse(session.IsPiecePlaced("base-0-0"));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("base-0-0", new CellCoord(1, 1)));
+        }
+
+        [Test]
+        public void HardSession_RemovePlacementRecalculatesHitsAndCoins()
+        {
+            var level = CreateLevel(out List<PiecePlacement> witness);
+            var session = new HardModeSession(level);
+
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("base-1-0", new CellCoord(1, 0)));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("overlay-a-0", new CellCoord(1, 0)));
+            Assert.AreEqual(2, session.GetHitCount(new CellCoord(1, 0)));
+
+            Assert.IsTrue(session.RemovePlacement("overlay-a-0"));
+            Assert.AreEqual(1, session.GetHitCount(new CellCoord(1, 0)));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.PreviewPlacement("overlay-a-0", new CellCoord(1, 0)));
+
+            for (int i = 0; i < witness.Count; i++)
+                if (witness[i].PieceId != "base-0-2")
+                    Assert.AreEqual(PlacementValidity.Valid,
+                        session.TryPlace(witness[i].PieceId, witness[i].Translation));
+
+            Assert.AreEqual(3, session.CollectedCoinCount);
+            Assert.IsTrue(session.RemovePlacement("base-0-2"));
+            Assert.AreEqual(2, session.CollectedCoinCount);
+            Assert.IsFalse(session.IsCoinCollected(new CellCoord(0, 2)));
+        }
+
+        [Test]
         public void HardGenerationResult_ValidatesConstructiveWitnessAndResetClearsCoins()
         {
             var level = CreateLevel(out List<PiecePlacement> witness);
