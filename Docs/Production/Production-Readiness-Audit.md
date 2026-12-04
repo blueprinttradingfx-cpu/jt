@@ -494,3 +494,13 @@ Unity compilation and TestRunner execution remain pending.
 - Tests: `18fcd32`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — completed Normal placement save guard
+
+`SaveActivePuzzle` now rejects late writes once the active Normal level is marked complete, matching the existing Hard and Daily persistence boundaries. This prevents a stale placement callback from repopulating a cleared completion snapshot. Added EditMode regression coverage.
+
+- Runtime: `a721c0e`
+- Tests: `e26d5d8`, `a0b34d0`
+
+Unity compilation and TestRunner execution remain pending.
