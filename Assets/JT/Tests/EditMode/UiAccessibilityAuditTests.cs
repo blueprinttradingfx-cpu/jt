@@ -87,8 +87,8 @@ namespace JT.Domain.Tests
             Assert.IsNotNull(hitArea, "The installer must create the transparent hit area.");
             RectTransform hitRect = hitArea.GetComponent<RectTransform>();
             Image hitImage = hitRect.GetComponent<Image>();
-            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(44f));
-            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(44f));
+            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(45f));
+            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(45f));
             Assert.IsTrue(hitImage.raycastTarget);
             Assert.AreEqual(0f, hitImage.color.a, 0.001f);
             Assert.AreSame(hitRect, UiAccessibilityAudit.GetEffectiveHitTarget(button, buttonRect));
@@ -113,8 +113,8 @@ namespace JT.Domain.Tests
             UiButtonFeedback.AttachToAllButtons();
 
             RectTransform hitRect = buttonObject.transform.Find("AccessibilityHitArea").GetComponent<RectTransform>();
-            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(44f));
-            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(44f));
+            Assert.That(hitRect.rect.width * hitRect.lossyScale.x, Is.GreaterThanOrEqualTo(45f));
+            Assert.That(hitRect.rect.height * hitRect.lossyScale.y, Is.GreaterThanOrEqualTo(45f));
             Assert.AreEqual(0, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
