@@ -133,7 +133,7 @@ namespace JT.Runtime.Flow
             railey.gameObject.AddComponent<MascotCatView>().BuildLocked(120f, CatMood.Cheer);
 
             Label("Title", panel, "ALL CATS PURRING!", 12f, 74f, 306f, 42f,
-                28, Hex("D9830B"), TextAnchor.MiddleCenter, FontStyle.Bold);
+                28, Hex("A84A10"), TextAnchor.MiddleCenter, FontStyle.Bold);
 
             // Three rating stars, drawn (no font glyph)
             Sprite star = FaceSprites.Star5(52f, Gold);
@@ -155,7 +155,7 @@ namespace JT.Runtime.Flow
             coinImage.sprite = FaceSprites.Ellipse(28f, 28f, Gold);
             coinImage.raycastTarget = false;
             Label("Reward", panel, "+25", 150f, 182f, 100f, 40f,
-                25, Hex("D9830B"), TextAnchor.MiddleLeft, FontStyle.Bold);
+                25, Hex("A84A10"), TextAnchor.MiddleLeft, FontStyle.Bold);
 
             RectTransform nextShadow = RectObject("NextLevelShadow", panel);
             Place(nextShadow, 55f, 263f, 220f, 54f);
