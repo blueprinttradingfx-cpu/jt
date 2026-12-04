@@ -1,0 +1,105 @@
+# Phase 4 — Release Integration
+
+**Status:** In progress — release integration planning and source preflight.  
+**Repository:** `blueprinttradingfx-cpu/jt`  
+**Branch:** `main`  
+**Unity Editor:** `6000.6.5f1`
+
+Phase 4 integrates the already-approved product and platform decisions into a release candidate. This phase does not reopen Phase 2. Android build hardening, signing, device installation, and device certification remain deferred until the owner explicitly resumes those checks and Phase 3 Editor verification is complete.
+
+## 1. Product identity — source configuration confirmed
+
+| Setting | Approved value | Source status |
+|---|---|---|
+| Company | `RaileyGames` | Present in PlayerSettings |
+| Product | `Railey's Jiga Cats Puzzle` | Present in PlayerSettings |
+| Android package | `com.raileygames.jigacatspuzzle` | Present in PlayerSettings |
+| Version name | `1.0` | Present in PlayerSettings |
+| Initial Android version code | `1` | Present in PlayerSettings |
+| Orientation | Portrait | Present in PlayerSettings |
+| Minimum Android API | 26 | Present in PlayerSettings |
+| Target Android API | Unity default / unresolved | Must be set and verified in Unity before release |
+
+Do not increment the version code or alter the application ID without an explicit release decision. The serialized target API value is not a resolved target SDK; verify it in the agreed Unity Editor and final Gradle/build output.
+
+## 2. Google Play Games Services — approved, not yet activated
+
+**Provider contract:** Google Play Games Services native leaderboards only. One integer leaderboard; larger score is better; score is highest normal level completed. The game exposes native Today/Daily and All Time views. Daily Challenge and Hard completions are excluded. Scores are client-submitted after durable normal completion; there is no trusted backend, anti-cheat guarantee, offline queue, or backfill.
+
+### Current repository state
+
+- `GooglePlayGamesLeaderboardService.cs` exists and uses reflection to keep the core runtime assembly independent of the optional plugin.
+- The Ranks UI is wired to the service through `ScreenFlowController`.
+- The first playable scene contains `GameRoot` and `ScreenFlowController`, but no `GooglePlayGamesLeaderboardService` component reference was found in the serialized scene.
+- `Packages/manifest.json` contains no Google Play Games plugin dependency.
+- The leaderboard ID is not configured.
+- No Play Console leaderboard resource, Android resources XML, signing fingerprints, or tester configuration is present in the repository.
+
+### Integration tasks
+
+- [ ] Select and record the supported official plugin release compatible with Unity 6000.6.5f1.
+- [ ] Review the current plugin authentication API against the reflection-based adapter. The source currently calls `Social.localUser.Authenticate`; do not assume compatibility with a newly imported plugin until verified.
+- [ ] Import the official plugin through Unity Editor and retain its license/notices and generated files.
+- [ ] Create/link the Android app in Play Console using package `com.raileygames.jigacatspuzzle`.
+- [ ] Create one public integer leaderboard for Highest Level Completed; larger is better.
+- [ ] Generate Android resources from Play Console and configure the plugin in Unity.
+- [ ] Configure the GameRoot service component and assign the real leaderboard ID.
+- [ ] Configure signing certificate fingerprints and tester accounts in Play Console.
+- [ ] Verify authentication, native Today/All Time UI, durable normal score submission, and failure behavior on Android.
+- [ ] Confirm gameplay and local rewards remain functional when sign-in/network is unavailable.
+
+Never commit keystores, passwords, OAuth secrets, private account information, or production credentials.
+
+## 3. Privacy and Play Console data inventory
+
+### Current app-owned behavior observed in source/configuration
+
+- Player progression, puzzle snapshots, coins, hints, and audio/vibration preferences are stored locally in the app's versioned profile.
+- Unity Analytics, Unity Ads, Unity Purchasing, Insights, and Cloud Diagnostics are disabled in `UnityConnectSettings.asset`.
+- No ad SDK, billing SDK, Firebase SDK, or Google Play Games plugin dependency is present in the current package manifest.
+- Monetization Phase E remains skipped: no ads, no ad placements, no billing SDK, and no purchase flow are to be introduced for this release.
+- Approved target audience is adults (18+); Play Console declarations must reflect the actual shipped app and applicable policy requirements.
+
+### Conditional Google Play Games disclosures
+
+These disclosures become relevant only when the GPGS plugin is imported and its services are enabled. Google's current SDK data-disclosure guidance states that Play Games Services automatically collects gamer identity (gamertag/avatar), and collects analytics and diagnostics data. Depending on feature usage, game scores and progression/service data may also be processed. The developer remains responsible for completing the app's Data safety form based on the exact SDK version, configuration, and actual data flows.
+
+- [ ] Re-audit the exact imported plugin and its transitive dependencies.
+- [ ] Complete Data safety answers from the actual SDK/version and enabled features; do not copy generic declarations without checking.
+- [ ] Disclose leaderboard score and gamer identity behavior accurately.
+- [ ] Verify ads declaration says no ads for the shipped build.
+- [ ] Verify app access, age/target-audience, content-rating, and permission declarations.
+- [ ] Supply a public privacy policy URL and valid developer contact details.
+- [ ] Review the final store listing, icon, screenshots, feature graphic, and support contact.
+
+**Open owner inputs:** public privacy-policy URL, developer support contact, final store listing text, and final store art. Do not invent any of these.
+
+## 4. Audio and visual release QA
+
+- [ ] Unity Editor listening pass for all 11 procedural SFX cue slots and looping music.
+- [ ] Check music loop seam, cue balance, rapid repeated events, overlap/ducking, and Sound/Music independent mute behavior.
+- [ ] Check audio interruption, app pause/resume, focus loss, and scene/service teardown.
+- [ ] Compare all production screens and modals against approved mockups at 390 × 844 and narrow/short portrait dimensions.
+- [ ] Verify touch targets, text clipping, contrast, safe areas, and modal layering visually.
+- [ ] Inspect startup performance, allocations, frame pacing, and memory in Editor before device QA.
+
+These checks require Unity execution and/or listening; source inspection is not a substitute.
+
+## 5. Release candidate gate
+
+- [ ] Phase 3 Editor compile and complete EditMode suite pass.
+- [ ] Phase 3 PlayMode and visual/audio checks pass.
+- [ ] GPGS plugin, Play Console resources, service component, and leaderboard ID are configured and verified.
+- [ ] Privacy policy and all Play Console declarations match the actual build.
+- [ ] Android build settings and resolved target API are reviewed in Unity.
+- [ ] Signed AAB/APK is built only after verification gates pass.
+- [ ] Install and test through an internal Play testing track on representative Android devices.
+- [ ] Archive build artifact, symbols, logs, test report, Play Console configuration record, and exact source commit SHA.
+- [ ] Document staged rollout, monitoring, and rollback/disable procedure.
+
+## 6. Explicit exclusions and status
+
+- Phase 2 remains skipped by owner decision; this document does not mark its Android build-hardening work complete.
+- No Android build, signing, keystore creation, Play Console mutation, or device test is performed by this source-only pass.
+- Phase 3 remains awaiting Unity compilation, complete TestRunner execution, and PlayMode verification.
+- Phase 4 is in progress. A release candidate must not be called ready until every blocking gate above has evidence.
