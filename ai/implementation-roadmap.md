@@ -190,7 +190,7 @@ Status: runtime polish, localization-ready labels, accessibility diagnostics, fo
 - [ ] Run transition tests and verify rapid navigation/nested modal behavior in Unity.
 - [ ] Add a user-facing reduced-motion preference only after its Settings UX is approved; the current official mockup does not define this control.
 - [x] Correct independent SoundEffect/Music preference routing and add `AudioChannelSourceTests` (Unity execution pending).
-- [ ] Add approved authored sound/music clips and attach `AudioChannelSource` to production AudioSources.
+- [x] Implement procedural SFX/music playback through `ProceduralSynth` and `SoundDirector`, with runtime-created AudioSources and independent channel routing. Listening and device QA remain open.
 - [x] Add localization-ready source fallback/catalog bindings and culture-aware formatted templates for generated screens and dynamic currency, level, progress, Hint, Shop, Daily, and gameplay status values, with EditMode coverage.
 - [x] Add development-only accessibility diagnostics for touch-target dimensions, target graphics, keyboard/gamepad navigation, text overflow, and estimated text contrast; no visual changes are applied automatically.
 - [ ] Review audit findings and actual text scaling/contrast/date formatting in Unity, approve any visual changes, then select supported locales and locale-selection/persistence UX.
