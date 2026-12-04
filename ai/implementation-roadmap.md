@@ -95,12 +95,12 @@ Acceptance:
 
 ## Phase D — Power-up inventory and Shop
 
-Status: Hint inventory, overflow-safe soft-currency transactions, Hint activation, and Shop purchase UI/confirmation are implemented. Bomb and Swap have been removed from product scope and runtime. The legacy official Shop mockup remains unchanged; runtime presents Hints ×5 and Remove Ads only. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
+Status: Hint inventory, overflow-safe soft-currency transactions, Hint activation, and Shop purchase UI/confirmation are implemented. Bomb and Swap have been removed from product scope and runtime. The legacy official Shop mockup remains unchanged; runtime presents Hints ×5 only. Remove Ads is excluded from the ad-free launch UI. Unity verification is still required. See `ai/phase-d-power-up-rules.md`.
 
 - [x] Add backward-compatible saved Hint inventory; legacy version-1 saves remain readable and obsolete Bomb/Swap fields are ignored.
 - [x] Add save-aware purchase and consume operations for Hint inventory.
 - [x] Wire Hints ×5 (150 coins) to inventory counts, confirmation, insufficient-funds feedback, and saved purchases.
-- [x] Keep Remove Ads separate from coin purchases; its existing modal remains a future store integration point.
+- [x] Remove Ads is excluded from the ad-free launch; no Remove Ads modal, billing route, or ad-removal entitlement is implemented.
 - [x] Expose controller-level activation entry points for Hint; keep the official HUD layout unchanged.
 - [x] Validate Hint eligibility before presentation; persist the free-hint/coin transaction before showing the valid move.
 - [x] Guard Shop inventory grants against integer overflow; invalid and unaffordable purchases do not mutate the profile.
