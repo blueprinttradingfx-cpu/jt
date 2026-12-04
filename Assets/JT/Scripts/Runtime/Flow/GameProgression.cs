@@ -1184,11 +1184,17 @@ namespace JT.Runtime.Flow
             string backup = Path.Combine(Path.GetDirectoryName(_savePath), BackupFileName);
             bool primaryExists = File.Exists(_savePath);
             bool backupExists = File.Exists(backup);
+            bool primaryUsesUnsupportedSchema = HasUnsupportedSchema(_savePath);
             _data = TryRead(_savePath);
             if (_data == null)
             {
                 _data = TryRead(backup);
                 _loadedFromBackup = _data != null;
+                // A newer schema is not corruption. A readable older backup may be
+                // shown as a recovery reference, but must never authorize downgrading
+                // or overwriting the newer primary profile.
+                if (primaryUsesUnsupportedSchema)
+                    _saveBlocked = true;
             }
             if (_data == null)
             {
@@ -1199,6 +1205,21 @@ namespace JT.Runtime.Flow
             }
 
             Normalize();
+        }
+
+        private bool HasUnsupportedSchema(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+                SaveData parsed = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                return parsed != null && parsed.schemaVersion != 1;
+            }
+            catch
+            {
+                // Unreadable/corrupt JSON can still be recovered from a known-good backup.
+                return false;
+            }
         }
 
         private SaveData TryRead(string path)
