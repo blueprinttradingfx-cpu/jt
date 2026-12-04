@@ -2029,7 +2029,8 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_RejectsDateWithoutMatchingActiveRun()
         {
-            const string dateKey = "2026-12-01";
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             SetProfileValue("coins", 100);
 
             Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
