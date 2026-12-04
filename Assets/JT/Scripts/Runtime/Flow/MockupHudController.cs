@@ -32,7 +32,7 @@ namespace JT.Runtime.Flow
         [SerializeField] private Color upcomingLevelColor = new Color(0.06f, 0.34f, 0.40f, 1f);
 
         [Header("Actions")]
-        [SerializeField] private Button noAdsButton;
+        [SerializeField] private Button noAdsButton; // Legacy scene reference; hidden during HUD adoption and never wired.
         [SerializeField] private Button hintButton;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private Button autoPlayButton;
@@ -53,7 +53,6 @@ namespace JT.Runtime.Flow
         [SerializeField] private GameObject bannerReservation;
 
         public event Action ProfileRequested;
-        public event Action NoAdsRequested;
         public event Action HintRequested;
         public event Action RewardChestRequested;
         public event Action<PowerUpKind> PowerUpActivated;
@@ -135,7 +134,6 @@ namespace JT.Runtime.Flow
             progressLevelLabels = _raileyHud.ProgressLabels;
             progressNodeImages = _raileyHud.ProgressNodes;
             rewardChestButton = _raileyHud.RewardChestButton;
-            noAdsButton = _raileyHud.NoAdsButton;
             hintButton = _raileyHud.HintButton;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             autoPlayButton = _raileyHud.AutoPlayButton;
@@ -223,7 +221,6 @@ namespace JT.Runtime.Flow
             Add(profileButton, HandleProfile);
             Add(pauseButton, ShowPause);
             Add(resumeButton, HidePause);
-            Add(noAdsButton, HandleNoAds);
             Add(hintButton, HandleHint);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Add(autoPlayButton, HandleAutoPlay);
@@ -238,7 +235,6 @@ namespace JT.Runtime.Flow
             Remove(profileButton, HandleProfile);
             Remove(pauseButton, ShowPause);
             Remove(resumeButton, HidePause);
-            Remove(noAdsButton, HandleNoAds);
             Remove(hintButton, HandleHint);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Remove(autoPlayButton, HandleAutoPlay);
@@ -365,11 +361,6 @@ namespace JT.Runtime.Flow
             }
         }
         private void HandleProfile() => Raise(ProfileRequested);
-        private void HandleNoAds()
-        {
-            if (screenFlow != null) screenFlow.OpenRemoveAds();
-            Raise(NoAdsRequested);
-        }
         private void HandleRewardChest() => Raise(RewardChestRequested);
 
         /// <summary>Persists the Hint charge before presenting a prevalidated move.</summary>
