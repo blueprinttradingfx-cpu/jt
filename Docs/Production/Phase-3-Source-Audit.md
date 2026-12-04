@@ -1,9 +1,9 @@
 # Phase 3 — Source Quality Audit
 
-**Audit date:** 2026-12-04  
+**Audit date:** 2026-12-05  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `ae44f424d13d0738ee91f6645a74a7f836aca366` (latest lifecycle regression test commit reviewed in this pass)
+**Audited source head:** `56be63d2d6d4f4f4a35659e144d06119d73fea0e` (current source-audit pass)
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -592,3 +592,12 @@ Unity execution remains pending.
 - Test: `d9dc99b`, fixture initialization correction `e02c76c`
 
 Unity execution remains pending.
+
+
+## 2026-12-05 continuation — startup/restore UTC rollover
+
+A final pass through the Daily lifecycle found one remaining date-boundary presentation gap. If UTC midnight occurred during initial Daily generation or snapshot restoration, the authoritative SaveActiveDailyPuzzle guard correctly rejected the stale snapshot, but the flow displayed a generic save-failure status. The flow now rechecks the UTC date on this failure path, pauses the run, and reports the Daily-expired state when the date has rolled over. A same-day persistence failure retains the existing retry status.
+
+- Runtime: `56be63d2d6d4f4f4a35659e144d06119d73fea0e`
+
+Unity compilation, the complete EditMode suite, and Play Mode rollover checks remain pending. This is a source-level correction, not a Unity verification result.
