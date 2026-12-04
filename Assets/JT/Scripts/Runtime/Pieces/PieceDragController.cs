@@ -31,6 +31,11 @@ namespace JT.Runtime.Pieces
         private HardModeSession _hardSession;
         private RectTransform _pieceRect;
         private Transform _originParent;
+        private Transform _trayParent;
+        private int _traySiblingIndex;
+        private Vector2 _trayAnchoredPosition;
+        private Vector3 _trayLocalScale;
+        private bool _hasTrayOrigin;
         private int _originSiblingIndex;
         private Vector2 _originAnchoredPosition;
         private Vector3 _originLocalScale;
@@ -53,6 +58,18 @@ namespace JT.Runtime.Pieces
         }
 
         public bool IsCommitted => _committed;
+
+        /// <summary>Captures the authored tray slot after PieceTrayLayout has arranged all pieces.</summary>
+        public void CaptureTrayOrigin()
+        {
+            EnsureInitialized();
+            if (_pieceRect == null || trayRoot == null || _pieceRect.parent != trayRoot) return;
+            _trayParent = trayRoot;
+            _traySiblingIndex = _pieceRect.GetSiblingIndex();
+            _trayAnchoredPosition = _pieceRect.anchoredPosition;
+            _trayLocalScale = _pieceRect.localScale;
+            _hasTrayOrigin = true;
+        }
 
         public void Configure(PuzzleSession session, BoardView board, BoardCoordinateAdapter adapter,
             RectTransform pieceTray, Canvas targetCanvas)
@@ -198,6 +215,21 @@ namespace JT.Runtime.Pieces
         public void OnEndDrag(PointerEventData eventData)
         {
             if (!_dragging) return;
+
+            // Dropping anywhere inside the tray explicitly unplots a previously placed piece.
+            if (IsPointerOverTray(eventData.position, EventCamera(eventData)))
+            {
+                RestoreToTray();
+                _committed = false;
+                _originWasCommitted = false;
+                _pieceView.SetRaycastEnabled(true);
+                RefreshBoardState();
+                Cat()?.SetPulled(false);
+                boardView.ClearPreview();
+                _dragging = false;
+                _hoverState = 0;
+                return;
+            }
 
             Vector2 anchorScreen = eventData.position - _pointerToAnchorScreenOffset;
             bool mapped = coordinateAdapter.TryScreenToCell(anchorScreen, EventCamera(eventData), out CellCoord translation);
@@ -407,12 +439,21 @@ namespace JT.Runtime.Pieces
 
         private void RestoreToTray()
         {
-            if (_originParent == null) return;
-            _pieceRect.SetParent(_originParent, false);
-            _pieceRect.SetSiblingIndex(Mathf.Clamp(_originSiblingIndex, 0, _originParent.childCount - 1));
-            _pieceRect.anchoredPosition = _originAnchoredPosition;
-            _pieceRect.localScale = _originLocalScale;
+            Transform parent = _hasTrayOrigin ? _trayParent : _originParent;
+            if (parent == null) return;
+
+            _pieceRect.SetParent(parent, false);
+            int siblingIndex = _hasTrayOrigin ? _traySiblingIndex : _originSiblingIndex;
+            _pieceRect.SetSiblingIndex(Mathf.Clamp(siblingIndex, 0, Mathf.Max(0, parent.childCount - 1)));
+            _pieceRect.anchoredPosition = _hasTrayOrigin ? _trayAnchoredPosition : _originAnchoredPosition;
+            _pieceRect.localScale = _hasTrayOrigin ? _trayLocalScale : _originLocalScale;
             Cat()?.SetOnBoard(false);
+        }
+
+        private bool IsPointerOverTray(Vector2 screenPosition, Camera eventCamera)
+        {
+            return trayRoot != null &&
+                   RectTransformUtility.RectangleContainsScreenPoint(trayRoot, screenPosition, eventCamera);
         }
 
         private void RestoreOriginalPosition()
