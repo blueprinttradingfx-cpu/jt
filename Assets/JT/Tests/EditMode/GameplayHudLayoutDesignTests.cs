@@ -50,9 +50,8 @@ namespace JT.Domain.Tests
             RectTransform undo = (RectTransform)hud.UndoButton.transform;
             RectTransform hint = (RectTransform)hud.HintButton.transform;
             Assert.That(undo.anchoredPosition.x + undo.sizeDelta.x, Is.LessThanOrEqualTo(hint.anchoredPosition.x));
-            RectTransform noAds = (RectTransform)hud.NoAdsButton.transform;
-            Assert.That(noAds.anchoredPosition.x + noAds.sizeDelta.x, Is.LessThanOrEqualTo(390f),
-                "The No-Ads tab must stay inside the design width.");
+            Assert.That(hudRoot.transform.Find("Top/NoAdsButton"), Is.Null,
+                "The ad-free launch HUD must not create a Remove Ads control.");
             Assert.That(background.transform.Find("TopGlow"), Is.Not.Null);
             Assert.That(background.transform.Find("BottomShade"), Is.Not.Null);
         }
