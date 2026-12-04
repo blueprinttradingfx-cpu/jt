@@ -48,6 +48,7 @@ namespace JT.Runtime.Pieces
         private CatPieceView _cat;
 
         public event Action PlacementCommitted;
+        public event Action PlacementRemoved;
 
         /// <summary>Raised just before <see cref="PlacementCommitted"/>, identifying the piece for undo bookkeeping.</summary>
         public event Action<PieceDragController> Committed;
@@ -246,6 +247,7 @@ namespace JT.Runtime.Pieces
             // Dropping anywhere inside the tray explicitly unplots a previously placed piece.
             if (IsPointerOverTray(eventData.position, EventCamera(eventData)))
             {
+                bool removedCommittedPlacement = _originWasCommitted;
                 RestoreToTray();
                 _committed = false;
                 _originWasCommitted = false;
@@ -255,6 +257,12 @@ namespace JT.Runtime.Pieces
                 boardView.ClearPreview();
                 _dragging = false;
                 _hoverState = 0;
+
+                // Returning a board piece to the tray changes the authoritative session.
+                // Notify only after drag state is settled so a failed-save recovery may
+                // safely rebuild the presenter and destroy this view hierarchy.
+                if (removedCommittedPlacement)
+                    PlacementRemoved?.Invoke();
                 return;
             }
 
