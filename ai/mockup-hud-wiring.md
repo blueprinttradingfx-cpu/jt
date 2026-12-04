@@ -25,7 +25,6 @@ Canvas (Screen Space - Overlay, GraphicRaycaster)
 ├── GameOverModal [CanvasGroup] → GameOverLayout
 ├── HardDialogModal [CanvasGroup] → HardDialogLayout
 ├── SettingsModal [CanvasGroup] → SecondaryScreenLayout (Settings)
-├── RemoveAdsModal [CanvasGroup] → RemoveAdsLayout
 └── EventSystem [InputSystemUIInputModule]
 
 PieceViewPrefab (separate prefab asset)
@@ -70,7 +69,7 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - PuzzleLevelPresenter renders the generated session and connects pieces to the board.
 - MockupHudController updates the level label/progress nodes, routes pause/restart/next-level through ScreenFlowController, and consumes a hint only when a witness hint is successfully shown.
 - Hint action uses the generator's validated witness to highlight the next unplaced piece and its target cells. It does not auto-place the piece.
-- NoAdsRequested, ProfileRequested, and RewardChestRequested are UI events only. No purchase, account, or reward backend is included.
+- ProfileRequested and RewardChestRequested are UI events only. The Remove Ads entry point and event were retired for the ad-free launch; no ad or billing backend is included.
 - BannerReservation is a layout reservation only. SetBannerReservationVisible(false) is available for a future no-ads entitlement integration.
 - EventSystem must use the Input System UI module matching the package actually installed by Unity. The drag controller uses uGUI EventSystem interfaces for a shared pointer path.
 
@@ -89,7 +88,7 @@ If a placement is rejected, rolled back by persistence, or the witness does not 
 - Confirm board, tray, hint, and banner never overlap.
 - Confirm four piece colors, fixed orientations, decorative faces, and target silhouette remain distinct.
 - Confirm hint highlights a correct remaining piece and target placement without mutating the session.
-- Confirm pause/resume, restart, and next-level controls work; no-ads/profile/chest remain non-purchasing placeholders.
+- Confirm pause/resume, restart, and next-level controls work; profile/chest remain non-purchasing placeholders.
 
 ## Canonical design source in the repository
 
