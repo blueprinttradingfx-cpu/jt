@@ -456,6 +456,33 @@ namespace JT.Domain.Tests
             Assert.AreEqual(656, GetProfileValue<int>(ReadProfile(GetSavePath()), "coins"));
         }
 
+
+        [Test]
+        public void GrantCoins_WhenSaveFails_RollsBackInMemoryMutation()
+        {
+            SetProfileValue("coins", 100);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            _progression.GrantCoins(25);
+
+            Assert.AreEqual(100, _progression.Coins);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        [Test]
+        public void GrantHints_WhenSaveFails_RollsBackInMemoryMutation()
+        {
+            SetProfileValue("hints", 2);
+            MakeSavePathUnwritable();
+            LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
+
+            _progression.GrantHints(3);
+
+            Assert.AreEqual(2, _progression.Hints);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
         [Test]
         public void NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails()
         {
