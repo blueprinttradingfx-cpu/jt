@@ -40,7 +40,7 @@ namespace JT.Domain.Tests
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Assert.That((Color32)content.Find("Day1").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
             Assert.That((Color32)content.Find("Day2").GetComponent<Image>().color, Is.EqualTo(new Color32(55, 214, 122, 255)));
-            Assert.That((Color32)content.Find("Day3").GetComponent<Image>().color, Is.EqualTo(new Color32(255, 255, 255, 255)),
+            Assert.That((Color32)content.Find("Day3").GetComponent<Image>().color, Is.EqualTo(new Color32(255, 251, 242, 255)),
                 "The day after the completed current date is a future calendar day.");
 
             Button play = content.Find("PlayDailyButton").GetComponent<Button>();
