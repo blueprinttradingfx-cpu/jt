@@ -103,3 +103,12 @@ These checks require Unity execution and/or listening; source inspection is not 
 - No Android build, signing, keystore creation, Play Console mutation, or device test is performed by this source-only pass.
 - Phase 3 remains awaiting Unity compilation, complete TestRunner execution, and PlayMode verification.
 - Phase 4 is in progress. A release candidate must not be called ready until every blocking gate above has evidence.
+
+## 7. Official platform references
+
+- Google Play Games Unity setup and authentication: https://developer.android.com/games/pgs/unity/unity-start
+- Google Play Games Unity plugin overview: https://developer.android.com/games/pgs/unity/overview
+- Google Play Games Services SDK data-disclosure guidance: https://developer.android.com/games/pgs/data-collection
+- Google Play Games service data handling overview: https://support.google.com/android/answer/12461859
+
+Recheck these official documents when selecting/importing the plugin release and completing Data safety. The exact SDK version and actual app configuration govern the final declarations.
