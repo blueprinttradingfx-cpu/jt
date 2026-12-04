@@ -398,3 +398,10 @@ Added EditMode coverage for the retry decision. Unity compilation/TestRunner and
 - Runtime: `06a43b446201aa930e28fe30823f1f8cc21cbfc1`
 - Retry gate: `4fea938a9cc48b34b9c60efa5ccb802c8930fe64`
 - Test: `74de82aac59b1754f16317ea1efc71379c2069f8`
+
+### Follow-up — restart button respects pending catch-up recovery
+
+The restart/retry path now detects the pending post-catch-up Normal restore and retries the durable Normal level/seed instead of attempting to reset the old Hard session. This prevents the restart action from targeting a Hard save slot that has already been restored to Normal.
+
+- Runtime: `2c7035ef89fcb6140908b69da15f88b75c8f9b3e`
+- Unity compilation and TestRunner pending.
