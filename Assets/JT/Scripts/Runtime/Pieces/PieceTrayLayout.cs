@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace JT.Runtime.Pieces
 {
     /// <summary>
-    /// Arranges piece views in one centered row, fitting the available width while
-    /// preserving each piece's proportions and a minimum touch-friendly gap.
+    /// Arranges up to twelve piece views in one centered row or two balanced rows,
+    /// fitting the available tray width/height while preserving piece proportions.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
@@ -44,41 +44,57 @@ namespace JT.Runtime.Pieces
 
             if (validPieceCount == 0) return;
 
-            // One equal cushion per cat. The slots never move, so a placed cat leaves its tile
-            // empty and undo returns it to the same tile.
+            // Keep the tray readable as stage piece counts grow: up to six pieces per row.
+            // For an odd count, the first row gets one more slot and each row is centered.
+            int rowCount = validPieceCount > 6 ? 2 : 1;
+            int firstRowCount = Mathf.CeilToInt(validPieceCount / (float)rowCount);
             float availableWidth = Mathf.Max(1f, _rectTransform.rect.width - (horizontalPadding * 2f));
             float availableHeight = Mathf.Max(1f, _rectTransform.rect.height - (verticalPadding * 2f));
-            float tileWidth = Mathf.Max(1f, (availableWidth - (cushionGap * (validPieceCount - 1))) / validPieceCount);
-            float tileHeight = availableHeight;
-            float innerWidth = Mathf.Max(1f, tileWidth - (cushionInset * 2f));
-            float innerHeight = Mathf.Max(1f, tileHeight - (cushionInset * 2f));
-            float widthScale = maximumPieceWidth > 0f ? innerWidth / maximumPieceWidth : 1f;
+            float rowGap = rowCount > 1 ? cushionGap : 0f;
+            float rowHeight = Mathf.Max(1f, (availableHeight - (rowGap * (rowCount - 1))) / rowCount);
+            float innerHeight = Mathf.Max(1f, rowHeight - (cushionInset * 2f));
             float heightScale = maximumPieceHeight > 0f ? innerHeight / maximumPieceHeight : 1f;
-            float scale = Mathf.Max(0.01f, Mathf.Min(1f, widthScale, heightScale));
 
-            float totalWidth = (tileWidth * validPieceCount) + (cushionGap * (validPieceCount - 1));
-            float cursorX = -totalWidth * 0.5f;
             Sprite cushionSprite = CozySprites.Slice(18, new Color(1f, 0.96f, 0.9f, 0.95f),
                 CozyPalette.Hex("E8D2AA"), 3);
 
+            int pieceIndex = 0;
             int slot = 0;
-            for (int i = 0; i < pieces.Count; i++)
+            for (int row = 0; row < rowCount; row++)
             {
-                PieceView piece = pieces[i];
-                if (piece == null) continue;
+                int piecesInRow = row == 0 ? firstRowCount : validPieceCount - firstRowCount;
+                if (piecesInRow <= 0) continue;
 
-                float centerX = cursorX + (tileWidth * 0.5f);
-                CreateCushion(slot, cushionSprite, centerX, tileWidth, tileHeight);
+                float tileWidth = Mathf.Max(1f,
+                    (availableWidth - (cushionGap * (piecesInRow - 1))) / piecesInRow);
+                float innerWidth = Mathf.Max(1f, tileWidth - (cushionInset * 2f));
+                float widthScale = maximumPieceWidth > 0f ? innerWidth / maximumPieceWidth : 1f;
+                float scale = Mathf.Max(0.01f, Mathf.Min(1f, widthScale, heightScale));
+                float totalWidth = (tileWidth * piecesInRow) + (cushionGap * (piecesInRow - 1));
+                float cursorX = -totalWidth * 0.5f;
+                float centerY = rowCount == 1
+                    ? 0f
+                    : (availableHeight * 0.5f) - (rowHeight * 0.5f) -
+                      (row * (rowHeight + rowGap));
 
-                RectTransform pieceRect = piece.GetComponent<RectTransform>();
-                pieceRect.SetParent(_rectTransform, false);
-                pieceRect.anchorMin = new Vector2(0.5f, 0.5f);
-                pieceRect.anchorMax = new Vector2(0.5f, 0.5f);
-                pieceRect.pivot = new Vector2(0.5f, 0.5f);
-                pieceRect.localScale = Vector3.one * scale;
-                pieceRect.anchoredPosition = new Vector2(centerX, 0f);
-                cursorX += tileWidth + cushionGap;
-                slot++;
+                for (int column = 0; column < piecesInRow && pieceIndex < pieces.Count; column++)
+                {
+                    PieceView piece = pieces[pieceIndex++];
+                    if (piece == null) continue;
+
+                    float centerX = cursorX + (tileWidth * 0.5f);
+                    CreateCushion(slot, cushionSprite, centerX, centerY, tileWidth, rowHeight);
+
+                    RectTransform pieceRect = piece.GetComponent<RectTransform>();
+                    pieceRect.SetParent(_rectTransform, false);
+                    pieceRect.anchorMin = new Vector2(0.5f, 0.5f);
+                    pieceRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    pieceRect.pivot = new Vector2(0.5f, 0.5f);
+                    pieceRect.localScale = Vector3.one * scale;
+                    pieceRect.anchoredPosition = new Vector2(centerX, centerY);
+                    cursorX += tileWidth + cushionGap;
+                    slot++;
+                }
             }
 
             // Cushions sit behind every cat.
@@ -86,7 +102,7 @@ namespace JT.Runtime.Pieces
                 _cushions[i].SetSiblingIndex(i);
         }
 
-        private void CreateCushion(int slot, Sprite sprite, float centerX, float width, float height)
+        private void CreateCushion(int slot, Sprite sprite, float centerX, float centerY, float width, float height)
         {
             var go = new GameObject(CushionPrefix + slot, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             go.transform.SetParent(_rectTransform, false);
@@ -94,7 +110,7 @@ namespace JT.Runtime.Pieces
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = new Vector2(centerX, 0f);
+            rect.anchoredPosition = new Vector2(centerX, centerY);
             _cushions.Add(rect);
             var image = go.GetComponent<Image>();
             image.sprite = sprite;
