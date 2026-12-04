@@ -71,6 +71,9 @@ namespace JT.Runtime.Flow
 
         public static bool IsHardProgressionLevel(int levelNumber) =>
             levelNumber > 0 && levelNumber % 10 == 0;
+
+        internal static bool ShouldRetryRestoredHardCatchUpNormal(
+            bool restorePending, bool profileIsHard) => restorePending && !profileIsHard;
         public bool IsCurrentLevelComplete => _isHardMode
             ? _hardSession != null && _hardSession.IsComplete
             : _session != null && _session.IsComplete;
@@ -476,8 +479,8 @@ namespace JT.Runtime.Flow
             // presenter is rebuilt. If the following presentation/snapshot repair
             // fails, retry the exact durable Normal identity instead of deriving a
             // new seed from the old Hard session.
-            if (_hardCatchUpNormalRestorePending && _progression != null &&
-                !_progression.CurrentLevelIsHard)
+            if (_progression != null && ShouldRetryRestoredHardCatchUpNormal(
+                _hardCatchUpNormalRestorePending, _progression.CurrentLevelIsHard))
             {
                 return GenerateAndPresent(
                     _progression.CurrentSeed, false, true, _progression.CurrentLevelNumber);
