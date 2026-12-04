@@ -302,6 +302,31 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void UiTextCatalog_LanguageChangedListenerExceptionDoesNotBlockOtherSubscribers()
+        {
+            int laterListenerCalls = 0;
+            Action throwing = () =>
+                throw new InvalidOperationException("language changed listener failed");
+            Action later = () => laterListenerCalls++;
+            UiTextCatalog.LanguageChanged += throwing;
+            UiTextCatalog.LanguageChanged += later;
+            try
+            {
+                LogAssert.Expect(LogType.Exception,
+                    new Regex("^(System\\.)?InvalidOperationException: language changed listener failed"));
+                UiTextCatalog.SetTranslations(null);
+                Assert.AreEqual(1, laterListenerCalls,
+                    "A failing localization observer must not block later refresh subscribers.");
+            }
+            finally
+            {
+                UiTextCatalog.LanguageChanged -= throwing;
+                UiTextCatalog.LanguageChanged -= later;
+                UiTextCatalog.Reset();
+            }
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
