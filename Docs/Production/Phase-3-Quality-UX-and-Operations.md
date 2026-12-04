@@ -17,7 +17,7 @@ See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-revie
 ### Finding A11Y-001 — Audit inspected the wrong hierarchy
 
 **Classification:** Confirmed source defect  
-**Status:** Fixed in source — Unity verification pending  
+**Status:** Fixed in source — owner-reported Play Mode audit inspected 48 buttons / 137 labels and reported 0 findings  
 **Cause:** `ScreenFlowController` is attached to the separate `GameRoot` scene object, while interactive UI is under the root Canvas hierarchy. Calling `UiAccessibilityAudit.LogReport(transform.root)` therefore inspected GameRoot rather than the UI and could report zero buttons and labels despite the visible UI.
 
 **Change:** The development audit now enumerates root Canvases and audits each Canvas hierarchy. It falls back to the controller root only when no root Canvas exists. The audit also traverses inactive descendants, so initially hidden screens and modal groups are included in touch-target, target-graphic, navigation, text-overflow, and estimated-contrast checks.
@@ -31,7 +31,7 @@ See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-revie
 
 ### Runtime findings and source corrections
 
-**Owner-provided Editor report:** 48 buttons, 137 text labels, 57 findings:
+**Historical baseline Editor report:** 48 buttons, 137 text labels, 57 findings (before hit-area and contrast-audit corrections):
 - 44 undersized touch targets.
 - 12 estimated text-contrast findings.
 - 1 possible text-truncation finding.
@@ -86,7 +86,7 @@ The owner reports a Unity Play Mode audit of **48 buttons, 137 text labels, 0 fi
 
 ### 3.4 Runtime performance and stability
 - [x] Source-review hot paths, per-frame layout checks, animation updates, scene searches, and event subscription lifecycles.
-- [x] Fix primary-screen transition lock being cleared before CanvasGroup fades settle; add a focused EditMode regression test (Unity execution pending).
+- [x] Fix primary-screen transition lock being cleared before CanvasGroup fades settle; preserve the completion modal during coordinated Gameplay navigation and add two focused EditMode regression tests (Unity execution pending).
 - [ ] Review process-death recovery and persistence edge cases with explicit Unity tests.
 - [ ] Defer frame pacing, memory, thermal, and startup measurements to representative Android devices.
 
