@@ -520,3 +520,6 @@ The flow checks the Daily date before calling the progression service, and the p
 - Runtime: `36e77fa`
 
 Unity execution remains pending.
+
+
+Grant-failure regression assertions were strengthened to verify that failed coin/hint writes also emit no `Changed` notification. Test update: `1d81a30`.
