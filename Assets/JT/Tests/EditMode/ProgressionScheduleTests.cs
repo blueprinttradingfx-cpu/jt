@@ -5,6 +5,17 @@ namespace JT.Domain.Tests
 {
     public sealed class ProgressionScheduleTests
     {
+        [TestCase(false, false, false)]
+        [TestCase(false, true, false)]
+        [TestCase(true, true, false)]
+        [TestCase(true, false, true)]
+        public void HardCatchUp_RetriesExactNormalRestoreOnlyAfterProfileTransition(
+            bool restorePending, bool profileIsHard, bool expected)
+        {
+            Assert.AreEqual(expected, PuzzleGameFlow.ShouldRetryRestoredHardCatchUpNormal(
+                restorePending, profileIsHard));
+        }
+
         [TestCase(1, false)]
         [TestCase(9, false)]
         [TestCase(10, true)]
