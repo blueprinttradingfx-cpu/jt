@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `868bf82d6094916b2a686bd196bc3a2f6b9e2f5f` (latest runtime/editor-validation commit reviewed in this pass)  
+**Audited source head:** `019c8eafe08c46fcd661feed8070dd292763340e` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -112,7 +112,7 @@ Scene-wide searches are used during setup or the development-only accessibility 
 
 `ScreenFlowController.SetPrimaryScreen` set `_transitioning = true` while starting CanvasGroup fades, but then immediately reset it to false. That bypassed the existing `LateUpdate` transition-settlement check and allowed subsequent navigation calls while a primary-screen fade was still active. The immediate reset was removed; `LateUpdate` now owns releasing the lock after `HasActiveTransitions()` reports no active fades. With reduced motion, transitions settle immediately and the next `LateUpdate` releases the lock.
 
-A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Review then identified that returning to Gameplay with a persisted completion must still open its Level Complete modal while the coordinated screen transition is locked. `ShowGameplay` now uses a narrowly scoped `allowDuringPrimaryTransition` path for that result modal, and a second regression test covers it. Commits: `abcb5a3` (runtime lock fix), `de96f9b` / `86474f9` (test and isolated setup), `62c3715` (preserve completion modal during coordinated navigation), `4871e18` (modal regression test). Both new transition tests require Unity execution.
+A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation, rejects a second primary-screen request, and clears after the next transition check. Review then identified that returning to Gameplay with a persisted completion must still open its Level Complete modal while the coordinated screen transition is locked. `ShowGameplay` now uses a narrowly scoped `allowDuringPrimaryTransition` path for that result modal, and a second regression test covers it. Commits: `abcb5a3` (runtime lock fix), `de96f9b` / `86474f9` (test and isolated setup), `62c3715` (preserve completion modal during coordinated navigation), `4871e18` (modal regression test), `019c8ea` (assert rapid navigation is rejected during the lock). Both new transition tests require Unity execution.
 
 ### Performance boundary
 
