@@ -386,3 +386,13 @@ Added EditMode coverage for current-date, previous-date, non-Daily, and empty-ke
 - Regression test: `c9990f1f0442a352e17aa0210e336fedfa4de6bf`
 
 **Verification:** source and test are pushed; Unity compilation and TestRunner execution pending. The UTC rollover itself should also be exercised in Play Mode by leaving a Daily board open across midnight UTC and attempting completion.
+
+
+## 2026-12-05 follow-up — interrupted profile rotation recovery
+
+Reviewed the primary/backup/temp save protocol. The writer serializes to a temporary file before rotating the primary to the backup; the loader intentionally ignores the temporary file and falls back to the backup when the primary is absent or unreadable. Added a regression test for the crash window after the primary has been moved to backup but before the temporary file has been promoted:
+
+- Test: `4cbb8d102e6c0bf8b5a60fba37364b1e675c24c3`
+- Scenario: primary absent, valid backup present, partial `.tmp` present; load must restore the backup, and the next successful save must produce a new primary while retaining the known-good backup.
+
+The test is source-added only. Unity compilation and TestRunner execution remain pending. Actual power-loss durability and filesystem semantics still require device testing.
