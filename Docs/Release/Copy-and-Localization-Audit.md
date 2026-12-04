@@ -9,7 +9,7 @@
 
 The active Home title uses the approved **Railey's / Jiga Cats / Puzzle** identity. Runtime gameplay and modal copy generally follows the current cat-themed presentation, and generated labels are routed through the English source-copy localization layer.
 
-One customer-facing product inconsistency remains release-blocking: the current runtime still advertises **Remove Ads** in the gameplay HUD and Shop, labels it a **one-time purchase**, and describes removal of banners/pop-ups. The approved launch direction is an ad-free build with the Remove Ads IAP deferred/removed and Monetization Phase E skipped. Since the shipped build is not intended to contain ads or this purchase, these controls and claims must be removed from the release UI rather than presented as a disconnected store feature.
+The initial audit found a customer-facing mismatch: the runtime advertised **Remove Ads** in the gameplay HUD and Shop, described a **one-time purchase**, and promised banner/pop-up removal. This was subsequently resolved in source: the HUD control, Shop card, modal route/layout, purchase/restore copy, Editor scene-builder references, and stale scene objects were removed. The ad-free launch now exposes only the Hints ×5 Shop offer.
 
 ## 2. Brand and terminology
 
@@ -26,18 +26,18 @@ Historical mockups and decision records should not be bulk-renamed merely to rem
 
 ## 3. Customer-facing copy findings
 
-### P0 — Remove Ads offer conflicts with the approved launch product
+### P0 — Resolved: obsolete Remove Ads offer removed
 
 Source locations:
-- `Assets/JT/Scripts/Runtime/Flow/GameplayHudLayout.cs`: builds the No Ads/ADS tab in the gameplay HUD.
-- `Assets/JT/Scripts/Runtime/Flow/MockupHudController.cs`: wires that tab to `OpenRemoveAds`.
-- `Assets/JT/Scripts/Runtime/Flow/SecondaryScreenLayout.cs`: Shop creates a `Remove ads` card with `One-time purchase` and `VIEW`.
-- `Assets/JT/Scripts/Runtime/Flow/RemoveAdsLayout.cs`: modal says `Play without banners and pop-ups. One-time purchase.`, followed by `STORE NOT CONNECTED` and `Restore purchase (unavailable)`.
-- `Assets/JT/Scripts/Runtime/Flow/ScreenFlowController.cs`: retains a Remove Ads modal route.
+- Former source: `GameplayHudLayout.cs` built the No Ads/ADS tab; that builder was removed.
+- Former source: `MockupHudController.cs` wired the tab to `OpenRemoveAds`; that event/action was removed.
+- Former source: `SecondaryScreenLayout.cs` created a Remove Ads Shop card; the current Shop contains only Hints ×5.
+- Former source: `RemoveAdsLayout.cs` displayed purchase/restore placeholders; the class and its `.meta` file were deleted.
+- Former source: `ScreenFlowController.cs` exposed a Remove Ads modal route; the enum, field, route, stack wiring, and transition handling were removed.
 
 The disabled store controls avoid granting a fake purchase, but the surrounding copy still implies that ads exist and that a paid ad-removal product is planned for this release. That is inconsistent with the approved ad-free launch and Phase E exclusion.
 
-**Required resolution before release:** remove the No Ads tab, Shop card, and customer-facing Remove Ads modal entry point from the active runtime UI. Keep ad and billing SDKs absent. Any dead code/serialized scene references can be cleaned up separately, without introducing ads or billing.
+**Implementation result:** removed the No Ads HUD tab, Shop card, modal route/layout, purchase/restore copy, Editor scene-builder references, and obsolete scene GameObjects/CanvasGroup. The Hint purchase flow is preserved. No ad or billing SDK was added.
 
 ### P1 — Leaderboard reset explanation is overly technical and provider-dependent
 
