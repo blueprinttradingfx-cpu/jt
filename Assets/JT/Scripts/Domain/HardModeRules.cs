@@ -269,6 +269,13 @@ namespace JT.Domain
     public sealed class HardPuzzleGenerator
     {
         public const int NumberedCellCount = HardModeLevel.NumberedCellCount;
+        public const int BoardWidth = 8;
+        public const int BoardHeight = 8;
+        public const int MinimumPieceCount = 6;
+        public const int MaximumPieceCount = 12;
+        private const int AdditionalHitPieceCount = 2;
+        private const int MinimumBasePieceCount = MinimumPieceCount - AdditionalHitPieceCount;
+        private const int MaximumBasePieceCount = MaximumPieceCount - AdditionalHitPieceCount;
         private const int MinimumTargetCells = NumberedCellCount + HardModeLevel.CoinCellCount;
 
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
@@ -276,18 +283,15 @@ namespace JT.Domain
             if (settings == null) return HardGenerationResult.Failed("Hard generation settings are required.");
             // Hard uses an 8x8 board and 6-12 ordinary pieces. Two ordinary
             // polyominoes provide the additional hits required by numbered cells.
-            const int additionalHitPieces = 2;
-            int hardMinimumPieces = Math.Max(4, settings.MinimumPieces - additionalHitPieces);
-            int hardMaximumPieces = Math.Max(hardMinimumPieces, settings.MaximumPieces - additionalHitPieces);
-            if (hardMinimumPieces + additionalHitPieces > settings.MaximumPieces)
-                return HardGenerationResult.Failed("Hard mode requires a maximum of at least six pieces.");
+            int hardMinimumPieces = MinimumBasePieceCount;
+            int hardMaximumPieces = MaximumBasePieceCount;
 
             int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
             int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
-                8, 8,
+                BoardWidth, BoardHeight,
                 settings.GenerationAttemptBudget, settings.SolverNodeBudget);
 
             GenerationResult baseResult = new PuzzleGenerator().Generate(seed, hardSettings);
@@ -337,9 +341,9 @@ namespace JT.Domain
             AddOrdinaryPolyominoPiece(pieces, witness, twoOrMoreCells, "piece-" + pieces.Count);
             AddOrdinaryPolyominoPiece(pieces, witness, threeHitCells, "piece-" + pieces.Count);
 
-            if (pieces.Count < 6 || pieces.Count > 12)
+            if (pieces.Count < MinimumPieceCount || pieces.Count > MaximumPieceCount)
                 return HardGenerationResult.Failed(
-                    $"Hard generation produced {pieces.Count} pieces; expected 6-12.");
+                    $"Hard generation produced {pieces.Count} pieces; expected {MinimumPieceCount}-{MaximumPieceCount}.");
 
             var coinCells = new List<CellCoord>(HardModeLevel.CoinCellCount);
             for (int i = 0; i < shuffled.Count && coinCells.Count < HardModeLevel.CoinCellCount; i++)
