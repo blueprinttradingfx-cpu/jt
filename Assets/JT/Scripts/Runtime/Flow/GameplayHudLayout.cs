@@ -262,6 +262,7 @@ namespace JT.Runtime.Flow
 
         private void BuildHintAndBanner(RectTransform c)
         {
+            BuildUndoButton(c);
             Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, PlankDark));
             Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Plank));
             hint.raycastTarget = true;
