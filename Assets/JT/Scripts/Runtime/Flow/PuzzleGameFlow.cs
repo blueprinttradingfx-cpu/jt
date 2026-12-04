@@ -829,7 +829,17 @@ namespace JT.Runtime.Flow
                     GameProgression.GetDailySeed(_dailyDateKey), _session))
                 {
                     RestoreLastDurableDailySession();
-                    SetStatus("SAVE FAILED — LAST MOVE REVERTED");
+                    bool dailyExpired = !IsDailyChallengeCurrentUtcDate(
+                        true, _dailyDateKey, DateTime.UtcNow);
+                    if (dailyExpired)
+                    {
+                        SetPaused(true);
+                        SetStatus("DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE");
+                    }
+                    else
+                    {
+                        SetStatus("SAVE FAILED — LAST MOVE REVERTED");
+                    }
                     return false;
                 }
             }
