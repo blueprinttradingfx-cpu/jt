@@ -334,8 +334,8 @@ namespace JT.Domain
 
             var pieces = new List<PieceDefinition>(baseResult.Level.Pieces);
             var witness = new List<PiecePlacement>(baseResult.Witness);
-            AddOverlayPiece(pieces, witness, twoOrMoreCells, "piece-" + pieces.Count);
-            AddOverlayPiece(pieces, witness, threeHitCells, "piece-" + pieces.Count);
+            AddOrdinaryPolyominoPiece(pieces, witness, twoOrMoreCells, "piece-" + pieces.Count);
+            AddOrdinaryPolyominoPiece(pieces, witness, threeHitCells, "piece-" + pieces.Count);
 
             if (pieces.Count < 6 || pieces.Count > 12)
                 return HardGenerationResult.Failed(
@@ -388,7 +388,7 @@ namespace JT.Domain
             return selected;
         }
 
-        private static void AddOverlayPiece(List<PieceDefinition> pieces,
+        private static void AddOrdinaryPolyominoPiece(List<PieceDefinition> pieces,
             List<PiecePlacement> witness, List<CellCoord> boardCells, string id)
         {
             if (boardCells == null || boardCells.Count == 0) return;
