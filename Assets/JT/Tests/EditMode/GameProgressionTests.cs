@@ -82,6 +82,18 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PieceDragController_FocusLossRestoresPreviouslyCommittedPlacement()
+        {
+            AssertCommittedDragRestoredAfterLifecycle("OnApplicationFocus", false);
+        }
+
+        [Test]
+        public void PieceDragController_ApplicationPauseRestoresPreviouslyCommittedPlacement()
+        {
+            AssertCommittedDragRestoredAfterLifecycle("OnApplicationPause", true);
+        }
+
+        [Test]
         public void SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences()
         {
             SetPrivateField(_progression, "_persistenceReady", true);
@@ -2518,6 +2530,62 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.RecordHardLevelCompletion(10, 16));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
+        private void AssertCommittedDragRestoredAfterLifecycle(
+            string callbackName, params object[] callbackArguments)
+        {
+            var piece = new PieceDefinition("lifecycle-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(99117, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            var host = new GameObject("PieceDragLifecycleTests");
+            host.transform.SetParent(_host.transform, false);
+
+            var boardObject = new GameObject("Board", typeof(RectTransform));
+            boardObject.transform.SetParent(host.transform, false);
+            BoardView board = boardObject.AddComponent<BoardView>();
+            board.Build(level);
+
+            var trayObject = new GameObject("Tray", typeof(RectTransform));
+            trayObject.transform.SetParent(host.transform, false);
+            RectTransform tray = (RectTransform)trayObject.transform;
+
+            var pieceObject = new GameObject("Piece", typeof(RectTransform));
+            pieceObject.transform.SetParent(tray, false);
+            PieceView pieceView = pieceObject.AddComponent<PieceView>();
+            pieceView.Build(piece, Color.white);
+
+            PieceDragController drag = pieceObject.AddComponent<PieceDragController>();
+            drag.Configure(session, board, null, tray, null);
+
+            var placement = new PiecePlacement("lifecycle-piece", new CellCoord(0, 0));
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace(placement.PieceId, placement.Translation));
+            Assert.IsTrue(drag.RestoreExistingPlacement(placement),
+                "The test must begin with a visually committed piece.");
+
+            // Match the state after OnBeginDrag has removed the placement from the
+            // authoritative session but before the pointer interaction is cancelled.
+            Assert.IsTrue(session.RemovePlacement(placement.PieceId));
+            SetPrivateField(drag, "_dragging", true);
+            Assert.IsFalse(session.IsPiecePlaced(placement.PieceId));
+
+            MethodInfo callback = typeof(PieceDragController).GetMethod(callbackName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(callback, "Missing lifecycle callback: " + callbackName);
+            callback.Invoke(drag, callbackArguments);
+
+            Assert.IsFalse((bool)GetPrivateField(drag, "_dragging"),
+                "Lifecycle cancellation must settle the drag state.");
+            Assert.IsTrue(drag.IsCommitted,
+                "A cancelled drag of an existing placement must remain committed.");
+            Assert.IsTrue(session.TryGetPlacement(placement.PieceId, out PiecePlacement restored));
+            Assert.AreEqual(placement.Translation, restored.Translation,
+                "The original authoritative placement must be restored.");
+            Assert.AreSame(board.RectTransform, pieceObject.transform.parent,
+                "The visual piece must return to its board parent.");
         }
 
         private static PuzzleGenerationSettings CreateHardGenerationSettings()
