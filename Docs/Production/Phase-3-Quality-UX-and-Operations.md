@@ -44,7 +44,7 @@ The report includes inactive screens and modal descendants. The 12 contrast resu
 
 `UiButtonFeedback` now installs a transparent `AccessibilityHitArea` child on each generated Button. The hit area expands to at least 44 × 44 reference units, accounting for the parent transform scale, without scaling or recoloring the visible button artwork. The audit measures this explicit raycast target when present and retains the original visible-rect check for buttons without the helper.
 
-Regression coverage verifies the transparent hit area's effective size, raycast behavior, invisibility, and audit acceptance.
+Regression coverage verifies the transparent hit area's effective size, raycast behavior, invisibility, and audit acceptance. Initialization is explicit for inactive descendants because Unity defers `Awake` on inactive GameObjects; the all-buttons installer now creates their hit areas before the inactive-screen audit runs.
 
 **A11Y-003 — Daily streak message clipping**
 
