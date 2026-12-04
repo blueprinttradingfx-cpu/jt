@@ -14,10 +14,10 @@ namespace JT.Editor
         private int _startLevel = 1;
         private int _levelCount = 100;
         private int _startingSeed = 11011;
-        private int _boardWidth = 8;
-        private int _boardHeight = 8;
-        private int _minimumPieces = 3;
-        private int _maximumPieces = 5;
+        private int _boardWidth = 6;
+        private int _boardHeight = 6;
+        private int _minimumPieces = 4;
+        private int _maximumPieces = 12;
         private int _minimumCellsPerPiece = 2;
         private int _maximumCellsPerPiece = 4;
         private int _generationAttempts = 40;
@@ -31,7 +31,7 @@ namespace JT.Editor
         {
             EditorGUILayout.LabelField("Procedural Level Auto Play", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Runs the normal and scheduled Hard generators across a level range, then auto-places every piece using the generator's witness. This is an Editor-only domain validation tool; it does not change the active game save or simulate drag/UI input.",
+                "Runs the normal 6x6 (4-12 pieces) and scheduled Hard 8x8 (6-12 pieces) generators across a level range, then auto-places every piece using the generator's witness. This is an Editor-only domain validation tool; it does not change the active game save or simulate drag/UI input.",
                 MessageType.Info);
             _startLevel = Mathf.Max(1, EditorGUILayout.IntField("Start Level", _startLevel));
             _levelCount = Mathf.Clamp(EditorGUILayout.IntField("Levels To Test", _levelCount), 1, 10000);
