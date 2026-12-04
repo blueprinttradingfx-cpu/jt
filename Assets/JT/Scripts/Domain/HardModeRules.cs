@@ -286,9 +286,8 @@ namespace JT.Domain
             int hardMinimumPieces = MinimumBasePieceCount;
             int hardMaximumPieces = MaximumBasePieceCount;
 
-            int hardMinimumCells = Math.Min(BoardWidth, Math.Max(3, settings.MinimumCellsPerPiece));
-            int hardMaximumCells = Math.Min(BoardWidth,
-                Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece));
+            int hardMinimumCells = 3;
+            int hardMaximumCells = Math.Min(4, Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece));
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
@@ -321,10 +320,10 @@ namespace JT.Domain
                 return HardGenerationResult.Failed("Could not select six connected numbered target cells.");
 
             var numberedSet = new HashSet<CellCoord>(numberedCells);
-            int threeHitCount = 1 + random.NextInt(2);
+            int threeHitCount = 2;
             List<CellCoord> threeHitCells = GrowConnectedSubset(numberedSet,
                 new[] { numberedCells[0] }, threeHitCount, ref random);
-            int twoOrMoreCount = 3 + random.NextInt(2);
+            int twoOrMoreCount = 4;
             List<CellCoord> twoOrMoreCells = GrowConnectedSubset(numberedSet,
                 threeHitCells, twoOrMoreCount, ref random);
 
