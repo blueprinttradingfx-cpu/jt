@@ -475,3 +475,15 @@ The Google Play Games plugin is not imported/configured in the current project; 
 - Runtime commits: `f8fd546`, `a8846bd`
 
 Audio generation, playback, and failure injection still require Unity/Play Mode and device listening. Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — prevent downgrade over an unsupported primary profile
+
+A valid schema-v1 backup was previously allowed to replace an unsupported primary profile. That is safe when the primary is corrupt, but unsafe when it belongs to a newer app version: an older build could silently overwrite newer player data with the older backup.
+
+The loader now distinguishes parseable unsupported-schema JSON from unreadable/corrupt JSON. If the primary parses but has a schema version other than 1, it may load the valid backup for inspection but sets `_saveBlocked`; initialization cannot become persistence-ready and no save can overwrite either file. Corrupt primary JSON still recovers from a valid backup as before.
+
+- Runtime: `71cab4a`
+- Regression: `a927cf0`
+
+The regression verifies that a schema-99 primary and valid schema-1 backup both remain unchanged, while persistence readiness is denied. Unity compilation and TestRunner execution remain pending.
