@@ -339,3 +339,12 @@ A final source scan found that the initial PieceDragController event-isolation e
 
 - Runtime correction: `ecd5e77611d42f28ae6aff5e569154f158ba6242`
 - Source audit: `7fb69386fdfb003c2609747042f47877f6b8334a`
+
+## 2026-12-05 follow-up — application-pause persistence coverage
+
+Added EditMode regression tests for the `GameProgression.OnApplicationPause` lifecycle callback. The paused path must write the current profile snapshot; the resume path must not create or rewrite a file. These tests validate callback wiring and serialized values only, not process-death recovery or Android lifecycle behavior.
+
+- Test: `5f563aaa365110cbb86978abaf80f8c598da32e4`
+- Phase 3 source audit update: `a10da4a1287b07765431a98db9ef8322de25946e`
+
+Unity execution is pending; no new test pass is claimed.
