@@ -13,12 +13,12 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 
 1. Complete [Unity Project Initialization](../../../ai/unity-project-initialization.md) if this repository has not yet been opened as a Unity project.
 2. Open the project in Unity and wait for script compilation to finish.
-3. Select **Tools → Railey's Jigsaw Blocks → Create First Playable Scene** to regenerate the scene and prefab, or **Validate First Playable Scene** to check serialized references.
+3. Select **Tools → Railey's Jiga Cats → Create First Playable Scene** to regenerate the scene and prefab, or **Validate First Playable Scene** to check serialized references.
 4. Confirm the replacement prompt when regenerating.
 5. Open `Assets/JT/Scenes/JT_FirstPlayable.unity` and inspect the hierarchy and serialized references.
 6. Optional preferred Input System Back route: add a `PlayerInput` component to `GameRoot`, assign an Input Action Asset containing an action named `Back`, and set Behavior to **Invoke Unity Events**. The current Both-mode project also has a legacy Escape fallback; physical Android Back still needs device verification.
 7. Connect the Back action's **Performed** event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
-8. Run **Tools → Railey's Jigsaw Blocks → Validate First Playable Scene**. The validator checks for the Input System UI module and rejects the legacy StandaloneInputModule. A PlayerInput Back action is preferred; when the legacy Input Manager is also enabled, the validator accepts the compiled Escape fallback but warns that physical Android Back mapping still needs device verification. If switching to Input System-only mode, add PlayerInput with a Back action and connect its performed event to the relay.
+8. Run **Tools → Railey's Jiga Cats → Validate First Playable Scene**. The validator checks for the Input System UI module and rejects the legacy StandaloneInputModule. A PlayerInput Back action is preferred; when the legacy Input Manager is also enabled, the validator accepts the compiled Escape fallback but warns that physical Android Back mapping still needs device verification. If switching to Input System-only mode, add PlayerInput with a Back action and connect its performed event to the relay.
 9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
 
 ## What the builder wires
@@ -54,11 +54,11 @@ Source commits and source-level tests are not proof of Unity compilation, visual
 Progression is stored as JSON under `Application.persistentDataPath`, not in PlayerPrefs. To start a clean local profile in the Unity Editor:
 
 1. Stop Play Mode.
-2. Select **Tools → Railey's Jigsaw Blocks → Reset Local Progression Save**.
+2. Select **Tools → Railey's Jiga Cats → Reset Local Progression Save**.
 3. Confirm the deletion. The command removes only `jt-profile-v1.json`, `jt-profile-v1.backup.json`, and the primary temporary write file.
 4. Enter Play Mode again; `GameProgression` creates a new profile with the default starting level and inventory.
 
-The menu command is Editor-only and disabled during Play Mode so the active profile cannot be written back over the deleted files when the game exits. For an installed Android build, use Android Settings → Apps → Railey's Jigsaw Blocks → Storage → Clear data; clearing PlayerPrefs alone does not clear the JSON profile.
+The menu command is Editor-only and disabled during Play Mode so the active profile cannot be written back over the deleted files when the game exits. For an installed Android build, use Android Settings → Apps → Railey's Jiga Cats → Storage → Clear data; clearing PlayerPrefs alone does not clear the JSON profile.
 
 ## Batch auto play and solvability diagnostics
 
