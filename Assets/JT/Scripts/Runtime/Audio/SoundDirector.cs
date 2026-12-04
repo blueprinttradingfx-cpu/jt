@@ -36,6 +36,12 @@ namespace JT.Runtime.Audio
         public static SoundDirector Instance => _instance;
         public bool IsReady => _clipsBuilt;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetInstance()
+        {
+            _instance = null;
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
