@@ -27,11 +27,11 @@ The following values were explicitly confirmed by the project owner and should b
 | Setting | Confirmed value | Audit interpretation |
 |---|---|---|
 | Unity Editor | `6000.6.5f1` | Correct project Editor version; do not flag as a discrepancy |
-| `companyName` | `RaileyGames` | Intended publisher/company value |
-| `productName` | `Railey's Jiga Cats Puzzle` | Intended product name |
-| `bundleVersion` | `1.0` | Acceptable initial release version |
-| `AndroidBundleVersionCode` | `1` | Acceptable initial release code; increment for each subsequent Play release |
-| `applicationIdentifier` | `{}` (currently empty) | Android application ID remains to be configured before release |
+| `companyName` | `RaileyGames` | Confirmed in current `ProjectSettings.asset` |
+| `productName` | `Railey's Jiga Cats Puzzle` | Confirmed in current `ProjectSettings.asset` |
+| `bundleVersion` | `1.0` | Confirmed in current `ProjectSettings.asset` |
+| `AndroidBundleVersionCode` | `1` | Confirmed initial release code; increment for each subsequent Play release |
+| Android application ID | `com.raileygames.jigacatspuzzle` | Explicitly confirmed by owner and present in `ProjectSettings.asset` |
 
 ### Repository configuration check
 
@@ -191,10 +191,10 @@ The following changes were committed to `main` after reviewing the four failures
 ### Required verification
 
 - [ ] Open with Unity `6000.6.5f1` and confirm the project imports and compiles without errors.
-- [ ] Re-run all 210+ EditMode tests and upload the fresh XML report.
+- [ ] Re-run all EditMode tests and upload the fresh XML report. The owner reports the full TestRunner passed after the accessibility audit updates; the newly added primary-screen transition regression test still needs execution.
 - [ ] Specifically verify the Home grid overlay, AUTO button label hierarchy, Daily future-date tile color, and selected leaderboard tab color.
-- [ ] Confirm Player Settings show RaileyGames, Railey's Jiga Cats Puzzle, version 1.0, version code 1, and portrait-only orientation.
-- [ ] Configure the permanent Android application ID after owner approval.
+- [ ] Confirm Player Settings show RaileyGames, Railey's Jiga Cats Puzzle, version 1.0, version code 1, `com.raileygames.jigacatspuzzle`, and portrait-only orientation.
+- [ ] Complete Android build, signing, and device QA only if/when Phase 2 is explicitly resumed.
 
 ## 8. Audit evidence and limitations
 
