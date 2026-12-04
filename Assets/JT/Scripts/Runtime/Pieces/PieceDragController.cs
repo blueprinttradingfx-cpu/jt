@@ -129,17 +129,24 @@ namespace JT.Runtime.Pieces
                 return;
 
             CaptureOrigin();
-            _originWasCommitted = _committed;
+
+            // The session is authoritative. Do not rely only on this view's local
+            // _committed flag: restored or otherwise session-placed pieces can have
+            // a stale local flag and would remain rejected as AlreadyPlaced.
+            _originWasCommitted = _hardSession != null
+                ? _hardSession.TryGetPlacement(_pieceView.PieceId, out _originPlacement)
+                : _session.TryGetPlacement(_pieceView.PieceId, out _originPlacement);
+
             if (_originWasCommitted)
             {
-                bool found = _hardSession != null
-                    ? _hardSession.TryGetPlacement(_pieceView.PieceId, out _originPlacement)
-                    : _session.TryGetPlacement(_pieceView.PieceId, out _originPlacement);
-                bool removed = found && (_hardSession != null
+                bool removed = _hardSession != null
                     ? _hardSession.RemovePlacement(_pieceView.PieceId)
-                    : _session.RemovePlacement(_pieceView.PieceId));
+                    : _session.RemovePlacement(_pieceView.PieceId);
                 if (!removed)
                 {
+                    Debug.LogWarning(
+                        $"Could not remove existing session placement for piece '{_pieceView.PieceId}' before dragging.",
+                        this);
                     _originWasCommitted = false;
                     return;
                 }
@@ -147,6 +154,10 @@ namespace JT.Runtime.Pieces
                 _committed = false;
                 _pieceView.SetRaycastEnabled(true);
                 RefreshBoardState();
+            }
+            else
+            {
+                _committed = false;
             }
 
             // Match the board's on-screen cell pitch while dragging so the piece
