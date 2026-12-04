@@ -499,3 +499,15 @@ Both methods now snapshot the previous value and restore it if `SaveAndNotify` f
 - Tests: `18fcd32`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — reject placement writes after normal completion
+
+The Hard and Daily save paths already reject writes after their active run is completed, but `SaveActivePuzzle` lacked the equivalent Normal-mode guard. A late/stale placement callback could therefore repopulate the placement snapshot after completion had durably cleared it.
+
+Normal active-puzzle saves now reject when `currentLevelCompleted` is true. Added an EditMode regression that constructs a late placement against a completed Normal identity and verifies the completed flag and empty durable snapshot remain unchanged.
+
+- Runtime: `a721c0e`
+- Test: `e26d5d8`, with serialized-array correction `a0b34d0`
+
+Unity compilation and TestRunner execution remain pending.
