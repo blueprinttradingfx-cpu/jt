@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `de2c95b536f39baf5a88cc070990ac802fe1b0f9` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `138bf4b4cc86d94c3ced92bb20a036ac268dfdd7` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -248,6 +248,19 @@ Regression test: `PieceDragController_EventListenerExceptionsDoNotBlockOtherSubs
 - Test: `de2c95b536f39baf5a88cc070990ac802fe1b0f9`
 
 Unity verification is pending; retain normal, Hard, undo, tray-return, and autoplay Play Mode checks.
+
+### LIFE-009 — HUD action event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`MockupHudController` exposes action events for profile, remove-ads, reward chest, hint requests, and power-up activation results. A subscriber exception could escape a button callback or `TryActivateHint` after an inventory operation had already succeeded, interrupting subsequent observers. Action and `PowerUpKind` event dispatch now invoke subscribers independently and log failures.
+
+Regression test: `MockupHudController_ActionEventListenerExceptionsDoNotBlockOtherSubscribers` covers both event signatures.
+
+- Runtime: `c86d81aba2e9728c40a063590d6af9c3e8ee5cf5`
+- Test: `138bf4b4cc86d94c3ced92bb20a036ac268dfdd7`
+
+Unity verification is pending.
 
 ## 9. Phase 3 completion boundary
 
