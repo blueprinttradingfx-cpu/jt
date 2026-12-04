@@ -4,11 +4,11 @@ The Git repository contains the game source and Editor bootstrap, but it is not 
 
 ## If a Unity project already exists locally
 
-Do not overwrite it. Confirm that it uses Unity **6000.5.1f1**, that its root is this repository, and that it has the required packages. Then proceed to the [First Playable Scene Builder](../Assets/JT/Editor/README.md).
+Do not overwrite it. Confirm that it uses Unity **6000.6.5f1**, that its root is this repository, and that it has the required packages. Then proceed to the [First Playable Scene Builder](../Assets/JT/Editor/README.md).
 
 ## New project initialization
 
-1. In Unity Hub, create a temporary **2D Core** project using Editor **6000.5.1f1** in a sibling folder, for example `jt-unity-template`.
+1. In Unity Hub, create a temporary **2D Core** project using Editor **6000.6.5f1** in a sibling folder, for example `jt-unity-template`.
 2. Wait for the template project to finish opening, then close Unity.
 3. Copy the generated `Packages/` and `ProjectSettings/` folders from the temporary project into the root of the cloned `jt` repository. Keep the repository's existing `Assets/JT/`, `ai/`, `.gitignore`, and Git metadata. Do not replace the repository's Assets folder with the template Assets folder.
 4. Open the `jt` repository root from Unity Hub using **Add project from disk**.
