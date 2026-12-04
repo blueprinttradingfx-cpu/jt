@@ -172,6 +172,7 @@ namespace JT.Runtime.Pieces
                 return;
 
             CaptureOrigin();
+            Cat()?.SetAlert(false);
 
             // The session is authoritative. Do not rely only on this view's local
             // _committed flag: restored or otherwise session-placed pieces can have

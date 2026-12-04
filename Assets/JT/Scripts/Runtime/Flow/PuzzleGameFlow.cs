@@ -239,7 +239,7 @@ namespace JT.Runtime.Flow
         {
             if (presenter == null || IsCurrentLevelComplete) return false;
             if (!presenter.ShowMisplacedHint(misplaced)) return false;
-            SetStatus("TRY MOVING THE HIGHLIGHTED CAT");
+            SetStatus("TRY MOVING THE RED CAT");
             return true;
         }
 

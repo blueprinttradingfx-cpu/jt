@@ -206,10 +206,20 @@ namespace JT.Runtime.Flow
             List<CellCoord> cells = CellsFor(placed);
             if (cells == null || boardView == null) return false;
             ClearHint();
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                PieceView piece = _activePieces[i];
+                if (piece == null || piece.PieceId != placed.PieceId) continue;
+                _alertCat = piece.GetComponent<JT.Runtime.Presentation.CatPieceView>();
+                if (_alertCat != null) _alertCat.SetAlert(true);
+                break;
+            }
             boardView.ShowHint(cells);
             GameplayFeedback.RaiseHintShown();
             return true;
         }
+
+        private JT.Runtime.Presentation.CatPieceView _alertCat;
 
         public bool ShowHint(PiecePlacement placement)
         {
@@ -233,6 +243,7 @@ namespace JT.Runtime.Flow
 
         public void ClearHint()
         {
+            if (_alertCat != null) { _alertCat.SetAlert(false); _alertCat = null; }
             if (_hintedPiece != null)
             {
                 int index = _activePieces.IndexOf(_hintedPiece);

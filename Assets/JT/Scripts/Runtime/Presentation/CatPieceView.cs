@@ -99,6 +99,44 @@ namespace JT.Runtime.Presentation
             _plotT = 0f;
         }
 
+        private Dictionary<Image, Color> _alertOriginals;
+
+        /// <summary>
+        /// Turns the whole cat red (body, ears, tail and markings; the face stays dark) to flag a piece that
+        /// is in the wrong place, and shakes it once. Passing false restores every colour.
+        /// </summary>
+        public void SetAlert(bool on)
+        {
+            if (on)
+            {
+                if (_alertOriginals != null) return;
+                _alertOriginals = new Dictionary<Image, Color>();
+                Color alert = CozyPalette.Hex("E5383B");
+                foreach (Image image in GetComponentsInChildren<Image>(true))
+                {
+                    if (image == null || IsFacePart(image.transform)) continue;
+                    _alertOriginals[image] = image.color;
+                    Color mixed = Color.Lerp(image.color, alert, 0.8f);
+                    mixed.a = image.color.a;
+                    image.color = mixed;
+                }
+                PlayRejected();
+            }
+            else if (_alertOriginals != null)
+            {
+                foreach (KeyValuePair<Image, Color> pair in _alertOriginals)
+                    if (pair.Key != null) pair.Key.color = pair.Value;
+                _alertOriginals = null;
+            }
+        }
+
+        private bool IsFacePart(Transform t)
+        {
+            for (; t != null && t != transform; t = t.parent)
+                if (t.name == "Face") return true;
+            return false;
+        }
+
         public void PlayRejected()
         {
             _pulled = false;
