@@ -504,3 +504,8 @@ Unity compilation and TestRunner execution remain pending.
 - Tests: `e26d5d8`, `a0b34d0`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+### Daily rollover between completion preflight and reward persistence
+
+If UTC midnight occurs between the gameplay preflight and the progression service's authoritative date check, completion remains unrewarded and the flow now reports the Daily challenge as expired instead of showing a generic save failure. Runtime commit: `36e77fa`. Unity verification pending.
