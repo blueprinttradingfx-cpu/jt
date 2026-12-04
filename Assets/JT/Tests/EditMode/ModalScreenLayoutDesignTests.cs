@@ -1,6 +1,9 @@
+using System;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TestTools;
 using JT.Runtime.Flow;
 
 namespace JT.Domain.Tests
@@ -14,6 +17,11 @@ namespace JT.Domain.Tests
         {
             if (_host != null)
                 Object.DestroyImmediate(_host);
+        }
+
+        private static void ThrowUiObserver()
+        {
+            throw new InvalidOperationException("UI callback failure");
         }
 
         private void CreateHost(string name)
@@ -43,7 +51,9 @@ namespace JT.Domain.Tests
                 panel.Find("Reward").GetComponent<Text>().color, panelColor, true), Is.True);
 
             bool nextPressed = false;
+            layout.NextLevelPressed += ThrowUiObserver;
             layout.NextLevelPressed += () => nextPressed = true;
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
             panel.Find("NextLevelButton").GetComponent<Button>().onClick.Invoke();
             Assert.That(nextPressed, Is.True);
 
@@ -91,7 +101,9 @@ namespace JT.Domain.Tests
                 Is.EqualTo("Updated Hard instructions"));
 
             bool confirmed = false;
+            layout.ConfirmPressed += ThrowUiObserver;
             layout.ConfirmPressed += () => confirmed = true;
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
             panel.Find("ConfirmButton").GetComponent<Button>().onClick.Invoke();
             Assert.That(confirmed, Is.True);
         }
@@ -118,8 +130,10 @@ namespace JT.Domain.Tests
 
             bool retry = false;
             bool home = false;
+            layout.RetryPressed += ThrowUiObserver;
             layout.RetryPressed += () => retry = true;
             layout.HomePressed += () => home = true;
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
             panel.Find("RetryButton").GetComponent<Button>().onClick.Invoke();
             panel.Find("HomeButton").GetComponent<Button>().onClick.Invoke();
             Assert.That(retry, Is.True);
@@ -143,7 +157,9 @@ namespace JT.Domain.Tests
                 Does.Contain("unavailable"));
 
             bool closed = false;
+            layout.ClosePressed += ThrowUiObserver;
             layout.ClosePressed += () => closed = true;
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
             _host.transform.Find("Content/CloseButton").GetComponent<Button>().onClick.Invoke();
             Assert.That(closed, Is.True);
         }
@@ -158,10 +174,12 @@ namespace JT.Domain.Tests
             bool resumed = false;
             bool restarted = false;
             bool returnedHome = false;
+            layout.ResumePressed += ThrowUiObserver;
             layout.ResumePressed += () => resumed = true;
             layout.RestartPressed += () => restarted = true;
             layout.HomePressed += () => returnedHome = true;
 
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
             _host.transform.Find("Content/ResumeButton").GetComponent<Button>().onClick.Invoke();
             _host.transform.Find("Content/RestartButton").GetComponent<Button>().onClick.Invoke();
             _host.transform.Find("Content/HomeButton").GetComponent<Button>().onClick.Invoke();
