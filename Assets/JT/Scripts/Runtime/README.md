@@ -67,3 +67,5 @@ The owner reports the full TestRunner passed after the accessibility-audit updat
 
 
 - `Presentation/UiEventDispatcher`: invokes UI event subscribers independently, logging observer exceptions so one presentation callback cannot block later listeners or unwind the originating click/tap action. Used by the Pause, Game Over, Hard dialog, Home, Remove Ads, Level Complete, and Railey avatar views.
+
+- `Flow/GameProgression`: persists the profile through a temporary JSON file and a last-known-good backup. A corrupt primary can recover from a valid backup; a parseable unsupported primary schema blocks writes, even when an older backup exists, to prevent silent profile downgrade.
