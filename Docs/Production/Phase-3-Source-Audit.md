@@ -434,3 +434,13 @@ Implementation commits: `6a89220`, `b70ea0b`, `5de696a`, `c4bd1e0`, `fce28cc`, `
 Test commits: `16daeee`, `d75529e`, `8b1d0de`, `4337b10`.
 
 **Verification:** source and EditMode tests are committed. Unity compilation and TestRunner execution remain pending.
+
+
+### Test assembly access
+
+The EditMode test assembly references `JT.Runtime` separately. The deterministic Daily-date overload and isolated UI dispatcher are intentionally internal runtime APIs, so added `AssemblyInfo.cs` with `InternalsVisibleTo("JT.Domain.Tests")` rather than widening those APIs to public. This is required for the new regression tests to compile.
+
+- Assembly declaration: `769e5613556dfb5d65e3c891c976c99d21609bae`
+- Unity metadata: `0fcefa42d7bdecf3cfdb3ec9451e5d203e954222`
+
+Unity compilation remains pending.
