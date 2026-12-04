@@ -134,9 +134,23 @@ The inspected `Packages/manifest.json` contains the Unity Input System, uGUI, ID
 - Monetization Phase E was explicitly skipped. No ads or billing SDK is declared in the manifest; Remove Ads is a UI reservation, not an active purchase flow.
 - No third-party crash-reporting provider or analytics vendor is declared in the inspected package manifest.
 
+### Android Player Settings snapshot (source-only; Phase 2 remains skipped)
+
+The current serialized Android configuration includes:
+
+- Minimum SDK: API 26.
+- Target SDK: `0` (Unity default/automatic resolution); the resolved target must be checked in the eventual build and meet the then-current Play requirement.
+- `AndroidTargetArchitectures: 2`; confirm the architecture label in Unity Player Settings rather than relying on the serialized enum when preparing the release build.
+- `ForceInternetPermission: 0` and `ForceSDCardPermission: 0`.
+- `AndroidMinifyRelease: 0` and `AndroidMinifyDebug: 0`; no minification decision has been validated against a built artifact.
+- `AndroidKeystoreName` and `AndroidKeyaliasName` are empty; `androidUseCustomKeystore: 0`. No signing configuration or credentials are committed, as expected for a source repository.
+- `EditorBuildSettings.asset` contains one enabled scene: `Assets/JT/Scenes/JT_FirstPlayable.unity`.
+
+These values are an inventory, not approval to change release settings. Before a future Android build, confirm the target API, ABI selection, scene inclusion, signing mode, minification/stripping, and merged permissions in Unity and inspect the generated artifact. No APK/AAB or signing check was performed in this phase.
+
 ### Permissions and disclosure
 
-`ProjectSettings/ProjectSettings.asset` has `ForceInternetPermission: 0` and `ForceSDCardPermission: 0`; no custom Android manifest was found in the inspected source search. This is not a final merged-manifest audit. The eventual GPGS plugin may contribute required permissions such as network access, so inspect the generated/merged manifest after plugin integration and before store declarations.
+`ProjectSettings/ProjectSettings.asset` has `ForceInternetPermission: 0` and `ForceSDCardPermission: 0`; `Assets/Plugins/Android/AndroidManifest.xml` is absent in the current repository. This is not a final merged-manifest audit. The eventual GPGS plugin may contribute required permissions such as network access, so inspect the generated/merged manifest after plugin integration and before store declarations.
 
 **Required before release:** inspect the actual Android merged manifest and all transitive SDKs in the signed candidate; reconcile Google Play Data safety, ads, target-audience, content-rating, and app-access declarations with the exact shipped build. No privacy declaration should be inferred solely from the current source manifest.
 
