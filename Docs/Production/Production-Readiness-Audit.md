@@ -465,3 +465,12 @@ Added typed isolated callback dispatch for the optional Google Play Games servic
 - Test: `2f2ec7a`
 
 The GPGS plugin remains unimported/unconfigured, so provider and Android behavior are not verified. Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — audio worker failure logging
+
+Moved procedural audio render exception logging from the worker thread to Unity's main thread. The worker now publishes the exception and a volatile failure flag; `SoundDirector.Update` logs it once. This keeps Unity API calls out of the background rendering path.
+
+- Runtime commits: `f8fd546`, `a8846bd`
+
+Unity compilation, audio playback, and device listening remain pending.
