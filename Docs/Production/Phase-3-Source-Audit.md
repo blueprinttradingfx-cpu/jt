@@ -326,3 +326,15 @@ The method now rejects normal-session writes while `currentLevelIsHard`, `isHard
 - Regression test: `7ef9db978ce7263288234231686105b6691d1440`
 
 **Verification:** source and EditMode regression test are committed to `main`. Unity compilation and TestRunner execution are pending. The test asserts that a normal save is rejected and that the active Hard level identity plus both placement snapshots remain unchanged.
+
+
+## 2026-12-05 follow-up — guard normal level transitions during Hard progression
+
+A second normal-progression entry point had the same ownership gap: `SetActiveLevel` could switch the active level identity to Normal and clear the dedicated Hard placement snapshot while a Hard level was active. This could occur through a stale callback or a future caller even though the current flow routes expected transitions correctly.
+
+`SetActiveLevel` now rejects calls whenever `currentLevelIsHard` is true, in addition to the existing catch-up/suspended-state guards. The dedicated Hard transition path remains `SetActiveHardLevel`; the dedicated catch-up restoration path remains `TryRestoreSuspendedNormalProgression`.
+
+- Runtime guard: `7e5a3750097a3cd99b5e7828c9955347d2ef204a`
+- Regression test: `0c176f377b201db682cc278468a35ae83ff85165`
+
+**Verification:** committed to `main`; Unity compilation and TestRunner execution pending. The test verifies that the normal transition is rejected and both placement snapshots plus active Hard identity remain unchanged.
