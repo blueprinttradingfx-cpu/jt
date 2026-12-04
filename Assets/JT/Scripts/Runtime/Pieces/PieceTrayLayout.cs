@@ -55,8 +55,10 @@ namespace JT.Runtime.Pieces
             float innerHeight = Mathf.Max(1f, rowHeight - (cushionInset * 2f));
             float heightScale = maximumPieceHeight > 0f ? innerHeight / maximumPieceHeight : 1f;
 
-            Sprite cushionSprite = CozySprites.Slice(18, new Color(1f, 0.96f, 0.9f, 0.95f),
-                CozyPalette.Hex("E8D2AA"), 3);
+            // Translucent warm tile that lets the wood show through (design: rgba(255,244,222,.55)
+            // with a soft brown lip), so the cat pieces stand apart from their drawers.
+            Sprite cushionSprite = CozySprites.Slice(22, new Color(1f, 0.957f, 0.871f, 0.55f),
+                new Color(0.588f, 0.314f, 0.078f, 0.3f), 3);
 
             int pieceIndex = 0;
             int slot = 0;
