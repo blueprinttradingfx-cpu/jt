@@ -359,3 +359,14 @@ Unity execution is pending; no new test pass is claimed.
 - Phase 3 source audit: `07259b5efd11c6bdd2b96905c517f9a6890c2277`
 
 Unity execution is pending. These tests do not replace real OS focus/pause or Android lifecycle verification.
+
+
+## 2026-12-05 follow-up — Hard/normal persistence isolation
+
+A persistence API guard now prevents `SaveActivePuzzle` from writing while Hard Mode or its suspended-normal catch-up transaction owns endless progression. This closes a mode-ownership gap even if a stale callback or future caller routes a normal session to the wrong save method. A regression test verifies rejection and preservation of the active Hard level identity, normal snapshot, and Hard snapshot.
+
+- Runtime: `7db6b0152f4f6c5366ae97f991b580513a195b9a`
+- EditMode test: `7ef9db978ce7263288234231686105b6691d1440`
+- Phase 3 source audit: `24410b6113282f04abe94b1b1e6a6d1ffe75d9e7`
+
+**Status:** Fixed in source; Unity compilation and TestRunner verification pending. This does not replace the required relaunch tests for Normal, Hard, and Daily snapshots.
