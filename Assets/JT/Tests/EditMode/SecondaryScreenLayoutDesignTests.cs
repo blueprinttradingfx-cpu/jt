@@ -120,20 +120,20 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void Shop_OnlyBuildsRetainedOffers_AndUsesTwoColumnLayout()
+        public void Shop_OnlyBuildsHintOffer_CenteredWithoutRemovedOffers()
         {
             Build(SecondaryScreenLayout.ScreenKind.Shop);
 
             Transform content = _host.transform.Find("SafeAreaRoot/Content");
             Transform hints = content.Find("Hintsx5Card");
-            Transform removeAds = content.Find("RemoveadsCard");
 
             Assert.That(hints, Is.Not.Null);
-            Assert.That(removeAds, Is.Not.Null);
+            Assert.That(content.Find("RemoveadsCard"), Is.Null);
             Assert.That(content.Find("SwapCard"), Is.Null);
             Assert.That(content.Find("BombCard"), Is.Null);
-            Assert.That(((RectTransform)hints).anchoredPosition, Is.EqualTo(new Vector2(20f, -110f)));
-            Assert.That(((RectTransform)removeAds).anchoredPosition, Is.EqualTo(new Vector2(205f, -110f)));
+            Assert.That(((RectTransform)hints).anchoredPosition, Is.EqualTo(new Vector2(112f, -110f)));
+            Assert.That(hints.Find("Name").GetComponent<Text>().text, Is.EqualTo("Hints ×5"));
+            Assert.That(hints.Find("Action/Text").GetComponent<Text>().text, Is.EqualTo("BUY"));
         }
 
         [Test]
