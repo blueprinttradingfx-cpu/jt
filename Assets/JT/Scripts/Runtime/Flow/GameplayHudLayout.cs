@@ -7,7 +7,7 @@ namespace JT.Runtime.Flow
     /// <summary>
     /// Builds the gameplay HUD in the cozy cat style (ai/design/cozy-cats): a wooden header plank
     /// with the animated orange mascot cat, the level and balance in an inset box and a round pause
-    /// button; the level progress strip with the pink reward chest; the Remove ads tab; a speaker
+    /// button; the level progress strip with the pink reward chest; a speaker
     /// toggle; the hint button with its count badge; and the banner reservation.
     /// It also moves the board area and piece tray to the design's vertical positions.
     /// Everything is built at runtime (the sprites are procedural) and the controls are exposed
@@ -26,7 +26,6 @@ namespace JT.Runtime.Flow
         public Text[] ProgressLabels { get; private set; }
         public Image[] ProgressNodes { get; private set; }
         public Button RewardChestButton { get; private set; }
-        public Button NoAdsButton { get; private set; }
         public Button HintButton { get; private set; }
         public Button UndoButton { get; private set; }
         public GameObject UndoIcon { get; private set; }
@@ -84,7 +83,6 @@ namespace JT.Runtime.Flow
 
             BuildHeader(_top);
             BuildProgress(_top);
-            BuildNoAdsTab(_top);
             BuildSoundButton(_top);
             BuildHintAndBanner(_bottom);
             Fit();
@@ -187,29 +185,6 @@ namespace JT.Runtime.Flow
             chestHit.raycastTarget = true;
             RewardChestButton = chestHit.gameObject.AddComponent<Button>();
             RewardChestButton.targetGraphic = chestHit;
-        }
-
-        // ---- remove ads tab -------------------------------------------------
-
-        private void BuildNoAdsTab(RectTransform c)
-        {
-            // A compact pill fully inside the safe area, so the ring, slash and label stay centred on it.
-            const float x = 322f, y = 204f, w = 62f, h = 46f;
-            float cx = x + (w * 0.5f), cy = y + (h * 0.5f);
-            Img(c, "NoAdsShadow", x, y + 4f, w, h, FaceSprites.Box(w, h, h * 0.5f, PlankDark));
-            Image tab = Img(c, "NoAdsButton", x, y, w, h, FaceSprites.Box(w, h, h * 0.5f, Plank));
-            tab.raycastTarget = true;
-            NoAdsButton = tab.gameObject.AddComponent<Button>();
-            NoAdsButton.targetGraphic = tab;
-
-            const float ring = 34f;
-            Color red = Hex("FF6B6B");
-            Img(c, "NoAdsRing", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, FaceSprites.Ring(ring, 3.5f, red));
-            Image slash = Img(c, "NoAdsSlash", cx - 1.75f, cy - 17f, 3.5f, 34f, FaceSprites.Box(3.5f, 34f, 1.75f, red));
-            Rotate(slash, -45f);
-            Text label = Txt(c, "NoAdsText", "ADS", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, 10, Cream,
-                TextAnchor.MiddleCenter);
-            label.raycastTarget = false;
         }
 
         // ---- sound toggle ---------------------------------------------------
