@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `3463ea33503b6049d276437c2aec271600fb5655` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `9a98013b96a48fe47d666cf1335a1541aea5d206` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -125,6 +125,16 @@ The service now invokes each `Changed` subscriber independently, logs an excepti
 Regression test: `Changed_ListenerExceptionDoesNotInterruptDurableMutationOrOtherListeners` verifies the profile is saved, the mutation remains applied, and a later listener still runs after an earlier listener throws.
 
 Commits: `238b056` (runtime), `3463ea3` (test). Unity execution is pending.
+
+### LIFE-004 — Gameplay presentation event isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`GameplayFeedback` is explicitly presentation-only, but its event raisers previously invoked multicast delegates directly. A throwing sound, mascot, or effects subscriber could therefore abort the caller's input/gameplay sequence and prevent later presentation listeners from receiving the event. All event raisers now dispatch each subscriber independently, log listener exceptions, and continue. This does not suppress the exception log or hide listener defects; it prevents presentation code from taking down the gameplay call path.
+
+Regression test: `PlacementHover_ListenerExceptionDoesNotBlockOtherPresentationListeners` verifies that a throwing listener is logged, the raise call returns normally, and the next listener still receives the event.
+
+Commits: `430b110` (runtime), `9a98013` (test). Unity execution is pending.
 
 ### Performance boundary
 
