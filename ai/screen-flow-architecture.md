@@ -2,6 +2,8 @@
 
 Status: implementation direction; no Unity scenes or prefabs are authored by this document.
 
+> **Current launch contract (2026-12-05):** The shipped product is ad-free. The active runtime has no Remove Ads HUD control, Shop offer, modal route, purchase/restore UI, or ads/billing SDK. Shop contains only Hints ×5. Any older Remove Ads references in the historical design package or dated implementation notes below are not active runtime requirements.
+
 ## Reference implementation
 
 Use the existing Tetra Blocks project as the primary architectural reference:
@@ -90,7 +92,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 9. Next Level generates a new deterministic seed and increments the displayed level only after successful generation/presentation. Restart resets the current session/seed and does not increment the level.
 10. Current generator guarantees a constructive solution and independently verifies solvability. Do not show Game Over merely because a generated puzzle has no legal move; generation failure is a technical error with retry/logging, not a player loss.
 11. Game Over remains available for a future mode that has a genuine failure condition (for example, a timer or limited-move mode). Do not invent a failure rule for the current untimed packing mode.
-12. Daily uses the deterministic UTC challenge, persisted completion dates, and streak; Shop supports the local Hints ×5 coin purchase; Settings persists Sound/Music/Vibration preferences. Ranks opens Google Play Games native Daily/All Time timeframes after its service is configured; leaderboard submissions are client-side and only follow durable normal completions. Remove Ads purchase/restore remain unavailable until billing and entitlement verification exist. Hard mode is a scheduled progression level at every tenth level (10, 20, 30, …). The normal Level Complete → Next level action opens the Hard introduction dialog before entering that milestone; Hard completion advances to the next normal level.
+12. Daily uses the deterministic UTC challenge, persisted completion dates, and streak; Shop supports the local Hints ×5 coin purchase; Settings persists Sound/Music/Vibration preferences. Ranks opens Google Play Games native Daily/All Time timeframes after its service is configured; leaderboard submissions are client-side and only follow durable normal completions. The ad-free launch has no Remove Ads UI or purchase/restore route; monetization remains out of scope. Hard mode is a scheduled progression level at every tenth level (10, 20, 30, …). The normal Level Complete → Next level action opens the Hard introduction dialog before entering that milestone; Hard completion advances to the next normal level.
 
 ## First implementation slice
 
@@ -101,7 +103,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 5. Add Home and Gameplay navigation plus Pause and Complete overlays.
 6. Connect `PuzzleGameFlow` completion to the Complete overlay; make the transition idempotent.
 7. Connect Home Play, Pause Resume/Restart/Home, Complete Next/Home.
-8. Add placeholder navigation for Daily, Ranks, and Shop; present Settings and Remove Ads as modal overlays without claiming unavailable functionality.
+8. Add placeholder navigation for Daily, Ranks, and Shop; present Settings as a modal overlay.
 9. Add tests for legal/illegal transitions, modal back priority, transition lock, session preservation, and duplicate completion handling where possible.
 10. Wire actual scene objects only after Unity Editor creates the project, scene, and prefab assets.
 
@@ -179,16 +181,16 @@ The Level Complete overlay uses the integrated Railey blank-face source image wi
 - `SecondaryScreenLayout.cs` attaches to the configured Daily, Ranks, and Shop primary-screen CanvasGroups, plus the Settings modal CanvasGroup, and builds responsive 390 × 844 presentation scaffolds.
 - Daily shows the current calendar month, but does not claim that daily puzzle generation, shared daily seeds, or streak persistence are implemented. Its Play action is deliberately shown as unavailable.
 - Ranks does not display fabricated sample users or scores. Today and All Time buttons open the native GPGS timeframe UI once the service and Play Console resource are configured.
-- Shop presents Hints ×5 only; Bomb and Swap are intentionally omitted by the current product decision. Remove Ads opens its own modal.
+- Shop presents Hints ×5 only; Bomb, Swap, and Remove Ads are excluded from the active ad-free launch UI.
 - Settings identifies Sound, Music, and Vibration as unavailable until their runtime services exist.
-- `RemoveAdsLayout.cs` provides a blocking modal and close action. Purchase and restore are deliberately disabled; no price, transaction, entitlement, or ad-removal effect is claimed.
+- The former `RemoveAdsLayout.cs` and modal route have been deleted; no purchase, restore, or ad-removal UI remains in the active runtime.
 - All layouts attach to configured CanvasGroups; they do not create scene/prefab YAML. Secondary layout content refits when the screen or host dimensions change.
 
 ### Secondary screen verification
 
-- Assign full-screen CanvasGroups for Daily, Ranks, Shop, Settings, and Remove Ads under the persistent Canvas; Settings and Remove Ads are modal overlays.
+- Assign full-screen CanvasGroups for Daily, Ranks, Shop, and Settings under the persistent Canvas; Settings is the only secondary modal.
 - Open Daily, Ranks, and Shop from Home; verify Back returns Home without regenerating or clearing the current puzzle session. Open Settings from Home and verify Close/Back returns to the previous owner screen.
-- From Shop, open Remove Ads and verify the modal blocks Shop input; Close returns to Shop.
+- Verify the Shop contains only the centered Hints ×5 offer and its existing coin-confirmation flow.
 - Confirm Ranks opens native GPGS Daily/All Time UI after configuration; no fabricated leaderboard names/scores are rendered by the game. Separately verify inventory, purchase, Daily streak, and audio-preference persistence.
 - Verify layout at 390 × 844 and narrow/short portrait dimensions.
 - These are source-level acceptance checks only; Unity import, compilation, and runtime tests remain pending.
