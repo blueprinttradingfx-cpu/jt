@@ -22,7 +22,7 @@ Unity Hub's template-generated `ProjectVersion.txt`, package manifest/lock, and 
 
 ## Continue
 
-Once the repository opens and compiles, follow [First Playable Scene Builder](../Assets/JT/Editor/README.md) and run **Tools → Railey's Jigsaw Blocks → Create First Playable Scene**.
+Once the repository opens and compiles, follow [First Playable Scene Builder](../Assets/JT/Editor/README.md) and run **Tools → Railey's Jiga Cats → Create First Playable Scene**.
 
 ## Important
 
