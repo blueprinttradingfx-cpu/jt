@@ -14,7 +14,7 @@ Use the exact hierarchy and Inspector assignment table in [Unity Scene Integrati
 
 ## Unity Editor tasks
 
-- [ ] Open the project in Unity 6000.5.1f1 and wait for script compilation.
+- [ ] Open the project in Unity 6000.6.5f1 and wait for script compilation.
 - [ ] Run **Tools → Railey's Jigsaw Blocks → Create First Playable Scene**; inspect the generated `JT_FirstPlayable.unity` and `PieceView.prefab`.
 - [ ] Run **Tools → Railey's Jigsaw Blocks → Validate First Playable Scene**; resolve all errors and review warnings.
 - [ ] If the menu command is unavailable or fails, use [Unity Scene Integration](unity-scene-integration.md) as the manual fallback and record the Console error.
