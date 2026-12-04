@@ -61,7 +61,7 @@ namespace JT.Domain.Tests
 
             canvasObject.SetActive(false);
             LogAssert.Expect(LogType.Warning, new Regex(
-                @"\\[UI Accessibility\\] Button '.*InactiveAuditCanvas/InactiveUndersizedButton.*40 x 40"));
+                @"\[UI Accessibility\] Button '.*InactiveAuditCanvas/InactiveUndersizedButton.*40 x 40"));
             Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
