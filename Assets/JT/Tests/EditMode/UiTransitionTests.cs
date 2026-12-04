@@ -78,6 +78,34 @@ namespace JT.Domain.Tests
                 "The next transition check should release the lock when reduced motion settles immediately.");
         }
 
+        [Test]
+        public void CompletionModal_CanOpenAsPartOfLockedGameplayNavigation()
+        {
+            GameObject modalObject = new GameObject("CompleteModal", typeof(RectTransform), typeof(CanvasGroup));
+            modalObject.transform.SetParent(_host.transform, false);
+
+            GameObject controllerObject = new GameObject("ScreenFlowController");
+            controllerObject.transform.SetParent(_host.transform, false);
+            controllerObject.SetActive(false);
+            ScreenFlowController controller = controllerObject.AddComponent<ScreenFlowController>();
+            SetField(controller, "completeModal", modalObject.GetComponent<CanvasGroup>());
+            SetField(controller, "_transitioning", true);
+
+            MethodInfo openModal = typeof(ScreenFlowController).GetMethod("OpenModal",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(openModal);
+            openModal.Invoke(controller, new object[]
+            {
+                ScreenFlowController.ModalScreen.LevelComplete,
+                true
+            });
+
+            Assert.AreEqual(ScreenFlowController.ModalScreen.LevelComplete, controller.CurrentModal,
+                "The completion result must be allowed to appear as part of the coordinated Gameplay navigation.");
+            Assert.IsTrue(controller.IsTransitioning,
+                "The navigation lock must remain active while the primary screen and result modal settle.");
+        }
+
         private static void SetField<T>(object target, string name, T value)
         {
             FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
