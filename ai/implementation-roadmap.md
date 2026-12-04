@@ -41,14 +41,14 @@ Acceptance:
 
 ## Phase B — Settings and accessibility
 
-Status: source implementation and persistence-failure handling committed; Unity Editor verification, production audio clips/AudioSource wiring, and Android haptic QA pending.
+Status: source implementation and persistence-failure handling committed; procedural audio runtime is implemented; Unity listening and Android haptic QA remain pending.
 
 - [x] Replace the Settings placeholder with real Sound, Music, and Vibration controls.
 - [x] Persist preferences through the profile service.
 - [x] Route opted-in AudioSources through a lightweight sound/music channel service.
 - [x] Trigger placement haptics through the platform adapter when enabled.
 - [x] Keep SoundEffect and Music channel muting independent; add EditMode regression tests for both preference paths (Unity execution pending).
-- [ ] Add approved production sound/music clips and attach AudioChannelSource to authored AudioSources (audio asset production is tracked in Phase H).
+- [x] Procedural SFX/music runtime is implemented by `ProceduralSynth` / `SoundDirector`; runtime AudioSources use independent Sound/Music channel routing. Unity listening and device QA remain pending.
 - [ ] Verify settings behavior in Unity Editor; verify vibration during final device QA.
 - [x] Keep the existing enabled-by-default preference values and gate haptic requests on `SystemInfo.supportsVibration`; unsupported platforms/devices skip the request without affecting placement.
 - Add a reset-preferences action only if the official design supports it.
@@ -58,7 +58,7 @@ Acceptance:
 - [x] Each control changes its preference immediately; EditMode regression coverage verifies durable save and profile reload (Unity execution pending).
 - [x] Sound and music can be controlled independently through separate AudioChannelSource routing (EditMode regression coverage added; Unity execution pending).
 - [x] Vibration requests are gated by the saved setting, mobile platform, and device capability (EditMode decision-logic coverage added; Unity/device execution pending).
-- [x] Settings preferences are connected to durable profile storage; Sound/Music preferences propagate through GameAudioService to registered AudioChannelSource components. Production scene AudioSources remain a Phase H integration task.
+- [x] Settings preferences are connected to durable profile storage; Sound/Music preferences propagate through GameAudioService to registered AudioChannelSource components. `SoundDirector` creates and owns the runtime AudioSources; listening and device QA remain open.
 
 ## Phase C — Daily Challenge
 
