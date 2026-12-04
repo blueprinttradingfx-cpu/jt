@@ -64,3 +64,6 @@ The owner reports the full TestRunner passed after the accessibility-audit updat
 - `Presentation/UiFont` resolves Fredoka Medium 500 and Bold 700 from `Resources/Fonts/Fredoka/` for generated legacy uGUI labels; `GetSemibold()` exposes the 600 face for mockup-specific hierarchy assignments.
 - Explicit serialized `displayFont` overrides remain supported by runtime layouts.
 - Font files and the OFL notice are committed; Unity-generated `.meta` files, Editor import checks, and visual QA remain pending.
+
+
+- `Presentation/UiEventDispatcher`: invokes UI event subscribers independently, logging observer exceptions so one presentation callback cannot block later listeners or unwind the originating click/tap action. Used by the Pause, Game Over, Hard dialog, Home, Remove Ads, Level Complete, and Railey avatar views.
