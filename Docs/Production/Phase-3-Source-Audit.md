@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `8f9144b1ea09894e5bf5a760dcfb5f9e4f031bf1` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `ecd5e77611d42f28ae6aff5e569154f158ba6242` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -248,6 +248,11 @@ Regression test: `PieceDragController_EventListenerExceptionsDoNotBlockOtherSubs
 - Test: `de2c95b536f39baf5a88cc070990ac802fe1b0f9`
 
 Unity verification is pending; retain normal, Hard, undo, tray-return, and autoplay Play Mode checks.
+
+
+**Follow-up correction:** A final pointer-path scan found two remaining direct event invocations in `OnEndDrag`; the earlier replacement had covered the auto-placement path but not the pointer placement branch. Both pointer-path invocations now use the isolated dispatchers. The existing regression test covers the dispatcher behavior; end-to-end drag integration still requires Play Mode verification.
+
+- Pointer-path correction: `ecd5e77611d42f28ae6aff5e569154f158ba6242`
 
 ### LIFE-009 — HUD action event subscriber isolation
 
