@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `86474f9c6627313c512f25c1c28239e18c3c0b1f` (latest source/test commit reviewed in this pass)  
+**Audited source head:** `4871e1874df176b883e0c4d87c6e6e69dbcd46ed` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -19,7 +19,7 @@ This audit is not a Unity runtime, visual, performance, or device certification.
 
 ### A11Y-001 — Wrong hierarchy passed to the audit
 
-**Status:** Fixed in source; owner reports Phase 1 green, but no dedicated current audit log was supplied in this review.
+**Status:** Fixed in source; owner-reported Play Mode audit inspected 48 buttons / 137 labels and reported 0 findings.
 
 The scene places `ScreenFlowController` on a separate GameRoot object while interactive controls are descendants of the root Canvas. The previous diagnostic inspected the controller's root and could therefore report zero buttons and labels despite visible UI.
 
@@ -112,7 +112,7 @@ Scene-wide searches are used during setup or the development-only accessibility 
 
 `ScreenFlowController.SetPrimaryScreen` set `_transitioning = true` while starting CanvasGroup fades, but then immediately reset it to false. That bypassed the existing `LateUpdate` transition-settlement check and allowed subsequent navigation calls while a primary-screen fade was still active. The immediate reset was removed; `LateUpdate` now owns releasing the lock after `HasActiveTransitions()` reports no active fades. With reduced motion, transitions settle immediately and the next `LateUpdate` releases the lock.
 
-A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Commits: `abcb5a3` (runtime fix), `de96f9b` (regression test), `86474f9` (isolate the test from scene bootstrap/camera creation). The test still needs Unity execution.
+A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Review then identified that returning to Gameplay with a persisted completion must still open its Level Complete modal while the coordinated screen transition is locked. `ShowGameplay` now uses a narrowly scoped `allowDuringPrimaryTransition` path for that result modal, and a second regression test covers it. Commits: `abcb5a3` (runtime lock fix), `de96f9b` / `86474f9` (test and isolated setup), `62c3715` (preserve completion modal during coordinated navigation), `4871e18` (modal regression test). Both new transition tests require Unity execution.
 
 ### Performance boundary
 
@@ -126,7 +126,7 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 
 The inspected `Packages/manifest.json` contains the Unity Input System, uGUI, IDE integrations, and built-in Unity modules. It does not declare third-party ad, billing, analytics, or crash-reporting SDKs. The Unity Analytics module is a built-in engine module and should not be confused with an enabled analytics service.
 
-`ProjectSettings/UnityConnectSettings.asset` currently has Unity Connect disabled, Unity Analytics disabled, Unity Ads disabled, Unity Purchasing disabled, Insights disabled, and Cloud Diagnostics reporting disabled. However, `ProjectSettings/ProjectSettings.asset` also contains `submitAnalytics: 1`. Treat this as a configuration item requiring confirmation in the agreed Unity Editor/build rather than assuming either that analytics is active or that the flag is harmless. Do not change it blindly.
+`ProjectSettings/UnityConnectSettings.asset` currently has Unity Connect disabled, Unity Analytics disabled, Unity Ads disabled, Unity Purchasing disabled, Insights disabled, and Cloud Diagnostics reporting disabled. However, `ProjectSettings/ProjectSettings.asset` also contains `submitAnalytics: 1`. This legacy PlayerSettings flag is distinct from the Unity Connect service toggles; its effective meaning and default should be checked in the Unity 6000.6.5f1 Player Settings UI before changing it. Do not equate it with an enabled third-party analytics SDK, and do not hand-edit the serialized value blindly.
 
 ### External integrations
 
@@ -152,7 +152,7 @@ The inspected `Packages/manifest.json` contains the Unity Input System, uGUI, ID
 | LIFE-001 | Save-on-pause and drag cancellation exist | Source reviewed | Process-death and relaunch tests later |
 | LIFE-002 | Primary-screen transition lock cleared before fades settled | Fixed in source; regression test added, Unity verification pending | Pull latest main and run full EditMode TestRunner; smoke-test rapid screen navigation |
 | PERF-001 | Large orchestration classes and bounded per-frame view updates | Monitor | Refactor only with a specific defect or measured need; profile on device later |
-| PRIV-001 | Unity Connect/Analytics/Ads/Purchasing/Cloud Diagnostics services disabled, but `submitAnalytics: 1` remains in PlayerSettings | Configuration needs confirmation | Inspect in Unity Editor and verify effective behavior in release build; do not change blindly |
+| PRIV-001 | Unity Connect/Analytics/Ads/Purchasing/Cloud Diagnostics services disabled; legacy PlayerSettings `submitAnalytics: 1` remains | Unity UI meaning requires confirmation | Inspect the Player Settings label/help in Unity 6000.6.5f1; decide whether to disable the legacy hardware/statistics submission option; do not hand-edit YAML |
 | PRIV-002 | GPGS bridge exists but plugin/Play Console setup is absent; monetization skipped | Not live / deferred | Audit merged manifest and SDK disclosures only after approved GPGS integration |
 
 ## 9. Phase 3 completion boundary
