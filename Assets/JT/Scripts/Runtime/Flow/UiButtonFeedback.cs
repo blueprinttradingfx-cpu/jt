@@ -79,8 +79,11 @@ namespace JT.Runtime.Flow
 
             float scaleX = Mathf.Max(0.0001f, Mathf.Abs(_rect.lossyScale.x));
             float scaleY = Mathf.Max(0.0001f, Mathf.Abs(_rect.lossyScale.y));
-            float requiredWidth = UiAccessibilityAudit.MinimumTouchTarget / scaleX;
-            float requiredHeight = UiAccessibilityAudit.MinimumTouchTarget / scaleY;
+            // Keep a small 1-unit safety margin. RectTransform scale products can
+            // land just below 44 after nested Canvas/layout scaling due to float precision.
+            const float hitAreaSafetyMargin = 1f;
+            float requiredWidth = (UiAccessibilityAudit.MinimumTouchTarget + hitAreaSafetyMargin) / scaleX;
+            float requiredHeight = (UiAccessibilityAudit.MinimumTouchTarget + hitAreaSafetyMargin) / scaleY;
             hitRect.sizeDelta = new Vector2(
                 Mathf.Max(_rect.rect.width, requiredWidth),
                 Mathf.Max(_rect.rect.height, requiredHeight));
