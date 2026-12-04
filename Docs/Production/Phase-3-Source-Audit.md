@@ -523,3 +523,15 @@ Unity execution remains pending.
 
 
 Grant-failure regression assertions were strengthened to verify that failed coin/hint writes also emit no `Changed` notification. Test update: `1d81a30`.
+
+## 2026-12-05 follow-up — reject expired Daily snapshot writes
+
+The Daily reward path already rejected completion after UTC rollover, but the placement-save API could still accept a stale date key. A delayed save from an expired Daily run could therefore overwrite the current day's active snapshot. `SaveActiveDailyPuzzle` now requires its date key to match the current UTC date before mutating or writing the profile. The public API supplies `DateTime.UtcNow`; an internal clock overload keeps historical-date persistence tests deterministic.
+
+Added `SaveActiveDailyPuzzle_RejectsExpiredDateWithoutOverwritingCurrentSnapshot` to verify that an expired run cannot replace the current day's date, seed, or placements and does not touch the profile file. Existing historical-date tests now use the deterministic clock seam.
+
+- Runtime: `b6c59bf45b6a1f3c2891a9fe99f312a36714c955`
+- Regression test: `969da54f63f3e7688225240f13caef3f92928de1`
+- Historical fixture updates: `b14190dbd99c79db6a2adca05262cd2469a958c0`
+
+Unity compilation and TestRunner execution remain pending; UTC rollover behavior still needs Play Mode validation.
