@@ -127,6 +127,14 @@ namespace JT.Runtime.Presentation
         {
             _idle = null;
             _hopping = false;
+            if (_rig != null)
+            {
+                // A disabled screen can interrupt the hop coroutine mid-frame.
+                // Restore the avatar pose so re-enabling the screen never leaves it floating.
+                _rig.anchoredPosition = Vector2.zero;
+                _rig.localScale = Vector3.one;
+            }
+            if (_built) SetMood(_baseMood);
         }
 
         public void SetBaseMood(RaileyMood mood)
