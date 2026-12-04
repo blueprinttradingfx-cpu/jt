@@ -74,6 +74,15 @@ namespace JT.Runtime.Flow
 
         internal static bool ShouldRetryRestoredHardCatchUpNormal(
             bool restorePending, bool profileIsHard) => restorePending && !profileIsHard;
+
+        internal static bool IsDailyChallengeCurrentUtcDate(
+            bool isDailyChallenge, string dailyDateKey, DateTime utcNow)
+        {
+            return isDailyChallenge &&
+                !string.IsNullOrEmpty(dailyDateKey) &&
+                string.Equals(dailyDateKey, GameProgression.GetUtcDateKey(utcNow),
+                    StringComparison.Ordinal);
+        }
         public bool IsCurrentLevelComplete => _isHardMode
             ? _hardSession != null && _hardSession.IsComplete
             : _session != null && _session.IsComplete;
@@ -934,6 +943,14 @@ namespace JT.Runtime.Flow
         {
             if (_completionRaised || !IsCurrentLevelComplete)
                 return;
+
+            if (_isDailyChallenge && !IsDailyChallengeCurrentUtcDate(
+                true, _dailyDateKey, DateTime.UtcNow))
+            {
+                SetPaused(true);
+                SetStatus("DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE");
+                return;
+            }
 
             bool completionSaved = _progression != null;
             if (completionSaved)
