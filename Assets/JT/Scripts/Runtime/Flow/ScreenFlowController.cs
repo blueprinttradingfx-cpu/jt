@@ -371,7 +371,9 @@ namespace JT.Runtime.Flow
             if (gameFlow != null && gameFlow.IsCompletionPersisted)
             {
                 ConfigureCompletionModal();
-                OpenModal(ModalScreen.LevelComplete);
+                // This result modal is part of the same coordinated navigation to Gameplay.
+                // Allow it to begin while the primary-screen fade lock remains active.
+                OpenModal(ModalScreen.LevelComplete, allowDuringPrimaryTransition: true);
             }
             else if (gameFlow != null)
                 gameFlow.SetPaused(false);
@@ -600,9 +602,9 @@ namespace JT.Runtime.Flow
             // fades have settled. With reduced motion, the next LateUpdate clears it.
         }
 
-        private void OpenModal(ModalScreen modal)
+        private void OpenModal(ModalScreen modal, bool allowDuringPrimaryTransition = false)
         {
-            if (_transitioning || modal == ModalScreen.None)
+            if ((_transitioning && !allowDuringPrimaryTransition) || modal == ModalScreen.None)
                 return;
 
             if (_currentModal == modal)
