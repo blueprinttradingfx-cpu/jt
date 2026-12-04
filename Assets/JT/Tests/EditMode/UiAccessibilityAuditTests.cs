@@ -45,6 +45,27 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void LogReport_IncludesUndersizedButtonsOnInactiveScreens()
+        {
+            var canvasObject = new GameObject("InactiveAuditCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+
+            var buttonObject = new GameObject("InactiveUndersizedButton", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(canvasObject.transform, false);
+            buttonObject.GetComponent<RectTransform>().sizeDelta = new Vector2(40f, 40f);
+
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+
+            canvasObject.SetActive(false);
+            LogAssert.Expect(LogType.Warning, new Regex(
+                @"\\[UI Accessibility\\] Button '.*InactiveAuditCanvas/InactiveUndersizedButton.*40 x 40"));
+            Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
+        }
+
+        [Test]
         public void HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits()
         {
             RectTransform rect = _host.GetComponent<RectTransform>();
