@@ -32,7 +32,6 @@ namespace JT.Runtime.Flow
         [SerializeField] private Color upcomingLevelColor = new Color(0.06f, 0.34f, 0.40f, 1f);
 
         [Header("Actions")]
-        [SerializeField] private Button noAdsButton; // Legacy scene reference; hidden during HUD adoption and never wired.
         [SerializeField] private Button hintButton;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private Button autoPlayButton;
@@ -119,7 +118,6 @@ namespace JT.Runtime.Flow
             Hide(profileButton);
             Hide(pauseButton);
             Hide(rewardChestButton);
-            Hide(noAdsButton);
             Hide(hintButton);
             Hide(bannerReservation);
             if (progressNodeImages != null && progressNodeImages.Length > 0 && progressNodeImages[0] != null &&
