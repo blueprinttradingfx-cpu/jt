@@ -148,3 +148,11 @@ Source-level audit and implementation work is substantially complete. The phase 
 - Review the `submitAnalytics: 1` PlayerSettings option in the Unity Editor UI; do not change the serialized value without confirming its meaning in this Editor version.
 
 Android builds, device profiling, signing, and Play Console work remain deferred under the skipped Phase 2 gate.
+
+Additional lifecycle hardening from the continuing source audit:
+
+- Daily reset/restart is now guarded by the current UTC date, preserving expired snapshots and pausing expired runs.
+- Static presentation/audio state is reset at subsystem registration; generated procedural clips are stopped and destroyed on teardown.
+- `RaileyAvatarView` restores its pose/base mood if disabled during its hop coroutine.
+- `CanvasGroupTransition` settles the requested alpha if disabled mid-fade.
+- Regression tests were added for these reset, teardown, and interrupted-animation paths. All newly added tests still require Unity compilation and TestRunner execution.
