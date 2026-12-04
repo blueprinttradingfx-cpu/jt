@@ -1,0 +1,193 @@
+# JT Production-Readiness Audit
+
+**Audit date:** 2026-12-04  
+**Repository:** `blueprinttradingfx-cpu/jt`  
+**Branch:** `main`  
+**Audited source commit:** `d152b5d756184d431ce3f7999f3a1d856eefdf36`  
+**Unity Editor:** `6000.6.5f1` (confirmed project version)  
+**Status:** Development candidate; not yet production-verified
+
+This document is the baseline for subsequent production-readiness reviews. Update findings as fixes are implemented and verified. Distinguish source inspection, automated test evidence, user-confirmed decisions, and device/build verification.
+
+---
+
+## 1. Executive assessment
+
+JT has a substantial gameplay and application foundation: normal and hard puzzle sessions, deterministic procedural generation, solver validation, progression, local persistence with recovery safeguards, daily challenge flow, UI navigation, and accessibility diagnostics.
+
+The remaining work is concentrated in automated-test stabilization, release configuration consistency, Android integration, device QA, and operational release checks.
+
+The previous informal estimate of approximately **65% source-development readiness** is retained only as a rough planning indicator, not a measured quality score or release-readiness certification. A production-ready decision requires green verification and a signed Android release candidate tested on devices.
+
+## 2. Confirmed project decisions and configuration
+
+The following values were explicitly confirmed by the project owner and should be treated as the intended product configuration:
+
+| Setting | Confirmed value | Audit interpretation |
+|---|---|---|
+| Unity Editor | `6000.6.5f1` | Correct project Editor version; do not flag as a discrepancy |
+| `companyName` | `RaileyGames` | Intended publisher/company value |
+| `productName` | `Railey's Jiga Cats Puzzle` | Intended product name |
+| `bundleVersion` | `1.0` | Acceptable initial release version |
+| `AndroidBundleVersionCode` | `1` | Acceptable initial release code; increment for each subsequent Play release |
+| `applicationIdentifier` | `{}` (currently empty) | Android application ID remains to be configured before release |
+
+### Repository configuration check
+
+At audited commit `d152b5d`, `ProjectSettings/ProjectVersion.txt` specifies `6000.6.5f1`, matching the confirmed Editor version.
+
+However, the checked-in `ProjectSettings/ProjectSettings.asset` still contained:
+- `companyName: DefaultCompany`
+- `productName: jt`
+- `bundleVersion: 1.0`
+- `applicationIdentifier: {}`
+- `AndroidBundleVersionCode: 1`
+
+Therefore, the intended company and product names are confirmed, but the repository snapshot inspected for this audit did **not yet reflect** those two values. Verify whether the local Unity project has those changes and commit the Unity-generated settings. Do not hand-edit serialized Unity settings.
+
+The same asset allowed portrait and landscape autorotation. The product is designed for portrait; confirm the intended orientation policy and configure it deliberately.
+
+### Documentation drift
+
+The following documentation still refers to Unity `6000.5.1f1` and must be updated to `6000.6.5f1`:
+- `ai/unity-project-initialization.md`
+- `ai/phase-i-release-gate.md`
+
+The release gate should use the confirmed Unity version rather than an obsolete conditional version statement.
+
+## 3. Latest automated test evidence
+
+Latest uploaded test report:
+`testRunner/TestResults_20261204_191956.xml`
+
+Run window: **2026-12-04 11:19:50Z–11:19:53Z**
+
+| Result | Count |
+|---|---:|
+| Total | 210 |
+| Passed | 206 |
+| Failed | 4 |
+| Inconclusive | 0 |
+| Skipped | 0 |
+| Pass rate | 98.10% |
+
+### Remaining failures in this report
+
+| Test | Failure | Initial classification |
+|---|---|---|
+| `CompletedDatesMarkCalendarAndDisablePlayToday` | Future calendar day expected pure white but received `RGBA(255, 251, 242, 255)` | Calendar presentation assertion / expected design color mismatch |
+| `Gameplay_UsesCozyWoodFloorWithTopAndBottomFades` | `NullReferenceException` at `GameplayHudLayoutDesignTests.cs:41` | Test fixture or expected scene-object lookup; inspect exact null object |
+| `DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress` | Expected object not found at `HomeScreenLayoutDesignTests.cs:41` | Home screen hierarchy/design assertion or fixture drift |
+| `Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions` | Expected `RGBA(1.000, 0.984, 0.949, 1.000)`, received white | Ranks screen presentation assertion / expected design color mismatch |
+
+These are the four failures in the uploaded report. Do not assume they are all production-code defects: determine whether each assertion is stale, the scene hierarchy changed, a fixture is incomplete, or the implementation is incorrect. Do not weaken tests merely to obtain a green result; align tests and implementation with approved UI specifications.
+
+**Gate:** Re-run the complete EditMode suite after fixes. Require zero unexpected failures. Then run PlayMode tests and smoke tests.
+
+## 4. Architecture and codebase observations
+
+The source is organized into distinct domain and runtime responsibilities. Key systems include:
+
+- `PuzzleGenerator` — procedural puzzle construction.
+- `PuzzleSession` — normal-mode authoritative placement state.
+- `HardModeSession` — hard-mode state and rules.
+- `PlacementValidator` — placement constraints.
+- `PuzzleSolver` — solution validation.
+- `PuzzleGameFlow` — gameplay lifecycle and progression.
+- `PuzzleLevelPresenter` — board and piece presentation.
+- `PieceDragController` — piece interaction, drag, reposition, and tray return.
+- `GameProgression` — player progression and local persistence.
+- `ScreenFlowController` — screen and modal navigation.
+
+This is a reasonable foundation. Avoid broad rewrites unless a specific defect or measurable maintainability issue justifies them.
+
+### Large runtime classes to monitor
+
+| File | Approximate line count in inspected source |
+|---|---:|
+| `GameProgression.cs` | 1,324 |
+| `PuzzleGameFlow.cs` | 961 |
+| `ScreenFlowController.cs` | 907 |
+| `PieceDragController.cs` | 573 |
+
+These sizes are maintainability risks, not automatic defects. Prefer incremental extraction of cohesive responsibilities when making future changes.
+
+## 5. Strengths identified in source review
+
+### Gameplay and puzzle systems
+- Normal and Hard modes use separate session rules.
+- Placement validation is centralized.
+- Piece dragging supports picking up and repositioning placed pieces.
+- Returning a placed piece to its tray is supported.
+- Puzzle generation uses deterministic inputs and solver validation.
+- Hint logic is designed to solve from the current board rather than blindly using a stored witness.
+- Daily Challenge progression is separate from normal and Hard progression.
+
+### Persistence
+Source inspection found:
+- Versioned JSON save data.
+- Primary and backup save files.
+- Temporary-file writes.
+- Recovery from a readable backup.
+- Protection against overwriting unsupported or unreadable existing profile data.
+- Save-failure handling and reward idempotency safeguards.
+- Active placement metadata for session restoration.
+
+These are positive design choices, but they still require migration, interrupted-write, process-death, and device-level tests.
+
+## 6. Prioritized production-readiness backlog
+
+### P0 — Must complete before release candidate
+1. Fix or formally resolve all four failures in the latest 210-test report.
+2. Run the complete EditMode suite again and record the new XML result.
+3. Confirm clean Unity compilation in `6000.6.5f1`.
+4. Confirm the checked-in Unity Player settings match the owner-approved values.
+5. Set a unique Android application ID before any Play Store release.
+6. Run PlayMode smoke tests for drag/drop, undo, tray return, hints, completion, restart, pause/resume, and screen/modal navigation.
+7. Verify persistence across app termination and relaunch.
+
+### P1 — Android and integration hardening
+1. Confirm portrait-only orientation policy and Player settings.
+2. Verify Android minimum/target API, scripting backend, architecture, stripping, and signing configuration.
+3. Complete Google Play Games Services setup: plugin, Play Console leaderboard resource, package/signing fingerprints, tester accounts, and device authentication.
+4. Ensure leaderboard submission occurs only after durable normal progression completion; keep Daily Challenge and Hard excluded as documented.
+5. Test offline behavior and GPGS failure paths without blocking gameplay.
+6. Validate save migration, backup recovery, interrupted writes, and duplicate reward protection on device.
+
+### P2 — Quality and operations
+1. Profile startup, frame pacing, memory, allocations, and thermal behavior on representative Android devices.
+2. Test safe areas, UI scaling, touch cancellation, multi-touch, Android Back, pause/resume, and process death.
+3. Verify audio asset assignments, preference routing, interruption, and background/foreground behavior.
+4. Complete localization and accessibility QA against approved screen designs.
+5. Verify crash reporting/diagnostics strategy and privacy disclosures.
+6. Prepare store listing, screenshots, privacy policy, Data safety declarations, signed release candidate, and rollback procedure.
+
+## 7. Release gate checklist
+
+- [ ] All EditMode tests pass; latest XML archived.
+- [ ] PlayMode tests pass.
+- [ ] Unity Editor compilation is clean on `6000.6.5f1`.
+- [ ] ProjectSettings match the confirmed publisher, product, version, code, application ID, and orientation policy.
+- [ ] No secrets or signing credentials are committed.
+- [ ] Normal, Daily, and Hard progression have passed regression tests.
+- [ ] Persistence recovery and interrupted-write tests pass.
+- [ ] Android signed release candidate builds successfully.
+- [ ] Physical-device QA passes on representative devices.
+- [ ] GPGS integration and leaderboard rules are verified on device.
+- [ ] Store and privacy requirements are complete.
+- [ ] Release candidate commit SHA and artifact are recorded.
+
+## 8. Audit evidence and limitations
+
+This baseline was prepared from repository source inspection at commit `d152b5d756184d431ce3f7999f3a1d856eefdf36`, the uploaded test report `TestResults_20261204_191956.xml`, and explicit project-owner configuration decisions recorded on 2026-12-04.
+
+The audit did not execute Unity, compile C# in the Editor, run PlayMode tests, build an APK/AAB, profile a device, or verify Play Console configuration. Those items remain unverified until performed and evidenced.
+
+### Follow-up audit protocol
+
+For each subsequent audit:
+1. Record the audited `main` commit SHA and Unity Editor version.
+2. Inspect the latest uploaded test XML rather than reusing an older result.
+3. Update each finding to **Open**, **In progress**, **Fixed — unverified**, or **Verified**.
+4. Link the fixing commit and test evidence.
+5. Keep release blockers separate from recommendations and maintainability improvements.
