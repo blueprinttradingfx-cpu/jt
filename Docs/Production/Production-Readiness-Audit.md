@@ -405,3 +405,11 @@ The restart/retry path now detects the pending post-catch-up Normal restore and 
 
 - Runtime: `2c7035ef89fcb6140908b69da15f88b75c8f9b3e`
 - Unity compilation and TestRunner pending.
+
+## 2026-12-05 follow-up — Daily Challenge cannot complete after UTC rollover
+
+A Daily session left open across midnight UTC is now prevented from awarding the previous day's reward. Completion requires the active Daily date key to equal the current UTC date; an expired board is paused and the player is prompted to start today's puzzle. Today's challenge uses the existing date-derived seed and its own saved placement snapshot.
+
+- Runtime: `8dfc5304a6c091e90bb81dba414560545d09abed`
+- EditMode coverage: `c9990f1f0442a352e17aa0210e336fedfa4de6bf`
+- Unity compilation/TestRunner and midnight rollover Play Mode verification pending.
