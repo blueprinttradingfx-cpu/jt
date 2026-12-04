@@ -528,3 +528,12 @@ A placement save rejected after UTC rollover now pauses the expired Daily run an
 - Test: `6e654bf19afe55b3e6006fbdc3381b5243d7c930`
 
 **Verification:** source and test are committed; Unity compilation, TestRunner, and Play Mode rollover checks remain pending.
+
+### Daily restart boundary
+
+Daily reset operations are now date-scoped: a reset for a previous UTC date is rejected before profile mutation. The gameplay restart path preserves the expired snapshot and pauses the run instead of clearing it or presenting a misleading restart success. Added progression-level and flow-level EditMode coverage.
+
+- Runtime: `d1153a9`, `6ddc63b`
+- Tests: `2fcbbf9`
+
+**Verification:** source and tests committed; Unity compilation, TestRunner, and Play Mode UTC-boundary checks remain pending.
