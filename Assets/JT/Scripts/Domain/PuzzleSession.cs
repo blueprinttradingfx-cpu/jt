@@ -61,6 +61,21 @@ namespace JT.Domain
             return _placements.ContainsKey(pieceId);
         }
 
+        /// <summary>Removes a committed piece so it can be repositioned.</summary>
+        public bool RemovePlacement(string pieceId)
+        {
+            if (string.IsNullOrEmpty(pieceId) || !_placements.TryGetValue(pieceId, out PiecePlacement placement))
+                return false;
+
+            PieceDefinition piece = FindPiece(pieceId);
+            if (piece == null) return false;
+            for (int i = 0; i < piece.Shape.Count; i++)
+                _occupiedCells.Remove(piece.Shape.Cells[i] + placement.Translation);
+
+            _placements.Remove(pieceId);
+            return true;
+        }
+
         public bool TryGetPlacement(string pieceId, out PiecePlacement placement)
         {
             if (pieceId == null)
