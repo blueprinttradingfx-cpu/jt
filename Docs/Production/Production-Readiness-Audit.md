@@ -380,3 +380,11 @@ In addition to guarding normal placement writes, `SetActiveLevel` now rejects a 
 - EditMode test: `0c176f377b201db682cc278468a35ae83ff85165`
 
 **Status:** source fix and regression test pushed; Unity compilation/TestRunner and gameplay transition checks remain pending.
+
+
+### Follow-up correction — completed Hard levels may advance
+
+The normal-transition guard was refined to avoid blocking legitimate progression: an incomplete active Hard level rejects normal transitions, but a **completed** Hard level may advance to the next Normal level. Added regression coverage for this transition. The Unity TestRunner still needs to verify both the rejection and successful completed-Hard advance cases.
+
+- Runtime correction: `bb8e9ea257833df05215073b98028a78f8efa69c`
+- Regression test: `8da7968e7f4b3e0b216ecdd7c51e03816959d8f3`
