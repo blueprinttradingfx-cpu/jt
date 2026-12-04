@@ -484,3 +484,13 @@ The loader now blocks writes when a parseable primary profile has an unsupported
 - Test: `a927cf0`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — failed grant rollback
+
+`GrantCoins` and `GrantHints` now roll back their in-memory mutation when profile persistence fails. This prevents the active session from displaying a non-durable grant that would disappear on restart. Added EditMode regression coverage for both failure paths.
+
+- Runtime: `359e839`
+- Tests: `18fcd32`
+
+Unity compilation and TestRunner execution remain pending.
