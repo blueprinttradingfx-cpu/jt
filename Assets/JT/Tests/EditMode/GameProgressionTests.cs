@@ -51,6 +51,37 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void OnApplicationPause_WhenPaused_PersistsCurrentProfile()
+        {
+            SetProfileValue("coins", 275);
+            SetProfileValue("hints", 3);
+
+            MethodInfo callback = typeof(GameProgression).GetMethod("OnApplicationPause",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(callback);
+
+            callback.Invoke(_progression, new object[] { true });
+
+            Assert.IsTrue(File.Exists(GetSavePath()));
+            object persisted = ReadProfile(GetSavePath());
+            Assert.AreEqual(275, GetProfileValue<int>(persisted, "coins"));
+            Assert.AreEqual(3, GetProfileValue<int>(persisted, "hints"));
+        }
+
+        [Test]
+        public void OnApplicationPause_WhenResuming_DoesNotRewriteProfile()
+        {
+            string savePath = GetSavePath();
+            MethodInfo callback = typeof(GameProgression).GetMethod("OnApplicationPause",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(callback);
+
+            callback.Invoke(_progression, new object[] { false });
+
+            Assert.IsFalse(File.Exists(savePath));
+        }
+
+        [Test]
         public void SetAudioSettings_WhenSaveSucceeds_PersistsAllPreferences()
         {
             SetPrivateField(_progression, "_persistenceReady", true);
