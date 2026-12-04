@@ -61,16 +61,6 @@ namespace JT.Domain
             return _placements.ContainsKey(pieceId);
         }
 
-        public bool TryGetPlacement(string pieceId, out PiecePlacement placement)
-        {
-            if (string.IsNullOrEmpty(pieceId))
-            {
-                placement = default(PiecePlacement);
-                return false;
-            }
-            return _placements.TryGetValue(pieceId, out placement);
-        }
-
         /// <summary>Removes a committed piece so it can be repositioned.</summary>
         public bool RemovePlacement(string pieceId)
         {
