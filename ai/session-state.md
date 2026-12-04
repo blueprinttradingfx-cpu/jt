@@ -474,11 +474,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 
 - Audited active runtime screen copy, brand/mode terminology, Shop, gameplay HUD, leaderboard wording, and localization bindings.
 - Confirmed the runtime Home title is Railey's / Jiga Cats / Puzzle and Pause branding uses RAILEY'S JIGA CATS. Runtime mode labels use Daily Challenge and Hard. Swap and Bomb offers remain absent.
-- Found a release-blocking copy mismatch: the gameplay HUD still has a No Ads tab, Shop still advertises Remove ads as a one-time purchase, and the modal describes removing banners/pop-ups with unavailable store/restore controls. This conflicts with the approved ad-free launch and deferred/removed Remove Ads IAP. Remove these active UI entry points and claims before release; keep ads/billing SDKs absent.
+- The audit found a release-blocking Remove Ads mismatch. The follow-up ad-free launch cleanup removed the HUD tab, Shop card, modal route/layout, purchase/restore copy, Editor builder references, and obsolete scene objects. The Shop now contains only the centered Hints ×5 offer.
 - Ranks copy claims Today resets at midnight UTC−7 year-round. Verify this against the actual configured GPGS resource/plugin before retaining the player-facing timezone claim.
 - English is the current supported language. UiTextCatalog/LocalizedUiText provide source-copy fallback and translation hooks, but no additional approved locale set, bundled translations, locale selector, or culture policy is present.
 - Created Docs/Release/Copy-and-Localization-Audit.md and linked it from Docs/Release/Phase-4-Release-Integration.md.
-- No runtime copy, scene, localization, or gameplay source was changed. Unity compilation, EditMode/PlayMode tests, and visual copy verification remain pending.
+- Runtime UI/flow, scene, regression tests, and active documentation were updated. Puzzle gameplay, progression, save schema, and ad/billing SDK dependencies were not changed. Unity compilation, EditMode/PlayMode tests, and visual copy verification remain pending.
 - Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin work remains deferred until owner installation.
 
 
