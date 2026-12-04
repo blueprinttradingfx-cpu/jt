@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using JT.Domain;
 using JT.Runtime.Flow;
+using JT.Runtime.Pieces;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -217,6 +218,44 @@ namespace JT.Domain.Tests
             Assert.AreEqual(1, committedCalls);
             Assert.AreEqual(1, removedCalls);
             Assert.AreEqual(1, completedCalls);
+        }
+
+        [Test]
+        public void PieceDragController_EventListenerExceptionsDoNotBlockOtherSubscribers()
+        {
+            PieceDragController drag = _host.AddComponent<PieceDragController>();
+            int committedCalls = 0;
+            int removedCalls = 0;
+            int identifiedCommitCalls = 0;
+
+            drag.PlacementCommitted += () =>
+                throw new InvalidOperationException("drag committed listener failed");
+            drag.PlacementCommitted += () => committedCalls++;
+            drag.PlacementRemoved += () =>
+                throw new InvalidOperationException("drag removed listener failed");
+            drag.PlacementRemoved += () => removedCalls++;
+            drag.Committed += piece =>
+                throw new InvalidOperationException("drag identified listener failed");
+            drag.Committed += piece => identifiedCommitCalls++;
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: drag committed listener failed"));
+            typeof(PieceDragController).GetMethod("RaisePlacementCommitted",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(drag, null);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: drag removed listener failed"));
+            typeof(PieceDragController).GetMethod("RaisePlacementRemoved",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(drag, null);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: drag identified listener failed"));
+            typeof(PieceDragController).GetMethod("RaiseCommitted",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(drag, null);
+
+            Assert.AreEqual(1, committedCalls);
+            Assert.AreEqual(1, removedCalls);
+            Assert.AreEqual(1, identifiedCommitCalls);
         }
 
         [Test]
