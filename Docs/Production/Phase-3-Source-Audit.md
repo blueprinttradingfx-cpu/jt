@@ -314,3 +314,15 @@ Unity verification is pending.
 Phase 3 source work can close only when confirmed source defects are fixed, the relevant regression suite is green, the accessibility report is reviewed, and the audio/text/lifecycle inventory is complete.
 
 This does not certify Android release readiness. Android build/signing/device QA, Google Play Games end-to-end verification, and Play Console release checks remain outside this phase because Phase 2 was skipped.
+
+
+## 2026-12-05 follow-up — guard normal saves during Hard progression
+
+Source review found that `SaveActivePuzzle` serialized the normal snapshot without checking whether the profile's endless progression slot was currently owned by Hard Mode. Normal gameplay currently routes to the Hard-specific save method, but the persistence API itself allowed a stale or misrouted normal write to replace the current level/seed and normal placement snapshot while leaving the Hard mode flag set.
+
+The method now rejects normal-session writes while `currentLevelIsHard`, `isHardCatchUp`, or suspended-normal catch-up metadata is active. This keeps the API boundary consistent with the dedicated `SaveActiveHardPuzzle` path and preserves both normal and Hard snapshots.
+
+- Runtime guard: `7db6b0152f4f6c5366ae97f991b580513a195b9a`
+- Regression test: `7ef9db978ce7263288234231686105b6691d1440`
+
+**Verification:** source and EditMode regression test are committed to `main`. Unity compilation and TestRunner execution are pending. The test asserts that a normal save is rejected and that the active Hard level identity plus both placement snapshots remain unchanged.
