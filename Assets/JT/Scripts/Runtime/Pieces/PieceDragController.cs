@@ -297,8 +297,8 @@ namespace JT.Runtime.Pieces
                 StartCoroutine(PlayPlacementFeedback());
                 RefreshBoardState();
                 AnnouncePlacement();
-                Committed?.Invoke(this);
-                PlacementCommitted?.Invoke();
+                RaiseCommitted();
+                RaisePlacementCommitted();
             }
             else
             {
