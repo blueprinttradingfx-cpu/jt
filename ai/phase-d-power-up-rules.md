@@ -18,7 +18,7 @@ The official gameplay mockup shows Hint only. The approved gameplay HUD remains 
 ### Hint
 
 - Validate the next unplaced witness placement without presenting it first.
-- Consume and persist a free hint first; otherwise deduct and persist 10 coins.
+- Consume and persist a free hint first; otherwise deduct and persist 50 coins.
 - Present the validated move only after the inventory/coin transaction succeeds.
 - Do not consume a hint when no valid hint action can be shown.
 - Hints ×5 grants five hint charges for 150 coins after confirmation.

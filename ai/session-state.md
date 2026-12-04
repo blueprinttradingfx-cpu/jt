@@ -57,7 +57,7 @@ Android APK builds and physical-device validation are intentionally deferred unt
 - Starting balance: 655 coins.
 - Starting free hints: 1.
 - Level completion: +25 coins and +10 XP, once per level number.
-- Hint: consume a free hint first; otherwise cost 10 coins.
+- Hint: consume a free hint first; otherwise cost 50 coins.
 These are implementation defaults, not immutable economy-balance decisions.
 
 ## Remaining implementation
@@ -414,3 +414,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Hint fix (2026-12-04): hints follow the level's witness, so a wrong placed piece that overlaps the remaining witness spots left no valid hint and the button did nothing. `PuzzleGameFlow.TryGetMisplacedHint` now finds the placed piece blocking an unplaced witness piece; `MockupHudController.TryActivateHint` falls back to it (consumes one hint) and `PuzzleLevelPresenter.ShowMisplacedHint` highlights that piece's cells with the status "TRY MOVING THE HIGHLIGHTED CAT". Not compiled or run; no EditMode coverage because it needs a live presenter.
 
 - Hint rework (2026-12-04): normal-mode hints no longer follow the generator witness. `Domain/PartialHintSolver` solves the remaining target from the placements currently on the board (`Place` = next move, `Blocked` = a placed piece that must move, found by removing one placed piece at a time). `PuzzleGameFlow.TryGetHint` / `TryGetMisplacedHint` use it for normal mode and fall back to the witness logic for Hard mode or when the node budget (60000) runs out. This fixes valid alternate placements being flagged as errors. Covered by `PartialHintSolverTests`; nothing compiled or run.
+
+- Hint pricing (2026-12-04): hint cost is now 50 coins once free hints run out (`GameProgression.DefaultHintCost`). The HUD badge is red with the white free-hint count; at zero it turns gold and shows 50. Paying coins flashes a gold "-50" (`FloatingText`) beside the coin counter. At zero hints with fewer than 50 coins the hint button opens the Shop. Tests updated to use the constant; unverified in Unity.

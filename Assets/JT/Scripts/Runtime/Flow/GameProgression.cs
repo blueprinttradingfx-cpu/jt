@@ -17,7 +17,7 @@ namespace JT.Runtime.Flow
     [DisallowMultipleComponent]
     public sealed class GameProgression : MonoBehaviour
     {
-        public const int DefaultHintCost = 10;
+        public const int DefaultHintCost = 50;
         public const int DefaultLevelReward = 25;
         public const int DefaultDailyReward = 25;
         public const int HintPackCost = 150;

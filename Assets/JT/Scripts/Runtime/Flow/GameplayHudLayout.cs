@@ -36,6 +36,7 @@ namespace JT.Runtime.Flow
         public Button AutoPlayButton { get; private set; }
 #endif
         public Text HintCountLabel { get; private set; }
+        public Image HintBadge { get; private set; }
         public GameObject BannerReservation { get; private set; }
 
         private RectTransform _top, _bottom;
@@ -272,8 +273,9 @@ namespace JT.Runtime.Flow
             Img(c, "BulbNeck", 189f, 50f, 12f, 8f, FaceSprites.Box(12f, 8f, 3f, Gold));
             Img(c, "BulbBase", 188f, 60f, 14f, 6f, FaceSprites.Box(14f, 6f, 3f, Hex("E8D2AA")));
 
-            Img(c, "HintBadge", 214f, 10f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Hex("FF5A5F")));
-            HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
+            HintBadge = Img(c, "HintBadge", 211f, 8f, 32f, 28f, FaceSprites.Box(32f, 28f, 14f, Color.white));
+            HintBadge.color = Hex("FF5A5F");
+            HintCountLabel = Txt(c, "HintCount", "1", 211f, 8f, 32f, 28f, 14, Color.white, TextAnchor.MiddleCenter);
 
             BuildFloorProps(c);
 

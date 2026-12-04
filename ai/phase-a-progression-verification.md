@@ -14,8 +14,8 @@ Status: source implementation committed; run these checks in Unity Editor after 
 - [ ] Return to the completed result or relaunch before pressing Next Level; confirm no duplicate reward.
 - [ ] Press Next Level and confirm the new level and seed are saved.
 - [ ] Use a hint while a free hint remains; confirm the hint count decreases and coins do not.
-- [ ] Use another hint with zero free hints; confirm 10 coins are deducted.
-- [ ] With fewer than 10 coins and no free hints, confirm Hint is disabled and no balance changes.
+- [ ] Use another hint with zero free hints; confirm 50 coins are deducted.
+- [ ] With fewer than 50 coins and no free hints, confirm Hint is disabled and no balance changes.
 
 ## Session persistence
 - [ ] Place one or more pieces and exit Play Mode, then relaunch.

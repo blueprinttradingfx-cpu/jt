@@ -21,7 +21,7 @@ Status: source implementation and Phase A persistence-safety fixes committed; Un
 - Persist completed-level state and avoid duplicate completion rewards.
 - Track completed levels and experience.
 - Award 25 coins per newly completed level.
-- Give one starting hint; consume free hints first, then charge 10 coins per hint.
+- Give one starting hint; consume free hints first, then charge 50 coins per hint.
 - Persist audio/haptic preference values for the Settings phase.
 - Roll back normal and Daily completion rewards, completion guards, saved state, and active-puzzle level/seed/placements when the profile write fails.
 - Expose live coin and hint values to the HUD and navigation screens.
@@ -33,7 +33,7 @@ Acceptance:
 - [x] Restart clears placements but keeps the same level/seed; regression coverage verifies the durable reset (Unity execution pending).
 - [x] Add normal-mode profile-reload regression coverage for saved level/seed and exact placement restoration (Unity execution pending).
 - [x] Relaunch after completion restores the completed level identity and reward watermark without a second payout (Unity execution pending).
-- [x] Free hints are consumed before coins; later hints cost 10 coins, with transaction rollback coverage (Unity execution pending).
+- [x] Free hints are consumed before coins; later hints cost 50 coins, with transaction rollback coverage (Unity execution pending).
 - [x] An unreadable primary save recovers from the backup where possible; unsupported/unreadable primary and backup files remain preserved when recovery is impossible (Unity execution pending).
 - [x] Add EditMode regression coverage for normal and Daily completion save-failure rollback, backup recovery, unsupported-profile preservation, initial-profile-write failure, and normal-mode snapshot reload; Unity execution remains pending.
 - [x] Gate gameplay startup on a successfully written profile snapshot. When storage is unavailable, gameplay input remains disabled and a recovery status is shown; original profile files are not overwritten.

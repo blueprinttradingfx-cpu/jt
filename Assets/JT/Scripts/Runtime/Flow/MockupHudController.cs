@@ -1,4 +1,5 @@
 using System;
+using JT.Runtime.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -140,6 +141,7 @@ namespace JT.Runtime.Flow
             autoPlayButton = _raileyHud.AutoPlayButton;
 #endif
             hintCountLabel = _raileyHud.HintCountLabel;
+            _hintBadge = _raileyHud.HintBadge;
             bannerReservation = _raileyHud.BannerReservation;
 
             // Cozy cat palette for the progress nodes (overrides any older serialized colours).
@@ -299,9 +301,21 @@ namespace JT.Runtime.Flow
             }
         }
 
+        private Image _hintBadge;
+
         private void RefreshHintCount()
         {
-            if (hintCountLabel != null) LocalizedUiText.BindFormat(hintCountLabel, "{0}", remainingHints);
+            // Free hints: red badge, white count. None left: gold badge showing the coin price.
+            bool free = remainingHints > 0;
+            if (hintCountLabel != null)
+            {
+                if (free) LocalizedUiText.BindFormat(hintCountLabel, "{0}", remainingHints);
+                else LocalizedUiText.BindFormat(hintCountLabel, "{0}", GameProgression.DefaultHintCost);
+                hintCountLabel.color = free ? Color.white : new Color(0.29f, 0.16f, 0.1f, 1f);
+                hintCountLabel.fontSize = free ? 14 : 13;
+            }
+            if (_hintBadge != null)
+                _hintBadge.color = free ? new Color(1f, 0.353f, 0.373f, 1f) : new Color(1f, 0.82f, 0.25f, 1f);
             if (hintButton != null)
                 // Stays tappable at zero hints so it can take the player to the Shop to get more.
                 hintButton.interactable = _progression != null;
@@ -361,7 +375,7 @@ namespace JT.Runtime.Flow
             {
                 // A wrong piece is blocking every witness spot: point at the piece in the way.
                 if (gameFlow.TryGetMisplacedHint(out JT.Domain.PiecePlacement misplaced) &&
-                    _progression.TryConsumeHint(GameProgression.DefaultHintCost))
+                    ConsumeHint())
                 {
                     if (gameFlow.PresentMisplacedHint(misplaced))
                     {
@@ -376,7 +390,7 @@ namespace JT.Runtime.Flow
             }
 
             // TryGetHint verifies the active session, witness placement, and matching presenter piece.
-            if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost))
+            if (!ConsumeHint())
             {
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
@@ -390,6 +404,18 @@ namespace JT.Runtime.Flow
 
             HintRequested?.Invoke();
             PowerUpActivated?.Invoke(PowerUpKind.Hint);
+            return true;
+        }
+
+        // Spends a free hint or the coin price; a coin payment flashes a gold "-50" beside the coin counter.
+        private bool ConsumeHint()
+        {
+            int coinsBefore = _progression.Coins;
+            if (!_progression.TryConsumeHint(GameProgression.DefaultHintCost)) return false;
+            int spent = coinsBefore - _progression.Coins;
+            if (spent > 0 && currencyLabel != null)
+                FloatingText.Spawn(currencyLabel.rectTransform, "-" + spent, new Color(1f, 0.82f, 0.25f, 1f), 20,
+                    new Vector2(46f, 2f));
             return true;
         }
 

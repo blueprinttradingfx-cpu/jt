@@ -609,15 +609,16 @@ namespace JT.Domain.Tests
         [Test]
         public void ConsumeHint_UsesFreeInventoryBeforeCoins()
         {
-            SetProfileValue("coins", 20);
+            int cost = GameProgression.DefaultHintCost;
+            SetProfileValue("coins", cost * 2);
             SetProfileValue("hints", 1);
 
-            Assert.IsTrue(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
-            Assert.AreEqual(20, _progression.Coins);
+            Assert.IsTrue(_progression.TryConsumeHint(cost));
+            Assert.AreEqual(cost * 2, _progression.Coins);
             Assert.AreEqual(0, _progression.Hints);
 
-            Assert.IsTrue(_progression.TryConsumeHint(GameProgression.DefaultHintCost));
-            Assert.AreEqual(10, _progression.Coins);
+            Assert.IsTrue(_progression.TryConsumeHint(cost));
+            Assert.AreEqual(cost, _progression.Coins);
             Assert.AreEqual(0, _progression.Hints);
         }
 
