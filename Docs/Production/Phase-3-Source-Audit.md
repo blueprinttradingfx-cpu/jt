@@ -90,7 +90,28 @@ No external audio license is currently required for the inspected generated wave
 - Verify audio settings survive relaunch and still route independently.
 - Verify Android Back and nested modal behavior on a device (deferred with Phase 2).
 
-## 6. Performance review
+## 6. Runtime stability and performance review
+
+### Event and initialization lifecycle
+
+The reviewed long-lived listeners use paired subscription cleanup:
+
+- `ScreenFlowController` removes its `PuzzleGameFlow`, progression, layout, and secondary-screen event handlers in `OnDestroy`.
+- `SoundDirector` and `MascotCatView` subscribe to `GameplayFeedback` while enabled and unsubscribe on disable.
+- `LocalizedUiText` subscribes to catalog changes while enabled and unsubscribes on disable.
+- `AudioChannelSource` registers/unregisters with `GameAudioService`; the service also discovers already-present active and inactive channel components during initialization.
+
+Scene-wide searches are used during setup or the development-only accessibility audit, not in the reviewed per-frame gameplay/drag paths. The runtime has several small per-frame layout/animation checks (`SafeAreaFitter`, `BoardViewportFitter`, cat views, floating text); these are bounded by screen changes or active animated UI objects. No source-only evidence currently justifies removing them or undertaking a broad refactor.
+
+### LIFE-002 — Primary screen transition lock released too early
+
+**Status:** Fixed in source; Unity verification pending.
+
+`ScreenFlowController.SetPrimaryScreen` set `_transitioning = true` while starting CanvasGroup fades, but then immediately reset it to false. That bypassed the existing `LateUpdate` transition-settlement check and allowed subsequent navigation calls while a primary-screen fade was still active. The immediate reset was removed; `LateUpdate` now owns releasing the lock after `HasActiveTransitions()` reports no active fades. With reduced motion, transitions settle immediately and the next `LateUpdate` releases the lock.
+
+A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation and clears after the next transition check. Commits: `abcb5a3` (runtime fix), `de96f9b` (test). The test still needs Unity execution.
+
+### Performance boundary
 
 The source inspection found several large orchestration classes, including `GameProgression`, `PuzzleGameFlow`, `ScreenFlowController`, and `PieceDragController`. Their size is a maintainability concern, not proof of a runtime performance problem.
 
@@ -106,7 +127,8 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 | LOC-001 | Localization foundation exists; English only is approved | Accepted | Keep source strings catalog-bound; no unapproved locale UI |
 | AUD-001 | Procedural audio and independent channel routing exist | Source reviewed | Listening/interruption QA later |
 | LIFE-001 | Save-on-pause and drag cancellation exist | Source reviewed | Process-death and relaunch tests later |
-| PERF-001 | Large orchestration classes | Monitor | Refactor only with a specific defect or measured need |
+| LIFE-002 | Primary-screen transition lock cleared before fades settled | Fixed in source; regression test added, Unity verification pending | Pull latest main and run full EditMode TestRunner; smoke-test rapid screen navigation |
+| PERF-001 | Large orchestration classes and bounded per-frame view updates | Monitor | Refactor only with a specific defect or measured need; profile on device later |
 
 ## 8. Phase 3 completion boundary
 
