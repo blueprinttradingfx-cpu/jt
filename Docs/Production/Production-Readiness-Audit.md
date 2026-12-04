@@ -271,3 +271,14 @@ A placed piece returned to the tray changed the authoritative session but previo
 - Source audit update: `cbc2de8d1dfa986d6de1160bdd36b6c1d983f7c1`
 
 Unity verification is pending. In Play Mode, verify a placed piece returned to the tray remains there after relaunch, and verify a failed save restores the last durable board state.
+
+
+## 2026-12-05 follow-up — gameplay flow event isolation
+
+`PuzzleGameFlow.LevelChanged` and `LevelCompleted` now dispatch each subscriber independently. A faulty screen/presentation listener is logged without aborting the flow caller or preventing later listeners from receiving the event. Completion is still persisted before `LevelCompleted` is published. Regression test: `PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOtherSubscribers`.
+
+- Runtime: `fc49acfcef16293283c6e07a45023a721184367e`
+- Test: `1de4da036a5a46c58e5ab3e39927b1e968feeacb`
+- Source audit: `5dce606957bbd0d75e666ec1ee3725b71cae496b`
+
+Unity execution is pending; no new test pass is claimed.
