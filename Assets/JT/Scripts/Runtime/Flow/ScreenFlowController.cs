@@ -434,7 +434,7 @@ namespace JT.Runtime.Flow
 
         public void ResumeGameplay()
         {
-            if (_currentModal != ModalScreen.Pause) return;
+            if (_transitioning || _currentModal != ModalScreen.Pause) return;
             // A full board whose completion could not be saved is not resumable.
             // Keep Pause open so Restart/Home remain available for recovery.
             if (gameFlow != null && gameFlow.IsCurrentLevelComplete &&
@@ -447,7 +447,7 @@ namespace JT.Runtime.Flow
 
         public void RestartLevel()
         {
-            if (gameFlow == null || !gameFlow.RestartLevel()) return;
+            if (_transitioning || gameFlow == null || !gameFlow.RestartLevel()) return;
             CloseAllModalsInternal();
             SetPrimaryScreen(PrimaryScreen.Gameplay);
             gameFlow.SetPaused(false);
@@ -460,7 +460,7 @@ namespace JT.Runtime.Flow
 
         public void NextLevel()
         {
-            if (gameFlow == null || _currentModal != ModalScreen.LevelComplete ||
+            if (_transitioning || gameFlow == null || _currentModal != ModalScreen.LevelComplete ||
                 !gameFlow.IsCompletionPersisted)
                 return;
 
@@ -490,7 +490,7 @@ namespace JT.Runtime.Flow
 
         public void RetryAfterGameOver()
         {
-            if (gameFlow == null || _currentModal != ModalScreen.GameOver)
+            if (_transitioning || gameFlow == null || _currentModal != ModalScreen.GameOver)
                 return;
 
             if (!gameFlow.RetryCurrentSeed()) return;
