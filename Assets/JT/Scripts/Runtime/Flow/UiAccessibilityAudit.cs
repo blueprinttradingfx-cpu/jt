@@ -82,7 +82,7 @@ namespace JT.Runtime.Flow
                         : Vector2.zero;
                     Debug.LogWarning(
                         $"[UI Accessibility] Button '{GetPath(button.transform)}' is below the " +
-                        $"{MinimumTouchTarget:0} x {MinimumTouchTarget:0} reference-unit touch target ({size.x:0.#} x {size.y:0.#}).",
+                        $"{MinimumTouchTarget:0} x {MinimumTouchTarget:0} reference-unit touch target ({size.x:0.00} x {size.y:0.00}).",
                         button);
                     issues++;
                 }
