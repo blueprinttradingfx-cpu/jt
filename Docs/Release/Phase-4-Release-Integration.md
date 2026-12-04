@@ -209,7 +209,7 @@ The source inventory and release copy findings are documented in [Copy and Local
 
 - Current runtime Home title uses Railey's / Jiga Cats / Puzzle; Pause branding uses RAILEY'S JIGA CATS.
 - Active mode labels and completion copy use Daily Challenge, Hard, and cat-themed completion language. Swap and Bomb offers are absent from the runtime Shop.
-- **Resolved in source:** removed the gameplay HUD No Ads tab, Shop Remove Ads card, Remove Ads modal route/layout, purchase/restore copy, and generated-scene creation/validation references. The Shop now presents only the centered Hints ×5 offer. The legacy serialized no-ads button reference remains solely to hide that old control in the existing scene; it is not wired. No ad or billing SDK was added. Unity verification remains pending.
+- **Resolved in source:** removed the gameplay HUD No Ads tab, Shop Remove Ads card, Remove Ads modal route/layout, purchase/restore copy, and generated-scene creation/validation references. The Shop now presents only the centered Hints ×5 offer. The obsolete serialized HUD button and empty modal CanvasGroup were also removed from the current scene. No ad or billing SDK was added. Unity verification remains pending.
 - Ranks copy currently states that Today resets at midnight UTC−7 year-round. Verify this against the actual configured Google Play Games resource/plugin, then simplify or remove the timezone statement if it is not essential.
 - English is the current supported source language. Localization bindings exist, but no additional approved language set, bundled translations, locale selector, or culture policy exists.
 - Unity text clipping/wrapping, narrow portrait, and visual copy QA remain pending.
