@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `2bcf394ca3cfbc2800959d1c457330bb87d0c5f4` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `de2c95b536f39baf5a88cc070990ac802fe1b0f9` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -235,6 +235,19 @@ Regression test: `PuzzleLevelPresenter_EventListenerExceptionsDoNotBlockOtherSub
 - Test: `2bcf394ca3cfbc2800959d1c457330bb87d0c5f4`
 
 Unity verification is pending.
+
+### LIFE-008 — Piece drag event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`PieceDragController` commits or removes a placement in the authoritative session before publishing its presentation/undo events. Those events previously used direct multicast invocation. A throwing subscriber could therefore interrupt the drag callback after the session had already changed, skip subsequent notifications, and leave observers out of sync. `Committed`, `PlacementCommitted`, and `PlacementRemoved` now invoke subscribers independently and log failures while continuing dispatch. This applies to both pointer-driven placement and `TryAutoPlace`.
+
+Regression test: `PieceDragController_EventListenerExceptionsDoNotBlockOtherSubscribers` covers all three event types.
+
+- Runtime: `451d15607633ae10b73822570276af8008938b05`
+- Test: `de2c95b536f39baf5a88cc070990ac802fe1b0f9`
+
+Unity verification is pending; retain normal, Hard, undo, tray-return, and autoplay Play Mode checks.
 
 ## 9. Phase 3 completion boundary
 
