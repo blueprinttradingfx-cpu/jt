@@ -487,7 +487,8 @@ namespace JT.Domain.Tests
         [Test]
         public void DailyCompletion_DoesNotRaiseNormalLeaderboardEvent()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             Type placementType = typeof(GameProgression).GetNestedType(
                 "SavedPlacement", BindingFlags.NonPublic);
             SetProfileValue("dailyActiveDateKey", dateKey);
@@ -496,7 +497,7 @@ namespace JT.Domain.Tests
             bool raised = false;
             _progression.NormalLevelCompleted += level => raised = true;
 
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, GameProgression.DefaultDailyReward, utcNow));
 
             Assert.IsFalse(raised);
         }
@@ -1703,7 +1704,8 @@ namespace JT.Domain.Tests
         public void DailyRunSaveAndCompletion_PreserveHardAndSuspendedEndlessState()
         {
             SetProfileValue("coins", 0);
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             int dailySeed = GameProgression.GetDailySeed(dateKey);
             SetProfileValue("currentLevelNumber", 30);
             SetProfileValue("currentSeed", 303030);
@@ -1727,7 +1729,7 @@ namespace JT.Domain.Tests
                 session.TryPlace("daily-piece", new CellCoord(0, 0)));
 
             Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, dailySeed, session));
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
 
             Assert.AreEqual(30, _progression.CurrentLevelNumber);
             Assert.AreEqual(303030, _progression.CurrentSeed);
@@ -2030,7 +2032,7 @@ namespace JT.Domain.Tests
             const string dateKey = "2026-12-01";
             SetProfileValue("coins", 100);
 
-            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(_progression.HasCompletedDailyChallenge(dateKey));
             Assert.IsFalse(File.Exists(GetSavePath()));
@@ -2039,14 +2041,15 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_ClearsActiveDailySnapshotWithReward()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             SetProfileValue("coins", 100);
             SetProfileValue("dailyActiveDateKey", dateKey);
             SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
             SetProfileValue("dailyActivePlacements",
                 CreateSavedPlacements("daily-piece", 1, 2));
 
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
 
             Assert.AreEqual(125, _progression.Coins);
             Assert.IsTrue(_progression.HasCompletedDailyChallenge(dateKey));
@@ -2059,7 +2062,8 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_WhenSaveFails_RollsBackRewardAndDateGuard()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             string previousDateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow.AddDays(-1));
             SetProfileValue("coins", 100);
             SetProfileValue("completedDailyDates", new[] { previousDateKey });
@@ -2071,7 +2075,7 @@ namespace JT.Domain.Tests
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
-            bool recorded = _progression.RecordDailyCompletion(dateKey, 25);
+            bool recorded = _progression.RecordDailyCompletion(dateKey, 25, utcNow);
 
             Assert.IsFalse(recorded);
             Assert.AreEqual(100, _progression.Coins);
@@ -2087,7 +2091,8 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_CanRetryAfterPersistenceFailureWithoutLosingSnapshot()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             int seed = GameProgression.GetDailySeed(dateKey);
             SetProfileValue("coins", 100);
             SetProfileValue("dailyActiveDateKey", dateKey);
@@ -2106,7 +2111,7 @@ namespace JT.Domain.Tests
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
-            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(_progression.HasCompletedDailyChallenge(dateKey));
             Assert.AreEqual(0, changedNotifications,
@@ -2114,7 +2119,7 @@ namespace JT.Domain.Tests
 
             SetPrivateField(_progression, "_savePath",
                 Path.Combine(_temporaryDirectory, "daily-retry-profile.json"));
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
             Assert.AreEqual(125, _progression.Coins);
             Assert.IsTrue(_progression.HasCompletedDailyChallenge(dateKey));
             Assert.AreEqual(string.Empty,
@@ -2133,14 +2138,15 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_ReloadRestoresDurableHistoryAndClearedSnapshot()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             SetProfileValue("coins", 100);
             SetProfileValue("dailyActiveDateKey", dateKey);
             SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
             SetProfileValue("dailyActivePlacements",
                 CreateSavedPlacements("daily-piece", 1, 2));
 
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
             Assert.IsTrue(File.Exists(GetSavePath()),
                 "A successful completion must have a durable profile file.");
 
@@ -2174,7 +2180,8 @@ namespace JT.Domain.Tests
         [Test]
         public void ActiveDailySnapshot_ReloadPreservesDateSeedAndPlacements()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             int seed = GameProgression.GetDailySeed(dateKey);
             SetProfileValue("dailyActiveDateKey", dateKey);
             SetProfileValue("dailyActiveSeed", seed);
@@ -2217,7 +2224,8 @@ namespace JT.Domain.Tests
         [Test]
         public void RecordDailyCompletion_DuplicateRetryDoesNotAwardCoinsTwice()
         {
-            string dateKey = GameProgression.GetUtcDateKey(DateTime.UtcNow);
+            DateTime utcNow = DateTime.UtcNow;
+            string dateKey = GameProgression.GetUtcDateKey(utcNow);
             SetProfileValue("coins", 100);
             SetProfileValue("dailyActiveDateKey", dateKey);
             SetProfileValue("dailyActiveSeed", GameProgression.GetDailySeed(dateKey));
@@ -2227,8 +2235,8 @@ namespace JT.Domain.Tests
             int changedNotifications = 0;
             _progression.Changed += () => changedNotifications++;
 
-            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25));
-            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25));
+            Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
+            Assert.IsFalse(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
             Assert.AreEqual(1, changedNotifications,
                 "A duplicate completion retry must not trigger another calendar refresh.");
             Assert.AreEqual(125, _progression.Coins);
