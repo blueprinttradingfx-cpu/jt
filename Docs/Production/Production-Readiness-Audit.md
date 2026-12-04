@@ -139,11 +139,11 @@ These are positive design choices, but they still require migration, interrupted
 ## 6. Prioritized production-readiness backlog
 
 ### P0 — Must complete before release candidate
-1. Fix or formally resolve all four failures in the latest 210-test report.
+1. Reconcile the three failures in the latest uploaded 210-test report with the owner's later reported green TestRunner run; upload a fresh XML after the newest navigation tests.
 2. Run the complete EditMode suite again and record the new XML result.
-3. Confirm clean Unity compilation in `6000.6.5f1`.
-4. Confirm the checked-in Unity Player settings match the owner-approved values.
-5. Set a unique Android application ID before any Play Store release.
+3. Confirm clean Unity compilation in `6000.6.5f1` after the latest runtime/editor-validator changes.
+4. Confirm the checked-in Unity Player settings in the Editor; the repository now contains the owner-approved company/product, package ID, version, and portrait orientation.
+5. Keep the unique Android application ID `com.raileygames.jigacatspuzzle` stable for Play Store release.
 6. Run PlayMode smoke tests for drag/drop, undo, tray return, hints, completion, restart, pause/resume, and screen/modal navigation.
 7. Verify persistence across app termination and relaunch.
 
