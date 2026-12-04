@@ -132,6 +132,27 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Changed_ListenerExceptionDoesNotInterruptDurableMutationOrOtherListeners()
+        {
+            int laterListenerCalls = 0;
+            _progression.Changed += () =>
+                throw new InvalidOperationException("progression listener failed");
+            _progression.Changed += () => laterListenerCalls++;
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^InvalidOperationException: progression listener failed"));
+
+            Assert.DoesNotThrow(() => _progression.GrantCoins(1));
+
+            Assert.AreEqual(656, _progression.Coins);
+            Assert.AreEqual(1, laterListenerCalls,
+                "A failing listener must not prevent subsequent listeners from receiving the change.");
+            Assert.IsTrue(File.Exists(GetSavePath()),
+                "The profile mutation must remain durable despite a presentation listener failure.");
+            Assert.AreEqual(656, GetProfileValue<int>(ReadProfile(GetSavePath()), "coins"));
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventDoesNotFireWhenCompletionSaveFails()
         {
             MakeSavePathUnwritable();
