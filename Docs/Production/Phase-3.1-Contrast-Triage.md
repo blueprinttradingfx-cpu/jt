@@ -4,7 +4,7 @@ Date: 2026-12-04
 
 ## Latest Play Mode audit
 
-The user-reported audit inspected 48 buttons and 137 text labels and reported 12 estimated contrast findings. Touch-target warnings and text truncation warnings remained at zero.
+The user-reported follow-up audit inspected 48 buttons and 137 text labels and reported 5 estimated contrast findings, down from 12. Touch-target warnings and text truncation warnings remained at zero.
 
 The contrast checker compares `Text.color` against the nearest opaque ancestor `Image.color`. It does not sample sprite texture pixels or account for overlapping sibling graphics. Treat its ratio as a diagnostic estimate, not a rendered-pixel measurement.
 
@@ -21,17 +21,20 @@ The following source-backed color issues were corrected:
 
 EditMode assertions were added for the navigation, All Time tab, Level Complete title/reward, and Hard dialog confirmation contrast states.
 
+## Audit precision follow-up
+
+The contrast pass now evaluates only active-in-hierarchy labels. Inactive screens and hidden legacy HUD labels remain included in touch-target and layout-overflow checks, but do not produce contrast findings while they are not rendered. The contrast pass also skips ancestor Images with a Sprite assigned because `Image.color` is a tint and does not describe the sprite texture's actual pixel luminance. Dedicated EditMode tests cover both behaviors.
+
 ## Findings that are not reliable visual failures
 
-- `GameplayScreen/ProgressStrip/ProgressNode_0/LevelNumber`, `GameplayScreen/HintButton/Label`, and `GameplayScreen/HintButton/HintCount` are in the legacy serialized HUD hierarchy. `MockupHudController.AdoptRaileyHud()` hides the legacy controls and replaces them with the runtime Railey HUD. The audit intentionally includes inactive descendants, so these hidden legacy labels are still reported.
-- `GameplayScreen/RaileyHud/Bottom/AutoPlayButton/Label` is white text over a dark procedural sprite. The sprite texture carries the dark plank appearance while the Image tint remains white; comparing tint values alone is not meaningful.
-- `HomeScreen/.../DailyCard/Date/MonthText` is reported against a white-tinted ancestor Image. The actual sprite/background pixels need visual inspection before changing its text color.
+- `GameplayScreen/ProgressStrip/ProgressNode_0/LevelNumber`, `GameplayScreen/HintButton/Label`, and `GameplayScreen/HintButton/HintCount` were reported in the legacy serialized HUD hierarchy. `MockupHudController.AdoptRaileyHud()` hides these controls and replaces them with the runtime Railey HUD. They are now excluded from contrast estimates while inactive.
+- `GameplayScreen/RaileyHud/Bottom/AutoPlayButton/Label` is white text over a dark procedural sprite. Sprite-backed ancestors are now excluded from tint-only contrast estimates.
+- `HomeScreen/.../DailyCard/Date/MonthText` was reported against a white-tinted ancestor Image. If that Image has a Sprite assigned, the updated audit skips it; otherwise the remaining solid-color estimate still requires visual confirmation.
 
 ## Verification still required
 
-1. Run Unity TestRunner after pulling the contrast changes.
-2. Re-run the Play Mode accessibility audit.
-3. Visually inspect the Home month label and any remaining visible text on device/Game view. Do not recolor sprite-backed UI based only on Image tint values.
-4. Confirm no regression to the approved visual design.
+1. Run Unity TestRunner after pulling the audit precision changes.
+2. Re-run the Play Mode accessibility audit and confirm the three hidden legacy HUD findings and sprite-backed false positives are gone.
+3. Visually inspect any remaining solid-color contrast warnings and confirm no regression to the approved visual design.
 
 This source review and test coverage do not constitute Unity runtime, screenshot, device, or release certification.
