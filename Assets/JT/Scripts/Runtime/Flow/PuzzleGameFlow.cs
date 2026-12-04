@@ -52,6 +52,9 @@ namespace JT.Runtime.Flow
         private bool _isPaused;
         private bool _isDailyChallenge;
         private bool _isHardMode;
+        // True when the Hard catch-up profile has been restored to Normal but the
+        // corresponding in-memory Normal session still needs to be presented.
+        private bool _hardCatchUpNormalRestorePending;
         private int _hardLevelNumber;
         private string _dailyDateKey = string.Empty;
 
@@ -469,6 +472,17 @@ namespace JT.Runtime.Flow
             if (_isDailyChallenge || IsNextLevelHard || presenter == null)
                 return false;
 
+            // TryRestoreSuspendedNormalProgression commits the profile before the
+            // presenter is rebuilt. If the following presentation/snapshot repair
+            // fails, retry the exact durable Normal identity instead of deriving a
+            // new seed from the old Hard session.
+            if (_hardCatchUpNormalRestorePending && _progression != null &&
+                !_progression.CurrentLevelIsHard)
+            {
+                return GenerateAndPresent(
+                    _progression.CurrentSeed, false, true, _progression.CurrentLevelNumber);
+            }
+
             if (_isHardMode && _progression != null && _progression.CurrentHardIsCatchUp)
             {
                 // Generate before mutating the durable profile. If generation fails,
@@ -501,6 +515,7 @@ namespace JT.Runtime.Flow
                     return false;
                 }
 
+                _hardCatchUpNormalRestorePending = true;
                 return GenerateAndPresent(
                     restoredSeed, false, true, restoredLevelNumber, preparedResult);
             }
@@ -598,6 +613,7 @@ namespace JT.Runtime.Flow
             // Commit the new in-memory mode only after generation, restoration,
             // and any required durable snapshot repair have all succeeded.
             _completionRaised = false;
+            _hardCatchUpNormalRestorePending = false;
             _isHardMode = true;
             _isDailyChallenge = false;
             _dailyDateKey = string.Empty;
@@ -732,6 +748,7 @@ namespace JT.Runtime.Flow
             }
 
             _completionRaised = false;
+            _hardCatchUpNormalRestorePending = false;
             _isHardMode = false;
             _hardSession = null;
             _hardWitness = null;
