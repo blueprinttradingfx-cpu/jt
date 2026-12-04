@@ -83,6 +83,23 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void ResumeGameplay_DoesNotDismissPauseWhileTransitionIsActive()
+        {
+            GameObject controllerObject = new GameObject("ScreenFlowController");
+            controllerObject.transform.SetParent(_host.transform, false);
+            controllerObject.SetActive(false);
+            ScreenFlowController controller = controllerObject.AddComponent<ScreenFlowController>();
+            SetField(controller, "_currentModal", ScreenFlowController.ModalScreen.Pause);
+            SetField(controller, "_transitioning", true);
+
+            controller.ResumeGameplay();
+
+            Assert.AreEqual(ScreenFlowController.ModalScreen.Pause, controller.CurrentModal,
+                "A Resume action must not mutate the modal stack while its transition is active.");
+            Assert.IsTrue(controller.IsTransitioning);
+        }
+
+        [Test]
         public void CompletionModal_CanOpenAsPartOfLockedGameplayNavigation()
         {
             GameObject modalObject = new GameObject("CompleteModal", typeof(RectTransform), typeof(CanvasGroup));
