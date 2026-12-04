@@ -143,6 +143,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(1, session.GetHitCount(new CellCoord(1, 0)));
             Assert.AreEqual(PlacementValidity.Valid,
                 session.PreviewPlacement("overlay-a-0", new CellCoord(1, 0)));
+            session.Reset();
 
             for (int i = 0; i < witness.Count; i++)
                 if (witness[i].PieceId != "base-0-2")
