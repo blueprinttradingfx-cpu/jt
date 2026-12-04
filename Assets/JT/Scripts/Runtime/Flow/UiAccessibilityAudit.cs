@@ -57,7 +57,7 @@ namespace JT.Runtime.Flow
             for (int i = 0; i < buttons.Length; i++)
             {
                 Button button = buttons[i];
-                if (button == null || !button.gameObject.activeInHierarchy) continue;
+                if (button == null) continue;
 
                 RectTransform rect = button.transform as RectTransform;
                 if (!HasMinimumTouchTarget(rect))
@@ -94,8 +94,7 @@ namespace JT.Runtime.Flow
             for (int i = 0; i < labels.Length; i++)
             {
                 Text label = labels[i];
-                if (label == null || !label.gameObject.activeInHierarchy || !label.enabled ||
-                    string.IsNullOrEmpty(label.text))
+                if (label == null || !label.enabled || string.IsNullOrEmpty(label.text))
                     continue;
 
                 RectTransform labelRect = label.rectTransform;
