@@ -58,7 +58,10 @@ namespace JT.Domain.Tests
             dailyObject.transform.SetParent(_host.transform, false);
             CanvasGroup daily = dailyObject.GetComponent<CanvasGroup>();
 
-            ScreenFlowController controller = _host.AddComponent<ScreenFlowController>();
+            GameObject controllerObject = new GameObject("ScreenFlowController");
+            controllerObject.transform.SetParent(_host.transform, false);
+            controllerObject.SetActive(false); // Keep Awake from creating a scene camera in this isolated EditMode test.
+            ScreenFlowController controller = controllerObject.AddComponent<ScreenFlowController>();
             SetField(controller, "homeScreen", home);
             SetField(controller, "dailyScreen", daily);
             SetField(controller, "_initialized", true);
