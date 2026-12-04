@@ -91,7 +91,7 @@ namespace JT.Domain.Tests
             try
             {
                 LogAssert.Expect(LogType.Exception,
-                    new Regex("^InvalidOperationException: presentation listener failed"));
+                    new Regex("^(System\\.)?InvalidOperationException: presentation listener failed"));
                 Assert.DoesNotThrow(() => GameplayFeedback.RaisePlacementHover(true));
                 Assert.IsTrue(laterListenerCalled,
                     "A failing presentation listener must not prevent later listeners from running.");
