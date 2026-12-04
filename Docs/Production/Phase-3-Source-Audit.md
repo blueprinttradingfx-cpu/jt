@@ -574,3 +574,12 @@ Added EditMode coverage proving that `GameplayFeedback` listeners are cleared at
 - Gameplay feedback test: `3699b9a`
 - Reduced-motion test: `dfb5611`
 - Audio-service singleton test: `1eb6fac`
+
+### Avatar animation cancellation on screen disable
+
+`RaileyAvatarView` used a coroutine for its tap-hop animation. Disabling the owning screen stops Unity coroutines, but the previous `OnDisable` only cleared the `_hopping` flag, leaving the avatar at its intermediate anchored position/scale and possibly in its temporary Cheer mood. The disable path now restores the neutral rig transform and base mood. Added `Disable_RestoresTransientHopPose` to cover the interrupted-animation pose reset.
+
+- Runtime: `da994d6`
+- Test: `0c2acf3`
+
+Unity execution remains pending.
