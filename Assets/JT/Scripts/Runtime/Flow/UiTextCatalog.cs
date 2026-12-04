@@ -63,9 +63,23 @@ namespace JT.Runtime.Flow
             _translations = translations == null
                 ? new Dictionary<string, string>(StringComparer.Ordinal)
                 : new Dictionary<string, string>(translations, StringComparer.Ordinal);
-            LanguageChanged?.Invoke();
+            RaiseLanguageChanged();
         }
 
+        private static void RaiseLanguageChanged()
+        {
+            Action listeners = LanguageChanged;
+            if (listeners == null) return;
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try { listener(); }
+                catch (Exception exception)
+                {
+                    // Localization observers must not prevent other screens from refreshing.
+                    UnityEngine.Debug.LogException(exception);
+                }
+            }
+        }
         /// <summary>Clears translations and listeners' locale-specific state.</summary>
         public static void Reset()
         {
