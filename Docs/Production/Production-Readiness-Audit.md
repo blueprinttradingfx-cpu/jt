@@ -422,3 +422,13 @@ Source review confirms the save loader ignores an orphaned temporary file and re
 - Test commit: `4cbb8d102e6c0bf8b5a60fba37364b1e675c24c3`
 
 **Verification status:** test source is committed; Unity compilation and TestRunner execution are pending. Filesystem/power-loss behavior on Android remains unverified.
+
+
+## 2026-12-05 follow-up — Daily reward UTC boundary
+
+The Daily completion API now independently rejects date keys other than the current UTC date before granting coins or recording completion. This closes the bypass where a stale/future caller could invoke the progression service directly without passing through the gameplay flow's expiry check. Added deterministic previous-day and future-day regression cases and updated successful completion tests to use today's UTC key.
+
+- Runtime: `bdb211bbdadc663f351182266bbc0d752e9c536d`
+- Tests: `97e777e56d3c02e0e9dce7f04cacd745b0505a51`
+
+**Verification status:** source and tests are committed; Unity compilation and TestRunner execution remain pending.
