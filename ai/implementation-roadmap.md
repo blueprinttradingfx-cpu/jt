@@ -158,9 +158,9 @@ Status: approved rules, isolated domain/generator, runtime drag/board/HUD/flow i
 - [x] Approve exact hit-count semantics: each block unit is one hit; stacking is allowed only on numbered cells up to the displayed total.
 - [x] Approve three random coin cells per Hard level, +5 coins each, collected automatically on target coverage and awarded at completion.
 - [x] Approve completion on exact target hit counts and unlimited retries with no timer/move cap/Game Over.
-- [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`; its four-piece tray composition matches the Hard mockup.
+- [x] Add isolated `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and deterministic `HardPuzzleGenerator` in `Assets/JT/Scripts/Domain/HardModeRules.cs`; current configuration is 8x8 with 6-12 ordinary polyomino pieces, six numbered cells, and three coin cells.
 - [x] Add Hard completion reward API: +25 base coins, +5 per collected coin cell, +10 XP, guarded once per Hard level.
-- [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, deterministic generation, and four-piece tray composition.
+- [x] Add EditMode tests for stacking limits, ordinary overlap rejection, coin collection, completion/reset, witness validation, deterministic generation, and the 6-12 ordinary-piece range.
 - [x] Add reward tests for one-time Hard completion payout, persistence rollback, and bonus cap validation.
 - [x] Connect the Hard dialog to a dedicated Hard gameplay flow.
 - [x] Extend board/piece presentation for numbered cells, coin markers, and stacked pieces without changing normal-mode validation.
