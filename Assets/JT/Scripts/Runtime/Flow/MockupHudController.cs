@@ -303,8 +303,8 @@ namespace JT.Runtime.Flow
         {
             if (hintCountLabel != null) LocalizedUiText.BindFormat(hintCountLabel, "{0}", remainingHints);
             if (hintButton != null)
-                hintButton.interactable = _progression != null &&
-                    _progression.CanUseHint(GameProgression.DefaultHintCost);
+                // Stays tappable at zero hints so it can take the player to the Shop to get more.
+                hintButton.interactable = _progression != null;
         }
 
         private void ShowPause()
@@ -343,9 +343,15 @@ namespace JT.Runtime.Flow
         public bool TryActivateHint()
         {
             // Saved inventory is mandatory; an inspector-only count must never bypass persistence.
-            if (_progression == null ||
-                !_progression.CanUseHint(GameProgression.DefaultHintCost) ||
-                gameFlow == null)
+            if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost))
+            {
+                // Out of hints: send the player to the Shop, where a hint pack can be bought.
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                if (screenFlow != null) screenFlow.ShowShop();
+                return false;
+            }
+
+            if (_progression == null || gameFlow == null)
             {
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
