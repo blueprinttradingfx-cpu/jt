@@ -72,6 +72,10 @@ namespace JT.Domain.Tests
             Assert.IsTrue(controller.IsTransitioning,
                 "Navigation should remain locked while the primary-screen transition is active.");
 
+            controller.ShowRanks();
+            Assert.AreEqual(ScreenFlowController.PrimaryScreen.Daily, controller.CurrentScreen,
+                "A second primary-screen request must be ignored while the first transition is active.");
+
             InvokeLateUpdate(controller);
 
             Assert.IsFalse(controller.IsTransitioning,
