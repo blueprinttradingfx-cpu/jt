@@ -466,3 +466,12 @@ Extended `UiEventDispatcher` with typed `Action<T>` dispatch and routed leaderbo
 - Typed dispatcher regression: `2f2ec7a`
 
 The Google Play Games plugin is not imported/configured in the current project; provider integration and Android callback behavior remain unverified. Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — audio worker-thread exception handling
+
+`SoundDirector.RenderAll` performs procedural sample generation on a worker thread. Its failure path previously called `Debug.LogException` from that worker, despite the rendering contract intentionally avoiding Unity APIs off the main thread. The worker now stores the exception and publishes a volatile failure flag; `Update` logs the failure once on the Unity main thread. Successful sample publication continues to use the existing volatile completion flag.
+
+- Runtime commits: `f8fd546`, `a8846bd`
+
+Audio generation, playback, and failure injection still require Unity/Play Mode and device listening. Unity compilation and TestRunner execution remain pending.
