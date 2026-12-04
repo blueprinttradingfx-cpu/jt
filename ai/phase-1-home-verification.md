@@ -4,7 +4,7 @@
 
 Use this checklist during the first session with the installed Unity Editor. It is an execution record, not a claim that any check has passed. Record failures with the exact Console message, seed, and reproduction steps.
 
-Project baseline: Unity Editor `6000.5.1f1`, Android, 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait. The repository currently contains source and documentation placeholders; Unity must generate the actual project configuration and asset metadata.
+Project baseline: Unity Editor `6000.6.5f1`, Android, 2D Core, Built-in Render Pipeline, uGUI, Input System, portrait. The repository currently contains source and documentation placeholders; Unity must generate the actual project configuration and asset metadata.
 
 ## 1. Bootstrap and import
 
