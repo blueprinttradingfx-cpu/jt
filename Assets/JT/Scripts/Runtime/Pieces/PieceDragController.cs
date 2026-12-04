@@ -120,8 +120,8 @@ namespace JT.Runtime.Pieces
             RefreshBoardState();
             boardView.ClearPreview();
             if (!quiet) AnnouncePlacement();
-            Committed?.Invoke(this);
-            PlacementCommitted?.Invoke();
+            RaiseCommitted();
+            RaisePlacementCommitted();
             return true;
         }
 
@@ -262,7 +262,7 @@ namespace JT.Runtime.Pieces
                 // Notify only after drag state is settled so a failed-save recovery may
                 // safely rebuild the presenter and destroy this view hierarchy.
                 if (removedCommittedPlacement)
-                    PlacementRemoved?.Invoke();
+                    RaisePlacementRemoved();
                 return;
             }
 
@@ -320,6 +320,36 @@ namespace JT.Runtime.Pieces
             _hoverState = 0;
         }
 
+        private void RaiseCommitted()
+        {
+            Action<PieceDragController> listeners = Committed;
+            if (listeners == null) return;
+            foreach (Action<PieceDragController> listener in listeners.GetInvocationList())
+            {
+                try { listener(this); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+
+        private void RaisePlacementCommitted()
+        {
+            InvokeListeners(PlacementCommitted);
+        }
+
+        private void RaisePlacementRemoved()
+        {
+            InvokeListeners(PlacementRemoved);
+        }
+
+        private void InvokeListeners(Action listeners)
+        {
+            if (listeners == null) return;
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try { listener(); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
         private void UpdatePreview(Vector2 pointerScreen, PointerEventData eventData)
         {
             Vector2 anchorScreen = pointerScreen - _pointerToAnchorScreenOffset;
