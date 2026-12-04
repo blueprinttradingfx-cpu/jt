@@ -365,3 +365,11 @@ Added EditMode cases for the retry gate: retry only when a catch-up restore is p
 - Test reflection adjustment: `2426b1e724e1c289f93189b6ccdaf283aa961dc8`
 
 **Verification:** source and regression cases are pushed to `main`; Unity compilation and TestRunner execution pending. The tests cover the retry gate; the full Hard 30 transition and induced save-failure recovery still require Play Mode verification.
+
+### Follow-up — route restart/retry through pending Normal restoration
+
+The pending catch-up recovery state now also guards `RestartLevel`. If the durable profile has already returned to Normal while the old Hard board is still displayed, a restart action must not call `ResetActiveHardLevel` against a profile that is no longer Hard. It routes through the same exact Normal identity restoration used by `GenerateNextLevel`. `RetryCurrentSeed` inherits this behavior through `RestartLevel`.
+
+- Restart/retry routing: `2c7035ef89fcb6140908b69da15f88b75c8f9b3e`
+
+Unity execution and Play Mode failure injection remain pending.
