@@ -368,6 +368,12 @@ namespace JT.Runtime.Flow
 
         public bool RestartLevel()
         {
+            // A failed post-catch-up presentation is no longer a Hard session in
+            // durable storage. Route retry/restart through the pending Normal restore.
+            if (_progression != null && ShouldRetryRestoredHardCatchUpNormal(
+                _hardCatchUpNormalRestorePending, _progression.CurrentLevelIsHard))
+                return GenerateNextLevel();
+
             if (_isHardMode)
             {
                 if (_hardSession == null) return false;
