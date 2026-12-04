@@ -262,8 +262,9 @@ namespace JT.Domain
     }
 
     /// <summary>
-    /// Builds Hard levels from a constructive normal-mode witness, then adds connected overlay
-    /// polyominoes for numbered-cell hits. This keeps normal generation and solving untouched.
+    /// Builds Hard levels from ordinary polyomino pieces. Two additional connected polyominoes
+    /// provide the second/third hits for numbered cells; they use the same piece definition,
+    /// presentation and interaction rules as every other piece.
     /// </summary>
     public sealed class HardPuzzleGenerator
     {
@@ -273,17 +274,20 @@ namespace JT.Domain
         public HardGenerationResult Generate(int seed, PuzzleGenerationSettings settings)
         {
             if (settings == null) return HardGenerationResult.Failed("Hard generation settings are required.");
-            // The Hard mockup has four tray pieces: two base polyominoes and two
-            // connected overlay layers for the numbered-cell hit requirements.
-            int hardMinimumPieces = 2;
-            int hardMaximumPieces = 2;
-            int hardMinimumCells = 6;
-            int hardMaximumCells = 6;
+            // Hard uses an 8x8 board and 6-12 ordinary pieces. Two ordinary
+            // polyominoes provide the additional hits required by numbered cells.
+            const int additionalHitPieces = 2;
+            int hardMinimumPieces = Math.Max(4, settings.MinimumPieces - additionalHitPieces);
+            int hardMaximumPieces = Math.Max(hardMinimumPieces, settings.MaximumPieces - additionalHitPieces);
+            if (hardMinimumPieces + additionalHitPieces > settings.MaximumPieces)
+                return HardGenerationResult.Failed("Hard mode requires a maximum of at least six pieces.");
+
+            int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
+            int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
-                Math.Max(settings.BoardWidth, hardMaximumCells),
-                Math.Max(settings.BoardHeight, hardMaximumCells),
+                8, 8,
                 settings.GenerationAttemptBudget, settings.SolverNodeBudget);
 
             GenerationResult baseResult = new PuzzleGenerator().Generate(seed, hardSettings);
@@ -304,8 +308,8 @@ namespace JT.Domain
                 shuffled[swap] = value;
             }
 
-            // Choose a connected six-cell cluster so each extra hit layer can be represented
-            // by one connected polyomino, keeping the tray close to the mockup's piece count.
+            // Numbered cells form a connected cluster so the extra-hit pieces are
+            // themselves ordinary connected polyominoes.
             List<CellCoord> numberedCells = GrowConnectedSubset(targetSet,
                 new[] { shuffled[0] }, NumberedCellCount, ref random);
             if (numberedCells.Count != NumberedCellCount)
@@ -330,8 +334,12 @@ namespace JT.Domain
 
             var pieces = new List<PieceDefinition>(baseResult.Level.Pieces);
             var witness = new List<PiecePlacement>(baseResult.Witness);
-            AddOverlayPiece(pieces, witness, twoOrMoreCells, "hard-hit-2");
-            AddOverlayPiece(pieces, witness, threeHitCells, "hard-hit-3");
+            AddOverlayPiece(pieces, witness, twoOrMoreCells, "piece-" + pieces.Count);
+            AddOverlayPiece(pieces, witness, threeHitCells, "piece-" + pieces.Count);
+
+            if (pieces.Count < 6 || pieces.Count > 12)
+                return HardGenerationResult.Failed(
+                    $"Hard generation produced {pieces.Count} pieces; expected 6-12.");
 
             var coinCells = new List<CellCoord>(HardModeLevel.CoinCellCount);
             for (int i = 0; i < shuffled.Count && coinCells.Count < HardModeLevel.CoinCellCount; i++)
@@ -341,6 +349,7 @@ namespace JT.Domain
             var level = new HardModeLevel(baseResult.Level, numbered, coinCells, pieces);
             return HardGenerationResult.Succeeded(level, witness);
         }
+
         private static List<CellCoord> GrowConnectedSubset(HashSet<CellCoord> allowed,
             IEnumerable<CellCoord> seeds, int desiredCount, ref DeterministicRandom random)
         {
