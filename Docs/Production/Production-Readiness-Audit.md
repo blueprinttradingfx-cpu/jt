@@ -543,3 +543,5 @@ Daily reset operations are now date-scoped: a reset for a previous UTC date is r
 The presentation feedback event hub and runtime audio singleton references now reset at `SubsystemRegistration`, and the reduced-motion preference returns to its default between Play Mode sessions. `SoundDirector` also stops playback and destroys generated audio clips on teardown. These are source-level lifecycle safeguards; Unity scene-reload/domain-reload behavior and audio teardown still require Editor verification.
 
 Commits: `78a92be`, `5d71d9f`, `fd1e95f`, `190c4d5`, `bd7f093`.
+
+Static-state reset EditMode coverage added for the feedback event hub, reduced-motion preference, and audio-service singleton (`3699b9a`, `dfb5611`, `1eb6fac`). Unity execution remains pending.
