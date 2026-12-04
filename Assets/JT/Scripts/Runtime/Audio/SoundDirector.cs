@@ -23,6 +23,7 @@ namespace JT.Runtime.Audio
 
         private AudioSource _sfxSource;
         private AudioSource _musicSource;
+        private AudioClip _musicClip;
         private readonly AudioClip[] _clips = new AudioClip[CueCount];
         private float[][] _pendingCues;
         private float[] _pendingMusic;
@@ -108,6 +109,26 @@ namespace JT.Runtime.Audio
         private void OnDestroy()
         {
             if (_instance == this) _instance = null;
+
+            if (_sfxSource != null) _sfxSource.Stop();
+            if (_musicSource != null)
+            {
+                _musicSource.Stop();
+                _musicSource.clip = null;
+            }
+
+            for (int i = 0; i < _clips.Length; i++)
+            {
+                if (_clips[i] == null) continue;
+                Destroy(_clips[i]);
+                _clips[i] = null;
+            }
+
+            if (_musicClip != null)
+            {
+                Destroy(_musicClip);
+                _musicClip = null;
+            }
         }
 
         private void Update()
@@ -186,14 +207,15 @@ namespace JT.Runtime.Audio
                 _clips[i] = clip;
             }
 
-            AudioClip music = AudioClip.Create("CozyLoop", _pendingMusic.Length, 1, ProceduralSynth.SampleRate, false);
-            music.SetData(_pendingMusic, 0);
+            _musicClip = AudioClip.Create(
+                "CozyLoop", _pendingMusic.Length, 1, ProceduralSynth.SampleRate, false);
+            _musicClip.SetData(_pendingMusic, 0);
             _pendingCues = null;
             _pendingMusic = null;
 
             if (_musicSource != null)
             {
-                _musicSource.clip = music;
+                _musicSource.clip = _musicClip;
                 _musicSource.Play();
             }
         }
