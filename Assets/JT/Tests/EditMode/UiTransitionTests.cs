@@ -1,3 +1,4 @@
+using System.Reflection;
 using JT.Runtime.Flow;
 using NUnit.Framework;
 using UnityEngine;
@@ -46,6 +47,47 @@ namespace JT.Domain.Tests
             transition.SetVisible(true);
 
             Assert.IsFalse(transition.IsTransitioning);
+        }
+
+
+        [Test]
+        public void PrimaryScreenNavigation_RemainsLockedUntilFadeCheckCompletes()
+        {
+            CanvasGroup home = _host.GetComponent<CanvasGroup>();
+            GameObject dailyObject = new GameObject("DailyScreen", typeof(RectTransform), typeof(CanvasGroup));
+            dailyObject.transform.SetParent(_host.transform, false);
+            CanvasGroup daily = dailyObject.GetComponent<CanvasGroup>();
+
+            ScreenFlowController controller = _host.AddComponent<ScreenFlowController>();
+            SetField(controller, "homeScreen", home);
+            SetField(controller, "dailyScreen", daily);
+            SetField(controller, "_initialized", true);
+            SetField(controller, "_currentScreen", ScreenFlowController.PrimaryScreen.Home);
+
+            controller.ShowDaily();
+
+            Assert.IsTrue(controller.IsTransitioning,
+                "Navigation should remain locked while the primary-screen transition is active.");
+
+            InvokeLateUpdate(controller);
+
+            Assert.IsFalse(controller.IsTransitioning,
+                "The next transition check should release the lock when reduced motion settles immediately.");
+        }
+
+        private static void SetField<T>(object target, string name, T value)
+        {
+            FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Expected private field " + name);
+            field.SetValue(target, value);
+        }
+
+        private static void InvokeLateUpdate(ScreenFlowController controller)
+        {
+            MethodInfo method = typeof(ScreenFlowController).GetMethod("LateUpdate",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(method);
+            method.Invoke(controller, null);
         }
 
         [Test]
