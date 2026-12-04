@@ -232,6 +232,12 @@ namespace JT.Runtime.Board
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
+            // Pieces (including ones already placed over these cells) draw above the board, so the glow
+            // gets its own sorting layer to stay visible on top of them.
+            Canvas root = cell.canvas != null ? cell.canvas.rootCanvas : null;
+            var layer = go.AddComponent<Canvas>();
+            layer.overrideSorting = true;
+            layer.sortingOrder = (root != null ? root.sortingOrder : 0) + 50;
             var overlay = go.GetComponent<Image>();
             overlay.raycastTarget = false;
             overlay.color = new Color(0.2f, 0.86f, 0.45f, 0.9f);
