@@ -32,7 +32,7 @@ Related commits: `ff00ad9`, `ec964ff`, `5ccc01b`, `362482d`, `9164533`, `91d99c0
 - Touch targets are measured using the RectTransform dimensions and lossy scale. Validate actual touch usability on narrow portrait devices; the code audit cannot substitute for physical touch testing.
 - Contrast is estimated against the nearest opaque ancestor Image. Layered backgrounds, sprites, gradients, transparency, and text effects can make the estimate differ from the final composited pixels.
 - Overflow checks cover legacy uGUI `Text`; they do not automatically certify sprite-based text, custom glyphs, or third-party text renderers.
-- The audit should be run after runtime layouts have been constructed and every screen/modal has been opened at least once.
+- The audit runs after runtime layouts have been constructed. Because it traverses inactive descendants, hidden screens and modals do not need to be opened first.
 
 ### Remaining UI verification
 
@@ -97,7 +97,8 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 
 | ID | Finding | Status | Next action |
 |---|---|---|---|
-| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed in source | Capture current full report after layout initialization |\n| A11Y-003 | Initially inactive screens were omitted from the one-time audit | Fixed in source; new EditMode test added | Run the updated test suite and review the full Editor report |
+| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed in source | Capture current full report after layout initialization |
+| A11Y-003 | Initially inactive screens were omitted from the one-time audit | Fixed in source; new EditMode test added | Run the updated test suite and review the full Editor report |
 | A11Y-002 | Contrast estimate can be inaccurate for layered backgrounds | Known diagnostic limitation | Visually inspect actual composited screens |
 | LOC-001 | Localization foundation exists; English only is approved | Accepted | Keep source strings catalog-bound; no unapproved locale UI |
 | AUD-001 | Procedural audio and independent channel routing exist | Source reviewed | Listening/interruption QA later |
