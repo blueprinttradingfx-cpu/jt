@@ -10,6 +10,30 @@ Improve production quality after the initial gameplay foundation and Android bui
 
 Phase 2 Android APK/AAB builds, installation, logcat review, and physical-device QA are explicitly deferred. Continue source and documentation work that can be reviewed without claiming runtime verification.
 
+## Phase 3.1 — Accessibility audit findings
+
+### Finding A11Y-001 — Audit inspected the wrong hierarchy
+
+**Classification:** Confirmed source defect  
+**Status:** Fixed in source — Unity verification pending  
+**Cause:** `ScreenFlowController` is attached to the separate `GameRoot` scene object, while interactive UI is under the root Canvas hierarchy. Calling `UiAccessibilityAudit.LogReport(transform.root)` therefore inspected GameRoot rather than the UI and could report zero buttons and labels despite the visible UI.
+
+**Change:** The development audit now enumerates root Canvases and audits each Canvas hierarchy. It falls back to the controller root only when no root Canvas exists.
+
+**Regression coverage:** Added `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` to verify that a deliberately undersized Button under a Canvas is detected. This test is committed but has not yet been executed in Unity.
+
+**Commits:**
+- `ff00ad9` — audit root Canvas hierarchies.
+- `ec964ff`, `5ccc01b`, `362482d` — add and correct the Canvas hierarchy regression test.
+
+### Remaining 3.1 checks
+
+- [ ] Run `UiAccessibilityAuditTests` in Unity and confirm the new hierarchy test passes.
+- [ ] Run the game in Editor and capture the complete accessibility report after all generated layouts initialize.
+- [ ] Classify each actual finding by screen and control; distinguish real defects from intentionally non-keyboard controls or limitations of the nearest-Image contrast estimate.
+- [ ] Inspect the Home, Gameplay, Daily, Ranks, Shop, Settings, Pause, Level Complete, Game Over, Hard dialog, and Remove Ads layouts at 390 × 844 and narrow/short portrait dimensions.
+- [ ] Fix only confirmed issues and add regression coverage for each source-level change.
+
 ## Workstreams
 
 ### 3.1 Accessibility and UI quality
