@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `1de4da036a5a46c58e5ab3e39927b1e968feeacb` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `2bcf394ca3cfbc2800959d1c457330bb87d0c5f4` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -222,6 +222,19 @@ Regression test: `PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOthe
 - Test: `1de4da036a5a46c58e5ab3e39927b1e968feeacb`
 
 Unity verification is pending. This change does not certify event ordering under real scene transitions; retain the existing Play Mode navigation smoke test.
+
+### LIFE-007 — Presenter event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`PuzzleLevelPresenter` previously invoked `PlacementCommitted`, `PlacementRemoved`, and `LevelCompleted` as direct multicast events. A throwing observer could interrupt the drag callback and, on a completing placement, prevent the completion event from being published. Each presenter event now dispatches subscribers independently and logs failures while continuing. The committed-event dispatch completes before the presenter evaluates and publishes level completion.
+
+Regression test: `PuzzleLevelPresenter_EventListenerExceptionsDoNotBlockOtherSubscribers` exercises all three event dispatch paths and verifies later listeners still run.
+
+- Runtime: `2c62a80287d900b5def1a9ef07fe4fb5d41784c5`
+- Test: `2bcf394ca3cfbc2800959d1c457330bb87d0c5f4`
+
+Unity verification is pending.
 
 ## 9. Phase 3 completion boundary
 
