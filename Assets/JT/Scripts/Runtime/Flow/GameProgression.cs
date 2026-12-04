@@ -1048,8 +1048,14 @@ namespace JT.Runtime.Flow
 
         public bool RecordDailyCompletion(string dateKey, int reward = DefaultDailyReward)
         {
-            if (_data == null || !HasCoherentDailyMetadata ||
-                !IsValidDateKey(dateKey) || HasCompletedDailyChallenge(dateKey) ||
+            return RecordDailyCompletion(dateKey, reward, DateTime.UtcNow);
+        }
+
+        internal bool RecordDailyCompletion(string dateKey, int reward, DateTime utcNow)
+        {
+            if (_data == null || !string.Equals(dateKey, GetUtcDateKey(utcNow), StringComparison.Ordinal) ||
+                !HasCoherentDailyMetadata || !IsValidDateKey(dateKey) ||
+                HasCompletedDailyChallenge(dateKey) ||
                 !string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
                 _data.dailyActiveSeed != GetDailySeed(dateKey) ||
                 !IsValidPlacementSnapshot(_data.dailyActivePlacements))
