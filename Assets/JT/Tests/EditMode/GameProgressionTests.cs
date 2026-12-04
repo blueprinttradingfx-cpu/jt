@@ -1222,11 +1222,12 @@ namespace JT.Domain.Tests
         }
 
         [Test]
-        public void Load_UnsupportedPrimaryWithValidBackup_RecoversWithoutLosingBackup()
+        public void Load_UnsupportedPrimaryWithValidBackup_UsesBackupReadOnlyAndPreservesBothFiles()
         {
             string primaryPath = Path.Combine(_temporaryDirectory, "profile.json");
             string backupPath = Path.Combine(_temporaryDirectory, "jt-profile-v1.backup.json");
-            File.WriteAllText(primaryPath, "{\"schemaVersion\":99,\"coins\":99999}");
+            string unsupportedJson = "{\"schemaVersion\":99,\"coins\":99999}";
+            File.WriteAllText(primaryPath, unsupportedJson);
             SetProfileValue("coins", 80);
             File.WriteAllText(backupPath, JsonUtility.ToJson(_profile));
             SetPrivateField(_progression, "_initialized", false);
@@ -1238,12 +1239,17 @@ namespace JT.Domain.Tests
             Assert.IsNotNull(load);
             load.Invoke(_progression, null);
 
-            Assert.AreEqual(80, _progression.Coins);
-            _progression.GrantCoins(1);
+            Assert.AreEqual(80, _progression.Coins,
+                "A valid backup may be inspected, but the unsupported primary makes writes unsafe.");
+            Assert.IsTrue((bool)GetPrivateField(_progression, "_loadedFromBackup"));
+            Assert.IsTrue((bool)GetPrivateField(_progression, "_saveBlocked"));
 
-            Assert.AreEqual(81, GetProfileValue<int>(ReadProfile(primaryPath), "coins"));
+            LogAssert.Expect(LogType.Error, new Regex("^JT save blocked: .*"));
+            _progression.Initialize(1, 11011);
+
+            Assert.IsFalse(_progression.IsPersistenceReady);
+            Assert.AreEqual(unsupportedJson, File.ReadAllText(primaryPath));
             Assert.AreEqual(80, GetProfileValue<int>(ReadProfile(backupPath), "coins"));
-            Assert.IsFalse((bool)GetPrivateField(_progression, "_saveBlocked"));
         }
 
         [Test]
