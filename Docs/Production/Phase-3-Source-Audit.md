@@ -396,3 +396,15 @@ Reviewed the primary/backup/temp save protocol. The writer serializes to a tempo
 - Scenario: primary absent, valid backup present, partial `.tmp` present; load must restore the backup, and the next successful save must produce a new primary while retaining the known-good backup.
 
 The test is source-added only. Unity compilation and TestRunner execution remain pending. Actual power-loss durability and filesystem semantics still require device testing.
+
+
+## 2026-12-05 follow-up — enforce UTC date at the Daily reward boundary
+
+The earlier rollover guard in `PuzzleGameFlow.HandleLevelCompleted` prevented the current gameplay route from awarding an expired Daily board. A further API-boundary review found that `GameProgression.RecordDailyCompletion` itself accepted any coherent active date key, so a stale or future caller could bypass the flow-level rule.
+
+The public reward method now delegates to a deterministic internal overload that requires the date key to equal the supplied current UTC date before mutating coins, completion history, or the active Daily snapshot. The public method supplies `DateTime.UtcNow`; tests use the internal time-injected overload for stable previous-day/future-day rejection cases. Existing successful completion tests now derive today's UTC key.
+
+- Runtime: `bdb211bbdadc663f351182266bbc0d752e9c536d`
+- Regression tests: `97e777e56d3c02e0e9dce7f04cacd745b0505a51`
+
+Unity compilation and TestRunner execution are pending. The flow-level guard remains in place for immediate player feedback; the progression-layer guard is the authoritative reward boundary.
