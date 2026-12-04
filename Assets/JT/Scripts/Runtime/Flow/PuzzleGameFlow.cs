@@ -771,17 +771,7 @@ namespace JT.Runtime.Flow
                 (!dailySnapshotFound || restoreFailed) &&
                 !_progression.SaveActiveDailyPuzzle(_dailyDateKey, seed, nextSession))
             {
-                bool dailyExpiredDuringSnapshotSave = !IsDailyChallengeCurrentUtcDate(
-                    true, _dailyDateKey, DateTime.UtcNow);
-                if (dailyExpiredDuringSnapshotSave)
-                {
-                    SetPaused(true);
-                    SetStatus("DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE");
-                }
-                else
-                {
-                    SetStatus("SAVE FAILED — RESTART TO RETRY");
-                }
+                HandleDailySnapshotSaveFailure();
                 return false;
             }
 
@@ -826,6 +816,21 @@ namespace JT.Runtime.Flow
             if (_progression == null) return;
             if (!PersistProgress()) return;
             HapticFeedback.TryVibrate(_progression.VibrationEnabled);
+        }
+
+        private void HandleDailySnapshotSaveFailure()
+        {
+            bool dailyExpired = !IsDailyChallengeCurrentUtcDate(
+                true, _dailyDateKey, DateTime.UtcNow);
+            if (dailyExpired)
+            {
+                SetPaused(true);
+                SetStatus("DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE");
+            }
+            else
+            {
+                SetStatus("SAVE FAILED — RESTART TO RETRY");
+            }
         }
 
         // Saves the active session; on failure rolls back to the last durable snapshot.
