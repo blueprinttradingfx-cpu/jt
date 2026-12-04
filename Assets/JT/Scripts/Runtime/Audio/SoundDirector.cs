@@ -26,6 +26,9 @@ namespace JT.Runtime.Audio
         private float[][] _pendingCues;
         private float[] _pendingMusic;
         private volatile bool _rendered;
+        private volatile bool _renderFailed;
+        private Exception _renderException;
+        private bool _renderFailureLogged;
         private bool _clipsBuilt;
         private bool _subscribed;
 
@@ -102,6 +105,13 @@ namespace JT.Runtime.Audio
 
         private void Update()
         {
+            if (_renderFailed && !_renderFailureLogged)
+            {
+                _renderFailureLogged = true;
+                Debug.LogException(_renderException, this);
+                return;
+            }
+
             if (_rendered && !_clipsBuilt) BuildClips();
         }
 
@@ -152,7 +162,9 @@ namespace JT.Runtime.Audio
             }
             catch (System.Exception exception)
             {
-                Debug.LogException(exception); // stay silent rather than break the game
+                // Keep Unity API calls on the main thread; Update logs this failure once.
+                _renderException = exception;
+                _renderFailed = true;
             }
         }
 
