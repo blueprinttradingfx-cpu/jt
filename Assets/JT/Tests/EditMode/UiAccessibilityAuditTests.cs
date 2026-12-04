@@ -40,7 +40,7 @@ namespace JT.Domain.Tests
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
 
             LogAssert.Expect(LogType.Warning, new Regex(
-                @"\\[UI Accessibility\\] Button '.*AuditCanvas/UndersizedButton.*40\\.00 x 40\\.00"));
+                @"\[UI Accessibility\] Button '.*AuditCanvas/UndersizedButton.*40\.00 x 40\.00"));
             Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
@@ -61,7 +61,7 @@ namespace JT.Domain.Tests
 
             canvasObject.SetActive(false);
             LogAssert.Expect(LogType.Warning, new Regex(
-                @"\\[UI Accessibility\\] Button '.*InactiveAuditCanvas/InactiveUndersizedButton.*40\\.00 x 40\\.00"));
+                @"\[UI Accessibility\] Button '.*InactiveAuditCanvas/InactiveUndersizedButton.*40\.00 x 40\.00"));
             Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
