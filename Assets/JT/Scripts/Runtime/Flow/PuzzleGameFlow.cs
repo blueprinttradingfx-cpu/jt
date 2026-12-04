@@ -21,12 +21,12 @@ namespace JT.Runtime.Flow
         [Header("Procedural generation")]
         [SerializeField] private int startingLevelNumber = 1;
         [SerializeField] private int startingSeed = 11011;
-        [SerializeField, Min(1)] private int minimumPieces = 3;
-        [SerializeField, Min(1)] private int maximumPieces = 5;
+        [SerializeField, Min(1)] private int minimumPieces = 4;
+        [SerializeField, Min(1)] private int maximumPieces = 12;
         [SerializeField, Min(1)] private int minimumCellsPerPiece = 2;
         [SerializeField, Min(1)] private int maximumCellsPerPiece = 4;
-        [SerializeField, Min(4)] private int boardWidth = 8;
-        [SerializeField, Min(4)] private int boardHeight = 8;
+        [SerializeField, Min(4)] private int boardWidth = 6;
+        [SerializeField, Min(4)] private int boardHeight = 6;
         [SerializeField, Min(1)] private int generationAttemptBudget = 40;
         [SerializeField, Min(1)] private int solverNodeBudget = 100000;
 
