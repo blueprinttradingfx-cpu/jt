@@ -1,6 +1,8 @@
 using JT.Runtime.Flow;
 using NUnit.Framework;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace JT.Domain.Tests
 {
@@ -75,6 +77,30 @@ namespace JT.Domain.Tests
             }
             Assert.AreEqual(1, screens);
             Assert.AreEqual(1, gameOvers);
+        }
+
+        [Test]
+        public void PlacementHover_ListenerExceptionDoesNotBlockOtherPresentationListeners()
+        {
+            bool laterListenerCalled = false;
+            System.Action<bool> throwing = valid =>
+                throw new System.InvalidOperationException("presentation listener failed");
+            System.Action<bool> later = valid => laterListenerCalled = valid;
+            GameplayFeedback.PlacementHover += throwing;
+            GameplayFeedback.PlacementHover += later;
+            try
+            {
+                LogAssert.Expect(LogType.Exception,
+                    new Regex("^InvalidOperationException: presentation listener failed"));
+                Assert.DoesNotThrow(() => GameplayFeedback.RaisePlacementHover(true));
+                Assert.IsTrue(laterListenerCalled,
+                    "A failing presentation listener must not prevent later listeners from running.");
+            }
+            finally
+            {
+                GameplayFeedback.PlacementHover -= throwing;
+                GameplayFeedback.PlacementHover -= later;
+            }
         }
 
         [Test]
