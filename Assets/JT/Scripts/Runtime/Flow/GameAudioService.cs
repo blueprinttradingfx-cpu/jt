@@ -17,6 +17,12 @@ namespace JT.Runtime.Flow
 
         public static GameAudioService Instance => _instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetInstance()
+        {
+            _instance = null;
+        }
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
