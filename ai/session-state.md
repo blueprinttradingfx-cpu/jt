@@ -421,3 +421,18 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Hint rework (2026-12-04): normal-mode hints no longer follow the generator witness. `Domain/PartialHintSolver` solves the remaining target from the placements currently on the board (`Place` = next move, `Blocked` = a placed piece that must move, found by removing one placed piece at a time). `PuzzleGameFlow.TryGetHint` / `TryGetMisplacedHint` use it for normal mode and fall back to the witness logic for Hard mode or when the node budget (60000) runs out. This fixes valid alternate placements being flagged as errors. Covered by `PartialHintSolverTests`; nothing compiled or run.
 
 - Hint pricing (2026-12-04): hint cost is now 50 coins once free hints run out (`GameProgression.DefaultHintCost`). The HUD badge is red with the white free-hint count; at zero it turns gold and shows 50. Paying coins flashes a gold "-50" (`FloatingText`) beside the coin counter. At zero hints with fewer than 50 coins the hint button opens the Shop. Tests updated to use the constant; unverified in Unity.
+
+
+
+## Phase 4 release configuration preflight — 2026-12-05
+
+- Audited serialized PlayerSettings and EditorBuildSettings on main. Company/product identity, Android application ID, bundle version, and Android version code match the owner-approved values; none were changed.
+- EditorBuildSettings contains exactly one enabled scene, Assets/JT/Scenes/JT_FirstPlayable.unity. The scene exists and contains GameRoot and ScreenFlowController. This is a repository check, not Unity build/startup verification.
+- GPGS plugin integration remains deferred: the scene has no GooglePlayGamesLeaderboardService component reference, plugin is not installed, and leaderboard ID is not configured.
+- AndroidTargetArchitectures is serialized as 2; its enum/bitmask was not decoded. scriptingBackend and managedStrippingLevel have empty per-platform maps. Confirm ABI, backend, and stripping in Unity 6000.6.5f1.
+- AndroidTargetSdkVersion remains 0/unresolved; minimum API remains 26. Prior Android permission preflight remains applicable.
+- Player log output is enabled; enableCrashReportAPI is disabled. Runtime logs include actionable save, placement, generation, event-subscriber, and optional GPGS failures. No app-owned Application.logMessageReceived handler was found in bounded source search. Review release-player log volume and content; do not remove diagnostics blindly.
+- Android icon texture arrays are empty. Unity splash is enabled but custom splash logos and Android splash image are unassigned. Runtime mascot source art exists but is not app/store icon artwork. Final Play Store icon, feature graphic, and screenshots remain owner/release inputs.
+- Updated Docs/Release/Phase-4-Release-Integration.md and Docs/Release/Privacy-and-Data-Inventory.md with the findings and follow-ups.
+- No project settings, scene, build target, signing, or asset assignments were changed. No Unity Editor/build/device verification was performed.
+- Phase 1 passed; Phase 2 remains skipped; Phase 3 still awaits Editor compile, full EditMode TestRunner, PlayMode, visual, and audio verification. GPGS plugin installation remains deferred until the owner installs it.
