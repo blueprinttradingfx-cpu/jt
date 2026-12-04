@@ -1364,6 +1364,27 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SetActiveLevel_RejectsNormalTransitionWhileHardModeOwnsEndlessProgression()
+        {
+            SetProfileValue("currentLevelNumber", 30);
+            SetProfileValue("currentSeed", 303030);
+            SetProfileValue("currentLevelIsHard", true);
+            SetProfileValue("isHardCatchUp", false);
+            SetProfileValue("activePlacements", CreateSavedPlacements("normal-piece", 1, 2));
+            SetProfileValue("hardActivePlacements", CreateSavedPlacements("hard-piece", 3, 4));
+
+            Assert.IsFalse(_progression.SetActiveLevel(31, 313131, true));
+
+            Assert.AreEqual(30, _progression.CurrentLevelNumber);
+            Assert.AreEqual(303030, _progression.CurrentSeed);
+            Assert.IsTrue(_progression.CurrentLevelIsHard);
+            Array normal = (Array)GetProfileValue<object>(_profile, "activePlacements");
+            Array hard = (Array)GetProfileValue<object>(_profile, "hardActivePlacements");
+            Assert.AreEqual("normal-piece", GetSavedPlacementValue(normal.GetValue(0), "pieceId"));
+            Assert.AreEqual("hard-piece", GetSavedPlacementValue(hard.GetValue(0), "pieceId"));
+        }
+
+        [Test]
         public void SaveActivePuzzle_RejectsWriteWhileHardModeOwnsEndlessProgression()
         {
             SetProfileValue("currentLevelNumber", 30);
