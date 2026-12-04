@@ -121,6 +121,8 @@ namespace JT.Runtime.Flow
             _content.sizeDelta = new Vector2(DesignWidth, DesignHeight);
             FitContent();
 
+            // Keep the decorative grid behind every interactive Home element.
+            BuildGridOverlay(_content);
             BuildCurrency(_content);
             BuildLogo(_content);
             BuildCharacterStage(_content);
