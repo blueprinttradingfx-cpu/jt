@@ -583,3 +583,12 @@ Added EditMode coverage proving that `GameplayFeedback` listeners are cleared at
 - Test: `0c2acf3`
 
 Unity execution remains pending.
+
+### CanvasGroup transition cancellation
+
+`CanvasGroupTransition.OnDisable` previously stopped an active fade but left the CanvasGroup alpha at its intermediate value. Re-enabling that screen could therefore show a partially transparent surface even though the input state had already moved to its target. The disable path now settles alpha to the last requested visibility. Added `DisableDuringFade_SettlesCanvasGroupAtRequestedVisibility`.
+
+- Runtime: `d042003`
+- Test: `d9dc99b`, fixture initialization correction `e02c76c`
+
+Unity execution remains pending.
