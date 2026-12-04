@@ -258,3 +258,16 @@ Unity verification is pending; no new test pass is claimed.
 - Source audit update: `1580a1dacac07eb725244be686d14e4a864153dc`
 
 Unity verification is pending; no new test pass is claimed.
+
+
+## 2026-12-04 follow-up — persist tray-returned pieces
+
+A placed piece returned to the tray changed the authoritative session but previously bypassed the save event. The drag controller now emits a removal event only for a previously committed piece; the presenter forwards it and the game flow saves the updated active snapshot using the same persistence/rollback path as placement commits. A failed save restores the last durable session. Regression test: `PuzzleGameFlow_PlacementRemovedPersistsCurrentSessionSnapshot`.
+
+- Drag event: `8b0e38bfaf240cb8a659d7f727c035761754c36e`
+- Presenter forwarding: `7b95e80ce9fd327d6b64d6906860a9b53e85df6a`
+- Durable flow handler: `9e0cd8bab908037dc415f644181dffd81d30f837`
+- Regression test: `2607fa77c802fcd54877bf0cce1f740182def58b`
+- Source audit update: `cbc2de8d1dfa986d6de1160bdd36b6c1d983f7c1`
+
+Unity verification is pending. In Play Mode, verify a placed piece returned to the tray remains there after relaunch, and verify a failed save restores the last durable board state.
