@@ -113,6 +113,43 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleGameFlow_PlacementRemovedPersistsCurrentSessionSnapshot()
+        {
+            SetProfileValue("currentLevelNumber", 1);
+            SetProfileValue("currentSeed", 11011);
+            SetProfileValue("activePlacements", CreateSavedPlacements("stale-piece", 1, 0));
+
+            var pieceA = new PieceDefinition("piece-a",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var pieceB = new PieceDefinition("piece-b",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(11011, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) },
+                new[] { pieceA, pieceB });
+            var session = new PuzzleSession(level);
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("piece-a", new CellCoord(0, 0)));
+
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_session", session);
+            SetPrivateField(flow, "_currentLevelNumber", 1);
+            SetPrivateField(flow, "_currentSeed", 11011);
+
+            MethodInfo handler = typeof(PuzzleGameFlow).GetMethod("HandlePlacementRemoved",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(handler);
+            handler.Invoke(flow, null);
+
+            object persisted = ReadProfile(GetSavePath());
+            Array placements = GetProfileValue<Array>(persisted, "activePlacements");
+            Assert.AreEqual(1, placements.Length);
+            Assert.AreEqual("piece-a",
+                GetSavedPlacementValue(placements.GetValue(0), "pieceId"));
+            Assert.AreEqual(0, GetSavedPlacementValue(placements.GetValue(0), "x"));
+            Assert.AreEqual(0, GetSavedPlacementValue(placements.GetValue(0), "y"));
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
