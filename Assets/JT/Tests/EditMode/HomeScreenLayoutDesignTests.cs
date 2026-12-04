@@ -37,7 +37,7 @@ namespace JT.Domain.Tests
             Assert.That(safeArea, Is.Not.Null);
             Assert.That(safeArea.GetComponent<SafeAreaFitter>(), Is.Not.Null);
 
-            Transform grid = _host.transform.Find("GridOverlay");
+            Transform grid = _host.transform.Find("SafeAreaRoot/Content/GridOverlay");
             Assert.That(grid, Is.Not.Null);
             Assert.That(grid.childCount, Is.EqualTo(29));
 
