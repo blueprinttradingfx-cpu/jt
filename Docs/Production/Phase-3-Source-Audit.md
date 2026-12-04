@@ -601,3 +601,9 @@ A final pass through the Daily lifecycle found one remaining date-boundary prese
 - Runtime: `56be63d2d6d4f4f4a35659e144d06119d73fea0e`
 
 Unity compilation, the complete EditMode suite, and Play Mode rollover checks remain pending. This is a source-level correction, not a Unity verification result.
+
+
+The startup/restore failure branch was extracted into a focused handler and now has two deterministic EditMode regression cases: an expired Daily date pauses the run, while a same-day persistence failure remains retryable. These tests are committed but have not been run in Unity.
+
+- Runtime refactor: `7caa4b7fac384b5440ea612d4e1927d6b2cb89b7`
+- Regression tests: `9ede0c9299d2f2a9441a972a4af8a598bf466029`
