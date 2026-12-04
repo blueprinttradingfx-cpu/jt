@@ -22,6 +22,19 @@ namespace JT.Runtime.Flow
             return width >= minimum && height >= minimum;
         }
 
+        /// <summary>
+        /// Returns the explicit transparent hit-area rect when one is installed,
+        /// otherwise the visible button rect used by the legacy audit.
+        /// </summary>
+        public static RectTransform GetEffectiveHitTarget(Button button, RectTransform fallback = null)
+        {
+            if (button == null) return fallback;
+            Transform hitArea = button.transform.Find("AccessibilityHitArea");
+            Image graphic = hitArea != null ? hitArea.GetComponent<Image>() : null;
+            RectTransform rect = hitArea as RectTransform;
+            return graphic != null && graphic.raycastTarget && rect != null ? rect : fallback;
+        }
+
         public static float ContrastRatio(Color foreground, Color background)
         {
             float a = RelativeLuminance(foreground);
@@ -60,11 +73,12 @@ namespace JT.Runtime.Flow
                 if (button == null) continue;
 
                 RectTransform rect = button.transform as RectTransform;
-                if (!HasMinimumTouchTarget(rect))
+                RectTransform hitTarget = GetEffectiveHitTarget(button, rect);
+                if (!HasMinimumTouchTarget(hitTarget))
                 {
-                    Vector2 size = rect != null
-                        ? new Vector2(rect.rect.width * Mathf.Abs(rect.lossyScale.x),
-                            rect.rect.height * Mathf.Abs(rect.lossyScale.y))
+                    Vector2 size = hitTarget != null
+                        ? new Vector2(hitTarget.rect.width * Mathf.Abs(hitTarget.lossyScale.x),
+                            hitTarget.rect.height * Mathf.Abs(hitTarget.lossyScale.y))
                         : Vector2.zero;
                     Debug.LogWarning(
                         $"[UI Accessibility] Button '{GetPath(button.transform)}' is below the " +
