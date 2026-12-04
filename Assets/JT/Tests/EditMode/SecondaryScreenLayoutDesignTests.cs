@@ -133,7 +133,8 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("BombCard"), Is.Null);
             Assert.That(((RectTransform)hints).anchoredPosition, Is.EqualTo(new Vector2(112f, -110f)));
             Assert.That(hints.Find("Name").GetComponent<Text>().text, Is.EqualTo("Hints ×5"));
-            Assert.That(hints.Find("Action/Text").GetComponent<Text>().text, Is.EqualTo("BUY"));
+            Assert.That(hints.Find("Action/Text").GetComponent<Text>().text,
+                Is.EqualTo(GameProgression.HintPackCost.ToString("N0")));
         }
 
         [Test]
