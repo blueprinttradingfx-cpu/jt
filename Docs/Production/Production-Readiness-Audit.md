@@ -509,3 +509,13 @@ Unity compilation and TestRunner execution remain pending.
 ### Daily rollover between completion preflight and reward persistence
 
 If UTC midnight occurs between the gameplay preflight and the progression service's authoritative date check, completion remains unrewarded and the flow now reports the Daily challenge as expired instead of showing a generic save failure. Runtime commit: `36e77fa`. Unity verification pending.
+
+## 2026-12-05 follow-up — Daily snapshot write boundary
+
+`GameProgression.SaveActiveDailyPuzzle` now rejects any date key other than the current UTC date before changing the Daily snapshot. This prevents a delayed save from an expired challenge from replacing today's active snapshot. Added an EditMode regression verifying the current date, seed, and placements remain unchanged and no file write occurs for the expired request.
+
+- Runtime: `b6c59bf45b6a1f3c2891a9fe99f312a36714c955`
+- Test: `969da54f63f3e7688225240f13caef3f92928de1`
+- Historical-date fixture updates: `b14190dbd99c79db6a2adca05262cd2469a958c0`
+
+**Verification:** source and regression test are committed; Unity compilation, TestRunner, and Play Mode UTC rollover checks remain pending.
