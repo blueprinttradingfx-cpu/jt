@@ -371,7 +371,7 @@ namespace JT.Runtime.Flow
             Panel("StreakCard", root, 20f, 440f, 350f, 150f, PanelSurface, Hex("D9A877"));
             Label("StreakTitle", root, "Daily streak · UTC", 40f, 458f, 310f, 30f, 20,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
-            Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 26f, 15,
+            Label("StreakMessage", root, string.Empty, 40f, 490f, 310f, 40f, 15,
                 Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
             // Three cats cheering the streak on (orange, gray, cream).
             int[] coats = { 0, 2, 5 };
@@ -379,7 +379,7 @@ namespace JT.Runtime.Flow
             for (int i = 0; i < coats.Length; i++)
             {
                 RectTransform cat = CreateRect("StreakCat" + i, root);
-                Place(cat, 40f + (i * 62f), 524f, 52f, 52f);
+                Place(cat, 40f + (i * 62f), 538f, 52f, 52f);
                 cat.gameObject.AddComponent<MascotCatView>().BuildLocked(52f, moods[i], coats[i]);
             }
 
