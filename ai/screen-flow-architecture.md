@@ -128,9 +128,9 @@ The first source-only implementation slice is now committed:
 - `MockupHudController` can delegate pause/resume/restart/next-level actions to the central screen controller. Its previous direct wiring remains as a compatibility fallback until the Unity scene is wired.
 - Level Complete and Game Over overlays are intentionally non-dismissible through Back or the generic close method. The player must use their explicit result-screen actions.
 
-The public `HandleBackNavigation()` entry point is ready for a platform input adapter. Legacy Escape polling is compiled only when the legacy Input Manager is enabled; wire the Android Back action through the configured Input System after Unity generates the package manifest. This avoids introducing an unverified Input System assembly dependency now.
+The public `HandleBackNavigation()` entry point is wired through `AndroidBackNavigationRelay` for an optional Input System PlayerInput Back action. The current scene has the Input System UI module and relay but no PlayerInput Back action; `activeInputHandler: 2` enables the legacy Input Manager fallback, which polls Escape. The scene validator warns about the missing PlayerInput action in Both mode. Physical Android Back mapping remains unverified and must be checked when Phase 2 resumes.
 
-This is source-authored only. The repository still has no Unity-generated scene/prefab wiring, and no Unity compilation or EditMode/PlayMode test has been run. Do not mark the screen flow as Editor-verified until the project is imported in Unity 6000.5.1f1 and the acceptance checklist is completed.
+The repository now contains `JT_FirstPlayable.unity` and `PieceView.prefab` generated through the Unity Editor builder. The owner confirmed Phase 1 compilation and gameplay regression, and later reported passing TestRunner runs after accessibility updates. The two latest transition-lock/modal regression tests still require Unity execution. Do not claim current source head Editor verification until those tests are run in Unity 6000.6.5f1.
 
 
 ## Home screen implementation slice
