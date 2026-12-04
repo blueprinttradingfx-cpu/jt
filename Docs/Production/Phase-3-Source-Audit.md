@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `f74b52ea5baa15b8e625475e59860d53b761e878` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `8f9144b1ea09894e5bf5a760dcfb5f9e4f031bf1` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -272,6 +272,19 @@ Regression test: `UiTextCatalog_LanguageChangedListenerExceptionDoesNotBlockOthe
 
 - Runtime: `3da5dad855929c2ff32872bc405d1ede1afd2f48`
 - Test: `f74b52ea5baa15b8e625475e59860d53b761e878`
+
+Unity verification is pending.
+
+### LIFE-011 — Secondary screen event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`SecondaryScreenLayout` publishes navigation, leaderboard, shop, purchase-confirmation, and audio-preference events. Its settings toggles mutate their local state before publishing audio changes, and confirmation closes before the purchase callback. Direct multicast invocation allowed a failing observer to interrupt the callback chain. All four event signatures (`Action`, `Action<LeaderboardPeriod>`, `Action<PowerUpKind>`, and `Action<bool,bool,bool>`) now dispatch listeners independently and log exceptions.
+
+Regression test: `SecondaryScreenLayout_EventListenerExceptionsDoNotBlockOtherSubscribers` covers the zero-argument, power-up, and audio-settings signatures.
+
+- Runtime: `66b7b2b75e6dbf272d50a643367af86a1bef3cd2`
+- Test: `8f9144b1ea09894e5bf5a760dcfb5f9e4f031bf1`
 
 Unity verification is pending.
 
