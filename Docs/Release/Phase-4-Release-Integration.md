@@ -176,3 +176,18 @@ Recheck these official documents when selecting/importing the plugin release and
 - [ ] Recheck scene inclusion and first-scene startup in the actual Android build.
 
 This audit is repository-source-only. No serialized PlayerSettings, scene, build target, signing, or asset assignments were changed. Phase 2 remains skipped; Phase 3 Editor verification and all Android build/device work remain pending.
+
+
+
+## 9. Branding and store asset audit
+
+The detailed inventory and production checklist is maintained in `Docs/Release/Branding-and-Store-Asset-Checklist.md`.
+
+- Runtime mascot source art exists at `Assets/JT/Resources/Branding/railey_blank.png`; it is not a launcher icon or store graphic.
+- Fredoka Medium 500, SemiBold 600, Bold 700, and the OFL notice are present. Unity import/runtime verification remains pending.
+- Existing `design/railey-cozy-cats/png` and `ai/design/level-mode-screens/screenshots` files are screen mockups/reference captures, not final Play Store screenshots. `ai/design/Screenshot_*.jpg` are third-party/reference app captures and must not be used as store assets.
+- No production app icon, adaptive icon artwork, branded splash logo, Play Store feature graphic, or approved final store screenshot set was identified.
+- Serialized Android platform icon texture assignments are empty. Unity splash is enabled, but custom splash logos are empty and the Android splash image is null.
+- No artwork was generated, imported, modified, or assigned. No PlayerSettings were changed.
+
+Release asset follow-up: approve and supply the launcher icon/adaptive layers, decide branded versus default splash, prepare the Play listing icon and feature graphic, and capture final screenshots from a verified Unity build. Follow the detailed checklist for Unity integration and acceptance gates. This remains a store-readiness blocker; it does not change the Phase 2 exclusion or Phase 3 verification status.
