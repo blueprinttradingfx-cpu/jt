@@ -137,7 +137,7 @@ namespace JT.Runtime.Presentation
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            Tapped?.Invoke();
+            UiEventDispatcher.Raise(Tapped, this);
             if (!_hopping && _built) StartCoroutine(Hop());
         }
 
