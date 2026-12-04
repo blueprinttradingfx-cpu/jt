@@ -549,7 +549,7 @@ namespace JT.Runtime.Flow
                 image.color = selected ? Hex("98592C") : Hex("FFEFD6");
             Text label = tab.Find("Label")?.GetComponent<Text>();
             if (label != null)
-                label.color = selected ? Color.white : Muted;
+                label.color = selected ? Cream : Muted;
         }
 
         public void SetLeaderboardStatus(string status)
