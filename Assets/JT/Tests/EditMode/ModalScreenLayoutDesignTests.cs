@@ -36,6 +36,11 @@ namespace JT.Domain.Tests
             Assert.That(panel.Find("Star1"), Is.Not.Null);
             Assert.That(panel.Find("Star2"), Is.Not.Null);
             Assert.That(panel.Find("Reward"), Is.Not.Null);
+            Color panelColor = panel.GetComponent<Image>().color;
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(
+                panel.Find("Title").GetComponent<Text>().color, panelColor, true), Is.True);
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(
+                panel.Find("Reward").GetComponent<Text>().color, panelColor, true), Is.True);
 
             bool nextPressed = false;
             layout.NextLevelPressed += () => nextPressed = true;
@@ -77,6 +82,9 @@ namespace JT.Domain.Tests
             Assert.That(panel.Find("Title").GetComponent<Text>().text, Is.EqualTo("HARD LEVEL"));
             Assert.That(panel.Find("Message").GetComponent<Text>().text,
                 Does.Contain("Numbered tiles"));
+            Assert.That(UiAccessibilityAudit.MeetsTextContrast(
+                panel.Find("ConfirmButton/Label").GetComponent<Text>().color,
+                panel.Find("ConfirmButton").GetComponent<Image>().color, false), Is.True);
 
             layout.SetMessage("Updated Hard instructions");
             Assert.That(panel.Find("Message").GetComponent<Text>().text,
