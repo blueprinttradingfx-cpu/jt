@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `8e93be91c98e9fa3aed6ff68b0b7ea8e37120059`  
+**Audited source head:** `8570c2ad63ef8cddd10f8c19d39203bc8479b75c`  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection only, plus project-owner confirmation that Phase 1 compilation, TestRunner, and gameplay regression passed.
 
@@ -25,7 +25,7 @@ The scene places `ScreenFlowController` on a separate GameRoot object while inte
 
 The current implementation enumerates root Canvases and audits each Canvas hierarchy, falling back to the controller root only if no root Canvas is found. Regression test `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` constructs an undersized button beneath a Canvas and expects the warning.
 
-Related commits: `ff00ad9`, `ec964ff`, `5ccc01b`, `362482d`.
+Related commits: `ff00ad9`, `ec964ff`, `5ccc01b`, `362482d`, `9164533`, `91d99c0`, `8570c2a`.
 
 ### Diagnostic limitations
 
@@ -97,7 +97,7 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 
 | ID | Finding | Status | Next action |
 |---|---|---|---|
-| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed in source | Capture current full report after layout initialization |
+| A11Y-001 | Accessibility audit inspected GameRoot instead of Canvas UI | Fixed in source | Capture current full report after layout initialization |\n| A11Y-003 | Initially inactive screens were omitted from the one-time audit | Fixed in source; new EditMode test added | Run the updated test suite and review the full Editor report |
 | A11Y-002 | Contrast estimate can be inaccurate for layered backgrounds | Known diagnostic limitation | Visually inspect actual composited screens |
 | LOC-001 | Localization foundation exists; English only is approved | Accepted | Keep source strings catalog-bound; no unapproved locale UI |
 | AUD-001 | Procedural audio and independent channel routing exist | Source reviewed | Listening/interruption QA later |
