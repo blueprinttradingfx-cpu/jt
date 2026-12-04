@@ -12,7 +12,7 @@ Status: **deferred until Phases A–H are feature-complete and required external
 ## 1. Source and project integrity
 
 - [ ] Confirm the release candidate is on `main` and record the exact commit SHA.
-- [ ] Open the project with the agreed Unity Editor version (`6000.5.1f1`, unless deliberately upgraded).
+- [ ] Open the project with the agreed Unity Editor version (`6000.6.5f1`, unless deliberately upgraded).
 - [ ] Resolve package manifest and lockfile changes deliberately; confirm uGUI, Input System, and Google Play Games plugin versions.
 - [ ] Confirm every new C# script has Unity-generated metadata and no hand-authored scene/prefab YAML or `.meta` files were introduced.
 - [ ] Review console errors and warnings; classify any accepted third-party warnings.
