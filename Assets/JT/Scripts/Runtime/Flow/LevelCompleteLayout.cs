@@ -173,7 +173,7 @@ namespace JT.Runtime.Flow
             nextImage.color = Hex("FF8E3A");
             Button button = next.gameObject.AddComponent<Button>();
             button.targetGraphic = nextImage;
-            button.onClick.AddListener(() => NextLevelPressed?.Invoke());
+            button.onClick.AddListener(() => UiEventDispatcher.Raise(NextLevelPressed, this));
             Label("NextLevelText", next, "Next level", 0f, 0f, 220f, 54f,
                 20, Hex("2A2200"), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
