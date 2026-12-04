@@ -286,8 +286,9 @@ namespace JT.Domain
             int hardMinimumPieces = MinimumBasePieceCount;
             int hardMaximumPieces = MaximumBasePieceCount;
 
-            int hardMinimumCells = Math.Max(3, settings.MinimumCellsPerPiece);
-            int hardMaximumCells = Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece);
+            int hardMinimumCells = Math.Min(BoardWidth, Math.Max(3, settings.MinimumCellsPerPiece));
+            int hardMaximumCells = Math.Min(BoardWidth,
+                Math.Max(hardMinimumCells, settings.MaximumCellsPerPiece));
             var hardSettings = new PuzzleGenerationSettings(
                 hardMinimumPieces, hardMaximumPieces,
                 hardMinimumCells, hardMaximumCells,
