@@ -55,6 +55,21 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void GenerationProfiles_UseApprovedNormalAndHardSettings()
+        {
+            var normal = new PuzzleGenerationSettings();
+            Assert.AreEqual(4, normal.MinimumPieces);
+            Assert.AreEqual(12, normal.MaximumPieces);
+            Assert.AreEqual(6, normal.BoardWidth);
+            Assert.AreEqual(6, normal.BoardHeight);
+
+            Assert.AreEqual(8, HardPuzzleGenerator.BoardWidth);
+            Assert.AreEqual(8, HardPuzzleGenerator.BoardHeight);
+            Assert.AreEqual(6, HardPuzzleGenerator.MinimumPieceCount);
+            Assert.AreEqual(12, HardPuzzleGenerator.MaximumPieceCount);
+        }
+
+        [Test]
         public void HardSession_AllowsStackingOnlyUpToNumberedCellRequirement()
         {
             var level = CreateLevel(out _);
