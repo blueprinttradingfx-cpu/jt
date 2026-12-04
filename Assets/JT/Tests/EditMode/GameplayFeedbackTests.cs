@@ -1,4 +1,5 @@
 using JT.Runtime.Flow;
+using System.Reflection;
 using NUnit.Framework;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -101,6 +102,23 @@ namespace JT.Domain.Tests
                 GameplayFeedback.PlacementHover -= throwing;
                 GameplayFeedback.PlacementHover -= later;
             }
+        }
+
+        [Test]
+        public void SubsystemRegistration_ClearsStaticPresentationListeners()
+        {
+            int calls = 0;
+            System.Action handler = () => calls++;
+            GameplayFeedback.UiTapped += handler;
+
+            MethodInfo reset = typeof(GameplayFeedback).GetMethod(
+                "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(reset);
+            reset.Invoke(null, null);
+
+            GameplayFeedback.RaiseUiTapped();
+            Assert.AreEqual(0, calls,
+                "Static presentation listeners from a previous Play Mode session must not survive subsystem registration.");
         }
 
         [Test]
