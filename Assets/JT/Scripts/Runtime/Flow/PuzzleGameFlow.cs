@@ -118,6 +118,7 @@ namespace JT.Runtime.Flow
             {
                 presenter.LevelCompleted += HandleLevelCompleted;
                 presenter.PlacementCommitted += HandlePlacementCommitted;
+                presenter.PlacementRemoved += HandlePlacementRemoved;
             }
         }
 
@@ -759,6 +760,12 @@ namespace JT.Runtime.Flow
             return true;
         }
 
+        private void HandlePlacementRemoved()
+        {
+            if (_progression == null) return;
+            if (PersistProgress()) SetStatus(string.Empty);
+        }
+
         private void HandlePlacementCommitted()
         {
             if (_progression == null) return;
@@ -954,6 +961,7 @@ namespace JT.Runtime.Flow
             {
                 presenter.LevelCompleted -= HandleLevelCompleted;
                 presenter.PlacementCommitted -= HandlePlacementCommitted;
+                presenter.PlacementRemoved -= HandlePlacementRemoved;
             }
         }
     }
