@@ -1,3 +1,4 @@
+using System.Reflection;
 using NUnit.Framework;
 using JT.Runtime.Flow;
 
@@ -12,8 +13,12 @@ namespace JT.Domain.Tests
         public void HardCatchUp_RetriesExactNormalRestoreOnlyAfterProfileTransition(
             bool restorePending, bool profileIsHard, bool expected)
         {
-            Assert.AreEqual(expected, PuzzleGameFlow.ShouldRetryRestoredHardCatchUpNormal(
-                restorePending, profileIsHard));
+            MethodInfo retryGate = typeof(PuzzleGameFlow).GetMethod(
+                "ShouldRetryRestoredHardCatchUpNormal",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(retryGate);
+            Assert.AreEqual(expected, retryGate.Invoke(null,
+                new object[] { restorePending, profileIsHard }));
         }
 
         [TestCase(1, false)]
