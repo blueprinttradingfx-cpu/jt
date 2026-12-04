@@ -370,3 +370,13 @@ A persistence API guard now prevents `SaveActivePuzzle` from writing while Hard 
 - Phase 3 source audit: `24410b6113282f04abe94b1b1e6a6d1ffe75d9e7`
 
 **Status:** Fixed in source; Unity compilation and TestRunner verification pending. This does not replace the required relaunch tests for Normal, Hard, and Daily snapshots.
+
+
+## 2026-12-05 follow-up — protect Hard state from normal level transitions
+
+In addition to guarding normal placement writes, `SetActiveLevel` now rejects a normal level transition while Hard Mode owns endless progression. This prevents a stale/future normal transition from clearing the Hard snapshot or changing the active level identity. A dedicated EditMode regression test covers the rejection and verifies preservation of both snapshots.
+
+- Runtime: `7e5a3750097a3cd99b5e7828c9955347d2ef204a`
+- EditMode test: `0c176f377b201db682cc278468a35ae83ff85165`
+
+**Status:** source fix and regression test pushed; Unity compilation/TestRunner and gameplay transition checks remain pending.
