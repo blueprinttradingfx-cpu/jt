@@ -388,3 +388,13 @@ The normal-transition guard was refined to avoid blocking legitimate progression
 
 - Runtime correction: `bb8e9ea257833df05215073b98028a78f8efa69c`
 - Regression test: `8da7968e7f4b3e0b216ecdd7c51e03816959d8f3`
+
+## 2026-12-05 follow-up — Hard catch-up post-restore retry
+
+The Hard 30 return path now retains an explicit pending-retry state after the durable profile has been restored to Normal but before the presenter has successfully rebuilt that Normal session. If presentation or snapshot repair fails, retry uses the saved Normal level number and seed rather than calculating a new seed from the former Hard session. The pending state clears only after a successful session commit.
+
+Added EditMode coverage for the retry decision. Unity compilation/TestRunner and an induced Play Mode save-failure test remain outstanding.
+
+- Runtime: `06a43b446201aa930e28fe30823f1f8cc21cbfc1`
+- Retry gate: `4fea938a9cc48b34b9c60efa5ccb802c8930fe64`
+- Test: `74de82aac59b1754f16317ea1efc71379c2069f8`
