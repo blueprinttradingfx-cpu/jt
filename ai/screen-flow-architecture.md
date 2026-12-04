@@ -17,7 +17,7 @@ Adopt the proven structural pattern, not a wholesale code copy:
 1. One central `ScreenFlowController` (the central navigation owner) owns primary screen navigation, visibility, transition locking, and Android Back handling.
 2. Screens are root UI panels managed through `CanvasGroup` visibility/interactivity/raycast state. Use a persistent Canvas and panel hierarchy; do not create one Unity scene per screen.
 3. Screen-specific layout/presenter components build or bind their own UI and expose intent events/callbacks. They do not own puzzle rules.
-4. Modal overlays (Pause, Complete, HardDialog, RemoveAds) are layered over their owning screen and block input beneath them. Confirming HardDialog must enter the dedicated Hard gameplay flow; it must not simply dismiss the dialog into normal gameplay.
+4. Modal overlays (Pause, Complete, and HardDialog) are layered over their owning screen and block input beneath them. Confirming HardDialog must enter the dedicated Hard gameplay flow; it must not simply dismiss the dialog into normal gameplay.
 5. Gameplay/domain ownership remains separate. Hiding Gameplay must not destroy or regenerate the active `PuzzleSession`.
 6. Runtime-generated layouts are acceptable where they avoid fragile hand-authored scene YAML, but use the current `ai/design/level-mode-screens/` package for visual decisions.
 
@@ -37,9 +37,8 @@ Use `ai/design/level-mode-screens/` as the canonical visual reference. It contai
 | Complete | `LevelCompleteLayout` | Normal, Daily, and Hard result labels/rewards |
 | HardDialog | `HardDialogLayout` | Opens from the Level Complete Next level action when the upcoming progression level is divisible by 10 |
 | GameOver | `GameOverLayout` | Prepared for a future mode with a real failure condition; not triggered by current untimed modes |
-| Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, native GPGS Daily/All Time leaderboard actions, Hint-only and Remove Ads offers |
+| Daily / Ranks / Shop | `SecondaryScreenLayout` | Daily calendar/streak, native GPGS Daily/All Time leaderboard actions, Hint-only Shop offer |
 | Settings | `SecondaryScreenLayout` (modal kind) | Modal over the current screen; persisted Sound/Music/Vibration; English is display-only until locale UX is approved |
-| RemoveAds | `RemoveAdsLayout` | Store purchase/restore remain unavailable until billing and entitlement verification exist |
 | Mascot / Board | `RaileyAvatarView`, `BlockFaceView`, `BoardView` | Shared original runtime presentation components |
 | Pause | `PauseScreenLayout` | Deliberate inferred extension; no official Pause mockup exists |
 
@@ -60,7 +59,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Screen | Entry | Primary actions | Exit |
 |---|---|---|---|
 | Home | App launch / return home | Play, Daily, Ranks, Shop, Settings | Gameplay or selected destination |
-| Gameplay | Play / next level / restart | Drag pieces, Hint, Pause, Remove Ads | Complete or Pause |
+| Gameplay | Play / next level / restart | Drag pieces, Hint, Pause | Complete or Pause |
 | Hard Gameplay | Hard dialog confirmation | Drag/stack pieces under Hard hit-count rules, collect coin cells, Hint, Pause | Hard Complete or Pause |
 | Daily | Home Daily action | Persisted calendar history, streak, Play Today, Back | Home or Daily gameplay |
 | Ranks | Home Ranks action | Back | Home |
@@ -76,7 +75,6 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 | Game Over | Mode-specific gameplay | Retry, Home | Gameplay or Home |
 | Hard dialog | Level Complete → Next level at progression milestones 10, 20, 30… | Let's go / Back | Scheduled Hard gameplay or prior completion result |
 | Settings | Home Settings action / settings action | Persisted Sound, Music, Vibration controls, Back | Previous screen |
-| Remove Ads | Shop or current screen | Purchase/restore placeholders, Close | Previous screen |
 
 ## Navigation and lifecycle rules
 
@@ -84,7 +82,7 @@ Keep domain logic independent of UI. Screens request actions from flow/services;
 2. Use CanvasGroup state consistently: visible screens have alpha 1, interactable true, blocksRaycasts true; hidden screens have alpha 0, interactable false, blocksRaycasts false. If a panel must stop expensive updates, separately manage its active state without destroying persistent session owners.
 3. Centralize transitions and guard against overlapping transitions. Do not let individual buttons directly manipulate multiple screen CanvasGroups.
 4. Android Back closes the topmost dismissible modal first. If no modal is open, Gameplay opens Pause; secondary screens return Home; Home remains the navigation root and does not quit implicitly.
-5. Blocking modals opened over Gameplay (Pause, Complete, GameOver, HardDialog, Settings, and RemoveAds) pause piece interaction and hint use. Closing a nested modal must not resume gameplay while another modal remains on the stack; resume only after the final blocking modal closes and the session is not complete.
+5. Blocking modals opened over Gameplay (Pause, Complete, GameOver, HardDialog, Settings) pause piece interaction and hint use. Closing a nested modal must not resume gameplay while another modal remains on the stack; resume only after the final blocking modal closes and the session is not complete.
 6. Pausing disables piece drag and hint actions. Resuming restores them only if the active session is not complete.
 6. Navigating away from Gameplay preserves the current session unless the player explicitly chooses Restart, Home/new run, or another documented action.
 7. Normal completion is triggered only by `PuzzleSession.IsComplete`, which means exact target coverage with no overlaps. Hard completion is triggered only by `HardModeSession.IsComplete`, which means every target coordinate has exactly its required hit count. Neither may be inferred from a piece count or visual animation.
