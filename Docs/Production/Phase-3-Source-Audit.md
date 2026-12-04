@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `138bf4b4cc86d94c3ced92bb20a036ac268dfdd7` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `f74b52ea5baa15b8e625475e59860d53b761e878` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -259,6 +259,19 @@ Regression test: `MockupHudController_ActionEventListenerExceptionsDoNotBlockOth
 
 - Runtime: `c86d81aba2e9728c40a063590d6af9c3e8ee5cf5`
 - Test: `138bf4b4cc86d94c3ced92bb20a036ac268dfdd7`
+
+Unity verification is pending.
+
+### LIFE-010 — Localization event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`UiTextCatalog.SetTranslations` replaces the active translation dictionary before notifying `LanguageChanged`. A failing observer previously escaped after the new dictionary was already active and prevented later UI observers from refreshing. The catalog now dispatches each listener independently and logs exceptions without aborting the notification pass.
+
+Regression test: `UiTextCatalog_LanguageChangedListenerExceptionDoesNotBlockOtherSubscribers` verifies that later observers still run.
+
+- Runtime: `3da5dad855929c2ff32872bc405d1ede1afd2f48`
+- Test: `f74b52ea5baa15b8e625475e59860d53b761e878`
 
 Unity verification is pending.
 
