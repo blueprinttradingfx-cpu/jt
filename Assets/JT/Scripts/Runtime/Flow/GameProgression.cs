@@ -760,9 +760,18 @@ namespace JT.Runtime.Flow
 
         public bool ResetActiveDailyPuzzle(string dateKey, int seed)
         {
-            if (_data == null || !string.Equals(_data.dailyActiveDateKey, dateKey,
-                StringComparison.Ordinal) || _data.dailyActiveSeed != seed)
-                return _data != null;
+            return ResetActiveDailyPuzzle(dateKey, seed, DateTime.UtcNow);
+        }
+
+        // Explicit clock seam keeps historical-date reset tests deterministic.
+        internal bool ResetActiveDailyPuzzle(string dateKey, int seed, DateTime utcNow)
+        {
+            if (_data == null ||
+                !string.Equals(dateKey, GetUtcDateKey(utcNow), StringComparison.Ordinal))
+                return false;
+            if (!string.Equals(_data.dailyActiveDateKey, dateKey, StringComparison.Ordinal) ||
+                _data.dailyActiveSeed != seed)
+                return true;
 
             string previousDateKey = _data.dailyActiveDateKey;
             int previousSeed = _data.dailyActiveSeed;
