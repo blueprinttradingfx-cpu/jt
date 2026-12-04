@@ -58,13 +58,16 @@ namespace JT.EditorTools
                 else
                 {
                     Component playerInput = root.GetComponent(playerInputType);
-                    if (playerInput == null)
+                    bool hasBackAction = playerInput != null && HasInputAction(playerInput, "Back");
+                    if (playerInput == null || !hasBackAction)
                     {
-                        errors.Add("PlayerInput is missing from GameRoot; add it and assign an Input Action Asset containing a Back action.");
-                    }
-                    else if (!HasInputAction(playerInput, "Back"))
-                    {
-                        errors.Add("PlayerInput has no Back action. Assign an Input Action Asset with an action named Back.");
+#if ENABLE_LEGACY_INPUT_MANAGER
+                        warnings.Add("PlayerInput Back action is not configured. The current project also enables the legacy Input Manager and ScreenFlowController has an Escape fallback; verify the physical Android Back mapping on-device. Add a PlayerInput Back action before switching to Input System-only mode.");
+#else
+                        errors.Add(playerInput == null
+                            ? "PlayerInput is missing from GameRoot; add it and assign an Input Action Asset containing a Back action."
+                            : "PlayerInput has no Back action. Assign an Input Action Asset with an action named Back.");
+#endif
                     }
                     else
                     {
