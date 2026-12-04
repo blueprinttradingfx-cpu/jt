@@ -23,11 +23,18 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 9. Hard mode has unlimited retries. No timer, move limit, retry cap, or Game Over condition is introduced.
 10. The Hard dialog remains the explanatory pre-game modal with the approved "Let's go!" action.
 
+## Stage-generation configuration (updated 2026-12-04)
+
+- Normal progression: 6x6 generation bounds, 4-12 ordinary polyomino pieces.
+- Hard progression: 8x8 generation bounds, 6-12 ordinary polyomino pieces. The Hard generator builds 4-10 base pieces and adds two connected ordinary polyominoes to supply the extra numbered-cell hits; these are not a separate piece type or special-piece mechanic.
+- Keep six numbered cells with exact 1-3 hit requirements and three separate coin cells (+5 each). Multiple ordinary pieces may overlap only on numbered cells until the displayed hit count is met.
+- Daily Challenge remains on its existing fixed 8x8, 3-5-piece settings; it is not changed by the normal/Hard profile tuning.
+
 ## Domain implementation
 
 - `Assets/JT/Scripts/Domain/HardModeRules.cs` adds `HardModeLevel`, `HardModeSession`, `HardGenerationResult`, and `HardPuzzleGenerator`.
 - The Hard model tracks hit counts per target coordinate. Its placement validation permits stacking only while a numbered cell is below its required count.
-- The Hard generator starts from the existing normal generator's constructive witness, selects a connected cluster of six numbered cells (values 1–3), adds connected overlay polyominoes for second/third hits, and selects three disjoint coin cells. The generator creates two base polyominoes plus two connected overlay polyominoes, matching the four-piece tray in the official mockup. A generated witness is replayed through `HardModeSession` and must satisfy all target counts.
+- The Hard generator creates 4-10 base polyominoes on an 8x8 grid, selects a connected cluster of six numbered cells (values 1-3), and adds two connected ordinary polyominoes to supply the second/third hits. The complete tray contains 6-12 standard pieces; no special-piece type is used. Three disjoint coin cells are selected. A generated witness is replayed through `HardModeSession` and must satisfy all target counts.
 - Normal `PuzzleLevel`, `PuzzleSession`, `PlacementValidator`, and `PuzzleSolver` behavior is not changed.
 - `GameProgression.RecordHardLevelCompletion` adds the standard +25 coins and the pending coin-cell bonus, +10 XP, and a separate per-Hard-level reward guard. Existing version-1 saves remain compatible because the new save field is additive.
 
@@ -58,7 +65,7 @@ The Hard gameplay mockup has a red HARD badge, numbered target cells, three coin
 
 ## Verification status
 
-- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, coin collection, completion, reset, witness validation, deterministic generation, and the four-piece composition.
+- Source-level Hard domain tests added in `Assets/JT/Tests/EditMode/HardModeTests.cs` for stacking limits, ordinary-cell overlap rejection, coin collection, completion, reset, witness validation, deterministic generation, 6-12 piece composition, and standard piece identifiers.
 - Three additional `GameProgressionTests` cover Hard reward idempotency, save-failure rollback, and rejection of bonuses above the approved +15 maximum.
 - Tests have **not** been run in Unity. No Unity compilation, PlayMode, scene, or device verification is claimed.
 - Unity must generate `.meta` files for the new C# files on import; do not hand-author them.
