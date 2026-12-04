@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using JT.Domain;
+using JT.Runtime.Flow;
 using UnityEngine;
 using UnityEngine.UI;
 using JT.Runtime.Presentation;
@@ -215,12 +216,51 @@ namespace JT.Runtime.Board
                 {
                     image.color = hintCellColor;
                     _previewCells.Add(cell);
+                    _hintOverlays.Add(CreateHintOverlay(image));
                 }
             }
         }
 
+        // A pulsing green tile laid on each hinted cell so the target spot cannot be missed.
+        private readonly List<Image> _hintOverlays = new List<Image>();
+
+        private static Image CreateHintOverlay(Image cell)
+        {
+            var go = new GameObject("HintGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.transform.SetParent(cell.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var overlay = go.GetComponent<Image>();
+            overlay.raycastTarget = false;
+            overlay.color = new Color(0.2f, 0.86f, 0.45f, 0.9f);
+            return overlay;
+        }
+
+        private void Update()
+        {
+            if (_hintOverlays.Count == 0) return;
+            float pulse = UiMotionPreferences.ReduceMotion ? 1f : 0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * 5f));
+            for (int i = 0; i < _hintOverlays.Count; i++)
+            {
+                Image overlay = _hintOverlays[i];
+                if (overlay == null) continue;
+                overlay.color = new Color(0.2f, 0.9f, 0.48f, Mathf.Lerp(0.45f, 0.95f, pulse));
+                overlay.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, pulse);
+            }
+        }
+
+        private void ClearHintOverlays()
+        {
+            for (int i = 0; i < _hintOverlays.Count; i++)
+                if (_hintOverlays[i] != null) Destroy(_hintOverlays[i].gameObject);
+            _hintOverlays.Clear();
+        }
+
         public void ClearPreview()
         {
+            ClearHintOverlays();
             foreach (CellCoord cell in _previewCells)
                 if (_cells.TryGetValue(cell, out Image image))
                     image.color = _occupiedCells.Contains(cell) ? occupiedCellColor : targetCellColor;
@@ -229,6 +269,7 @@ namespace JT.Runtime.Board
 
         public void RefreshOccupiedCells(IEnumerable<CellCoord> occupiedCells)
         {
+            ClearHintOverlays();
             _occupiedCells.Clear();
             if (occupiedCells != null)
                 foreach (CellCoord cell in occupiedCells) _occupiedCells.Add(cell);
@@ -255,7 +296,7 @@ namespace JT.Runtime.Board
                 occupiedCellColor = new Color(0.94f, 0.62f, 0.43f, 0.92f);
                 validPreviewColor = new Color(0.55f, 0.93f, 0.62f, 0.85f);
                 invalidPreviewColor = new Color(1f, 0.45f, 0.45f, 0.85f);
-                hintCellColor = new Color(1f, 0.83f, 0.3f, 0.95f);
+                hintCellColor = new Color(0.2f, 0.86f, 0.45f, 0.95f);
                 return;
             }
             targetCellColor = new Color(0.07f, 0.25f, 0.31f, 0.2f);

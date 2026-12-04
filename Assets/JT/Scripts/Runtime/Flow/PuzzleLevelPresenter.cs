@@ -230,7 +230,7 @@ namespace JT.Runtime.Flow
                 PieceView piece = _activePieces[i];
                 if (piece == null || piece.PieceId != placement.PieceId) continue;
                 _hintedPiece = piece;
-                _hintedPiece.SetCellTint(hintPieceColor);
+                _hintedPiece.SetCellTint(useCozyCats ? new Color(0.24f, 0.86f, 0.5f, 1f) : hintPieceColor);
                 var cells = new List<CellCoord>(piece.Shape.Count);
                 for (int cellIndex = 0; cellIndex < piece.Shape.Count; cellIndex++)
                     cells.Add(piece.Shape.Cells[cellIndex] + placement.Translation);
