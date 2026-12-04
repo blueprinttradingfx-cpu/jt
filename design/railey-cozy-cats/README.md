@@ -1,6 +1,6 @@
 # Railey's Jiga Cats Puzzle
 
-Catamino-style restyle of all Railey's Jigsaw Blocks Puzzle screens.
+Catamino-style redesign of the earlier Railey's Jigsaw Blocks Puzzle screen package for the current Railey's Jiga Cats Puzzle product.
 
 - `*.dc.html` : HTML source for each screen and shared component (Play, Cat, Mat, Room, Mascot, Sound)
 - `support.js` : runtime the `.dc.html` files load
