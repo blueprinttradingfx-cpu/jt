@@ -82,12 +82,15 @@ No external audio license is currently required for the inspected generated wave
 - Audio and feedback listeners subscribe on enable and unsubscribe on disable.
 - Daily completion and normal/Hard rewards use durable state checks to prevent duplicate grants.
 
-### Still requires explicit regression evidence
+### Existing regression coverage and remaining lifecycle QA
 
-- Terminate the process during a save and verify primary/backup recovery.
-- Relaunch with a valid backup beside a corrupt or unsupported primary.
-- Verify active normal, Hard, and Daily placements after process death.
-- Verify audio settings survive relaunch and still route independently.
+`GameProgressionTests` already contains EditMode coverage for recovery from a valid backup, preservation of unsupported/corrupt profile files, recovery-save behavior without replacing a known-good backup, save-failure rollback for rewards and active snapshots, and reload of normal, Hard, and Daily progression state. It also verifies independent audio preference persistence and failure rollback. The owner reports the full TestRunner passed before the newly added primary-screen transition test; that new test remains pending.
+
+Still deferred to runtime/device verification:
+- Terminate the process during an actual save and verify primary/backup recovery on the target filesystem.
+- Exercise app pause/resume and quit callbacks in Unity Play Mode and on Android.
+- Verify active normal, Hard, and Daily placements after a real process death/relaunch.
+- Verify audio playback and settings survive relaunch and still route independently.
 - Verify Android Back and nested modal behavior on a device (deferred with Phase 2).
 
 ## 6. Runtime stability and performance review
