@@ -29,13 +29,37 @@ See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-revie
 - `ec964ff`, `5ccc01b`, `362482d` — add and correct the Canvas hierarchy regression test.
 - `9164533`, `91d99c0`, `8570c2a` — include inactive UI and add the regression test.
 
+### Runtime findings and source corrections
+
+**Owner-provided Editor report:** 48 buttons, 137 text labels, 57 findings:
+- 44 undersized touch targets.
+- 12 estimated text-contrast findings.
+- 1 possible text-truncation finding.
+
+The report includes inactive screens and modal descendants. The 12 contrast results are estimates against the nearest opaque Image and remain pending visual verification against the actual composited backgrounds.
+
+**A11Y-002 — Minimum interactive hit areas**
+
+**Status:** Implemented in source — Unity verification pending.
+
+`UiButtonFeedback` now installs a transparent `AccessibilityHitArea` child on each generated Button. The hit area expands to at least 44 × 44 reference units, accounting for the parent transform scale, without scaling or recoloring the visible button artwork. The audit measures this explicit raycast target when present and retains the original visible-rect check for buttons without the helper.
+
+Regression coverage verifies the transparent hit area's effective size, raycast behavior, invisibility, and audit acceptance.
+
+**A11Y-003 — Daily streak message clipping**
+
+**Status:** Implemented in source — Unity verification pending.
+
+The Daily screen's `StreakMessage` container increased from 26 to 40 reference units high. The three decorative streak cats moved down 14 units to preserve spacing and remain within the 150-unit streak card. `DailyCalendarPresentationTests` now asserts the message height.
+
 ### Remaining 3.1 checks
 
-- [ ] Rerun `UiAccessibilityAuditTests` with the new inactive-screen regression case; capture the updated full TestRunner report in the repository.
-- [ ] Run the game in Editor and capture the complete accessibility report; the audit now includes inactive screens and modal hierarchies without requiring them to be opened.
-- [ ] Classify each actual finding by screen and control; distinguish real defects from intentionally non-keyboard controls or limitations of the nearest-Image contrast estimate.
-- [ ] Inspect the Home, Gameplay, Daily, Ranks, Shop, Settings, Pause, Level Complete, Game Over, Hard dialog, and Remove Ads layouts at 390 × 844 and narrow/short portrait dimensions.
-- [ ] Fix only confirmed issues and add regression coverage for each source-level change.
+- [ ] Pull the latest `main` and run Unity compilation plus the full EditMode TestRunner.
+- [ ] Run the game in Editor and capture the new complete accessibility report.
+- [ ] Confirm the 44 touch-target findings are resolved by the transparent hit areas; investigate any remaining findings.
+- [ ] Visually inspect the 12 contrast candidates against their actual composited backgrounds and change only confirmed readability defects.
+- [ ] Confirm the Daily streak message displays fully without overlapping the streak cats at 390 × 844 and narrow/short portrait dimensions.
+- [ ] Add follow-up regression coverage for any additional confirmed fixes.
 
 ## Workstreams
 
