@@ -119,6 +119,55 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void LogReport_DoesNotEstimateContrastForInactiveScreenLabels()
+        {
+            var canvasObject = new GameObject("InactiveContrastCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+            var background = new GameObject("Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            background.transform.SetParent(canvasObject.transform, false);
+            background.GetComponent<Image>().color = Color.white;
+            var labelObject = new GameObject("HiddenLabel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            labelObject.transform.SetParent(background.transform, false);
+            RectTransform rect = labelObject.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(200f, 50f);
+            Text label = labelObject.GetComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.text = "Hidden";
+            label.color = Color.white;
+
+            canvasObject.SetActive(false);
+            LogAssert.Expect(LogType.Log, new Regex(@"Audit complete: 0 buttons, 1 text labels, 0 findings"));
+            Assert.AreEqual(0, UiAccessibilityAudit.LogReport(canvasObject.transform));
+        }
+
+        [Test]
+        public void LogReport_DoesNotEstimateContrastFromSpriteTintAlone()
+        {
+            var canvasObject = new GameObject("SpriteContrastCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+            var background = new GameObject("SpriteBackground", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            background.transform.SetParent(canvasObject.transform, false);
+            var texture = new Texture2D(2, 2);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f));
+            Image image = background.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = Color.white;
+
+            var labelObject = new GameObject("SpriteLabel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            labelObject.transform.SetParent(background.transform, false);
+            labelObject.GetComponent<RectTransform>().sizeDelta = new Vector2(200f, 50f);
+            Text label = labelObject.GetComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.text = "Sprite";
+            label.color = Color.white;
+
+            LogAssert.Expect(LogType.Log, new Regex(@"Audit complete: 0 buttons, 1 text labels, 0 findings"));
+            Assert.AreEqual(0, UiAccessibilityAudit.LogReport(canvasObject.transform));
+            Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(texture);
+        }
+
+        [Test]
         public void HasMinimumTouchTarget_AcceptsExactlyFortyFourReferenceUnits()
         {
             RectTransform rect = _host.GetComponent<RectTransform>();
