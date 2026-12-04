@@ -150,6 +150,38 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOtherSubscribers()
+        {
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            int levelChangedCalls = 0;
+            int levelCompletedCalls = 0;
+
+            flow.LevelChanged += level =>
+                throw new InvalidOperationException("level changed listener failed");
+            flow.LevelChanged += level => levelChangedCalls++;
+            flow.LevelCompleted += () =>
+                throw new InvalidOperationException("level completed listener failed");
+            flow.LevelCompleted += () => levelCompletedCalls++;
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: level changed listener failed"));
+            typeof(PuzzleGameFlow).GetMethod("RaiseLevelChanged",
+                BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, new object[] { 7 });
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: level completed listener failed"));
+            typeof(PuzzleGameFlow).GetMethod("RaiseLevelCompleted",
+                BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, null);
+
+            Assert.AreEqual(1, levelChangedCalls,
+                "A throwing level-change subscriber must not block later subscribers.");
+            Assert.AreEqual(1, levelCompletedCalls,
+                "A throwing completion subscriber must not block later subscribers.");
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
