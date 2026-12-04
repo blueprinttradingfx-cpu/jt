@@ -206,6 +206,14 @@ namespace JT.Runtime.Pieces
         private void EnsureInitialized()
         {
             if (_rectTransform == null) _rectTransform = (RectTransform)transform;
+
+            // Keep the whole piece bounding box touchable even when a 6-12 piece tray
+            // scales the individual polyomino cells down to fit its slots.
+            Image hitArea = GetComponent<Image>();
+            if (hitArea == null) hitArea = gameObject.AddComponent<Image>();
+            hitArea.color = new Color(1f, 1f, 1f, 0f);
+            hitArea.raycastTarget = true;
+
             if (cellSize <= 0f) cellSize = 1f;
             if (cellSpacing < 0f) cellSpacing = 0f;
             faceScale = Mathf.Clamp(faceScale, 0.1f, 1f);
