@@ -285,7 +285,8 @@ namespace JT.Runtime.Flow
             autoPlay.raycastTarget = true;
             AutoPlayButton = autoPlay.gameObject.AddComponent<Button>();
             AutoPlayButton.targetGraphic = autoPlay;
-            Text autoPlayLabel = Txt(c, "AutoPlayLabel", "AUTO", 14f, 100f, 78f, 28f, 13, Color.white, TextAnchor.MiddleCenter);
+            Text autoPlayLabel = Txt(autoPlay.rectTransform, "Label", "AUTO",
+                0f, 0f, 78f, 28f, 13, Color.white, TextAnchor.MiddleCenter);
             autoPlayLabel.raycastTarget = false;
 #endif
 
