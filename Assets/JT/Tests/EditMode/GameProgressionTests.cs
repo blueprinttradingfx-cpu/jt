@@ -771,7 +771,7 @@ namespace JT.Domain.Tests
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
-            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session, UtcDate(dateKey)));
             Assert.AreSame(malformed, GetProfileValue<object>(_profile, "dailyActivePlacements"));
         }
 
@@ -1717,7 +1717,7 @@ namespace JT.Domain.Tests
                 new[] { new CellCoord(0, 0) }, new[] { piece });
             var session = new PuzzleSession(level);
             Assert.IsTrue(_progression.SaveActiveDailyPuzzle(
-                currentDate, currentSeed, session));
+                currentDate, currentSeed, session, UtcDate(currentDate)));
 
             Assert.AreEqual(currentDate,
                 GetProfileValue<string>(_profile, "dailyActiveDateKey"));
@@ -1732,6 +1732,39 @@ namespace JT.Domain.Tests
             Assert.IsFalse(_progression.RecordDailyCompletion(previousDate, 25));
             Assert.AreEqual(100, _progression.Coins);
             Assert.IsFalse(_progression.HasCompletedDailyChallenge(previousDate));
+        }
+
+        [Test]
+        public void SaveActiveDailyPuzzle_RejectsExpiredDateWithoutOverwritingCurrentSnapshot()
+        {
+            DateTime utcNow = DateTime.UtcNow;
+            string currentDate = GameProgression.GetUtcDateKey(utcNow);
+            string expiredDate = GameProgression.GetUtcDateKey(utcNow.AddDays(-1));
+            int currentSeed = GameProgression.GetDailySeed(currentDate);
+            int expiredSeed = GameProgression.GetDailySeed(expiredDate);
+            SetProfileValue("dailyActiveDateKey", currentDate);
+            SetProfileValue("dailyActiveSeed", currentSeed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("current-day-piece", 2, 3));
+
+            var piece = new PieceDefinition("expired-day-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(expiredSeed, 1,
+                new[] { new CellCoord(0, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("expired-day-piece", new CellCoord(0, 0)));
+
+            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(
+                expiredDate, expiredSeed, session));
+            Assert.AreEqual(currentDate,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual(currentSeed,
+                GetProfileValue<int>(_profile, "dailyActiveSeed"));
+            Assert.AreEqual("current-day-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "dailyActivePlacements")).GetValue(0), "pieceId"));
+            Assert.IsFalse(File.Exists(GetSavePath()),
+                "A rejected expired snapshot must not write or rotate the profile.");
         }
 
         [Test]
@@ -1793,7 +1826,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(PlacementValidity.Valid,
                 session.TryPlace("daily-piece", new CellCoord(0, 0)));
 
-            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, dailySeed, session));
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, dailySeed, session, utcNow));
             Assert.IsTrue(_progression.RecordDailyCompletion(dateKey, 25, utcNow));
 
             Assert.AreEqual(30, _progression.CurrentLevelNumber);
@@ -1883,7 +1916,7 @@ namespace JT.Domain.Tests
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
             Assert.IsFalse(_progression.SaveActiveDailyPuzzle(
-                nextDate, GameProgression.GetDailySeed(nextDate), session));
+                nextDate, GameProgression.GetDailySeed(nextDate), session, UtcDate(nextDate)));
             Assert.AreEqual(previousDate, GetProfileValue<string>(_profile, "dailyActiveDateKey"));
             Assert.AreEqual(GameProgression.GetDailySeed(previousDate),
                 GetProfileValue<int>(_profile, "dailyActiveSeed"));
@@ -2850,6 +2883,12 @@ namespace JT.Domain.Tests
         private string GetSavePath()
         {
             return (string)GetPrivateField(_progression, "_savePath");
+        }
+
+        private static DateTime UtcDate(string dateKey)
+        {
+            return DateTime.ParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal);
         }
 
         private void SetProfileValue(string name, object value)
