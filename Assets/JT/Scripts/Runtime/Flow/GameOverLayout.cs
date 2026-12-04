@@ -83,9 +83,9 @@ namespace JT.Runtime.Flow
             _message = Label("Message", panel, "No room left for your cats", 20f, 110f, 290f, 56f, 16, Muted, FontStyle.Normal);
 
             AddButton(panel, "RetryButton", "PLAY AGAIN", 40f, 190f, 250f, 56f,
-                Hex("6FE9A0"), Hex("1C7A42"), Hex("0D4A27"), () => RetryPressed?.Invoke());
+                Hex("6FE9A0"), Hex("1C7A42"), Hex("0D4A27"), () => UiEventDispatcher.Raise(RetryPressed, this));
             AddButton(panel, "HomeButton", "HOME", 40f, 262f, 250f, 50f,
-                Hex("98592C"), Hex("4A2A1A"), Color.white, () => HomePressed?.Invoke());
+                Hex("98592C"), Hex("4A2A1A"), Color.white, () => UiEventDispatcher.Raise(HomePressed, this));
         }
 
         private void AddButton(RectTransform parent, string name, string caption, float x, float y,
