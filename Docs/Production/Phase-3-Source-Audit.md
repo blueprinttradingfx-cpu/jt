@@ -566,3 +566,11 @@ Added `SubsystemRegistration` resets for the presentation feedback event hub, au
 - Generated clip cleanup: `bd7f093`
 
 Unity Play Mode lifecycle and audio playback/teardown verification remain pending.
+
+### Static-state reset regression coverage
+
+Added EditMode coverage proving that `GameplayFeedback` listeners are cleared at subsystem registration, `UiMotionPreferences.ReduceMotion` returns to its default, and `GameAudioService.Instance` is reset. These tests complement the runtime reset hooks and remain pending Unity execution.
+
+- Gameplay feedback test: `3699b9a`
+- Reduced-motion test: `dfb5611`
+- Audio-service singleton test: `1eb6fac`
