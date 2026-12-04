@@ -549,3 +549,11 @@ Static-state reset EditMode coverage added for the feedback event hub, reduced-m
 `RaileyAvatarView` now restores its base mood and neutral rig pose when disabled mid-hop, avoiding a floating/offset avatar when the screen is re-enabled. Regression test added (`da994d6`, `0c2acf3`); Unity execution pending.
 
 `CanvasGroupTransition` now settles its alpha to the requested visible/hidden state if its GameObject or component is disabled during a fade, preventing a stale partial-alpha screen on re-enable. Regression test added (`d042003`, `d9dc99b`, `e02c76c`); Unity execution pending.
+
+
+### Daily startup/restore rollover failure messaging
+
+A UTC boundary can occur after the Daily date is selected but before a missing/invalid snapshot is persisted. The progression guard already rejected the stale date correctly; the flow now rechecks the date and pauses/reports expiry rather than showing a generic save failure. Same-day I/O failures retain the retry message.
+
+- Runtime: `56be63d2d6d4f4f4a35659e144d06119d73fea0e`
+- Verification: source review only; Unity compilation and TestRunner pending.
