@@ -280,6 +280,14 @@ Regression test: `UiTextCatalog_LanguageChangedListenerExceptionDoesNotBlockOthe
 
 Unity verification is pending.
 
+### LIFE-012 — Application-pause persistence callback coverage
+
+**Status:** Regression coverage added; Unity execution pending.
+
+`GameProgression.OnApplicationPause(true)` calls the same durable save routine used by profile mutations, while resume (`false`) intentionally performs no write. Added focused EditMode tests that invoke the Unity lifecycle callback directly and verify the current coin/hint snapshot is written on pause and that resume does not create or rewrite a save file.
+
+These tests cover callback wiring and the serialized profile values. They do not simulate an operating-system process kill, filesystem interruption, or Android lifecycle behavior; those remain device/runtime verification.
+
 ### LIFE-011 — Secondary screen event subscriber isolation
 
 **Status:** Fixed in source; Unity verification pending.
