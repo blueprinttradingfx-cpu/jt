@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `9a98013b96a48fe47d666cf1335a1541aea5d206` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `2607fa77c802fcd54877bf0cce1f740182def58b` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -135,6 +135,18 @@ Commits: `238b056` (runtime), `3463ea3` (test). Unity execution is pending.
 Regression test: `PlacementHover_ListenerExceptionDoesNotBlockOtherPresentationListeners` verifies that a throwing listener is logged, the raise call returns normally, and the next listener still receives the event.
 
 Commits: `430b110` (runtime), `9a98013` (test). Unity execution is pending.
+
+### LIFE-005 — Returning a placed piece to the tray did not persist the removal
+
+**Status:** Fixed in source; Unity verification pending.
+
+`PieceDragController.OnBeginDrag` removes a previously committed piece from the authoritative normal/Hard session. When the player dropped that piece back into the tray, the tray-return branch restored its visual tray position and refreshed the board, but returned without notifying `PuzzleGameFlow`. Unlike a successful board placement and the dedicated Undo action, the changed placement snapshot was therefore not saved. A relaunch could restore the piece to its previous board position.
+
+The drag controller now raises `PlacementRemoved` only when a piece that was already committed is returned to the tray. `PuzzleLevelPresenter` forwards that event, and `PuzzleGameFlow` persists the current mode's active session through the existing `PersistProgress()` path. If the save fails, the existing last-durable-session recovery path rebuilds the board. The drag state is settled before dispatch so a recovery rebuild can safely replace the view hierarchy.
+
+Regression test: `PuzzleGameFlow_PlacementRemovedPersistsCurrentSessionSnapshot` verifies that the flow's removal handler writes the current session placement list instead of retaining a stale saved placement.
+
+Commits: `8b0e38b` (drag event), `7b95e80` (presenter forwarding), `9e0cd8b` (durable save handler), `2607fa7` (regression test). Unity execution is pending.
 
 ### Performance boundary
 
