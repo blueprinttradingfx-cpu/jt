@@ -1784,7 +1784,7 @@ namespace JT.Domain.Tests
             Assert.AreEqual(PlacementValidity.Valid,
                 session.TryPlace("daily-piece", new CellCoord(0, 0)));
 
-            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, seed, session, UtcDate(dateKey)));
             Assert.IsTrue(_progression.TryGetSavedDailyPlacements(dateKey, seed, out var saved));
             Assert.AreEqual(1, saved.Count);
             Assert.AreEqual("daily-piece", saved[0].PieceId);
@@ -1856,7 +1856,7 @@ namespace JT.Domain.Tests
                 new[] { new CellCoord(0, 0) }, new[] { piece });
             var session = new PuzzleSession(level);
 
-            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.IsTrue(_progression.SaveActiveDailyPuzzle(dateKey, seed, session, UtcDate(dateKey)));
             Assert.IsTrue(_progression.TryGetSavedDailyPlacements(dateKey, seed, out var saved));
             Assert.AreEqual(0, saved.Count);
         }
@@ -1875,7 +1875,7 @@ namespace JT.Domain.Tests
                 new[] { new CellCoord(0, 0) }, new[] { piece });
             var session = new PuzzleSession(level);
 
-            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session));
+            Assert.IsFalse(_progression.SaveActiveDailyPuzzle(dateKey, seed, session, UtcDate(dateKey)));
             Assert.AreEqual(string.Empty, GetProfileValue<string>(_profile, "dailyActiveDateKey"));
             Assert.AreEqual(0, ((Array)GetProfileValue<object>(
                 _profile, "dailyActivePlacements")).Length);
