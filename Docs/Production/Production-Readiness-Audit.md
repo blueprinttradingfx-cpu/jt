@@ -225,3 +225,14 @@ For each subsequent audit:
 - `submitAnalytics: 1` remains an Editor confirmation item; Unity Connect service toggles are disabled. No blind YAML edit was made.
 - The first-playable scene contains `InputSystemUIInputModule` and `AndroidBackNavigationRelay` but no `PlayerInput` Back action. Both input backends are enabled, so the scene validator now warns about the missing Input System action instead of failing; physical Android Back behavior remains unverified.
 - Phase 2 remains skipped; no Android build, signing, or device verification is claimed.
+
+
+## 2026-12-04 follow-up — modal action transition guards
+
+A follow-up review found four modal action methods that could still mutate flow state while a CanvasGroup transition was active: Resume, Restart, Next Level, and Retry. Each now checks the central transition lock before changing session or modal state. An EditMode regression test verifies that Resume does not dismiss Pause during an active transition.
+
+- Runtime: `78b84032253c7f4402b01c192cfd0251c2ddd7f0`
+- Test: `8ee09c7433e7e75f3d132e3d5a13164e1a455fe7`
+- Phase 3 source audit update: `d48274d75d1f6e29c617e2ef75538db631f4bfd1`
+
+**Verification status:** source changes are pushed to `main`; Unity execution of the new regression test and a fresh full TestRunner run are pending. No runtime verification is claimed.
