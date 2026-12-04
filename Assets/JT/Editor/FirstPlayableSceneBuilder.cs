@@ -102,7 +102,7 @@ namespace JT.EditorTools
                     {
                         "homeScreen", "gameplayScreen", "dailyScreen", "ranksScreen", "shopScreen",
                         "pauseModal", "completeModal", "gameOverModal", "hardDialogModal",
-                        "settingsModal", "removeAdsModal"
+                        "settingsModal"
                     };
                     foreach (string field in requiredGroups)
                         RequireReference(screenFlow, field, errors);
@@ -114,7 +114,6 @@ namespace JT.EditorTools
                     RequireReference(hud, "screenFlow", errors);
                     RequireReference(hud, "pauseButton", errors);
                     RequireReference(hud, "hintButton", errors);
-                    RequireReference(hud, "noAdsButton", errors);
                 }
             }
 
@@ -252,7 +251,6 @@ namespace JT.EditorTools
             CanvasGroup gameOver = CreateScreen(canvasRect, "GameOverModal");
             CanvasGroup hardDialog = CreateScreen(canvasRect, "HardDialogModal");
             CanvasGroup settings = CreateScreen(canvasRect, "SettingsModal");
-            CanvasGroup removeAds = CreateScreen(canvasRect, "RemoveAdsModal");
 
             Image gameplayBackground = CreateImage("GameplayBackground", gameplay.transform, new Color(0.78f, 0.94f, 0.93f, 1f));
             Stretch((RectTransform)gameplayBackground.transform);
@@ -321,9 +319,6 @@ namespace JT.EditorTools
             trayBackground.raycastTarget = false;
             PieceTrayLayout trayLayout = trayRoot.gameObject.AddComponent<PieceTrayLayout>();
 
-            Button noAdsButton = CreateButton("NoAdsButton", safeArea.transform, "REMOVE ADS",
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 22f),
-                new Vector2(112f, 42f), new Color(0.31f, 0.24f, 0.66f));
             Button hintButton = CreateButton("HintButton", safeArea.transform, "HINT",
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 22f),
                 new Vector2(96f, 42f), new Color(0.91f, 0.67f, 0.19f));
@@ -364,7 +359,6 @@ namespace JT.EditorTools
             SetReference(screenFlow, "gameOverModal", gameOver);
             SetReference(screenFlow, "hardDialogModal", hardDialog);
             SetReference(screenFlow, "settingsModal", settings);
-            SetReference(screenFlow, "removeAdsModal", removeAds);
 
             SetReference(hud, "gameFlow", gameFlow);
             SetReference(hud, "screenFlow", screenFlow);
@@ -372,7 +366,6 @@ namespace JT.EditorTools
             SetReference(hud, "currencyLabel", currencyLabel);
             SetReference(hud, "profileButton", profileButton);
             SetReference(hud, "pauseButton", pauseButton);
-            SetReference(hud, "noAdsButton", noAdsButton);
             SetReference(hud, "hintButton", hintButton);
             SetReference(hud, "hintCountLabel", hintCount);
             SetReferenceArray(hud, "progressLevelLabels", progressLabels);
