@@ -81,7 +81,7 @@ namespace JT.Runtime.Flow
                 30f, 98f, 270f, 70f, 17, Muted, FontStyle.Normal);
 
             AddButton(panel, "ConfirmButton", "Let's go!", 55f, 200f, 220f, 54f,
-                Hex("6FE9A0"), Hex("1C7A42"), Color.white, () => ConfirmPressed?.Invoke());
+                Hex("6FE9A0"), Hex("1C7A42"), Hex("14532D"), () => ConfirmPressed?.Invoke());
         }
 
         private void AddButton(RectTransform parent, string name, string caption, float x, float y,
