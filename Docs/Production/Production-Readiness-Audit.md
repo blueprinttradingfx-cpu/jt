@@ -332,3 +332,10 @@ Unity execution is pending; no new test pass is claimed.
 - Source audit: `b249e16b82ed994ad66c9fa1b4a0685dd6ed9632`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — pointer placement dispatch correction
+
+A final source scan found that the initial PieceDragController event-isolation edit had updated `TryAutoPlace` but left the pointer-driven `OnEndDrag` placement branch using direct multicast invocation. The remaining calls now use the isolated dispatchers as well. Regression coverage already exercises the dispatcher helpers; pointer drag integration still requires Play Mode verification.
+
+- Runtime correction: `ecd5e77611d42f28ae6aff5e569154f158ba6242`
+- Source audit: `7fb69386fdfb003c2609747042f47877f6b8334a`
