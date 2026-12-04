@@ -453,3 +453,16 @@ Updated Daily completion regression cases to capture one UTC timestamp and pass 
 - Test updates: `8a48b0d`, `fa125ce`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — leaderboard callback isolation and lifecycle guards
+
+The optional Google Play Games bridge had external status/authentication callbacks that could throw back into provider callbacks. Its asynchronous authentication and score-submission callbacks also captured the service instance without checking whether Unity had destroyed it.
+
+Extended `UiEventDispatcher` with typed `Action<T>` dispatch and routed leaderboard status/authentication callbacks through it. Authentication and score callbacks now return immediately when the service has been destroyed. This keeps platform callbacks from unwinding due to UI observers or accessing a destroyed Unity component.
+
+- Dispatcher typed overload: `78843ba`
+- GPGS callback/lifecycle guard: `a98feab`
+- Typed dispatcher regression: `2f2ec7a`
+
+The Google Play Games plugin is not imported/configured in the current project; provider integration and Android callback behavior remain unverified. Unity compilation and TestRunner execution remain pending.
