@@ -22,5 +22,19 @@ namespace JT.Runtime.Presentation
                 }
             }
         }
+
+        internal static void Raise<T>(Action<T> handlers, T value, UnityEngine.Object context)
+        {
+            if (handlers == null) return;
+
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action<T>)callback)(value); }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, context);
+                }
+            }
+        }
     }
 }
