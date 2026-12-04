@@ -351,7 +351,7 @@ namespace JT.Runtime.Flow
                     active ? Hex("98592C") : new Color(0f, 0f, 0f, 0f),
                     active ? Hex("4A2A1A") : new Color(0f, 0f, 0f, 0f));
                 Label("Text", item, names[i], 0f, 0f, w, 50f, 13,
-                    active ? Gold : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+                    active ? PanelSurface : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
                 Button button = item.gameObject.AddComponent<Button>();
                 button.targetGraphic = item.GetComponent<Image>();
                 Action click = actions[i];
@@ -512,7 +512,7 @@ namespace JT.Runtime.Flow
 
             RectTransform allTime = Panel("AllTimeButton", tabs, 135f, 4f, 131f, 36f,
                 Hex("FFEFD6"), Hex("D9A877"));
-            Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, PanelSurface,
+            Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, Muted,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button allTimeButton = allTime.gameObject.AddComponent<Button>();
             allTimeButton.targetGraphic = allTime.GetComponent<Image>();
