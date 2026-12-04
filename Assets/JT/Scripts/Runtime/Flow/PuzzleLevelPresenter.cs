@@ -44,6 +44,7 @@ namespace JT.Runtime.Flow
         private PieceView _hintedPiece;
 
         public event Action PlacementCommitted;
+        public event Action PlacementRemoved;
         public event Action LevelCompleted;
 
         public void Present(PuzzleSession session)
@@ -75,6 +76,7 @@ namespace JT.Runtime.Flow
                 if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
                 drag.Configure(_session, boardView, coordinateAdapter, trayRoot, canvas);
                 drag.PlacementCommitted += HandlePlacementCommitted;
+                drag.PlacementRemoved += HandlePlacementRemoved;
                 drag.Committed += HandlePieceCommitted;
 
                 _activePieces.Add(view);
@@ -123,6 +125,7 @@ namespace JT.Runtime.Flow
                 if (drag == null) drag = view.gameObject.AddComponent<PieceDragController>();
                 drag.Configure(_hardSession, boardView, coordinateAdapter, trayRoot, canvas);
                 drag.PlacementCommitted += HandlePlacementCommitted;
+                drag.PlacementRemoved += HandlePlacementRemoved;
                 drag.Committed += HandlePieceCommitted;
 
                 _activePieces.Add(view);
@@ -296,6 +299,13 @@ namespace JT.Runtime.Flow
             RefreshBoardState();
             GameplayFeedback.RaisePlacementUndone();
             return true;
+        }
+
+        private void HandlePlacementRemoved()
+        {
+            ClearHint();
+            GameplayFeedback.RaisePlacementUndone();
+            PlacementRemoved?.Invoke();
         }
 
         private void HandlePlacementCommitted()
