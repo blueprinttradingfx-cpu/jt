@@ -461,12 +461,15 @@ namespace JT.Domain.Tests
         public void GrantCoins_WhenSaveFails_RollsBackInMemoryMutation()
         {
             SetProfileValue("coins", 100);
+            int changedNotifications = 0;
+            _progression.Changed += () => changedNotifications++;
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
             _progression.GrantCoins(25);
 
             Assert.AreEqual(100, _progression.Coins);
+            Assert.AreEqual(0, changedNotifications);
             Assert.IsFalse(File.Exists(GetSavePath()));
         }
 
@@ -474,12 +477,15 @@ namespace JT.Domain.Tests
         public void GrantHints_WhenSaveFails_RollsBackInMemoryMutation()
         {
             SetProfileValue("hints", 2);
+            int changedNotifications = 0;
+            _progression.Changed += () => changedNotifications++;
             MakeSavePathUnwritable();
             LogAssert.Expect(LogType.Error, new Regex("^JT save failed: .*"));
 
             _progression.GrantHints(3);
 
             Assert.AreEqual(2, _progression.Hints);
+            Assert.AreEqual(0, changedNotifications);
             Assert.IsFalse(File.Exists(GetSavePath()));
         }
 
