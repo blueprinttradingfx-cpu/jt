@@ -1,6 +1,6 @@
 # Phase 3 — Quality, UX, and Operations
 
-**Status:** In progress — Phase 1 passed; Phase 2 explicitly skipped; Phase 3 source quality review underway. Unity Editor visual verification and physical-device checks remain deferred.
+**Status:** In progress — Phase 1 passed; Phase 2 explicitly skipped; Phase 3 source quality review underway. Owner-confirmed Unity Play Mode accessibility audit is clean (48 buttons, 137 labels, 0 findings); visual layout and device checks remain open.
 **Unity Editor:** `6000.6.5f1`
 **Branch:** `main`
 
