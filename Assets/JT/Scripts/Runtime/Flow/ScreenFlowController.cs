@@ -596,7 +596,8 @@ namespace JT.Runtime.Flow
                 !gameFlow.IsCurrentLevelComplete)
                 gameFlow.SetPaused(false);
 
-            _transitioning = false;
+            // Keep navigation locked until LateUpdate observes that all CanvasGroup
+            // fades have settled. With reduced motion, the next LateUpdate clears it.
         }
 
         private void OpenModal(ModalScreen modal)
