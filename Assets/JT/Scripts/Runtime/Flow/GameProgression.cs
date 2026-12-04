@@ -598,7 +598,12 @@ namespace JT.Runtime.Flow
 
         public bool SaveActivePuzzle(int levelNumber, int seed, PuzzleSession session)
         {
-            if (_data == null || session == null) return false;
+            // A normal-session write must never mutate the profile while Hard Mode or
+            // its suspended catch-up transaction owns the endless progression slot.
+            if (_data == null || session == null || _data.currentLevelIsHard ||
+                _data.isHardCatchUp || _data.hasSuspendedNormalProgression ||
+                HasSuspendedProgressionMetadata())
+                return false;
 
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
