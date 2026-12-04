@@ -29,7 +29,7 @@ The official mockups' Fredoka requirement now has verified static TTF instances 
 
 ## Remaining Phase H work
 
-1. Open Unity 6000.5.1f1 and allow the committed Fredoka faces to import; commit Unity-generated `.meta` files. Verify Resources loading in Editor and Android, inspect serialized `displayFont` overrides, assign Semibold 600 only where the approved hierarchy calls for it, then compare typography against the official 390 × 844 mockups.
+1. Open Unity 6000.6.5f1 and allow the committed Fredoka faces to import; commit Unity-generated `.meta` files. Verify Resources loading in Editor and Android, inspect serialized `displayFont` overrides, assign Semibold 600 only where the approved hierarchy calls for it, then compare typography against the official 390 × 844 mockups.
 2. Import further mascot/block/board artwork only if the approved production asset pack is supplied. The current Railey base image is already integrated; other character/board details are procedurally drawn. Do not invent a final mascot redesign or substitute unrelated art.
 3. Verify screen/modal transitions in Unity, including rapid navigation and nested-modal Back behavior. Navigation input now remains locked until all active CanvasGroup fades settle; the initial fades respect the shared reduced-motion switch.
 4. Add approved/authored sound effects/music, create the production AudioSources, and attach `AudioChannelSource` with the correct channel. The routing logic is implemented and independently tested at source level. Audio generation was estimated but not started because the connected generation account currently has no credits; five SFX prompts and one 30-second instrumental music prompt are saved as MegaScenes drafts. The initial asset set is estimated at 9 credits (re-estimate before generation). See `ai/phase-h-audio-asset-spec.md` for draft links, prompts, and Unity import/QA requirements. Do not present placeholder sound as final audio.
@@ -38,7 +38,7 @@ The official mockups' Fredoka requirement now has verified static TTF instances 
 
 ## Verification
 
-- [ ] Unity 6000.5.1f1 compile after importing the new scripts/assets.
+- [ ] Unity 6000.6.5f1 compile after importing the new scripts/assets.
 - [ ] Verify button feedback on touch/mouse and keyboard/gamepad navigation, including `UiMotionPreferences.ReduceMotion = true`.
 - [ ] Verify the placement pop occurs only after a valid drop and returns to the exact resting scale.
 - [ ] Verify completion stars animate in sequence and reset correctly on repeated completions.
