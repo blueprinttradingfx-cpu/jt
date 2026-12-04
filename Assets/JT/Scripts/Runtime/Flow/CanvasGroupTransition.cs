@@ -89,6 +89,11 @@ namespace JT.Runtime.Flow
                 StopCoroutine(_routine);
                 _routine = null;
             }
+
+            // If a screen is disabled mid-fade, do not leave its CanvasGroup at
+            // an intermediate alpha when it is enabled again.
+            if (_hasTarget && _group != null)
+                _group.alpha = _targetVisible ? 1f : 0f;
         }
     }
 }
