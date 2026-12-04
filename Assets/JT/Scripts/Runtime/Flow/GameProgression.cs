@@ -688,10 +688,19 @@ namespace JT.Runtime.Flow
             return placements.Count > 0;
         }
 
-        /// <summary>Persists a Daily run separately from endless and Hard progression snapshots.</summary>
+        /// <summary>Persists a current-day Daily run separately from endless and Hard progression snapshots.</summary>
         public bool SaveActiveDailyPuzzle(string dateKey, int seed, PuzzleSession session)
         {
-            if (_data == null || session == null || !HasCoherentDailyCompletionHistory() ||
+            return SaveActiveDailyPuzzle(dateKey, seed, session, DateTime.UtcNow);
+        }
+
+        // Explicit clock seam keeps the UTC rollover guard deterministic in EditMode tests.
+        internal bool SaveActiveDailyPuzzle(
+            string dateKey, int seed, PuzzleSession session, DateTime utcNow)
+        {
+            if (_data == null || session == null ||
+                !string.Equals(dateKey, GetUtcDateKey(utcNow), StringComparison.Ordinal) ||
+                !HasCoherentDailyCompletionHistory() ||
                 !IsValidDateKey(dateKey) || seed == 0 || seed != GetDailySeed(dateKey) ||
                 HasCompletedDailyChallenge(dateKey))
                 return false;
