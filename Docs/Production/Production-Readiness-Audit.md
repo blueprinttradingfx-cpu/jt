@@ -236,3 +236,14 @@ A follow-up review found four modal action methods that could still mutate flow 
 - Phase 3 source audit update: `d48274d75d1f6e29c617e2ef75538db631f4bfd1`
 
 **Verification status:** source changes are pushed to `main`; Unity execution of the new regression test and a fresh full TestRunner run are pending. No runtime verification is claimed.
+
+
+## 2026-12-04 follow-up — progression event isolation
+
+`GameProgression.SaveAndNotify()` now isolates each `Changed` listener. A throwing presentation listener is logged without preventing later listeners from refreshing or making a successful durable mutation appear to fail. Regression test: `Changed_ListenerExceptionDoesNotInterruptDurableMutationOrOtherListeners`.
+
+- Runtime: `238b0567fbb63b23fba36467f0168101ab609d74`
+- Test: `3463ea33503b6049d276437c2aec271600fb5655`
+- Source audit update: `52dc534dc2c050a8d7fd3514f15d1b7233ab2f3b`
+
+Unity verification is pending; no new test pass is claimed.
