@@ -213,7 +213,18 @@ namespace JT.Runtime.Flow
                 : (_session != null ? _session.Placements : null);
             if (witness == null || placedNow == null) return false;
 
-            var placedList = new List<PiecePlacement>(placedNow);
+            // A piece sitting exactly where the witness wants it is correct and is never flagged.
+            var placedList = new List<PiecePlacement>();
+            foreach (PiecePlacement placed in placedNow)
+            {
+                bool correct = false;
+                for (int w = 0; w < witness.Count; w++)
+                    if (witness[w].PieceId == placed.PieceId && witness[w].Translation.Equals(placed.Translation))
+                    { correct = true; break; }
+                if (!correct) placedList.Add(placed);
+            }
+            if (placedList.Count == 0) return false;
+
             for (int i = 0; i < witness.Count; i++)
             {
                 PiecePlacement want = witness[i];
@@ -232,7 +243,10 @@ namespace JT.Runtime.Flow
                     }
                 }
             }
-            return false;
+
+            // Nothing overlaps a witness spot (Hard mode lets pieces overlap), but some piece is still off the solution.
+            misplaced = placedList[0];
+            return true;
         }
 
         public bool PresentMisplacedHint(PiecePlacement misplaced)
