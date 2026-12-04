@@ -1467,6 +1467,30 @@ namespace JT.Domain.Tests
             Assert.AreEqual("hard-piece", GetSavedPlacementValue(hard.GetValue(0), "pieceId"));
         }
 
+
+        [Test]
+        public void SaveActivePuzzle_RejectsLatePlacementWriteAfterLevelCompletion()
+        {
+            SetProfileValue("currentLevelNumber", 5);
+            SetProfileValue("currentSeed", 55555);
+            SetProfileValue("currentLevelCompleted", true);
+            SetProfileValue("activePlacements", new ArrayList());
+
+            var piece = new JT.Domain.PieceDefinition("late-piece",
+                new JT.Domain.PolyominoShape(new[] { new JT.Domain.CellCoord(0, 0) }));
+            var level = new JT.Domain.PuzzleLevel(55555, 1,
+                new[] { new JT.Domain.CellCoord(0, 0) }, new[] { piece });
+            var session = new JT.Domain.PuzzleSession(level);
+            Assert.AreEqual(JT.Domain.PlacementValidity.Valid,
+                session.TryPlace("late-piece", new JT.Domain.CellCoord(0, 0)));
+
+            Assert.IsFalse(_progression.SaveActivePuzzle(5, 55555, session));
+            Assert.IsTrue(GetProfileValue<bool>(_profile, "currentLevelCompleted"));
+            Assert.AreEqual(0, ((Array)GetProfileValue<object>(
+                _profile, "activePlacements")).Length);
+            Assert.IsFalse(File.Exists(GetSavePath()));
+        }
+
         [Test]
         public void SaveActivePuzzle_WhenSaveFails_RestoresLastDurableLevelAndPlacements()
         {
