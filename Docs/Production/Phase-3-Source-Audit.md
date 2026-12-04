@@ -444,3 +444,12 @@ The EditMode test assembly references `JT.Runtime` separately. The deterministic
 - Unity metadata: `0fcefa42d7bdecf3cfdb3ec9451e5d203e954222`
 
 Unity compilation remains pending.
+
+
+### Daily UTC test determinism
+
+Updated Daily completion regression cases to capture one UTC timestamp and pass that same snapshot to the internal date-injected completion overload. This avoids a midnight-boundary race between deriving the test date and invoking the public method. The active-run mismatch case now uses today's key so it actually exercises the missing/mismatched active-run predicate rather than failing only because its date is stale.
+
+- Test updates: `8a48b0d`, `fa125ce`
+
+Unity compilation and TestRunner execution remain pending.
