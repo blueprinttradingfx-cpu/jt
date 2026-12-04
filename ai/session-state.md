@@ -448,3 +448,13 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Created Docs/Release/Branding-and-Store-Asset-Checklist.md and linked it from Docs/Release/Phase-4-Release-Integration.md.
 - No artwork generated or changed; no Unity settings or asset assignments changed. Unity import/build/device verification not performed.
 - Phase 1 passed; Phase 2 remains skipped; Phase 3 Editor verification remains pending. GPGS plugin installation and Android build/signing/device QA remain deferred.
+
+
+
+## Active Jiga Cats branding alignment — 2026-12-05
+
+- Runtime Home title already displays Jiga Cats and Pause uses RAILEY'S JIGA CATS; PlayerSettings product identity remains Railey's Jiga Cats Puzzle.
+- Renamed active Unity Editor menu paths to Tools/Railey's Jiga Cats for scene create/validate and local progression reset. Updated associated Editor and scene setup documentation.
+- Updated current cozy-cats design README to identify it as the Jiga Cats restyle of earlier Jigsaw Blocks mockups. Historical design references remain unchanged.
+- No runtime gameplay, save schema/keys, namespaces, package ID, or PlayerSettings identity was changed.
+- Unity refresh/compile and Editor menu visibility remain unverified. Pull and confirm the updated Tools menu in Unity 6000.6.5f1 when resuming Editor checks.
