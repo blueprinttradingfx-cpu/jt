@@ -43,17 +43,47 @@ namespace JT.Runtime.Flow
         /// <summary>A UI button was pressed.</summary>
         public static event Action UiTapped;
 
-        public static void RaisePiecePicked() => PiecePicked?.Invoke();
-        public static void RaisePlacementHover(bool valid) => PlacementHover?.Invoke(valid);
+        public static void RaisePiecePicked() => InvokeSafely(PiecePicked);
+        public static void RaisePlacementHover(bool valid) => InvokeSafely(PlacementHover, valid);
         public static void RaisePiecePlotted(Vector3 worldPosition, bool completesLevel) =>
-            PiecePlotted?.Invoke(worldPosition, completesLevel);
-        public static void RaisePieceRejected() => PieceRejected?.Invoke();
-        public static void RaiseHintShown() => HintShown?.Invoke();
-        public static void RaiseLevelRestarted() => LevelRestarted?.Invoke();
-        public static void RaiseLevelPresented() => LevelPresented?.Invoke();
-        public static void RaisePlacementUndone() => PlacementUndone?.Invoke();
-        public static void RaiseScreenChanged() => ScreenChanged?.Invoke();
-        public static void RaiseGameOverShown() => GameOverShown?.Invoke();
-        public static void RaiseUiTapped() => UiTapped?.Invoke();
+            InvokeSafely(PiecePlotted, worldPosition, completesLevel);
+        public static void RaisePieceRejected() => InvokeSafely(PieceRejected);
+        public static void RaiseHintShown() => InvokeSafely(HintShown);
+        public static void RaiseLevelRestarted() => InvokeSafely(LevelRestarted);
+        public static void RaiseLevelPresented() => InvokeSafely(LevelPresented);
+        public static void RaisePlacementUndone() => InvokeSafely(PlacementUndone);
+        public static void RaiseScreenChanged() => InvokeSafely(ScreenChanged);
+        public static void RaiseGameOverShown() => InvokeSafely(GameOverShown);
+        public static void RaiseUiTapped() => InvokeSafely(UiTapped);
+
+        private static void InvokeSafely(Action handlers)
+        {
+            if (handlers == null) return;
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action)callback)(); }
+                catch (Exception exception) { Debug.LogException(exception); }
+            }
+        }
+
+        private static void InvokeSafely<T>(Action<T> handlers, T value)
+        {
+            if (handlers == null) return;
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action<T>)callback)(value); }
+                catch (Exception exception) { Debug.LogException(exception); }
+            }
+        }
+
+        private static void InvokeSafely<T1, T2>(Action<T1, T2> handlers, T1 first, T2 second)
+        {
+            if (handlers == null) return;
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action<T1, T2>)callback)(first, second); }
+                catch (Exception exception) { Debug.LogException(exception); }
+            }
+        }
     }
 }
