@@ -27,7 +27,6 @@ Canvas (Screen Space - Overlay, GraphicRaycaster)
 ├── GameOverModal [CanvasGroup] → GameOverLayout
 ├── HardDialogModal [CanvasGroup] → HardDialogLayout
 ├── SettingsModal [CanvasGroup] → SecondaryScreenLayout (Settings)
-├── RemoveAdsModal [CanvasGroup] → RemoveAdsLayout
 └── EventSystem [InputSystemUIInputModule]
 
 PieceViewPrefab (separate prefab asset)
@@ -96,7 +95,6 @@ Assign:
 | Game Over Modal | GameOverModal |
 | Hard Dialog Modal | HardDialogModal |
 | Settings Modal | SettingsModal |
-| Remove Ads Modal | RemoveAdsModal |
 
 The runtime controller owns visibility, raycast/interactable state, modal stacking, Back priority, and session pause transitions. Do not separately toggle these CanvasGroups from button OnClick events.
 
