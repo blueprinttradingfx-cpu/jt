@@ -468,3 +468,15 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - New `FaceSprites.ShadedTile(up, down, left, right)`: outer corners only rounded, bright top bevel, dark bottom bevel, soft gloss on the top-left cell, hairline seams between fused cells. Greys only, so `Image.color` tints it.
 - `PieceView.ApplyFusedTile` now uses it for tray and dragged pieces (was flat `CornerBox`). The board's target silhouette still uses `CornerBox`.
 - Not compiled or checked on device. Look at piece edges, gloss and seams in the tray and on the board. The red alert tint and hint green should still work since they only tint.
+
+
+## Phase 4 copy and localization audit — 2026-12-05
+
+- Audited active runtime screen copy, brand/mode terminology, Shop, gameplay HUD, leaderboard wording, and localization bindings.
+- Confirmed the runtime Home title is Railey's / Jiga Cats / Puzzle and Pause branding uses RAILEY'S JIGA CATS. Runtime mode labels use Daily Challenge and Hard. Swap and Bomb offers remain absent.
+- Found a release-blocking copy mismatch: the gameplay HUD still has a No Ads tab, Shop still advertises Remove ads as a one-time purchase, and the modal describes removing banners/pop-ups with unavailable store/restore controls. This conflicts with the approved ad-free launch and deferred/removed Remove Ads IAP. Remove these active UI entry points and claims before release; keep ads/billing SDKs absent.
+- Ranks copy claims Today resets at midnight UTC−7 year-round. Verify this against the actual configured GPGS resource/plugin before retaining the player-facing timezone claim.
+- English is the current supported language. UiTextCatalog/LocalizedUiText provide source-copy fallback and translation hooks, but no additional approved locale set, bundled translations, locale selector, or culture policy is present.
+- Created Docs/Release/Copy-and-Localization-Audit.md and linked it from Docs/Release/Phase-4-Release-Integration.md.
+- No runtime copy, scene, localization, or gameplay source was changed. Unity compilation, EditMode/PlayMode tests, and visual copy verification remain pending.
+- Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin work remains deferred until owner installation.
