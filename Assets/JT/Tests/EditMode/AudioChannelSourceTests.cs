@@ -65,6 +65,21 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void GameAudioService_SubsystemRegistrationClearsSingletonReference()
+        {
+            _serviceHost = new GameObject("GameAudioServiceStaticResetTests");
+            _service = _serviceHost.AddComponent<GameAudioService>();
+            Assert.AreSame(_service, GameAudioService.Instance);
+
+            MethodInfo reset = typeof(GameAudioService).GetMethod(
+                "ResetInstance", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(reset);
+            reset.Invoke(null, null);
+
+            Assert.IsNull(GameAudioService.Instance);
+        }
+
+        [Test]
         public void GameAudioService_AppliesPreferencesToRegisteredChannels()
         {
             SetChannel(AudioChannel.SoundEffect);
