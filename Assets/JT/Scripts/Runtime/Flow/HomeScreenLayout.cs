@@ -342,7 +342,7 @@ namespace JT.Runtime.Flow
 
             Button button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card.GetComponent<Image>();
-            button.onClick.AddListener(() => DailyPressed?.Invoke());
+            button.onClick.AddListener(() => UiEventDispatcher.Raise(DailyPressed, this));
         }
 
         private void BuildPlayButton(RectTransform root)
@@ -353,17 +353,17 @@ namespace JT.Runtime.Flow
                 Hex("3A1A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = play.gameObject.AddComponent<Button>();
             button.targetGraphic = play.GetComponent<Image>();
-            button.onClick.AddListener(() => PlayPressed?.Invoke());
+            button.onClick.AddListener(() => UiEventDispatcher.Raise(PlayPressed, this));
         }
 
         private void BuildNavigation(RectTransform root)
         {
             BuildNavItem(root, "Ranks", 40f, Hex("FFD43B"), Hex("C58E00"), DrawRanksIcon,
-                () => RanksPressed?.Invoke());
+                () => UiEventDispatcher.Raise(RanksPressed, this));
             BuildNavItem(root, "Shop", 163f, Hex("FF9AAE"), Hex("B8506A"), DrawShopIcon,
-                () => ShopPressed?.Invoke());
+                () => UiEventDispatcher.Raise(ShopPressed, this));
             BuildNavItem(root, "Settings", 286f, Hex("9AD7D9"), Hex("4FA3AE"), DrawSettingsIcon,
-                () => SettingsPressed?.Invoke());
+                () => UiEventDispatcher.Raise(SettingsPressed, this));
         }
 
         // Round, chunky navigation buttons with a darker lip and a brown icon.
