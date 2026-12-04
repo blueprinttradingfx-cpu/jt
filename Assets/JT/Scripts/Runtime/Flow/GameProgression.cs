@@ -209,8 +209,10 @@ namespace JT.Runtime.Flow
         public void GrantHints(int amount)
         {
             if (amount <= 0 || _data == null) return;
+            int previousHints = _data.hints;
             _data.hints = SafeAdd(_data.hints, amount);
-            SaveAndNotify();
+            if (!SaveAndNotify())
+                _data.hints = previousHints;
         }
 
         /// <summary>Atomically deducts coins and grants a supported power-up in one saved profile mutation.</summary>
@@ -278,8 +280,10 @@ namespace JT.Runtime.Flow
         public void GrantCoins(int amount)
         {
             if (amount <= 0 || _data == null) return;
+            int previousCoins = _data.coins;
             _data.coins = SafeAdd(_data.coins, amount);
-            SaveAndNotify();
+            if (!SaveAndNotify())
+                _data.coins = previousCoins;
         }
 
         public bool SetAudioSettings(bool sound, bool music, bool vibration)
