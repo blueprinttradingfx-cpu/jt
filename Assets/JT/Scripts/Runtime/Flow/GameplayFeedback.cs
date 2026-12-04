@@ -10,6 +10,24 @@ namespace JT.Runtime.Flow
     /// </summary>
     public static class GameplayFeedback
     {
+        // Unity can enter Play Mode without a domain reload. Clear static listeners
+        // from the previous session before scene objects subscribe again.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetForSubsystemRegistration()
+        {
+            PiecePicked = null;
+            PlacementHover = null;
+            PiecePlotted = null;
+            PieceRejected = null;
+            HintShown = null;
+            LevelRestarted = null;
+            LevelPresented = null;
+            PlacementUndone = null;
+            ScreenChanged = null;
+            GameOverShown = null;
+            UiTapped = null;
+        }
+
         /// <summary>A piece was lifted from the tray.</summary>
         public static event Action PiecePicked;
 
