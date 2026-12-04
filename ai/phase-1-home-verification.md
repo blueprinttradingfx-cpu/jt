@@ -75,7 +75,7 @@ Build the scene from `ai/mockup-hud-wiring.md`. Use the updated 390 × 844 desig
 - [ ] Home layout fits 390 × 844 reference proportions at narrow and tall portrait ratios.
 - [ ] Currency chip, Daily card, Play button, Ranks, Shop, and Settings controls receive taps without child graphics blocking their button targets.
 - [ ] Play opens Gameplay; Daily/Ranks/Shop/Settings open their corresponding primary screens; Back returns Home.
-- [ ] ScreenFlowController references Pause, Complete, GameOver, HardDialog, and RemoveAds modal CanvasGroups.
+- [x] Current ScreenFlowController references Pause, Complete, GameOver, and HardDialog modal CanvasGroups; there is no Remove Ads modal route.
 - [ ] MockupHudController references the same ScreenFlowController so pause/resume/restart/next-level actions use one navigation owner.
 - [ ] Home, Gameplay, and modal panels start with the correct initial CanvasGroup visibility and input state.
 - [ ] Wire Android Back to `ScreenFlowController.HandleBackNavigation()` through the configured Input System; record the Input System package version and binding used.
@@ -83,7 +83,7 @@ Build the scene from `ai/mockup-hud-wiring.md`. Use the updated 390 × 844 desig
 - [ ] BoardView has a valid RectTransform and target-cell container.
 - [ ] Piece prefab has a RectTransform and PieceView; PieceDragController may be added by the presenter.
 - [ ] HUD buttons and labels are assigned.
-- [ ] Remove Ads purchase/restore remain unavailable until billing and entitlement verification are configured. Reward chest/profile actions remain unbound until their real services exist.
+- [x] Remove Ads UI and purchase/restore entry points are absent from the active launch UI. Reward chest/profile actions remain unbound until their real services exist.
 - [ ] BannerReservation is layout-only; no ad SDK is expected.
 
 ## 5. PlayMode interaction checks
@@ -103,7 +103,7 @@ Run in the Editor Game view before building Android.
 - [ ] Pause disables piece interaction and hints; resume restores them.
 - [ ] Home → Gameplay → Home navigation preserves the active session and does not create a second GameRoot or controller.
 - [ ] Navigating Home → Daily/Ranks/Shop/Settings and Back returns Home without mutating the current puzzle session.
-- [ ] Back closes the topmost dismissible modal first; nested RemoveAds over Pause restores Pause when closed.
+- [x] Back closes the topmost dismissible active modal first; the retired Remove Ads modal is not part of the modal stack.
 - [ ] Back cannot dismiss Level Complete or Game Over result overlays.
 - [ ] Back from Gameplay with no modal opens Pause; Back from a secondary screen returns Home; Back on Home does not quit implicitly.
 - [ ] Completion opens one Level Complete modal matching the official composition; its dimmer blocks all gameplay input.
