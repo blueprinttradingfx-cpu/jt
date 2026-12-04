@@ -22,7 +22,7 @@ See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-revie
 
 **Change:** The development audit now enumerates root Canvases and audits each Canvas hierarchy. It falls back to the controller root only when no root Canvas exists. The audit also traverses inactive descendants, so initially hidden screens and modal groups are included in touch-target, target-graphic, navigation, text-overflow, and estimated-contrast checks.
 
-**Regression coverage:** `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` verifies an active Canvas control; `LogReport_IncludesUndersizedButtonsOnInactiveScreens` verifies hidden-screen controls are also inspected. The new test is committed and requires a fresh Unity TestRunner execution.
+**Regression coverage:** `LogReport_FindsUndersizedButtonWithinCanvasHierarchy` verifies an active Canvas control; `LogReport_IncludesUndersizedButtonsOnInactiveScreens` verifies hidden-screen controls are also inspected. The owner reports the full TestRunner passed after the accessibility audit precision changes.
 
 **Commits:**
 - `ff00ad9` — audit root Canvas hierarchies.
@@ -40,7 +40,7 @@ The report includes inactive screens and modal descendants. The 12 contrast resu
 
 **A11Y-002 — Minimum interactive hit areas**
 
-**Status:** Implemented in source — Unity verification pending.
+**Status:** Implemented in source — owner-reported Play Mode audit reports zero touch-target findings. Physical touch verification remains open.
 
 `UiButtonFeedback` now installs a transparent `AccessibilityHitArea` child on each generated Button. The hit area expands to at least 44 × 44 reference units, accounting for the parent transform scale, without scaling or recoloring the visible button artwork. The audit measures this explicit raycast target when present and retains the original visible-rect check for buttons without the helper.
 
@@ -48,18 +48,21 @@ Regression coverage verifies the transparent hit area's effective size, raycast 
 
 **A11Y-003 — Daily streak message clipping**
 
-**Status:** Implemented in source — Unity verification pending.
+**Status:** Implemented in source — owner-reported Play Mode audit reports zero text-overflow findings. Visual spacing verification remains open.
 
 The Daily screen's `StreakMessage` container increased from 26 to 40 reference units high. The three decorative streak cats moved down 14 units to preserve spacing and remain within the 150-unit streak card. `DailyCalendarPresentationTests` now asserts the message height.
 
+### Latest owner verification
+
+The owner reports a Unity Play Mode audit of **48 buttons, 137 text labels, 0 findings**, and a passing full TestRunner after the accessibility-audit precision changes. This verifies the checks implemented by the current audit, not rendered pixels, focus order, or physical touch behavior.
+
 ### Remaining 3.1 checks
 
-- [ ] Pull the latest `main` and run Unity compilation plus the full EditMode TestRunner.
-- [ ] Run the game in Editor and capture the new complete accessibility report.
-- [ ] Confirm the 44 touch-target findings are resolved by the transparent hit areas; investigate any remaining findings.
-- [ ] Visually inspect the 12 contrast candidates against their actual composited backgrounds and change only confirmed readability defects.
-- [ ] Confirm the Daily streak message displays fully without overlapping the streak cats at 390 × 844 and narrow/short portrait dimensions.
-- [ ] Add follow-up regression coverage for any additional confirmed fixes.
+- [x] Owner-reported Play Mode audit: 48 buttons, 137 labels, 0 findings.
+- [x] Owner-reported full TestRunner pass after accessibility-audit precision changes.
+- [ ] Visually inspect all screens and modals at 390 × 844 and narrow/short portrait dimensions.
+- [ ] Confirm the Daily streak message and cats retain intended spacing in the rendered UI.
+- [ ] Review focus/navigation order and physical touch usability when device QA resumes.
 
 ## Workstreams
 
@@ -90,7 +93,7 @@ The Daily screen's `StreakMessage` container increased from 26 to 40 reference u
 ### 3.5 Diagnostics, privacy, and release operations
 - [x] Source inventory confirms no third-party ad, billing, analytics, or crash-reporting SDK is declared; Unity Connect, Analytics, Ads, Purchasing, Insights, and Cloud Diagnostics are disabled in `UnityConnectSettings.asset`.
 - [x] Record that the GPGS bridge exists in source but the plugin/Play Console integration is not live; Phase E monetization remains skipped.
-- [ ] Resolve the `submitAnalytics: 1` PlayerSettings flag by inspecting the effective Unity Editor/build setting; do not change it without confirmation.
+- [ ] Inspect the legacy PlayerSettings `submitAnalytics: 1` option in Unity 6000.6.5f1, read its UI description, and decide whether to disable it; do not change serialized YAML blindly.
 - [ ] Audit the generated Android merged manifest and all transitive SDKs after any approved integration; reconcile store privacy declarations with the actual shipped build.
 - [ ] Prepare release evidence covering test reports, source SHA, build settings, artifact checksum, store declarations, and rollback notes.
 - [x] Keep secrets, signing credentials, and private account data out of the repository.
@@ -98,7 +101,7 @@ The Daily screen's `StreakMessage` container increased from 26 to 40 reference u
 ## Execution order
 
 1. Review the Phase 3 source audit and capture the full runtime accessibility report after layouts initialize.
-2. Complete source-only fixes that have clear acceptance criteria; add regression tests where appropriate.
+2. Complete source-only fixes that have clear acceptance criteria; add regression tests where appropriate. The two newly added primary-screen transition tests still require Unity execution.
 3. Localization source audit and procedural audio inventory are documented; retain English-only and current procedural audio decisions.
 4. Review persistence recovery and lifecycle edge cases; add targeted regression coverage only where a concrete gap is found.
 5. Update the production-readiness audit with each change and its evidence level.
