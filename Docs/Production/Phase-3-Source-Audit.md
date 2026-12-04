@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `9cd337843bfe5f5816cd061b24f7a3a7aa38f739` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `1de4da036a5a46c58e5ab3e39927b1e968feeacb` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -209,6 +209,19 @@ These values are an inventory, not approval to change release settings. Before a
 | PRIV-001 | Unity Connect/Analytics/Ads/Purchasing/Cloud Diagnostics services disabled; legacy PlayerSettings `submitAnalytics: 1` remains | Unity UI meaning requires confirmation | Inspect the Player Settings label/help in Unity 6000.6.5f1; decide whether to disable the legacy hardware/statistics submission option; do not hand-edit YAML |
 | PRIV-002 | GPGS bridge exists but plugin/Play Console setup is absent; monetization skipped | Not live / deferred | Audit merged manifest and SDK disclosures only after approved GPGS integration |
 | INP-001 | Scene has Input System UI module and Back relay but no PlayerInput Back action; legacy Escape fallback is enabled | Validator now warns rather than errors in Both mode; physical Android behavior unverified | Verify physical Back on device when Phase 2 resumes; add PlayerInput Back action before Input System-only migration |
+
+### LIFE-006 — Gameplay flow event subscriber isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`PuzzleGameFlow` publishes `LevelChanged` after a generated session is presented and `LevelCompleted` only after the completion record is durable. Both events previously used direct multicast invocation: one faulty screen/presentation subscriber could throw through the flow call stack and prevent later subscribers from receiving the notification. The flow now snapshots each invocation list and invokes subscribers independently, logging an exception while continuing dispatch.
+
+Regression test: `PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOtherSubscribers` covers both public events and verifies later listeners still run after an earlier listener throws.
+
+- Runtime: `fc49acfcef16293283c6e07a45023a721184367e`
+- Test: `1de4da036a5a46c58e5ab3e39927b1e968feeacb`
+
+Unity verification is pending. This change does not certify event ordering under real scene transitions; retain the existing Play Mode navigation smoke test.
 
 ## 9. Phase 3 completion boundary
 
