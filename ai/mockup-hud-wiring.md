@@ -44,7 +44,6 @@ The following are starting normalized regions, not replacements for screenshot c
 |---|---:|---|
 | Header | 2–10% | Avatar and pause at left, level centered, currency at right |
 | Progress strip | 12–18% | Four circular nodes on a horizontal track, chest at end |
-| No-ads | 21–29% | Right edge, clear of board interaction |
 | Board viewport | 23–56% | Centered silhouette board, preserve negative space |
 | Piece tray | 60–70% | One centered horizontal row, four pieces in the reference |
 | Hint | 77–84% | Centered circular control and overlapping count badge |
@@ -61,7 +60,6 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - Pieces: orange, blue, green, pink; rounded dimensional cells with lighter upper highlights and darker lower shadows. A procedural rounded-cell sprite is the source-authored fallback; replace it with final original art when approved sprites are available. Character faces are optional sprite overlays on the anchor cell.
 - Hint: yellow bulb icon on a circular blue-violet control; red count badge overlaps upper-right edge.
 - Banner: pale reserved slot with a rounded outline and centered reserved-slot label.
-- No-ads: floating right-side button, kept outside the board's pointer interaction area.
 
 ## Runtime hookup
 
@@ -70,7 +68,7 @@ The bands intentionally leave vertical breathing room. Use anchors and layout gr
 - MockupHudController updates the level label/progress nodes, routes pause/restart/next-level through ScreenFlowController, and consumes a hint only when a witness hint is successfully shown.
 - Hint action uses the generator's validated witness to highlight the next unplaced piece and its target cells. It does not auto-place the piece.
 - ProfileRequested and RewardChestRequested are UI events only. The Remove Ads entry point and event were retired for the ad-free launch; no ad or billing backend is included.
-- BannerReservation is a layout reservation only. SetBannerReservationVisible(false) is available for a future no-ads entitlement integration.
+- BannerReservation is an inactive layout placeholder only; it is not an ad integration and remains hidden in the ad-free launch.
 - EventSystem must use the Input System UI module matching the package actually installed by Unity. The drag controller uses uGUI EventSystem interfaces for a shared pointer path.
 
 ## Development auto play control
@@ -100,18 +98,18 @@ The current official design package is committed under `ai/design/level-mode-scr
 - `Home.dc.html` defines the entry screen and navigation.
 - `Hard.dc.html`, `HardDialog.dc.html`, and `Progress.dc.html` provide level-mode variants.
 - `Daily.dc.html`, `Ranks.dc.html`, and `Shop.dc.html` define secondary destinations.
-- `RemoveAds.dc.html` and `Settings.dc.html` define their respective dialogs.
+- `Settings.dc.html` defines the Settings dialog. The historical `RemoveAds.dc.html` mockup is not part of the active launch UI.
 - `Board.dc.html` and `Mascot.dc.html` are shared character/block visual components.
 - `screenshots/` contains the screen previews; use these for visual comparison alongside the source designs.
 
-Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, light aqua radial backgrounds, ink text (`#12404F`), orange accents, white raised cards, teal HUD controls, Railey's teal puzzle cap, and expressive colored block characters. Gameplay targets are fused silhouettes without a visible cell grid. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces. The Shop contains only Hints ×5 and Remove Ads; Swap and Bomb are removed product features. Leaderboard mockup names/scores are illustrative only and must not be presented as real player data.
+Branding and visual language are explicit: **Railey's Jigsaw Blocks Puzzle**, Fredoka typography, light aqua radial backgrounds, ink text (`#12404F`), orange accents, white raised cards, teal HUD controls, Railey's teal puzzle cap, and expressive colored block characters. Gameplay targets are fused silhouettes without a visible cell grid. Keep the game mechanics translation-only: visual character facing/limbs in the design assets are artwork, not permission to rotate or flip puzzle pieces. The active runtime Shop contains only Hints ×5. Remove Ads, Swap, and Bomb are not launch features. Leaderboard mockup names/scores are illustrative only and must not be presented as real player data.
 
 The design canvases are 390 × 844. Use a matching 390 × 844 Canvas Scaler reference resolution for first-pass layout, then validate responsive scaling and safe areas in Unity. The previous 780 × 1688 screenshot dimensions represent approximately the same portrait aspect ratio, but the checked-in design files are the more complete screen-by-screen reference.
 
 
 ## Central navigation and Input System Back
 
-Add `ScreenFlowController` and `AndroidBackNavigationRelay` to GameRoot. Assign the Home, Gameplay, Daily, Ranks, Shop, Pause, Complete, GameOver, Hard Dialog, Settings, and Remove Ads CanvasGroups in the controller Inspector. These groups must be full-screen siblings under the persistent Canvas. Settings and Remove Ads are modal siblings, not nested inside Shop or Gameplay.
+Add `ScreenFlowController` and `AndroidBackNavigationRelay` to GameRoot. Assign the Home, Gameplay, Daily, Ranks, Shop, Pause, Complete, GameOver, Hard Dialog, and Settings CanvasGroups in the controller Inspector. These groups must be full-screen siblings under the persistent Canvas. Settings is a modal sibling, not nested inside Shop or Gameplay.
 
 Assign Game Flow and Screen Flow on MockupHudController. Do not wire pause/resume/restart/next-level buttons to duplicate Inspector callbacks; the controller binds them at runtime. The legacy `PausePanel` in older hierarchy notes is superseded by the dedicated `PauseModal` CanvasGroup and runtime `PauseScreenLayout`.
 
