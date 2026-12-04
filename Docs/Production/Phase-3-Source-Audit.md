@@ -373,3 +373,16 @@ The pending catch-up recovery state now also guards `RestartLevel`. If the durab
 - Restart/retry routing: `2c7035ef89fcb6140908b69da15f88b75c8f9b3e`
 
 Unity execution and Play Mode failure injection remain pending.
+
+## 2026-12-05 follow-up — Daily Challenge UTC rollover
+
+Daily runs are keyed to a UTC date and their placement snapshots remain separate from endless progression. A live Daily session can nevertheless remain in memory across midnight. Without a completion-time date check, finishing yesterday's still-open board after rollover could award yesterday's Daily reward after the new UTC day had begun.
+
+Added a completion guard in `PuzzleGameFlow.HandleLevelCompleted`: a Daily board can be recorded only when its stored date key matches the current UTC date. An expired board is paused and reports `DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE`; it is not rewarded or marked complete. Starting today's challenge continues through the existing date/seed path and replaces the active Daily snapshot with today's independent run.
+
+Added EditMode coverage for current-date, previous-date, non-Daily, and empty-key cases.
+
+- Runtime guard: `8dfc5304a6c091e90bb81dba414560545d09abed`
+- Regression test: `c9990f1f0442a352e17aa0210e336fedfa4de6bf`
+
+**Verification:** source and test are pushed; Unity compilation and TestRunner execution pending. The UTC rollover itself should also be exercised in Play Mode by leaving a Daily board open across midnight UTC and attempting completion.
