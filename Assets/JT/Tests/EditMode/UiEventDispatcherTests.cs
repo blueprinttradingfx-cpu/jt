@@ -30,6 +30,22 @@ namespace JT.Domain.Tests
             Assert.DoesNotThrow(() => UiEventDispatcher.Raise(null, _context));
         }
 
+
+        [Test]
+        public void RaiseTyped_ListenerExceptionDoesNotBlockLaterSubscribers()
+        {
+            string laterValue = null;
+            Action<string> throwing = value =>
+                throw new InvalidOperationException("typed UI observer failed");
+            Action<string> later = value => laterValue = value;
+
+            LogAssert.Expect(LogType.Exception, new Regex("typed UI observer failed"));
+
+            UiEventDispatcher.Raise(throwing + later, "leaderboard ready", _context);
+
+            Assert.AreEqual("leaderboard ready", laterValue);
+        }
+
         [Test]
         public void Raise_ListenerExceptionDoesNotBlockLaterSubscribers()
         {
