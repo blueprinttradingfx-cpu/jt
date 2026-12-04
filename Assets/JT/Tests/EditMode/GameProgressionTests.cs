@@ -2209,7 +2209,7 @@ namespace JT.Domain.Tests
 
         private static PuzzleGenerationSettings CreateHardGenerationSettings()
         {
-            return new PuzzleGenerationSettings(4, 5, 3, 4, 8, 8, 100, 100000);
+            return new PuzzleGenerationSettings(4, 12, 2, 4, 6, 6, 100, 100000);
         }
 
         private void NormalizeProfile()
