@@ -1,16 +1,16 @@
 # Phase 3 — Quality, UX, and Operations
 
-**Status:** Started — planning and source-side quality work may proceed; Unity Editor and physical-device verification remain deferred by project-owner decision.
+**Status:** In progress — Phase 1 passed; Phase 2 explicitly skipped; Phase 3 source quality review underway. Unity Editor visual verification and physical-device checks remain deferred.
 **Unity Editor:** `6000.6.5f1`
 **Branch:** `main`
 
 ## Purpose
 
-Improve production quality after the initial gameplay foundation and Android build preparation. This phase is not an Android release test phase and does not imply that Phase 1 or Phase 2 gates have passed.
+Improve production quality after the initial gameplay foundation and Android build preparation. This phase is not an Android release test phase. Phase 1 has passed by project-owner confirmation. Phase 2 was explicitly skipped and is not being executed here.
 
 Phase 2 Android APK/AAB builds, installation, logcat review, and physical-device QA are explicitly deferred. Continue source and documentation work that can be reviewed without claiming runtime verification.
 
-## Phase 3.1 — Accessibility audit findings
+See [Phase 3 Source Audit](Phase-3-Source-Audit.md) for the current source-review evidence, limitations, and next actions.\n\n## Phase 3.1 — Accessibility audit findings
 
 ### Finding A11Y-001 — Audit inspected the wrong hierarchy
 
@@ -28,7 +28,7 @@ Phase 2 Android APK/AAB builds, installation, logcat review, and physical-device
 
 ### Remaining 3.1 checks
 
-- [ ] Run `UiAccessibilityAuditTests` in Unity and confirm the new hierarchy test passes.
+- [ ] Confirm the latest owner-reported passing TestRunner run includes `UiAccessibilityAuditTests`; capture the full test report in the repository.
 - [ ] Run the game in Editor and capture the complete accessibility report after all generated layouts initialize.
 - [ ] Classify each actual finding by screen and control; distinguish real defects from intentionally non-keyboard controls or limitations of the nearest-Image contrast estimate.
 - [ ] Inspect the Home, Gameplay, Daily, Ranks, Shop, Settings, Pause, Level Complete, Game Over, Hard dialog, and Remove Ads layouts at 390 × 844 and narrow/short portrait dimensions.
@@ -70,7 +70,7 @@ Phase 2 Android APK/AAB builds, installation, logcat review, and physical-device
 
 ## Execution order
 
-1. Review and classify the existing accessibility audit output and remaining Phase H verification gaps.
+1. Review the Phase 3 source audit and capture the full runtime accessibility report after layouts initialize.
 2. Complete source-only fixes that have clear acceptance criteria; add regression tests where appropriate.
 3. Review localization/text resilience and runtime initialization for correctness and maintainability.
 4. Finalize the production audio asset list and import only approved assets.
