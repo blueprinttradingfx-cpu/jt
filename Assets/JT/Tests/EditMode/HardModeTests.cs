@@ -146,9 +146,8 @@ namespace JT.Domain.Tests
             session.Reset();
 
             for (int i = 0; i < witness.Count; i++)
-                if (witness[i].PieceId != "base-0-2")
-                    Assert.AreEqual(PlacementValidity.Valid,
-                        session.TryPlace(witness[i].PieceId, witness[i].Translation));
+                Assert.AreEqual(PlacementValidity.Valid,
+                    session.TryPlace(witness[i].PieceId, witness[i].Translation));
 
             Assert.AreEqual(3, session.CollectedCoinCount);
             Assert.IsTrue(session.RemovePlacement("base-0-2"));
