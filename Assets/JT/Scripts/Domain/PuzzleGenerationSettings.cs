@@ -13,9 +13,9 @@ namespace JT.Domain
         public int GenerationAttemptBudget { get; }
         public int SolverNodeBudget { get; }
 
-        public PuzzleGenerationSettings(int minimumPieces = 3, int maximumPieces = 5,
+        public PuzzleGenerationSettings(int minimumPieces = 4, int maximumPieces = 12,
             int minimumCellsPerPiece = 2, int maximumCellsPerPiece = 4,
-            int boardWidth = 8, int boardHeight = 8,
+            int boardWidth = 6, int boardHeight = 6,
             int generationAttemptBudget = 40, int solverNodeBudget = 100000)
         {
             if (minimumPieces < 1 || maximumPieces < minimumPieces)
