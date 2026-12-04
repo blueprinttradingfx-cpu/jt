@@ -88,10 +88,12 @@ The Daily screen's `StreakMessage` container increased from 26 to 40 reference u
 - [ ] Defer frame pacing, memory, thermal, and startup measurements to representative Android devices.
 
 ### 3.5 Diagnostics, privacy, and release operations
-- Decide whether crash reporting/analytics are needed; do not add an SDK without explicit provider, privacy, and licensing review.
-- Keep permissions minimized and document the actual runtime SDK inventory.
-- Prepare a release evidence checklist covering test reports, source SHA, build settings, artifact checksum, store declarations, and rollback notes.
-- Do not add secrets, signing credentials, or private account data to the repository.
+- [x] Source inventory confirms no third-party ad, billing, analytics, or crash-reporting SDK is declared; Unity Connect, Analytics, Ads, Purchasing, Insights, and Cloud Diagnostics are disabled in `UnityConnectSettings.asset`.
+- [x] Record that the GPGS bridge exists in source but the plugin/Play Console integration is not live; Phase E monetization remains skipped.
+- [ ] Resolve the `submitAnalytics: 1` PlayerSettings flag by inspecting the effective Unity Editor/build setting; do not change it without confirmation.
+- [ ] Audit the generated Android merged manifest and all transitive SDKs after any approved integration; reconcile store privacy declarations with the actual shipped build.
+- [ ] Prepare release evidence covering test reports, source SHA, build settings, artifact checksum, store declarations, and rollback notes.
+- [x] Keep secrets, signing credentials, and private account data out of the repository.
 
 ## Execution order
 
