@@ -60,6 +60,15 @@ Never commit keystores, passwords, OAuth secrets, private account information, o
 - Monetization Phase E remains skipped: no ads, no ad placements, no billing SDK, and no purchase flow are to be introduced for this release.
 - Approved target audience is adults (18+); Play Console declarations must reflect the actual shipped app and applicable policy requirements.
 
+
+### Source inventory follow-up
+
+A detailed source-based inventory is maintained in [Privacy and Data Inventory](Privacy-and-Data-Inventory.md). It records the local profile fields, current service toggles, conditional GPGS data flow, and evidence limits.
+
+One additional unresolved item is recorded: `ProjectSettings/ProjectSettings.asset` contains `submitAnalytics: 1`. This legacy PlayerSettings flag is distinct from the disabled Unity Connect Analytics service toggle. Its effective meaning must be checked in the Unity `6000.6.5f1` Player Settings UI before any change; serialized YAML must not be edited by assumption.
+
+The repository source search did not find app-owned `UnityWebRequest`, `HttpClient`, device-unique-identifier, or custom endpoint usage. Built-in UnityWebRequest modules in the manifest are not evidence of app network activity. Final verification still requires the imported SDK inventory, merged Android manifest, and actual package/network review.
+
 ### Conditional Google Play Games disclosures
 
 These disclosures become relevant only when the GPGS plugin is imported and its services are enabled. Google's current SDK data-disclosure guidance states that Play Games Services automatically collects gamer identity (gamertag/avatar), and collects analytics and diagnostics data. Depending on feature usage, game scores and progression/service data may also be processed. The developer remains responsible for completing the app's Data safety form based on the exact SDK version, configuration, and actual data flows.
