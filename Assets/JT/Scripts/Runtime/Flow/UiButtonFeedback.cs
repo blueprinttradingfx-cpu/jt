@@ -32,9 +32,15 @@ namespace JT.Runtime.Flow
             for (int i = 0; i < buttons.Length; i++)
             {
                 Button button = buttons[i];
-                if (button == null || button.GetComponent<UiButtonFeedback>() != null)
-                    continue;
-                button.gameObject.AddComponent<UiButtonFeedback>();
+                if (button == null) continue;
+
+                UiButtonFeedback feedback = button.GetComponent<UiButtonFeedback>();
+                if (feedback == null)
+                    feedback = button.gameObject.AddComponent<UiButtonFeedback>();
+
+                // Awake is deferred for inactive screens. Initialize explicitly so
+                // their hit areas exist before the all-screens accessibility audit.
+                feedback.EnsureInitialized();
             }
         }
 
