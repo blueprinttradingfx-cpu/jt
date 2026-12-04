@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `019c8eafe08c46fcd661feed8070dd292763340e` (latest runtime/test commit reviewed in this pass)  
+**Audited source head:** `3463ea33503b6049d276437c2aec271600fb5655` (latest runtime/test commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
@@ -113,6 +113,18 @@ Scene-wide searches are used during setup or the development-only accessibility 
 `ScreenFlowController.SetPrimaryScreen` set `_transitioning = true` while starting CanvasGroup fades, but then immediately reset it to false. That bypassed the existing `LateUpdate` transition-settlement check and allowed subsequent navigation calls while a primary-screen fade was still active. The immediate reset was removed; `LateUpdate` now owns releasing the lock after `HasActiveTransitions()` reports no active fades. With reduced motion, transitions settle immediately and the next `LateUpdate` releases the lock.
 
 A focused regression test was added to `UiTransitionTests` to assert the lock remains set after navigation, rejects a second primary-screen request, and clears after the next transition check. Review then identified that returning to Gameplay with a persisted completion must still open its Level Complete modal while the coordinated screen transition is locked. `ShowGameplay` now uses a narrowly scoped `allowDuringPrimaryTransition` path for that result modal, and a second regression test covers it. Commits: `abcb5a3` (runtime lock fix), `de96f9b` / `86474f9` (test and isolated setup), `62c3715` (preserve completion modal during coordinated navigation), `4871e18` (modal regression test), `019c8ea` (assert rapid navigation is rejected during the lock). Both new transition tests require Unity execution. A follow-up source review found that `ResumeGameplay`, `RestartLevel`, `NextLevel`, and `RetryAfterGameOver` did not independently reject calls while `_transitioning` was true. These modal action entry points now share the same transition guard; `ResumeGameplay_DoesNotDismissPauseWhileTransitionIsActive` covers the observable modal-stack regression. Commits: `78b8403` (runtime guards), `8ee09c7` (regression test). The new test and full TestRunner still require Unity execution.
+
+### LIFE-003 — Progression change-listener isolation
+
+**Status:** Fixed in source; Unity verification pending.
+
+`GameProgression.SaveAndNotify()` persisted the profile and then invoked `Changed` as one multicast delegate. If any UI/presentation subscriber threw, the exception could escape after the save had already succeeded and prevent later subscribers from refreshing. The mutation was durable, but the caller could observe an exception and listeners later in the invocation list would not run.
+
+The service now invokes each `Changed` subscriber independently, logs an exception from a failing listener, and continues notifying the remaining listeners. This follows the existing isolation policy used for `NormalLevelCompleted`, whose platform callbacks must not interrupt a durable completion.
+
+Regression test: `Changed_ListenerExceptionDoesNotInterruptDurableMutationOrOtherListeners` verifies the profile is saved, the mutation remains applied, and a later listener still runs after an earlier listener throws.
+
+Commits: `238b056` (runtime), `3463ea3` (test). Unity execution is pending.
 
 ### Performance boundary
 
