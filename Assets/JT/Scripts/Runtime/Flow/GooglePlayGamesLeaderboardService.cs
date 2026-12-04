@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SocialPlatforms;
+using JT.Runtime.Presentation;
 
 namespace JT.Runtime.Flow
 {
@@ -62,13 +63,13 @@ namespace JT.Runtime.Flow
         {
             if (string.IsNullOrWhiteSpace(leaderboardId))
             {
-                statusCallback?.Invoke("Leaderboard ID is not configured in the Inspector.");
+                UiEventDispatcher.Raise(statusCallback, "Leaderboard ID is not configured in the Inspector.", this);
                 return;
             }
 
             if (!_providerActivated)
             {
-                statusCallback?.Invoke("Google Play Games is not installed or configured.");
+                UiEventDispatcher.Raise(statusCallback, "Google Play Games is not installed or configured.", this);
                 return;
             }
 
@@ -78,12 +79,12 @@ namespace JT.Runtime.Flow
                 return;
             }
 
-            statusCallback?.Invoke("Connecting to Google Play Games…");
+            UiEventDispatcher.Raise(statusCallback, "Connecting to Google Play Games…", this);
             Authenticate(success =>
             {
                 if (!success)
                 {
-                    statusCallback?.Invoke("Sign-in failed. Check Google Play Games and try again.");
+                    UiEventDispatcher.Raise(statusCallback, "Sign-in failed. Check Google Play Games and try again.", this);
                     return;
                 }
                 OpenLeaderboard(period, statusCallback);
@@ -94,16 +95,17 @@ namespace JT.Runtime.Flow
         {
             if (!_providerActivated)
             {
-                completed?.Invoke(false);
+                UiEventDispatcher.Raise(completed, false, this);
                 return;
             }
 
             Social.localUser.Authenticate(success =>
             {
+                if (this == null) return;
                 _authenticated = success;
                 if (!success)
                     Debug.LogWarning("Google Play Games authentication failed.", this);
-                completed?.Invoke(success);
+                UiEventDispatcher.Raise(completed, success, this);
             });
         }
 
@@ -118,7 +120,7 @@ namespace JT.Runtime.Flow
                     "GooglePlayGames.BasicApi.UIStatus");
                 if (platformType == null || timeSpanType == null || uiStatusType == null)
                 {
-                    statusCallback?.Invoke("Google Play Games leaderboard UI is unavailable.");
+                    UiEventDispatcher.Raise(statusCallback, "Google Play Games leaderboard UI is unavailable.", this);
                     return;
                 }
 
@@ -130,19 +132,19 @@ namespace JT.Runtime.Flow
                     new[] { typeof(string), timeSpanType, callbackType });
                 if (platformInstance == null || show == null)
                 {
-                    statusCallback?.Invoke("Google Play Games leaderboard API is unavailable.");
+                    UiEventDispatcher.Raise(statusCallback, "Google Play Games leaderboard API is unavailable.", this);
                     return;
                 }
 
                 string timeSpanName = period == LeaderboardPeriod.Today ? "Daily" : "AllTime";
                 object timeSpan = Enum.Parse(timeSpanType, timeSpanName);
                 show.Invoke(platformInstance, new object[] { leaderboardId, timeSpan, null });
-                statusCallback?.Invoke("Opening Google Play Games leaderboard.");
+                UiEventDispatcher.Raise(statusCallback, "Opening Google Play Games leaderboard.", this);
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception, this);
-                statusCallback?.Invoke("Could not open the leaderboard. Try again later.");
+                UiEventDispatcher.Raise(statusCallback, "Could not open the leaderboard. Try again later.", this);
             }
         }
 
@@ -156,6 +158,7 @@ namespace JT.Runtime.Flow
             // the player's best score for each timeframe.
             Social.ReportScore(levelNumber, leaderboardId, success =>
             {
+                if (this == null) return;
                 if (!success)
                     Debug.LogWarning(
                         "Google Play Games rejected the level " + levelNumber +
