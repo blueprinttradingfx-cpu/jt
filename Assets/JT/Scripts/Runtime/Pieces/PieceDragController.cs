@@ -193,9 +193,22 @@ namespace JT.Runtime.Pieces
             PlacementValidity validity = mapped
                 ? PreviewPlacement(translation)
                 : PlacementValidity.OutOfTarget;
+            PlacementValidity commitValidity = validity == PlacementValidity.Valid
+                ? TryPlace(translation)
+                : validity;
 
-            if (validity == PlacementValidity.Valid &&
-                TryPlace(translation) == PlacementValidity.Valid)
+            if (commitValidity != PlacementValidity.Valid)
+            {
+                string shapeCells = _pieceView.Shape == null
+                    ? "<no shape>"
+                    : string.Join(",", _pieceView.Shape.Cells);
+                Debug.LogWarning(
+                    $"Piece placement rejected. piece='{_pieceView.PieceId}', mode={(_hardSession != null ? "Hard" : "Normal")}, " +
+                    $"mapped={mapped}, cell={translation}, preview={validity}, commit={commitValidity}, shape=[{shapeCells}]",
+                    this);
+            }
+
+            if (commitValidity == PlacementValidity.Valid)
             {
                 CommitToBoard(translation);
                 _committed = true;
