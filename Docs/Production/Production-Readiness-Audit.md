@@ -557,3 +557,5 @@ A UTC boundary can occur after the Daily date is selected but before a missing/i
 
 - Runtime: `56be63d2d6d4f4f4a35659e144d06119d73fea0e`
 - Verification: source review only; Unity compilation and TestRunner pending.
+
+The Daily startup/restore rollover branch now has separate EditMode regressions for expired-date pause behavior and same-day retry behavior. The source and tests are committed; Unity compilation and execution remain pending (`7caa4b7`, `9ede0c9`).
