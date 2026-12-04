@@ -4,7 +4,7 @@ Date: 2026-12-04
 
 ## Latest Play Mode audit
 
-The user-reported follow-up audit inspected 48 buttons and 137 text labels and reported 5 estimated contrast findings, down from 12. Touch-target warnings and text truncation warnings remained at zero.
+The latest user-reported follow-up audit inspected 48 buttons and 137 text labels and reported **0 findings**. This follows the audit-precision changes that skip inactive labels for contrast estimates and skip sprite-backed ancestor Images whose tint does not reveal texture luminance. The owner also confirmed the full TestRunner passed after those changes.
 
 The contrast checker compares `Text.color` against the nearest opaque ancestor `Image.color`. It does not sample sprite texture pixels or account for overlapping sibling graphics. Treat its ratio as a diagnostic estimate, not a rendered-pixel measurement.
 
@@ -31,10 +31,19 @@ The contrast pass now evaluates only active-in-hierarchy labels. Inactive screen
 - `GameplayScreen/RaileyHud/Bottom/AutoPlayButton/Label` is white text over a dark procedural sprite. Sprite-backed ancestors are now excluded from tint-only contrast estimates.
 - `HomeScreen/.../DailyCard/Date/MonthText` was reported against a white-tinted ancestor Image. If that Image has a Sprite assigned, the updated audit skips it; otherwise the remaining solid-color estimate still requires visual confirmation.
 
-## Verification still required
+## Latest verification — 2026-12-04
 
-1. Run Unity TestRunner after pulling the audit precision changes.
-2. Re-run the Play Mode accessibility audit and confirm the three hidden legacy HUD findings and sprite-backed false positives are gone.
-3. Visually inspect any remaining solid-color contrast warnings and confirm no regression to the approved visual design.
+Owner-reported Play Mode output:
 
-This source review and test coverage do not constitute Unity runtime, screenshot, device, or release certification.
+    [UI Accessibility] Audit complete: 48 buttons, 137 text labels, 0 findings.
+
+Owner also reports the full Unity TestRunner passed after the audit precision changes. This is recorded as user-confirmed Unity verification.
+
+## Remaining visual checks
+
+- Inspect all generated screens and modals at the approved 390 × 844 reference size.
+- Check narrow and short portrait layouts, especially Daily streak content and modal fit.
+- Review rendered contrast where sprite textures, shadows, overlays, or layered graphics are involved; the automated tint-based checker intentionally does not claim to measure these pixels.
+- Verify touch feel and focus/navigation on actual target devices when device QA resumes.
+
+The zero-finding automated report and passing TestRunner do not constitute screenshot, device, Android build, or release certification.
