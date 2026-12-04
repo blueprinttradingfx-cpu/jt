@@ -611,7 +611,7 @@ namespace JT.Runtime.Flow
             presenter.Present(_hardSession);
             presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
-            LevelChanged?.Invoke(_hardLevelNumber);
+            RaiseLevelChanged(_hardLevelNumber);
             SetStatus(string.Empty);
             if (restoreCompletedHard && _hardSession.IsComplete)
                 HandleLevelCompleted();
@@ -743,7 +743,7 @@ namespace JT.Runtime.Flow
             presenter.Present(_session);
             presenter.SetInteractionEnabled(!_isPaused);
             UpdateLevelLabel();
-            LevelChanged?.Invoke(_currentLevelNumber);
+            RaiseLevelChanged(_currentLevelNumber);
             SetStatus(string.Empty);
             if (_session.IsComplete)
                 HandleLevelCompleted();
@@ -935,7 +935,44 @@ namespace JT.Runtime.Flow
             _completionRaised = true;
             SetPaused(true);
             SetStatus("LEVEL COMPLETE!");
-            LevelCompleted?.Invoke();
+            RaiseLevelCompleted();
+        }
+
+
+        private void RaiseLevelChanged(int levelNumber)
+        {
+            Action<int> listeners = LevelChanged;
+            if (listeners == null) return;
+
+            foreach (Action<int> listener in listeners.GetInvocationList())
+            {
+                try
+                {
+                    listener(levelNumber);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+            }
+        }
+
+        private void RaiseLevelCompleted()
+        {
+            Action listeners = LevelCompleted;
+            if (listeners == null) return;
+
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try
+                {
+                    listener();
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+            }
         }
 
         private void UpdateLevelLabel()
