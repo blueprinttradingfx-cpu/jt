@@ -62,7 +62,35 @@ Once enabled, the exact GPGS plugin release and configuration govern applicable 
 - [ ] Provide and verify the public privacy policy URL and developer support contact.
 - [ ] Confirm the store listing and privacy policy describe the actual no-ads/no-purchases build while Phase E remains skipped.
 
-## 6. Evidence limits
+
+## 6. Android permission and package baseline (source-only)
+
+The current PlayerSettings snapshot records:
+
+| Setting | Serialized value | Interpretation / action |
+|---|---:|---|
+| Minimum Android API | `26` | Configured minimum; reconfirm after final SDK selection |
+| Target Android API | `0` | Unresolved; not a concrete target API. Inspect Android Player Settings and generated Gradle output in the agreed Editor |
+| Force Internet permission | `0` | Unity is not explicitly forced to add INTERNET by this toggle; SDK manifests may still contribute it |
+| Force external-storage permission | `0` | Unity is not explicitly forced to add legacy external-storage permission by this toggle |
+| Custom main/launcher manifest | disabled | No project-owned custom Android manifest was found |
+| Custom Gradle templates | disabled | No project-owned main, launcher, or base Gradle template was found |
+| Custom keystore | disabled; keystore name/alias empty | Signing is not configured in source |
+
+Repository inspection found no `Assets/Plugins/Android/AndroidManifest.xml`, main/launcher/base Gradle template, or Gradle properties template. The package manifest has no GPGS dependency yet. Source searches did not find app-owned Android runtime permission requests, Android Java permission calls, or explicit permission strings. This is a bounded source search, not proof of the permissions in the final package.
+
+### Expected permission review after plugin installation
+
+- Inspect the Unity-generated manifest and the merged manifest from the actual Android build.
+- Attribute every permission to Unity, the GPGS plugin, its transitive dependencies, or app code.
+- Confirm whether `android.permission.INTERNET` is present and required for GPGS; do not add broad permissions pre-emptively.
+- Reject unnecessary location, contacts, camera, microphone, SMS, phone, storage/media, notification, or advertising permissions unless an approved feature and its actual dependency require them.
+- Check exported activities/services/receivers, intent filters, backup policy, cleartext traffic, and network security configuration as part of the eventual package review.
+- Recheck the merged manifest whenever the plugin version or dependency graph changes.
+
+No permission declaration should be added merely to silence a build warning. The final permission list must be derived from the built package and approved feature set.
+
+## 7. Evidence limits
 
 This inventory is based on repository source and serialized project settings. It does not establish:
 - the contents of an Android merged manifest or APK/AAB;
