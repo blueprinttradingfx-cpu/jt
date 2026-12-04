@@ -172,11 +172,25 @@ namespace JT.Runtime.Flow
             }
         }
 
+        private const int HintSolverBudget = 60000;
+
         public bool TryGetHint(out PiecePlacement hint)
         {
             hint = default;
             if (_isPaused || presenter == null || IsCurrentLevelComplete)
                 return false;
+
+            // Normal mode: solve from the board as it is, so hints stay correct after any placement.
+            if (!_isHardMode && _session != null)
+            {
+                PartialHint partial = PartialHintSolver.Find(_session.Level, _session.Placements, HintSolverBudget);
+                if (partial.Kind == PartialHintKind.Place && presenter.CanShowHint(partial.Placement))
+                {
+                    hint = partial.Placement;
+                    return true;
+                }
+                if (partial.Kind == PartialHintKind.Blocked) return false;
+            }
 
             IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
             if (witness == null || (!_isHardMode && _session == null) ||
@@ -207,6 +221,17 @@ namespace JT.Runtime.Flow
         {
             misplaced = default;
             if (_isPaused || presenter == null || IsCurrentLevelComplete) return false;
+            if (!_isHardMode && _session != null)
+            {
+                PartialHint partial = PartialHintSolver.Find(_session.Level, _session.Placements, HintSolverBudget);
+                if (partial.Kind == PartialHintKind.Blocked)
+                {
+                    misplaced = partial.Placement;
+                    return true;
+                }
+                if (partial.Kind == PartialHintKind.Place || partial.Kind == PartialHintKind.Complete) return false;
+            }
+
             IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
             IEnumerable<PiecePlacement> placedNow = _isHardMode
                 ? (_hardSession != null ? _hardSession.Placements : null)
