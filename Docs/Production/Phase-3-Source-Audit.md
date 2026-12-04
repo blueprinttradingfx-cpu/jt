@@ -544,3 +544,13 @@ When a placement save is rejected because UTC rolled over, `PuzzleGameFlow.Persi
 - Regression test: `6e654bf19afe55b3e6006fbdc3381b5243d7c930`
 
 Unity compilation and TestRunner execution remain pending.
+
+### Expired Daily restart/reset protection
+
+The Daily snapshot reset API now enforces the same current-UTC-date boundary as Daily placement writes. Restarting an expired Daily run is rejected; the flow keeps the last durable snapshot intact, pauses interaction, and displays the expired-challenge message. Added EditMode regressions for both the progression reset API and the flow restart path. Historical reset tests use the deterministic clock overload.
+
+- Runtime reset guard: `d1153a9f50efa7ac86aee288a86f32cd7f894ca6`
+- Flow restart guard: `6ddc63b370879f8bef57783e670795710f015bc0`
+- Regression tests: `2fcbbf909c58893b31694557f8ea6338ebbd4ae4`
+
+Unity compilation and TestRunner execution remain pending.
