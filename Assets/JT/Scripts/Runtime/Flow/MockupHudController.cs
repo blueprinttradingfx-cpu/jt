@@ -345,9 +345,26 @@ namespace JT.Runtime.Flow
             // Saved inventory is mandatory; an inspector-only count must never bypass persistence.
             if (_progression == null ||
                 !_progression.CanUseHint(GameProgression.DefaultHintCost) ||
-                gameFlow == null ||
-                !gameFlow.TryGetHint(out JT.Domain.PiecePlacement hint))
+                gameFlow == null)
             {
+                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                return false;
+            }
+
+            if (!gameFlow.TryGetHint(out JT.Domain.PiecePlacement hint))
+            {
+                // A wrong piece is blocking every witness spot: point at the piece in the way.
+                if (gameFlow.TryGetMisplacedHint(out JT.Domain.PiecePlacement misplaced) &&
+                    _progression.TryConsumeHint(GameProgression.DefaultHintCost))
+                {
+                    if (gameFlow.PresentMisplacedHint(misplaced))
+                    {
+                        HintRequested?.Invoke();
+                        PowerUpActivated?.Invoke(PowerUpKind.Hint);
+                        return true;
+                    }
+                }
+
                 PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
                 return false;
             }

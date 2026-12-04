@@ -199,6 +199,50 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        /// <summary>
+        /// When a wrong piece blocks every remaining witness spot, finds the placed piece that is in the way
+        /// so the hint can point at it instead of silently doing nothing.
+        /// </summary>
+        public bool TryGetMisplacedHint(out PiecePlacement misplaced)
+        {
+            misplaced = default;
+            if (_isPaused || presenter == null || IsCurrentLevelComplete) return false;
+            IReadOnlyList<PiecePlacement> witness = _isHardMode ? _hardWitness : _witness;
+            IEnumerable<PiecePlacement> placedNow = _isHardMode
+                ? (_hardSession != null ? _hardSession.Placements : null)
+                : (_session != null ? _session.Placements : null);
+            if (witness == null || placedNow == null) return false;
+
+            var placedList = new List<PiecePlacement>(placedNow);
+            for (int i = 0; i < witness.Count; i++)
+            {
+                PiecePlacement want = witness[i];
+                if (placedList.Exists(p => p.PieceId == want.PieceId)) continue;
+                List<CellCoord> wantCells = presenter.CellsFor(want);
+                if (wantCells == null) continue;
+                for (int j = 0; j < placedList.Count; j++)
+                {
+                    List<CellCoord> have = presenter.CellsFor(placedList[j]);
+                    if (have == null) continue;
+                    for (int a = 0; a < wantCells.Count; a++)
+                    {
+                        if (!have.Contains(wantCells[a])) continue;
+                        misplaced = placedList[j];
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public bool PresentMisplacedHint(PiecePlacement misplaced)
+        {
+            if (presenter == null || IsCurrentLevelComplete) return false;
+            if (!presenter.ShowMisplacedHint(misplaced)) return false;
+            SetStatus("TRY MOVING THE HIGHLIGHTED CAT");
+            return true;
+        }
+
         /// <summary>Completes the active level by applying its validated witness through the live gameplay views.</summary>
         public bool AutoPlayCurrentLevel()
         {

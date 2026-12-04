@@ -410,3 +410,5 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Normal and Hard domain sessions expose placement lookup/removal; Hard removal recalculates hit counts and coin collection.
 - The runtime Undo button is no longer built in the gameplay HUD. The underlying rollback methods remain unused for now.
 - Added EditMode regression coverage for normal cell release and Hard hit/coin recalculation. Unity compilation and EditMode execution remain pending.
+
+- Hint fix (2026-12-04): hints follow the level's witness, so a wrong placed piece that overlaps the remaining witness spots left no valid hint and the button did nothing. `PuzzleGameFlow.TryGetMisplacedHint` now finds the placed piece blocking an unplaced witness piece; `MockupHudController.TryActivateHint` falls back to it (consumes one hint) and `PuzzleLevelPresenter.ShowMisplacedHint` highlights that piece's cells with the status "TRY MOVING THE HIGHLIGHTED CAT". Not compiled or run; no EditMode coverage because it needs a live presenter.

@@ -185,6 +185,32 @@ namespace JT.Runtime.Flow
             return false;
         }
 
+        /// <summary>The board cells a piece would cover at the given placement, or null if the piece is unknown.</summary>
+        public List<CellCoord> CellsFor(PiecePlacement placement)
+        {
+            for (int i = 0; i < _activePieces.Count; i++)
+            {
+                PieceView piece = _activePieces[i];
+                if (piece == null || piece.PieceId != placement.PieceId || piece.Shape == null) continue;
+                var cells = new List<CellCoord>(piece.Shape.Count);
+                for (int c = 0; c < piece.Shape.Count; c++)
+                    cells.Add(piece.Shape.Cells[c] + placement.Translation);
+                return cells;
+            }
+            return null;
+        }
+
+        /// <summary>Highlights a piece that is already on the board in the wrong place.</summary>
+        public bool ShowMisplacedHint(PiecePlacement placed)
+        {
+            List<CellCoord> cells = CellsFor(placed);
+            if (cells == null || boardView == null) return false;
+            ClearHint();
+            boardView.ShowHint(cells);
+            GameplayFeedback.RaiseHintShown();
+            return true;
+        }
+
         public bool ShowHint(PiecePlacement placement)
         {
             if (!CanShowHint(placement)) return false;
