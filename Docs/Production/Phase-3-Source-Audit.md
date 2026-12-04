@@ -408,3 +408,29 @@ The public reward method now delegates to a deterministic internal overload that
 - Regression tests: `97e777e56d3c02e0e9dce7f04cacd745b0505a51`
 
 Unity compilation and TestRunner execution are pending. The flow-level guard remains in place for immediate player feedback; the progression-layer guard is the authoritative reward boundary.
+
+
+## 2026-12-05 follow-up — remaining UI event subscriber isolation
+
+A repository-wide event scan found seven presentation components that still invoked public UI events as a multicast delegate. A throwing observer could stop the remaining observers and unwind the originating click/tap action. Added shared `JT.Runtime.Presentation.UiEventDispatcher` and routed the following event sources through per-subscriber exception isolation:
+
+- `PauseScreenLayout`: Resume, Restart, Home
+- `GameOverLayout`: Retry, Home
+- `HardDialogLayout`: Confirm
+- `HomeScreenLayout`: Play, Daily, Ranks, Shop, Settings
+- `RemoveAdsLayout`: Close
+- `LevelCompleteLayout`: Next Level
+- `RaileyAvatarView`: Tapped
+
+Each subscriber is invoked independently; exceptions are logged with the owning Unity object as context, and later subscribers continue.
+
+Regression coverage:
+- `UiEventDispatcherTests`: no-subscriber and throwing-subscriber behavior
+- `ModalScreenLayoutDesignTests`: Level Complete, Hard dialog, Game Over, Remove Ads, Pause
+- `HomeScreenLayoutDesignTests`: Daily card
+- `RaileyAvatarViewTests`: avatar tap
+
+Implementation commits: `6a89220`, `b70ea0b`, `5de696a`, `c4bd1e0`, `fce28cc`, `d0103f7`, `f97e7c0`, `748aaed`.
+Test commits: `16daeee`, `d75529e`, `8b1d0de`, `4337b10`.
+
+**Verification:** source and EditMode tests are committed. Unity compilation and TestRunner execution remain pending.
