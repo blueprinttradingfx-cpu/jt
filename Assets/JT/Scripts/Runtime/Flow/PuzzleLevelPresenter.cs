@@ -305,18 +305,48 @@ namespace JT.Runtime.Flow
         {
             ClearHint();
             GameplayFeedback.RaisePlacementUndone();
-            PlacementRemoved?.Invoke();
+            RaisePlacementRemoved();
         }
 
         private void HandlePlacementCommitted()
         {
             ClearHint();
-            PlacementCommitted?.Invoke();
+            RaisePlacementCommitted();
             if ((_session != null && _session.IsComplete) ||
                 (_hardSession != null && _hardSession.IsComplete))
-                LevelCompleted?.Invoke();
+                RaiseLevelCompleted();
         }
 
+        private void RaisePlacementCommitted()
+        {
+            InvokeListeners(PlacementCommitted);
+        }
+
+        private void RaisePlacementRemoved()
+        {
+            InvokeListeners(PlacementRemoved);
+        }
+
+        private void RaiseLevelCompleted()
+        {
+            InvokeListeners(LevelCompleted);
+        }
+
+        private void InvokeListeners(Action listeners)
+        {
+            if (listeners == null) return;
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try
+                {
+                    listener();
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+            }
+        }
         public void SetInteractionEnabled(bool enabled)
         {
             for (int i = 0; i < _activePieces.Count; i++)
