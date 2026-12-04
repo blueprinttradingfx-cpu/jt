@@ -241,9 +241,22 @@ namespace JT.Runtime.Flow
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!_accessibilityAuditPending) return;
             _accessibilityAuditPending = false;
-            // Wait until every component's Start has completed so Start-built screens
-            // (for example Remove Ads) are included in the first report.
-            UiAccessibilityAudit.LogReport(transform.root);
+            // The controller lives on GameRoot, while the UI Canvas is a separate
+            // scene hierarchy. Auditing transform.root here can therefore inspect GameRoot
+            // and report zero controls. Audit each root Canvas instead.
+            Canvas[] canvases = FindObjectsOfType<Canvas>(true);
+            bool auditedCanvas = false;
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                Canvas canvas = canvases[i];
+                if (canvas == null || !canvas.isRootCanvas) continue;
+                UiAccessibilityAudit.LogReport(canvas.transform);
+                auditedCanvas = true;
+            }
+
+            // Keep diagnostics useful in test scenes or non-UI bootstrap scenes.
+            if (!auditedCanvas)
+                UiAccessibilityAudit.LogReport(transform.root);
 #endif
         }
 
