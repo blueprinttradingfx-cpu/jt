@@ -138,7 +138,7 @@ If PlayerInput's generated UnityEvent signature in the installed package does no
 
 ## 5. First Editor verification pass
 
-Run **Tools → Railey's Jigsaw Blocks → Create First Playable Scene** first. The builder creates the scene, PieceView prefab, CanvasGroups, EventSystem, gameplay viewport/tray, and serialized references. Inspect its output against the hierarchy above before entering Play Mode.
+Run **Tools → Railey's Jiga Cats → Create First Playable Scene** first. The builder creates the scene, PieceView prefab, CanvasGroups, EventSystem, gameplay viewport/tray, and serialized references. Inspect its output against the hierarchy above before entering Play Mode.
 
 1. Create the scene and hierarchy above. Add CanvasGroup to each screen/modal root.
 2. Create the PieceView prefab in the Editor; assign its required UI components.
