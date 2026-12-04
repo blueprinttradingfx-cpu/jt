@@ -27,8 +27,7 @@ namespace JT.Runtime.Flow
             LevelComplete,
             GameOver,
             HardDialog,
-            Settings,
-            RemoveAds
+            Settings
         }
 
         [Header("Flow")]
@@ -49,7 +48,6 @@ namespace JT.Runtime.Flow
         [SerializeField] private CanvasGroup gameOverModal;
         [SerializeField] private CanvasGroup hardDialogModal;
         [SerializeField] private CanvasGroup settingsModal;
-        [SerializeField] private CanvasGroup removeAdsModal;
 
         private static ScreenFlowController _instance;
         private bool _isDuplicate;
@@ -74,7 +72,6 @@ namespace JT.Runtime.Flow
         private SecondaryScreenLayout _ranksLayout;
         private SecondaryScreenLayout _shopLayout;
         private SecondaryScreenLayout _settingsLayout;
-        private RemoveAdsLayout _removeAdsLayout;
         private GameProgression _progression;
         private string _lastDailyRefreshDateKey = string.Empty;
 
@@ -114,9 +111,6 @@ namespace JT.Runtime.Flow
             EnsureCamera();
             if (leaderboardService == null)
                 leaderboardService = FindObjectOfType<GooglePlayGamesLeaderboardService>();
-            _removeAdsLayout = AttachRemoveAdsLayout(removeAdsModal);
-            if (_removeAdsLayout != null)
-                _removeAdsLayout.ClosePressed += CloseModal;
             _dailyLayout = AttachSecondaryScreen(dailyScreen, SecondaryScreenLayout.ScreenKind.Daily);
             _ranksLayout = AttachSecondaryScreen(ranksScreen, SecondaryScreenLayout.ScreenKind.Ranks);
             _shopLayout = AttachSecondaryScreen(shopScreen, SecondaryScreenLayout.ScreenKind.Shop);
@@ -288,9 +282,6 @@ namespace JT.Runtime.Flow
             UnbindSecondaryScreen(_ranksLayout);
             UnbindSecondaryScreen(_shopLayout);
             UnbindSecondaryScreen(_settingsLayout, true);
-            if (_removeAdsLayout != null)
-                _removeAdsLayout.ClosePressed -= CloseModal;
-
             if (_pauseLayout != null)
             {
                 _pauseLayout.ResumePressed -= ResumeGameplay;
@@ -505,7 +496,6 @@ namespace JT.Runtime.Flow
         /// <summary>Opens the Hard introduction dialog. Also exposed in the Inspector for Editor QA.</summary>
         [ContextMenu("Debug/Open Hard Mode Dialog")]
         public void OpenHardDialog() => OpenModal(ModalScreen.HardDialog);
-        public void OpenRemoveAds() => OpenModal(ModalScreen.RemoveAds);
 
         private void StartHardModeFromDialog()
         {
@@ -636,7 +626,7 @@ namespace JT.Runtime.Flow
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
                  modal == ModalScreen.GameOver || modal == ModalScreen.HardDialog ||
-                 modal == ModalScreen.Settings || modal == ModalScreen.RemoveAds) && gameFlow != null)
+                 modal == ModalScreen.Settings) && gameFlow != null)
                 gameFlow.SetPaused(true);
         }
 
@@ -669,7 +659,6 @@ namespace JT.Runtime.Flow
             SetGroup(gameOverModal, false);
             SetGroup(hardDialogModal, false);
             SetGroup(settingsModal, false);
-            SetGroup(removeAdsModal, false);
             _modalStack.Clear();
             _currentModal = ModalScreen.None;
         }
@@ -803,16 +792,6 @@ namespace JT.Runtime.Flow
                     completedToday);
         }
 
-        private RemoveAdsLayout AttachRemoveAdsLayout(CanvasGroup group)
-        {
-            if (group == null) return null;
-            RemoveAdsLayout layout = group.GetComponent<RemoveAdsLayout>();
-            if (layout == null) layout = group.GetComponentInChildren<RemoveAdsLayout>(true);
-            if (layout == null && group.GetComponent<RectTransform>() != null)
-                layout = group.gameObject.AddComponent<RemoveAdsLayout>();
-            return layout;
-        }
-
         private SecondaryScreenLayout AttachSecondaryScreen(CanvasGroup group, SecondaryScreenLayout.ScreenKind kind)
         {
             if (group == null) return null;
@@ -829,7 +808,6 @@ namespace JT.Runtime.Flow
             if (layout == null) return;
             if (closeModalOnBack) layout.BackPressed += CloseModal;
             else layout.BackPressed += ShowHome;
-            layout.RemoveAdsPressed += OpenRemoveAds;
             layout.HomePressed += ShowHome;
             layout.DailyPressed += ShowDaily;
             layout.PlayDailyPressed += StartDailyChallenge;
@@ -847,7 +825,6 @@ namespace JT.Runtime.Flow
             if (layout == null) return;
             if (closeModalOnBack) layout.BackPressed -= CloseModal;
             else layout.BackPressed -= ShowHome;
-            layout.RemoveAdsPressed -= OpenRemoveAds;
             layout.HomePressed -= ShowHome;
             layout.DailyPressed -= ShowDaily;
             layout.PlayDailyPressed -= StartDailyChallenge;
@@ -882,7 +859,6 @@ namespace JT.Runtime.Flow
                 case ModalScreen.GameOver: return gameOverModal;
                 case ModalScreen.HardDialog: return hardDialogModal;
                 case ModalScreen.Settings: return settingsModal;
-                case ModalScreen.RemoveAds: return removeAdsModal;
                 default: return null;
             }
         }
@@ -898,8 +874,7 @@ namespace JT.Runtime.Flow
                    IsGroupTransitioning(completeModal) ||
                    IsGroupTransitioning(gameOverModal) ||
                    IsGroupTransitioning(hardDialogModal) ||
-                   IsGroupTransitioning(settingsModal) ||
-                   IsGroupTransitioning(removeAdsModal);
+                   IsGroupTransitioning(settingsModal);
         }
 
         private static bool IsGroupTransitioning(CanvasGroup group)
