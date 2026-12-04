@@ -312,3 +312,13 @@ Unity execution is pending; no new test pass is claimed.
 - Source audit: `580a98441c1752404031ac9fb963320f755b693b`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — localization event isolation
+
+`UiTextCatalog.LanguageChanged` now dispatches observers independently after translation replacement. A failing observer is logged without blocking later UI refresh subscribers. Regression test: `UiTextCatalog_LanguageChangedListenerExceptionDoesNotBlockOtherSubscribers`.
+
+- Runtime: `3da5dad855929c2ff32872bc405d1ede1afd2f48`
+- Test: `f74b52ea5baa15b8e625475e59860d53b761e878`
+- Source audit: `89d5b1bb8c73667091c000539d735415b2859765`
+
+Unity execution is pending; no new test pass is claimed.
