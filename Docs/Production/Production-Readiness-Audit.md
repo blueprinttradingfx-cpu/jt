@@ -247,3 +247,14 @@ A follow-up review found four modal action methods that could still mutate flow 
 - Source audit update: `52dc534dc2c050a8d7fd3514f15d1b7233ab2f3b`
 
 Unity verification is pending; no new test pass is claimed.
+
+
+## 2026-12-04 follow-up — gameplay presentation event isolation
+
+`GameplayFeedback` now invokes each presentation subscriber independently. A faulty sound, mascot, or effects listener is logged without aborting the gameplay/input call path or preventing later listeners from receiving the event. Regression test: `PlacementHover_ListenerExceptionDoesNotBlockOtherPresentationListeners`.
+
+- Runtime: `430b11086bc8291084f19830307cc5cadcddb169`
+- Test: `9a98013b96a48fe47d666cf1335a1541aea5d206`
+- Source audit update: `1580a1dacac07eb725244be686d14e4a864153dc`
+
+Unity verification is pending; no new test pass is claimed.
