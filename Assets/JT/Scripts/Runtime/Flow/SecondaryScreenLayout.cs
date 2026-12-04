@@ -125,7 +125,7 @@ namespace JT.Runtime.Flow
             {
                 PowerUpKind selected = _pendingShopKind;
                 CloseShopConfirmation();
-                ShopPurchaseConfirmed?.Invoke(selected);
+                Raise(ShopPurchaseConfirmed, selected);
             });
 
             // This confirmation is created after initial screen setup, so install its feedback explicitly.
@@ -185,21 +185,21 @@ namespace JT.Runtime.Flow
         {
             _soundEnabled = !_soundEnabled;
             RefreshSettingToggle("Sound", _soundEnabled);
-            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+            Raise(AudioSettingsChanged, _soundEnabled, _musicEnabled, _vibrationEnabled);
         }
 
         private void ToggleMusic()
         {
             _musicEnabled = !_musicEnabled;
             RefreshSettingToggle("Music", _musicEnabled);
-            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+            Raise(AudioSettingsChanged, _soundEnabled, _musicEnabled, _vibrationEnabled);
         }
 
         private void ToggleVibration()
         {
             _vibrationEnabled = !_vibrationEnabled;
             RefreshSettingToggle("Vibration", _vibrationEnabled);
-            AudioSettingsChanged?.Invoke(_soundEnabled, _musicEnabled, _vibrationEnabled);
+            Raise(AudioSettingsChanged, _soundEnabled, _musicEnabled, _vibrationEnabled);
         }
 
         private void RefreshSettingToggle(string setting, bool enabled)
@@ -310,7 +310,7 @@ namespace JT.Runtime.Flow
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button button = back.gameObject.AddComponent<Button>();
             button.targetGraphic = back.GetComponent<Image>();
-            button.onClick.AddListener(() => BackPressed?.Invoke());
+            button.onClick.AddListener(() => Raise(BackPressed));
 
             string title = screenKind == ScreenKind.Daily ? "Daily" :
                 screenKind == ScreenKind.Ranks ? "Ranks" :
@@ -339,8 +339,8 @@ namespace JT.Runtime.Flow
             ScreenKind?[] kinds = { null, ScreenKind.Daily, ScreenKind.Ranks, ScreenKind.Shop };
             Action[] actions =
             {
-                () => HomePressed?.Invoke(), () => DailyPressed?.Invoke(),
-                () => RanksPressed?.Invoke(), () => ShopPressed?.Invoke(),
+                () => Raise(HomePressed), () => Raise(DailyPressed),
+                () => Raise(RanksPressed), () => Raise(ShopPressed),
             };
             float[] centres = { 56f, 146f, 244f, 334f };
             for (int i = 0; i < names.Length; i++)
@@ -389,7 +389,7 @@ namespace JT.Runtime.Flow
                 Hex("3A2A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button playButton = play.gameObject.AddComponent<Button>();
             playButton.targetGraphic = play.GetComponent<Image>();
-            playButton.onClick.AddListener(() => PlayDailyPressed?.Invoke());
+            playButton.onClick.AddListener(() => PlayRaise(DailyPressed));
 
             RefreshDailyChallengeUi();
         }
@@ -537,7 +537,7 @@ namespace JT.Runtime.Flow
         {
             RefreshLeaderboardTab("TodayButton", period == LeaderboardPeriod.Today);
             RefreshLeaderboardTab("AllTimeButton", period == LeaderboardPeriod.AllTime);
-            LeaderboardSelected?.Invoke(period);
+            Raise(LeaderboardSelected, period);
         }
 
         private void RefreshLeaderboardTab(string objectName, bool selected)
@@ -564,9 +564,9 @@ namespace JT.Runtime.Flow
             // retained offers into the first row instead of leaving their old lower-row slots.
             BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 110f, Hex("FFE08A"),
                 ShopGlyph.Bulb, GameProgression.HintPackCost.ToString("N0"),
-                () => ShopPurchasePressed?.Invoke(PowerUpKind.Hint));
+                () => Raise(ShopPurchasePressed, PowerUpKind.Hint));
             BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 110f, Hex("FFB3C6"),
-                ShopGlyph.NoAds, "VIEW", () => RemoveAdsPressed?.Invoke());
+                ShopGlyph.NoAds, "VIEW", () => Raise(RemoveAdsPressed));
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
                 Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
@@ -668,7 +668,7 @@ namespace JT.Runtime.Flow
                 Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button closeButton = close.gameObject.AddComponent<Button>();
             closeButton.targetGraphic = close.GetComponent<Image>();
-            closeButton.onClick.AddListener(() => BackPressed?.Invoke());
+            closeButton.onClick.AddListener(() => Raise(BackPressed));
         }
 
         private void BuildSettingToggle(RectTransform root, string setting, float y,
@@ -783,6 +783,45 @@ namespace JT.Runtime.Flow
             rect.offsetMax = Vector2.zero;
         }
 
+        private void Raise(Action listeners)
+        {
+            if (listeners == null) return;
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try { listener(); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+
+        private void Raise(Action<LeaderboardPeriod> listeners, LeaderboardPeriod period)
+        {
+            if (listeners == null) return;
+            foreach (Action<LeaderboardPeriod> listener in listeners.GetInvocationList())
+            {
+                try { listener(period); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+
+        private void Raise(Action<PowerUpKind> listeners, PowerUpKind kind)
+        {
+            if (listeners == null) return;
+            foreach (Action<PowerUpKind> listener in listeners.GetInvocationList())
+            {
+                try { listener(kind); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+
+        private void Raise(Action<bool, bool, bool> listeners, bool sound, bool music, bool vibration)
+        {
+            if (listeners == null) return;
+            foreach (Action<bool, bool, bool> listener in listeners.GetInvocationList())
+            {
+                try { listener(sound, music, vibration); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
         private static Color Hex(string value)
         {
             ColorUtility.TryParseHtmlString("#" + value, out Color color);
