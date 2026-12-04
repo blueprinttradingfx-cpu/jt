@@ -474,3 +474,13 @@ Moved procedural audio render exception logging from the worker thread to Unity'
 - Runtime commits: `f8fd546`, `a8846bd`
 
 Unity compilation, audio playback, and device listening remain pending.
+
+
+## 2026-12-05 follow-up — unsupported profile downgrade protection
+
+The loader now blocks writes when a parseable primary profile has an unsupported schema, even if a schema-v1 backup is readable. This prevents an older app build from silently overwriting a newer profile. The backup remains available for inspection, but persistence readiness is denied. Corrupt primary JSON with a valid backup remains recoverable.
+
+- Runtime: `71cab4a`
+- Test: `a927cf0`
+
+Unity compilation and TestRunner execution remain pending.
