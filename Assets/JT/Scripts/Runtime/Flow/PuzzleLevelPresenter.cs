@@ -142,13 +142,12 @@ namespace JT.Runtime.Flow
             GameplayFeedback.RaiseLevelPresented();
         }
 
-        private void RestoreSavedPieceViews(IReadOnlyList<PiecePlacement> placements)
+        private void RestoreSavedPieceViews(IReadOnlyCollection<PiecePlacement> placements)
         {
             if (placements == null || placements.Count == 0) return;
 
-            for (int placementIndex = 0; placementIndex < placements.Count; placementIndex++)
+            foreach (PiecePlacement placement in placements)
             {
-                PiecePlacement placement = placements[placementIndex];
                 for (int pieceIndex = 0; pieceIndex < _activePieces.Count; pieceIndex++)
                 {
                     PieceView piece = _activePieces[pieceIndex];
