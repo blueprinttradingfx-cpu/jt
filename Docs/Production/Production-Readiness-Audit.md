@@ -413,3 +413,12 @@ A Daily session left open across midnight UTC is now prevented from awarding the
 - Runtime: `8dfc5304a6c091e90bb81dba414560545d09abed`
 - EditMode coverage: `c9990f1f0442a352e17aa0210e336fedfa4de6bf`
 - Unity compilation/TestRunner and midnight rollover Play Mode verification pending.
+
+
+## 2026-12-05 follow-up — interrupted profile rotation coverage
+
+Source review confirms the save loader ignores an orphaned temporary file and recovers from the last known-good backup if the primary profile is absent after an interrupted rotation. Added EditMode regression coverage for the missing-primary + valid-backup + partial-temp scenario. The test also verifies the next successful save promotes a new primary without replacing the recovered backup.
+
+- Test commit: `4cbb8d102e6c0bf8b5a60fba37364b1e675c24c3`
+
+**Verification status:** test source is committed; Unity compilation and TestRunner execution are pending. Filesystem/power-loss behavior on Android remains unverified.
