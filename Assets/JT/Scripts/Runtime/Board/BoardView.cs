@@ -252,7 +252,7 @@ namespace JT.Runtime.Board
             {
                 // Cozy look: pale cells set into the pink rug, with soft candy preview colours.
                 targetCellColor = new Color(1f, 1f, 1f, 0.3f);
-                occupiedCellColor = targetCellColor;
+                occupiedCellColor = new Color(0.94f, 0.62f, 0.43f, 0.92f);
                 validPreviewColor = new Color(0.55f, 0.93f, 0.62f, 0.85f);
                 invalidPreviewColor = new Color(1f, 0.45f, 0.45f, 0.85f);
                 hintCellColor = new Color(1f, 0.83f, 0.3f, 0.95f);
