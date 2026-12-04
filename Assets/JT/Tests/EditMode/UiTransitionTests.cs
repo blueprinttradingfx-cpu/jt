@@ -24,6 +24,19 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SubsystemRegistration_ResetsReducedMotionSessionFlag()
+        {
+            UiMotionPreferences.ReduceMotion = true;
+            MethodInfo reset = typeof(UiMotionPreferences).GetMethod(
+                "ResetForSubsystemRegistration", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(reset);
+
+            reset.Invoke(null, null);
+
+            Assert.IsFalse(UiMotionPreferences.ReduceMotion);
+        }
+
+        [Test]
         public void SetVisible_WhenReducedMotionEnabled_AppliesVisibleStateImmediately()
         {
             CanvasGroup group = _host.GetComponent<CanvasGroup>();
