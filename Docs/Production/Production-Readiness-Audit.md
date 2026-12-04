@@ -3,7 +3,8 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source commit:** `d152b5d756184d431ce3f7999f3a1d856eefdf36`  
+**Initial audited source commit:** `d152b5d756184d431ce3f7999f3a1d856eefdf36`  
+**Follow-up fixes:** see commits listed in the 2026-12-04 follow-up section below.  
 **Unity Editor:** `6000.6.5f1` (confirmed project version)  
 **Status:** Development candidate; not yet production-verified
 
@@ -49,11 +50,7 @@ The same asset allowed portrait and landscape autorotation. The product is desig
 
 ### Documentation drift
 
-The following documentation still refers to Unity `6000.5.1f1` and must be updated to `6000.6.5f1`:
-- `ai/unity-project-initialization.md`
-- `ai/phase-i-release-gate.md`
-
-The release gate should use the confirmed Unity version rather than an obsolete conditional version statement.
+Resolved: `ai/unity-project-initialization.md` and `ai/phase-i-release-gate.md` now specify Unity `6000.6.5f1`.
 
 ## 3. Latest automated test evidence
 
@@ -71,7 +68,7 @@ Run window: **2026-12-04 11:19:50Z–11:19:53Z**
 | Skipped | 0 |
 | Pass rate | 98.10% |
 
-### Remaining failures in this report
+### Failures in the uploaded report (follow-up fixes committed; rerun required)
 
 | Test | Failure | Initial classification |
 |---|---|---|
@@ -176,6 +173,28 @@ These are positive design choices, but they still require migration, interrupted
 - [ ] GPGS integration and leaderboard rules are verified on device.
 - [ ] Store and privacy requirements are complete.
 - [ ] Release candidate commit SHA and artifact are recorded.
+
+
+## 9. Follow-up fixes — 2026-12-04
+
+The following changes were committed to `main` after reviewing the four failures in the uploaded 210-test report. They are **fixed in source but not yet verified by a new Unity test run**.
+
+| Finding | Change | Commit |
+|---|---|---|
+| Home screen grid overlay missing | Added `BuildGridOverlay(_content)` before interactive Home content, restoring the expected 29 decorative grid lines behind the UI | `4352a8c` |
+| Gameplay AUTO label not a child of its button | Parent the label under `AutoPlayButton` so button hierarchy and its test lookup agree | `5885bc2` |
+| Future Daily calendar tile assertion expected pure white | Updated the test expectation to the implemented approved cream tile color `#FFFBF2` | `736f651` |
+| Selected All Time leaderboard label color mismatch | Set selected tab label to the cream panel color `#FFFBF2` | `009c9e6` |
+| Publisher/product and portrait settings did not match confirmed product configuration | Set company/product names and portrait-only orientation in `ProjectSettings.asset` | `8e5491d` |
+| Unity version drift in initialization/release documentation | Updated both guides to `6000.6.5f1` | `d6c5c53`, `07d4845` |
+
+### Required verification
+
+- [ ] Open with Unity `6000.6.5f1` and confirm the project imports and compiles without errors.
+- [ ] Re-run all 210+ EditMode tests and upload the fresh XML report.
+- [ ] Specifically verify the Home grid overlay, AUTO button label hierarchy, Daily future-date tile color, and selected leaderboard tab color.
+- [ ] Confirm Player Settings show RaileyGames, Railey's Jiga Cats Puzzle, version 1.0, version code 1, and portrait-only orientation.
+- [ ] Configure the permanent Android application ID after owner approval.
 
 ## 8. Audit evidence and limitations
 
