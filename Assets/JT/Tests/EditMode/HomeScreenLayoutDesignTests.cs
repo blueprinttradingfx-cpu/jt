@@ -1,7 +1,9 @@
 using System;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TestTools;
 using JT.Runtime.Flow;
 using JT.Runtime.Presentation;
 
@@ -25,6 +27,24 @@ namespace JT.Domain.Tests
             UiTextCatalog.Reset();
         }
 
+
+        [Test]
+        public void DailyCard_EventListenerExceptionDoesNotBlockLaterSubscribers()
+        {
+            _host = new GameObject("HomeScreenEventIsolation", typeof(RectTransform));
+            HomeScreenLayout layout = _host.AddComponent<HomeScreenLayout>();
+            layout.Build();
+
+            bool laterCalled = false;
+            layout.DailyPressed += () => throw new InvalidOperationException("UI callback failure");
+            layout.DailyPressed += () => laterCalled = true;
+            LogAssert.Expect(LogType.Exception, new Regex("UI callback failure"));
+
+            _host.transform.Find("SafeAreaRoot/Content/DailyCard")
+                .GetComponent<Button>().onClick.Invoke();
+
+            Assert.That(laterCalled, Is.True);
+        }
 
         [Test]
         public void DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress()
