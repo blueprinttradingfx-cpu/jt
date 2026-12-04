@@ -22,6 +22,19 @@ Phase 4 integrates the already-approved product and platform decisions into a re
 
 Do not increment the version code or alter the application ID without an explicit release decision. The serialized target API value is not a resolved target SDK; verify it in the agreed Unity Editor and final Gradle/build output.
 
+
+## 1A. Android permission and build-configuration preflight
+
+The source snapshot adds these findings to the identity table above:
+
+- `AndroidTargetSdkVersion: 0`: target API is unresolved. Verify the actual target API selection in Unity Player Settings and the generated Gradle output; do not treat serialized zero as a release-ready target.
+- `ForceInternetPermission: 0` and `ForceSDCardPermission: 0`: Unity is not explicitly forced to add those permissions by these toggles. The final SDK/plugin manifests may add permissions.
+- No project-owned `Assets/Plugins/Android/AndroidManifest.xml`, main/launcher/base Gradle template, or Gradle properties template is present.
+- Custom keystore is disabled and keystore name/alias are empty. Signing remains deferred.
+- Source searches found no app-owned Android runtime permission request or Android Java permission API use. This is not a merged-manifest audit.
+
+After GPGS plugin installation, inspect the generated and merged Android manifests, attribute every permission to its source, review exported components and network security settings, and remove only permissions proven unnecessary. Do not add permissions speculatively. The detailed baseline and checklist are in [Privacy and Data Inventory](Privacy-and-Data-Inventory.md).
+
 ## 2. Google Play Games Services — approved, not yet activated
 
 **Provider contract:** Google Play Games Services native leaderboards only. One integer leaderboard; larger score is better; score is highest normal level completed. The game exposes native Today/Daily and All Time views. Daily Challenge and Hard completions are excluded. Scores are client-submitted after durable normal completion; there is no trusted backend, anti-cheat guarantee, offline queue, or backfill.
