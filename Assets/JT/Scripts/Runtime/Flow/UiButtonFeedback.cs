@@ -48,6 +48,37 @@ namespace JT.Runtime.Flow
             if (_rect == null) _rect = transform as RectTransform;
             if (_button == null) _button = GetComponent<Button>();
             if (_restScale == Vector3.zero) _restScale = transform.localScale;
+            EnsureMinimumHitArea();
+        }
+
+        private void EnsureMinimumHitArea()
+        {
+            if (_button == null || _rect == null) return;
+
+            const string hitAreaName = "AccessibilityHitArea";
+            Transform existing = _rect.Find(hitAreaName);
+            RectTransform hitRect = existing as RectTransform;
+            if (hitRect == null)
+            {
+                GameObject hitObject = new GameObject(hitAreaName,
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                hitRect = hitObject.GetComponent<RectTransform>();
+                hitRect.SetParent(_rect, false);
+                hitRect.anchorMin = hitRect.anchorMax = new Vector2(0.5f, 0.5f);
+                hitRect.pivot = new Vector2(0.5f, 0.5f);
+                Image hitGraphic = hitObject.GetComponent<Image>();
+                hitGraphic.color = new Color(1f, 1f, 1f, 0f);
+                hitGraphic.raycastTarget = true;
+            }
+
+            float scaleX = Mathf.Max(0.0001f, Mathf.Abs(_rect.lossyScale.x));
+            float scaleY = Mathf.Max(0.0001f, Mathf.Abs(_rect.lossyScale.y));
+            float requiredWidth = UiAccessibilityAudit.MinimumTouchTarget / scaleX;
+            float requiredHeight = UiAccessibilityAudit.MinimumTouchTarget / scaleY;
+            hitRect.sizeDelta = new Vector2(
+                Mathf.Max(_rect.rect.width, requiredWidth),
+                Mathf.Max(_rect.rect.height, requiredHeight));
+            hitRect.SetAsLastSibling();
         }
 
         private void Update()
