@@ -201,3 +201,17 @@ Release asset follow-up: approve and supply the launcher icon/adaptive layers, d
 - Updated the current cozy-cats design README to describe the Jiga Cats redesign as a restyle of the earlier Jigsaw Blocks screen package. Historical/legacy mockup documents and screenshots remain unchanged and are treated as reference material, not current brand authority.
 - The change is limited to Editor menu labels, validation dialog/report wording, and setup documentation. Runtime progression keys, namespaces, asset paths, bundle ID, and gameplay behavior were not renamed or modified.
 - Unity Editor compilation and menu visibility have not been verified. After pulling, Unity should refresh scripts; confirm the menu appears under Tools > Railey's Jiga Cats.
+
+
+## 11. Copy and localization audit
+
+The source inventory and release copy findings are documented in [Copy and Localization Audit](Copy-and-Localization-Audit.md).
+
+- Current runtime Home title uses Railey's / Jiga Cats / Puzzle; Pause branding uses RAILEY'S JIGA CATS.
+- Active mode labels and completion copy use Daily Challenge, Hard, and cat-themed completion language. Swap and Bomb offers are absent from the runtime Shop.
+- **Release copy conflict found:** gameplay HUD still exposes a No Ads tab; Shop still advertises Remove ads as a one-time purchase; the Remove Ads modal still describes banner/pop-up removal and unavailable store/restore controls. This conflicts with the approved ad-free launch and skipped/deferred Remove Ads IAP. Remove these active customer-facing entry points and claims before release; do not add ad or billing SDKs.
+- Ranks copy currently states that Today resets at midnight UTC−7 year-round. Verify this against the actual configured Google Play Games resource/plugin, then simplify or remove the timezone statement if it is not essential.
+- English is the current supported source language. Localization bindings exist, but no additional approved language set, bundled translations, locale selector, or culture policy exists.
+- Unity text clipping/wrapping, narrow portrait, and visual copy QA remain pending.
+
+This is a source inspection and documentation pass. No runtime copy, scene, localization, or gameplay source was changed; Unity compile/tests and visual verification were not performed. Phase 2 remains skipped, Phase 3 Editor verification remains pending, and GPGS plugin work remains deferred until installation.
