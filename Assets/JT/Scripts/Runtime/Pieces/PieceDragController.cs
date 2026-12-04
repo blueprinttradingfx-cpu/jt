@@ -37,6 +37,8 @@ namespace JT.Runtime.Pieces
         private Vector2 _pointerToAnchorScreenOffset;
         private bool _dragging;
         private bool _committed;
+        private bool _originWasCommitted;
+        private PiecePlacement _originPlacement;
         private int _hoverState; // 1 valid, -1 invalid, 0 not over the board
         private CatPieceView _cat;
 
@@ -94,6 +96,7 @@ namespace JT.Runtime.Pieces
                 return false;
 
             CaptureOrigin();
+            _originWasCommitted = false;
             CommitToBoard(translation);
             _committed = true;
             RefreshBoardState();
@@ -121,11 +124,30 @@ namespace JT.Runtime.Pieces
             EnsureInitialized();
             if ((_session == null && _hardSession == null) ||
                 boardView == null || boardView.GridLayout == null || coordinateAdapter == null ||
-                string.IsNullOrEmpty(_pieceView.PieceId) || IsPiecePlaced(_pieceView.PieceId) ||
+                string.IsNullOrEmpty(_pieceView.PieceId) ||
                 eventData.button != PointerEventData.InputButton.Left)
                 return;
 
             CaptureOrigin();
+            _originWasCommitted = _committed;
+            if (_originWasCommitted)
+            {
+                bool found = _hardSession != null
+                    ? _hardSession.TryGetPlacement(_pieceView.PieceId, out _originPlacement)
+                    : _session.TryGetPlacement(_pieceView.PieceId, out _originPlacement);
+                bool removed = found && (_hardSession != null
+                    ? _hardSession.RemovePlacement(_pieceView.PieceId)
+                    : _session.RemovePlacement(_pieceView.PieceId));
+                if (!removed)
+                {
+                    _originWasCommitted = false;
+                    return;
+                }
+
+                _committed = false;
+                _pieceView.SetRaycastEnabled(true);
+                RefreshBoardState();
+            }
 
             // Match the board's on-screen cell pitch while dragging so the piece
             // does not resize abruptly when it is committed to the board.
@@ -185,7 +207,7 @@ namespace JT.Runtime.Pieces
             }
             else
             {
-                RestoreToTray();
+                RestoreOriginalPosition();
                 // Dropping outside the board is a quiet cancel; only a drop onto the board is a "no".
                 if (mapped)
                 {
@@ -346,7 +368,8 @@ namespace JT.Runtime.Pieces
                 (float)anchorLocal.X - (_pieceView.AnchorLocalPosition.x * boardScale) + stackOffset,
                 (float)anchorLocal.Y - (_pieceView.AnchorLocalPosition.y * boardScale) - stackOffset,
                 0f);
-            _pieceView.SetRaycastEnabled(false);
+            // Keep the placed piece raycastable so the player can pick it up again.
+            _pieceView.SetRaycastEnabled(true);
             Cat()?.SetOnBoard(true);
         }
 
@@ -366,6 +389,28 @@ namespace JT.Runtime.Pieces
             _pieceRect.anchoredPosition = _originAnchoredPosition;
             _pieceRect.localScale = _originLocalScale;
             Cat()?.SetOnBoard(false);
+        }
+
+        private void RestoreOriginalPosition()
+        {
+            if (_originWasCommitted)
+            {
+                PlacementValidity restored = TryPlace(_originPlacement.Translation);
+                if (restored == PlacementValidity.Valid)
+                {
+                    CommitToBoard(_originPlacement.Translation);
+                    _committed = true;
+                    RefreshBoardState();
+                    return;
+                }
+
+                Debug.LogError($"Could not restore piece '{_pieceView.PieceId}' to its previous valid placement ({restored}).", this);
+            }
+
+            RestoreToTray();
+            _committed = false;
+            _pieceView.SetRaycastEnabled(true);
+            RefreshBoardState();
         }
 
         private Camera EventCamera(PointerEventData eventData)
@@ -401,7 +446,7 @@ namespace JT.Runtime.Pieces
         private void CancelActiveDrag()
         {
             if (!_dragging) return;
-            if (!_committed) RestoreToTray();
+            RestoreOriginalPosition();
             if (boardView != null) boardView.ClearPreview();
             Cat()?.SetPulled(false);
             _dragging = false;
