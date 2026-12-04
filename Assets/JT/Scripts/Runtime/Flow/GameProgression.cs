@@ -316,8 +316,9 @@ namespace JT.Runtime.Flow
         public bool SetActiveLevel(int levelNumber, int seed, bool clearPlacements)
         {
             // Only the dedicated suspended-progression restore may consume this snapshot.
-            if (_data == null || _data.currentLevelIsHard || _data.isHardCatchUp ||
-                _data.hasSuspendedNormalProgression || HasSuspendedProgressionMetadata())
+            if (_data == null || (_data.currentLevelIsHard && !_data.currentLevelCompleted) ||
+                _data.isHardCatchUp || _data.hasSuspendedNormalProgression ||
+                HasSuspendedProgressionMetadata())
                 return false;
             int previousLevelNumber = _data.currentLevelNumber;
             int previousSeed = _data.currentSeed;
