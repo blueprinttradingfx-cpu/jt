@@ -327,6 +327,52 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void SecondaryScreenLayout_EventListenerExceptionsDoNotBlockOtherSubscribers()
+        {
+            GameObject screenHost = new GameObject("SecondaryScreenLayoutTests", typeof(RectTransform));
+            screenHost.transform.SetParent(_host.transform, false);
+            SecondaryScreenLayout screen = screenHost.AddComponent<SecondaryScreenLayout>();
+            int backCalls = 0;
+            int purchaseCalls = 0;
+            int audioCalls = 0;
+            screen.BackPressed += () =>
+                throw new InvalidOperationException("secondary back listener failed");
+            screen.BackPressed += () => backCalls++;
+            screen.ShopPurchasePressed += kind =>
+                throw new InvalidOperationException("secondary purchase listener failed");
+            screen.ShopPurchasePressed += kind => purchaseCalls++;
+            screen.AudioSettingsChanged += (sound, music, vibration) =>
+                throw new InvalidOperationException("secondary audio listener failed");
+            screen.AudioSettingsChanged += (sound, music, vibration) => audioCalls++;
+
+            MethodInfo raiseAction = typeof(SecondaryScreenLayout).GetMethod("Raise",
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(Action) }, null);
+            MethodInfo raisePowerUp = typeof(SecondaryScreenLayout).GetMethod("Raise",
+                BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new[] { typeof(Action<PowerUpKind>), typeof(PowerUpKind) }, null);
+            MethodInfo raiseAudio = typeof(SecondaryScreenLayout).GetMethod("Raise",
+                BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new[] { typeof(Action<bool, bool, bool>), typeof(bool), typeof(bool), typeof(bool) }, null);
+            Assert.IsNotNull(raiseAction);
+            Assert.IsNotNull(raisePowerUp);
+            Assert.IsNotNull(raiseAudio);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: secondary back listener failed"));
+            raiseAction.Invoke(screen, new object[] { screen.BackPressed });
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: secondary purchase listener failed"));
+            raisePowerUp.Invoke(screen, new object[] { screen.ShopPurchasePressed, PowerUpKind.Hint });
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: secondary audio listener failed"));
+            raiseAudio.Invoke(screen, new object[] { screen.AudioSettingsChanged, true, false, true });
+
+            Assert.AreEqual(1, backCalls);
+            Assert.AreEqual(1, purchaseCalls);
+            Assert.AreEqual(1, audioCalls);
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
