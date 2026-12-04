@@ -511,3 +511,12 @@ Normal active-puzzle saves now reject when `currentLevelCompleted` is true. Adde
 - Test: `e26d5d8`, with serialized-array correction `a0b34d0`
 
 Unity compilation and TestRunner execution remain pending.
+
+
+### Daily UTC rollover during the reward write
+
+The flow checks the Daily date before calling the progression service, and the progression service independently checks it again at the reward boundary. If UTC midnight falls between those checks, the reward is correctly rejected; the flow now rechecks the date on the failure path and reports the expired-challenge message rather than a generic save failure.
+
+- Runtime: `36e77fa`
+
+Unity execution remains pending.
