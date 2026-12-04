@@ -11,7 +11,7 @@ namespace JT.Runtime.Presentation
     /// </summary>
     public static class FaceSprites
     {
-        private const int Scale = 2;
+        private const int Scale = 4;
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
         public static Sprite Box(float w, float h, float radius, Color fill)

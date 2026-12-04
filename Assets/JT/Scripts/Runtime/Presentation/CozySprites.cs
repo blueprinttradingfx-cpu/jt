@@ -10,8 +10,8 @@ namespace JT.Runtime.Presentation
     /// </summary>
     public static class CozySprites
     {
-        private const int Scale = 2;
-        private const float SliceUnitsPerPixel = 100f;
+        private const int Scale = 4;
+        private const float SliceUnitsPerPixel = 100f * Scale; // Image sliced scales by 100/PPU, so baked 4x art renders at design size
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
         /// <summary>A white, softly rounded triangle ear pointing up. Tint with Image.color.</summary>
@@ -78,21 +78,22 @@ namespace JT.Runtime.Presentation
                          ColorUtility.ToHtmlStringRGBA(rim) + "|" + rimPixels;
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
 
-            int size = (radius * 2) + 6;
+            int designSize = (radius * 2) + 6;
+            int size = designSize * Scale;
             var pixels = new Color32[size * size];
-            float half = size * 0.5f;
+            float half = designSize * 0.5f;
             float corner = half - radius;
             for (int y = 0; y < size; y++)
             {
                 float vertical = y / (float)(size - 1); // 0 bottom, 1 top
                 for (int x = 0; x < size; x++)
                 {
-                    float px = Mathf.Abs((x + 0.5f) - half) - corner;
-                    float py = Mathf.Abs((y + 0.5f) - half) - corner;
+                    float px = Mathf.Abs(((x + 0.5f) / Scale) - half) - corner;
+                    float py = Mathf.Abs(((y + 0.5f) / Scale) - half) - corner;
                     float outside = Mathf.Sqrt((Mathf.Max(px, 0f) * Mathf.Max(px, 0f)) +
                                                (Mathf.Max(py, 0f) * Mathf.Max(py, 0f)));
                     float d = Mathf.Min(Mathf.Max(px, py), 0f) + outside - radius;
-                    float alpha = Mathf.Clamp01(0.5f - d);
+                    float alpha = Mathf.Clamp01(0.5f - (d * Scale));
                     if (alpha <= 0f)
                     {
                         pixels[(y * size) + x] = new Color32(255, 255, 255, 0);
@@ -114,7 +115,7 @@ namespace JT.Runtime.Presentation
             };
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
-            float border = radius + 2f;
+            float border = (radius + 2f) * Scale;
             Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
                 SliceUnitsPerPixel, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -128,8 +129,10 @@ namespace JT.Runtime.Presentation
             const string key = "wood";
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
 
-            const int size = 96;
-            const int plank = 48;
+            const int designSize = 96;
+            const int designPlank = 48;
+            int size = designSize * Scale;
+            int plank = designPlank * Scale;
             Color light = CozyPalette.WoodLight;
             Color dark = CozyPalette.WoodDark;
             var pixels = new Color32[size * size];
@@ -145,8 +148,8 @@ namespace JT.Runtime.Presentation
                                                            (local * 9f) + (plankIndex * 1.7f)));
                     tone += grain * 0.12f;
                     Color c = Color.Lerp(light, dark, Mathf.Clamp01(tone));
-                    float seam = Mathf.Min(x % plank, (plank - 1) - (x % plank));
-                    if (seam < 1.5f) c = Color.Lerp(c, dark, 0.65f);
+                    float seam = Mathf.Min(x % plank, (plank - 1) - (x % plank)) / (float)Scale;
+                    c = Color.Lerp(c, dark, 0.65f * Mathf.Clamp01(1.5f - seam + 0.5f));
                     pixels[(y * size) + x] = c;
                 }
             }

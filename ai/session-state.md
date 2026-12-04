@@ -458,3 +458,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Updated current cozy-cats design README to identify it as the Jiga Cats restyle of earlier Jigsaw Blocks mockups. Historical design references remain unchanged.
 - No runtime gameplay, save schema/keys, namespaces, package ID, or PlayerSettings identity was changed.
 - Unity refresh/compile and Editor menu visibility remain unverified. Pull and confirm the updated Tools menu in Unity 6000.6.5f1 when resuming Editor checks.
+## UI crispness pass
+- Procedural sprites (`FaceSprites`, `CozySprites.Bake`) now bake at 4x design resolution (was 2x).
+- 9-slice panels (`CozySprites.Slice`) were baked at 1x with PPU 100, so corners/rims were soft. Now baked at 4x with PPU 400 and a 4x border, so they still render at design size.
+- Wood floor tile baked at 4x (384px) with PPU 400.
+- Not compiled or checked on device. Please check crispness on the phone. If still soft, next steps are mipmaps/trilinear and checking the CanvasScaler reference resolution in the scene.
