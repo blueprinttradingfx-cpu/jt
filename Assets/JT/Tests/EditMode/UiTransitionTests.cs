@@ -156,6 +156,24 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void DisableDuringFade_SettlesCanvasGroupAtRequestedVisibility()
+        {
+            CanvasGroup group = _host.GetComponent<CanvasGroup>();
+            group.alpha = 0.42f;
+            CanvasGroupTransition transition = _host.AddComponent<CanvasGroupTransition>();
+            SetField(transition, "_hasTarget", true);
+            SetField(transition, "_targetVisible", true);
+
+            MethodInfo onDisable = typeof(CanvasGroupTransition).GetMethod(
+                "OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(onDisable);
+            onDisable.Invoke(transition, null);
+
+            Assert.AreEqual(1f, group.alpha,
+                "A disabled screen must not retain an intermediate fade alpha.");
+        }
+
+        [Test]
         public void SetHidden_WhenReducedMotionEnabled_DisablesInputImmediately()
         {
             CanvasGroup group = _host.GetComponent<CanvasGroup>();
