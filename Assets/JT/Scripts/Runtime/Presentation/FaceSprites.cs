@@ -260,6 +260,43 @@ namespace JT.Runtime.Presentation
             });
         }
 
+        /// <summary>
+        /// A shaded piece tile in the Block Pals style: only outer corners rounded, a bright top bevel,
+        /// a dark bottom bevel, a soft gloss on the piece's top-left cell and hairline seams to fused
+        /// neighbours. Greys only, so Image.color tints it. The flags say which neighbours exist.
+        /// </summary>
+        public static Sprite ShadedTile(bool up, bool down, bool left, bool right)
+        {
+            const float size = 48f, radius = 13f, top = 3.4f, bottom = 5.8f;
+            string key = "st|" + (up ? 1 : 0) + (down ? 1 : 0) + (left ? 1 : 0) + (right ? 1 : 0);
+            return Bake(key, size, size, (x, y) =>
+            {
+                bool isRight = x > size / 2f, isBottom = y > size / 2f;
+                bool round = isBottom ? (isRight ? !down && !right : !down && !left)
+                                      : (isRight ? !up && !right : !up && !left);
+                float d = round
+                    ? BoxSdf(x, y, size, size, radius)
+                    : Mathf.Max(Mathf.Abs(x - (size / 2f)) - (size / 2f), Mathf.Abs(y - (size / 2f)) - (size / 2f));
+                float cover = Cov(d);
+                if (cover <= 0f) return Color.clear;
+
+                float g = 0.93f;
+                if (!up && !left)
+                {
+                    float dist = Mathf.Sqrt(((x - (0.3f * size)) * (x - (0.3f * size))) + ((y - (0.22f * size)) * (y - (0.22f * size))));
+                    float k = 1f - (dist / (0.58f * size));
+                    if (k > 0f) g = Mathf.Lerp(g, 1f, 0.7f * k);
+                }
+                if (!right && x > size - top) g = Mathf.Lerp(g, 0f, 0.14f);
+                if (!left && x < top) g = Mathf.Lerp(g, 1f, 0.2f);
+                if (!down && y > size - bottom) g = Mathf.Lerp(g, 0f, 0.26f);
+                if (!up && y < top) g = Mathf.Lerp(g, 1f, 0.5f);
+                if (up && y < 1f) g = Mathf.Lerp(g, 0f, 0.16f);
+                if (left && x < 1f) g = Mathf.Lerp(g, 0f, 0.16f);
+                return new Color(g, g, g, cover);
+            });
+        }
+
         private static Sprite Bake(string key, float w, float h, System.Func<float, float, Color> sample)
         {
             if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;

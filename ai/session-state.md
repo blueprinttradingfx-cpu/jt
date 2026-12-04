@@ -463,3 +463,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - 9-slice panels (`CozySprites.Slice`) were baked at 1x with PPU 100, so corners/rims were soft. Now baked at 4x with PPU 400 and a 4x border, so they still render at design size.
 - Wood floor tile baked at 4x (384px) with PPU 400.
 - Not compiled or checked on device. Please check crispness on the phone. If still soft, next steps are mipmaps/trilinear and checking the CanvasScaler reference resolution in the scene.
+
+## Shaded cat tiles (Block Pals style)
+- New `FaceSprites.ShadedTile(up, down, left, right)`: outer corners only rounded, bright top bevel, dark bottom bevel, soft gloss on the top-left cell, hairline seams between fused cells. Greys only, so `Image.color` tints it.
+- `PieceView.ApplyFusedTile` now uses it for tray and dragged pieces (was flat `CornerBox`). The board's target silhouette still uses `CornerBox`.
+- Not compiled or checked on device. Look at piece edges, gloss and seams in the tray and on the board. The red alert tint and hint green should still work since they only tint.

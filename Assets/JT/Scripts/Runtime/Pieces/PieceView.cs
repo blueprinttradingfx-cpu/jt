@@ -115,7 +115,7 @@ namespace JT.Runtime.Pieces
                 return false;
             }
             bool up = Has(0, 1), down = Has(0, -1), left = Has(-1, 0), right = Has(1, 0);
-            image.sprite = FaceSprites.CornerBox(!up && !left, !up && !right, !down && !right, !down && !left);
+            image.sprite = FaceSprites.ShadedTile(up, down, left, right);
             image.type = Image.Type.Simple;
             image.rectTransform.sizeDelta = new Vector2(pitch, pitch);
         }
