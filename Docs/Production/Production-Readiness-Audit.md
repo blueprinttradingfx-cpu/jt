@@ -282,3 +282,13 @@ Unity verification is pending. In Play Mode, verify a placed piece returned to t
 - Source audit: `5dce606957bbd0d75e666ec1ee3725b71cae496b`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — presenter event isolation
+
+`PuzzleLevelPresenter` now dispatches `PlacementCommitted`, `PlacementRemoved`, and `LevelCompleted` subscribers independently. A failing presentation observer is logged without blocking later observers or preventing the completion event from being raised after a final placement. Regression test: `PuzzleLevelPresenter_EventListenerExceptionsDoNotBlockOtherSubscribers`.
+
+- Runtime: `2c62a80287d900b5def1a9ef07fe4fb5d41784c5`
+- Test: `2bcf394ca3cfbc2800959d1c457330bb87d0c5f4`
+- Source audit: `fcd9db23f95adf4b660ba2a1a65726e4cc5edec2`
+
+Unity execution is pending; no new test pass is claimed.
