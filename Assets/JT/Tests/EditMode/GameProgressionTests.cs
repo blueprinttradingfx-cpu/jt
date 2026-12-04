@@ -1474,7 +1474,9 @@ namespace JT.Domain.Tests
             SetProfileValue("currentLevelNumber", 5);
             SetProfileValue("currentSeed", 55555);
             SetProfileValue("currentLevelCompleted", true);
-            SetProfileValue("activePlacements", new ArrayList());
+            Type placementType = typeof(GameProgression).GetNestedType(
+                "SavedPlacement", BindingFlags.NonPublic);
+            SetProfileValue("activePlacements", Array.CreateInstance(placementType, 0));
 
             var piece = new JT.Domain.PieceDefinition("late-piece",
                 new JT.Domain.PolyominoShape(new[] { new JT.Domain.CellCoord(0, 0) }));
