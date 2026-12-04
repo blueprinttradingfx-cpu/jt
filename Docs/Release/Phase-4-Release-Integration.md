@@ -191,3 +191,13 @@ The detailed inventory and production checklist is maintained in `Docs/Release/B
 - No artwork was generated, imported, modified, or assigned. No PlayerSettings were changed.
 
 Release asset follow-up: approve and supply the launcher icon/adaptive layers, decide branded versus default splash, prepare the Play listing icon and feature graphic, and capture final screenshots from a verified Unity build. Follow the detailed checklist for Unity integration and acceptance gates. This remains a store-readiness blocker; it does not change the Phase 2 exclusion or Phase 3 verification status.
+
+
+
+## 10. Active product branding consistency
+
+- Confirmed PlayerSettings product identity and runtime Home title use the current Jiga Cats naming. The Home header is Railey's / Jiga Cats; Pause branding uses RAILEY'S JIGA CATS.
+- Updated active Unity Editor menu paths from Tools/Railey's Jigsaw Blocks to Tools/Railey's Jiga Cats for scene create/validate and local progression reset commands. Updated the corresponding Editor README, scene integration guide, initialization guide, and Phase 1 Editor checklist.
+- Updated the current cozy-cats design README to describe the Jiga Cats redesign as a restyle of the earlier Jigsaw Blocks screen package. Historical/legacy mockup documents and screenshots remain unchanged and are treated as reference material, not current brand authority.
+- The change is limited to Editor menu labels, validation dialog/report wording, and setup documentation. Runtime progression keys, namespaces, asset paths, bundle ID, and gameplay behavior were not renamed or modified.
+- Unity Editor compilation and menu visibility have not been verified. After pulling, Unity should refresh scripts; confirm the menu appears under Tools > Railey's Jiga Cats.
