@@ -1251,8 +1251,25 @@ namespace JT.Runtime.Flow
         private bool SaveAndNotify()
         {
             if (!Save()) return false;
-            Changed?.Invoke();
+            RaiseChanged();
             return true;
+        }
+
+        private void RaiseChanged()
+        {
+            Action handlers = Changed;
+            if (handlers == null) return;
+
+            // A presentation listener must not make a durable profile mutation appear
+            // to fail, nor prevent later listeners from refreshing their own UI.
+            foreach (Delegate callback in handlers.GetInvocationList())
+            {
+                try { ((Action)callback)(); }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception, this);
+                }
+            }
         }
 
         private bool Save()
