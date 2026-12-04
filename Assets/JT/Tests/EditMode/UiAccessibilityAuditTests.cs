@@ -40,7 +40,7 @@ namespace JT.Domain.Tests
             button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
 
             LogAssert.Expect(LogType.Warning, new Regex(
-                @"\\[UI Accessibility\\] Button 'AuditCanvas/UndersizedButton'.*40 x 40"));
+                @"\[UI Accessibility\] Button 'AuditCanvas/UndersizedButton'.*40 x 40"));
             Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
