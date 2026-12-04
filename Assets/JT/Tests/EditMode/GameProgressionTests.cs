@@ -195,6 +195,45 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void PuzzleGameFlow_ExpiredDailyPlacementSavePausesRun()
+        {
+            string expiredDate = GameProgression.GetUtcDateKey(DateTime.UtcNow.AddDays(-1));
+            int expiredSeed = GameProgression.GetDailySeed(expiredDate);
+            SetProfileValue("dailyActiveDateKey", expiredDate);
+            SetProfileValue("dailyActiveSeed", expiredSeed);
+            SetProfileValue("dailyActivePlacements",
+                CreateSavedPlacements("durable-daily-piece", 1, 2));
+
+            var piece = new PieceDefinition("expired-daily-piece",
+                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+            var level = new PuzzleLevel(expiredSeed, 1,
+                new[] { new CellCoord(0, 0), new CellCoord(1, 0) }, new[] { piece });
+            var session = new PuzzleSession(level);
+            Assert.AreEqual(PlacementValidity.Valid,
+                session.TryPlace("expired-daily-piece", new CellCoord(0, 0)));
+
+            PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_progression", _progression);
+            SetPrivateField(flow, "_session", session);
+            SetPrivateField(flow, "_isDailyChallenge", true);
+            SetPrivateField(flow, "_dailyDateKey", expiredDate);
+
+            MethodInfo persist = typeof(PuzzleGameFlow).GetMethod("PersistProgress",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(persist);
+            Assert.IsFalse((bool)persist.Invoke(flow, null));
+
+            Assert.IsTrue((bool)GetPrivateField(flow, "_isPaused"),
+                "An expired Daily run must stop accepting further placements.");
+            Assert.AreEqual(expiredDate,
+                GetProfileValue<string>(_profile, "dailyActiveDateKey"));
+            Assert.AreEqual("durable-daily-piece", GetSavedPlacementValue(
+                ((Array)GetProfileValue<object>(_profile, "dailyActivePlacements")).GetValue(0), "pieceId"));
+            Assert.IsFalse(File.Exists(GetSavePath()),
+                "The rejected stale placement must not write the profile.");
+        }
+
+        [Test]
         public void PuzzleGameFlow_PublicEventListenerExceptionsDoNotInterruptOtherSubscribers()
         {
             PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
