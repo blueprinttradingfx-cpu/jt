@@ -245,9 +245,13 @@ namespace JT.Runtime.Pieces
                 string shapeCells = _pieceView.Shape == null
                     ? "<no shape>"
                     : string.Join(",", _pieceView.Shape.Cells);
+                string overlapCells = commitValidity == PlacementValidity.Overlap
+                    ? GetOverlappingCells(translation)
+                    : "<not applicable>";
                 Debug.LogWarning(
                     $"Piece placement rejected. piece='{_pieceView.PieceId}', mode={(_hardSession != null ? "Hard" : "Normal")}, " +
-                    $"mapped={mapped}, cell={translation}, preview={validity}, commit={commitValidity}, shape=[{shapeCells}]",
+                    $"mapped={mapped}, cell={translation}, preview={validity}, commit={commitValidity}, " +
+                    $"shape=[{shapeCells}], overlappingCells=[{overlapCells}]",
                     this);
             }
 
@@ -331,6 +335,26 @@ namespace JT.Runtime.Pieces
                 if (completesLevel) fx.Confetti();
             }
             GameplayFeedback.RaisePiecePlotted(center, completesLevel);
+        }
+
+        private string GetOverlappingCells(CellCoord translation)
+        {
+            if (_pieceView == null || _pieceView.Shape == null) return "<no shape>";
+            var overlaps = new List<CellCoord>();
+            IReadOnlyCollection<CellCoord> occupied = _hardSession != null
+                ? _hardSession.OccupiedCells
+                : _session != null ? _session.OccupiedCells : null;
+            var occupiedSet = occupied != null
+                ? new HashSet<CellCoord>(occupied)
+                : new HashSet<CellCoord>();
+
+            for (int i = 0; i < _pieceView.Shape.Cells.Count; i++)
+            {
+                CellCoord cell = _pieceView.Shape.Cells[i] + translation;
+                if (occupiedSet.Contains(cell)) overlaps.Add(cell);
+            }
+
+            return overlaps.Count == 0 ? "<none>" : string.Join(",", overlaps);
         }
 
         private bool IsPiecePlaced(string pieceId)
