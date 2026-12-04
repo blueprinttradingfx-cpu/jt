@@ -276,7 +276,6 @@ namespace JT.Runtime.Flow
             HintCountLabel = Txt(c, "HintCount", "1", 214f, 10f, 26f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
 
             BuildFloorProps(c);
-            BuildUndoButton(c);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Image autoPlay = Img(c, "AutoPlayButton", 14f, 100f, 78f, 28f,
