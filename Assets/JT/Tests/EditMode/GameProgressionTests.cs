@@ -259,6 +259,49 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void MockupHudController_ActionEventListenerExceptionsDoNotBlockOtherSubscribers()
+        {
+            MockupHudController hud = _host.AddComponent<MockupHudController>();
+            int profileCalls = 0;
+            int hintCalls = 0;
+            int failedPowerUpCalls = 0;
+
+            hud.ProfileRequested += () =>
+                throw new InvalidOperationException("profile listener failed");
+            hud.ProfileRequested += () => profileCalls++;
+            hud.HintRequested += () =>
+                throw new InvalidOperationException("hint listener failed");
+            hud.HintRequested += () => hintCalls++;
+            hud.PowerUpActivationFailed += kind =>
+                throw new InvalidOperationException("power-up failure listener failed");
+            hud.PowerUpActivationFailed += kind => failedPowerUpCalls++;
+
+            MethodInfo raiseAction = typeof(MockupHudController).GetMethod("Raise",
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(Action) }, null);
+            MethodInfo raisePowerUp = typeof(MockupHudController).GetMethod("Raise",
+                BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new[] { typeof(Action<PowerUpKind>), typeof(PowerUpKind) }, null);
+            Assert.IsNotNull(raiseAction);
+            Assert.IsNotNull(raisePowerUp);
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: profile listener failed"));
+            raiseAction.Invoke(hud, new object[] { hud.ProfileRequested });
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: hint listener failed"));
+            raiseAction.Invoke(hud, new object[] { hud.HintRequested });
+
+            LogAssert.Expect(LogType.Exception,
+                new Regex("^(System\\.)?InvalidOperationException: power-up failure listener failed"));
+            raisePowerUp.Invoke(hud, new object[] { hud.PowerUpActivationFailed, PowerUpKind.Hint });
+
+            Assert.AreEqual(1, profileCalls);
+            Assert.AreEqual(1, hintCalls);
+            Assert.AreEqual(1, failedPowerUpCalls);
+        }
+
+        [Test]
         public void NormalLevelCompleted_EventFiresOnlyAfterCompletionIsDurable()
         {
             int completedLevel = 0;
