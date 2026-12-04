@@ -161,6 +161,7 @@ namespace JT.Domain.Tests
             CanvasGroup group = _host.GetComponent<CanvasGroup>();
             group.alpha = 0.42f;
             CanvasGroupTransition transition = _host.AddComponent<CanvasGroupTransition>();
+            SetField(transition, "_group", group);
             SetField(transition, "_hasTarget", true);
             SetField(transition, "_targetVisible", true);
 
