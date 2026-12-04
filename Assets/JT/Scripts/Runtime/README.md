@@ -37,13 +37,13 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Presentation/RoundedCellSpriteFactory`: creates a cached, original rounded-square sprite with a soft highlight/shadow gradient when no custom cell art is assigned.
 - Normal committed placements use `PuzzleSession.PreviewPlacement()` and `PuzzleSession.TryPlace()`; Hard placements use `HardModeSession.PreviewPlacement()` and `HardModeSession.TryPlace()`. Do not duplicate domain validation in the runtime layer.
 
-The runtime uses UnityEngine, uGUI, and the installed Input System package for the EventSystem UI module. It is source-authored; the project owner has confirmed Phase 1 compilation/gameplay and later TestRunner passes, while the newest navigation regression tests still require Unity execution in Editor 6000.6.5f1.
+The runtime uses UnityEngine, uGUI, and the installed Input System package for the EventSystem UI module. It is source-authored; the project owner has confirmed Phase 1 compilation/gameplay and later TestRunner passes, while the latest transition and event-isolation regression tests require Unity execution in Editor 6000.6.5f1.
 
 
 See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md) for the full scene hierarchy, component assignment map, Input System Back action hookup, and Editor acceptance checklist.
 
 
-The owner reports the full TestRunner passed after the accessibility-audit updates. Subsequent transition-lock and progression-event-isolation regression tests have been added since that run; execute a fresh full TestRunner before treating the current source head as verified.
+The owner reports the full TestRunner passed after the accessibility-audit updates. Subsequent transition-lock, progression-event-isolation, and gameplay-feedback event-isolation regression tests have been added since that run; execute a fresh full TestRunner before treating the current source head as verified.
 
 ## UI localization
 
