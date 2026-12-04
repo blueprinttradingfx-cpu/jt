@@ -969,9 +969,13 @@ namespace JT.Runtime.Flow
             {
                 _completionRaised = false;
                 SetPaused(true);
-                SetStatus(_isDailyChallenge
-                    ? "SAVE FAILED — HOME, THEN RETRY DAILY"
-                    : "SAVE FAILED — RESTART TO RETRY");
+                bool dailyExpiredDuringSave = _isDailyChallenge &&
+                    !IsDailyChallengeCurrentUtcDate(true, _dailyDateKey, DateTime.UtcNow);
+                SetStatus(dailyExpiredDuringSave
+                    ? "DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE"
+                    : _isDailyChallenge
+                        ? "SAVE FAILED — HOME, THEN RETRY DAILY"
+                        : "SAVE FAILED — RESTART TO RETRY");
                 return;
             }
 
