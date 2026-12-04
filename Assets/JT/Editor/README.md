@@ -16,7 +16,7 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 3. Select **Tools → Railey's Jigsaw Blocks → Create First Playable Scene** to regenerate the scene and prefab, or **Validate First Playable Scene** to check serialized references.
 4. Confirm the replacement prompt when regenerating.
 5. Open `Assets/JT/Scenes/JT_FirstPlayable.unity` and inspect the hierarchy and serialized references.
-6. Add a `PlayerInput` component to `GameRoot`, assign an Input Action Asset containing an action named `Back`, and set Behavior to **Invoke Unity Events**.
+6. Optional preferred Input System Back route: add a `PlayerInput` component to `GameRoot`, assign an Input Action Asset containing an action named `Back`, and set Behavior to **Invoke Unity Events**. The current Both-mode project also has a legacy Escape fallback; physical Android Back still needs device verification.
 7. Connect the Back action's **Performed** event to `GameRoot/AndroidBackNavigationRelay.OnBackPerformed()`, following [Unity Scene Integration](../../../ai/unity-scene-integration.md).
 8. Run **Tools → Railey's Jigsaw Blocks → Validate First Playable Scene**. The validator checks for the Input System UI module and rejects the legacy StandaloneInputModule. A PlayerInput Back action is preferred; when the legacy Input Manager is also enabled, the validator accepts the compiled Escape fallback but warns that physical Android Back mapping still needs device verification. If switching to Input System-only mode, add PlayerInput with a Back action and connect its performed event to the relay.
 9. Add the generated scene to Build Profiles / Scenes In Build when preparing an Android build.
