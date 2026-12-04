@@ -87,11 +87,11 @@ namespace JT.Runtime.Flow
                 15, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
 
             BuildAction("ResumeButton", "RESUME", 64f, 450f, 262f, 66f,
-                Gold, GoldShadow, Hex("2A2200"), () => ResumePressed?.Invoke());
+                Gold, GoldShadow, Hex("2A2200"), () => UiEventDispatcher.Raise(ResumePressed, this));
             BuildAction("RestartButton", "RESTART LEVEL", 64f, 532f, 262f, 58f,
-                Blue, BlueShadow, Color.white, () => RestartPressed?.Invoke());
+                Blue, BlueShadow, Color.white, () => UiEventDispatcher.Raise(RestartPressed, this));
             BuildAction("HomeButton", "HOME", 64f, 606f, 262f, 54f,
-                Hex("FFEFD6"), Hex("D9A877"), Hex("4A2A1A"), () => HomePressed?.Invoke());
+                Hex("FFEFD6"), Hex("D9A877"), Hex("4A2A1A"), () => UiEventDispatcher.Raise(HomePressed, this));
 
             Label("Footer", _content, "Progress is kept when you return home.", 35f, 684f, 320f, 28f,
                 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
