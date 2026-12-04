@@ -117,7 +117,27 @@ The source inspection found several large orchestration classes, including `Game
 
 No evidence from this source pass justifies a broad refactor. Keep changes targeted. Defer startup timing, frame pacing, GC allocation, memory, thermal, and audio-thread profiling to a future measured device pass; do not infer performance from source line counts.
 
-## 7. Findings and next actions
+## 7. Diagnostics, SDK, and privacy inventory
+
+### Repository package inventory
+
+The inspected `Packages/manifest.json` contains the Unity Input System, uGUI, IDE integrations, and built-in Unity modules. It does not declare third-party ad, billing, analytics, or crash-reporting SDKs. The Unity Analytics module is a built-in engine module and should not be confused with an enabled analytics service.
+
+`ProjectSettings/UnityConnectSettings.asset` currently has Unity Connect disabled, Unity Analytics disabled, Unity Ads disabled, Unity Purchasing disabled, Insights disabled, and Cloud Diagnostics reporting disabled. However, `ProjectSettings/ProjectSettings.asset` also contains `submitAnalytics: 1`. Treat this as a configuration item requiring confirmation in the agreed Unity Editor/build rather than assuming either that analytics is active or that the flag is harmless. Do not change it blindly.
+
+### External integrations
+
+- Google Play Games Services has a reflection-based bridge in source, but the GPGS Unity plugin is not declared in the package manifest and is not yet configured in the scene/Play Console. Treat leaderboards as unconfigured and not live.
+- Monetization Phase E was explicitly skipped. No ads or billing SDK is declared in the manifest; Remove Ads is a UI reservation, not an active purchase flow.
+- No third-party crash-reporting provider or analytics vendor is declared in the inspected package manifest.
+
+### Permissions and disclosure
+
+`ProjectSettings/ProjectSettings.asset` has `ForceInternetPermission: 0` and `ForceSDCardPermission: 0`; no custom Android manifest was found in the inspected source search. This is not a final merged-manifest audit. The eventual GPGS plugin may contribute required permissions such as network access, so inspect the generated/merged manifest after plugin integration and before store declarations.
+
+**Required before release:** inspect the actual Android merged manifest and all transitive SDKs in the signed candidate; reconcile Google Play Data safety, ads, target-audience, content-rating, and app-access declarations with the exact shipped build. No privacy declaration should be inferred solely from the current source manifest.
+
+## 8. Findings and next actions
 
 | ID | Finding | Status | Next action |
 |---|---|---|---|
@@ -129,8 +149,10 @@ No evidence from this source pass justifies a broad refactor. Keep changes targe
 | LIFE-001 | Save-on-pause and drag cancellation exist | Source reviewed | Process-death and relaunch tests later |
 | LIFE-002 | Primary-screen transition lock cleared before fades settled | Fixed in source; regression test added, Unity verification pending | Pull latest main and run full EditMode TestRunner; smoke-test rapid screen navigation |
 | PERF-001 | Large orchestration classes and bounded per-frame view updates | Monitor | Refactor only with a specific defect or measured need; profile on device later |
+| PRIV-001 | Unity Connect/Analytics/Ads/Purchasing/Cloud Diagnostics services disabled, but `submitAnalytics: 1` remains in PlayerSettings | Configuration needs confirmation | Inspect in Unity Editor and verify effective behavior in release build; do not change blindly |
+| PRIV-002 | GPGS bridge exists but plugin/Play Console setup is absent; monetization skipped | Not live / deferred | Audit merged manifest and SDK disclosures only after approved GPGS integration |
 
-## 8. Phase 3 completion boundary
+## 9. Phase 3 completion boundary
 
 Phase 3 source work can close only when confirmed source defects are fixed, the relevant regression suite is green, the accessibility report is reviewed, and the audio/text/lifecycle inventory is complete.
 
