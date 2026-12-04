@@ -134,6 +134,12 @@ The inspected `Packages/manifest.json` contains the Unity Input System, uGUI, ID
 - Monetization Phase E was explicitly skipped. No ads or billing SDK is declared in the manifest; Remove Ads is a UI reservation, not an active purchase flow.
 - No third-party crash-reporting provider or analytics vendor is declared in the inspected package manifest.
 
+### Input backend and Android Back route
+
+The project serializes `activeInputHandler: 2`, enabling both the legacy Input Manager and the Input System. The first-playable scene contains `InputSystemUIInputModule` and `AndroidBackNavigationRelay`, but no `PlayerInput` component or Back action asset reference. `ScreenFlowController` includes a legacy `Input.GetKeyDown(KeyCode.Escape)` fallback under `ENABLE_LEGACY_INPUT_MANAGER`.
+
+The scene validator previously treated the missing PlayerInput Back action as a hard error even though the legacy fallback is compiled in the current Both configuration. It now emits a warning when the legacy input backend is enabled and retains the hard error for Input System-only projects. The warning explicitly requires physical Android Back verification; the source audit cannot establish that the device maps Back to Escape. Commit: `868bf82`.
+
 ### Android Player Settings snapshot (source-only; Phase 2 remains skipped)
 
 The current serialized Android configuration includes:
@@ -168,6 +174,7 @@ These values are an inventory, not approval to change release settings. Before a
 | PERF-001 | Large orchestration classes and bounded per-frame view updates | Monitor | Refactor only with a specific defect or measured need; profile on device later |
 | PRIV-001 | Unity Connect/Analytics/Ads/Purchasing/Cloud Diagnostics services disabled; legacy PlayerSettings `submitAnalytics: 1` remains | Unity UI meaning requires confirmation | Inspect the Player Settings label/help in Unity 6000.6.5f1; decide whether to disable the legacy hardware/statistics submission option; do not hand-edit YAML |
 | PRIV-002 | GPGS bridge exists but plugin/Play Console setup is absent; monetization skipped | Not live / deferred | Audit merged manifest and SDK disclosures only after approved GPGS integration |
+| INP-001 | Scene has Input System UI module and Back relay but no PlayerInput Back action; legacy Escape fallback is enabled | Validator now warns rather than errors in Both mode; physical Android behavior unverified | Verify physical Back on device when Phase 2 resumes; add PlayerInput Back action before Input System-only migration |
 
 ## 9. Phase 3 completion boundary
 
