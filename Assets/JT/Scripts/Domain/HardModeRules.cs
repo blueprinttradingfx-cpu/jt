@@ -169,6 +169,38 @@ namespace JT.Domain
 
         public bool IsPiecePlaced(string pieceId) => !string.IsNullOrEmpty(pieceId) && _placements.ContainsKey(pieceId);
 
+        public bool TryGetPlacement(string pieceId, out PiecePlacement placement)
+        {
+            if (string.IsNullOrEmpty(pieceId))
+            {
+                placement = default(PiecePlacement);
+                return false;
+            }
+            return _placements.TryGetValue(pieceId, out placement);
+        }
+
+        /// <summary>Removes a committed piece and recalculates numbered hits and collected coins.</summary>
+        public bool RemovePlacement(string pieceId)
+        {
+            if (string.IsNullOrEmpty(pieceId) || !_placements.TryGetValue(pieceId, out PiecePlacement placement))
+                return false;
+            PieceDefinition piece = FindPiece(pieceId);
+            if (piece == null) return false;
+
+            for (int i = 0; i < piece.Shape.Count; i++)
+            {
+                CellCoord cell = piece.Shape.Cells[i] + placement.Translation;
+                int remaining = GetHitCount(cell) - 1;
+                if (remaining <= 0) _hitCounts.Remove(cell);
+                else _hitCounts[cell] = remaining;
+                if (remaining <= 0 && _level.IsCoinCell(cell))
+                    _collectedCoins.Remove(cell);
+            }
+
+            _placements.Remove(pieceId);
+            return true;
+        }
+
         public PlacementValidity PreviewPlacement(string pieceId, CellCoord translation)
         {
             PieceDefinition piece = FindPiece(pieceId);
