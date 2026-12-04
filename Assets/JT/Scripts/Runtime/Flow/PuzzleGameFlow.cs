@@ -771,7 +771,17 @@ namespace JT.Runtime.Flow
                 (!dailySnapshotFound || restoreFailed) &&
                 !_progression.SaveActiveDailyPuzzle(_dailyDateKey, seed, nextSession))
             {
-                SetStatus("SAVE FAILED — RESTART TO RETRY");
+                bool dailyExpiredDuringSnapshotSave = !IsDailyChallengeCurrentUtcDate(
+                    true, _dailyDateKey, DateTime.UtcNow);
+                if (dailyExpiredDuringSnapshotSave)
+                {
+                    SetPaused(true);
+                    SetStatus("DAILY CHALLENGE EXPIRED — START TODAY'S PUZZLE");
+                }
+                else
+                {
+                    SetStatus("SAVE FAILED — RESTART TO RETRY");
+                }
                 return false;
             }
 
