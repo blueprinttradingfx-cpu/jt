@@ -87,7 +87,8 @@ The owner reports a Unity Play Mode audit of **48 buttons, 137 text labels, 0 fi
 ### 3.4 Runtime performance and stability
 - [x] Source-review hot paths, per-frame layout checks, animation updates, scene searches, and event subscription lifecycles.
 - [x] Fix primary-screen transition lock being cleared before CanvasGroup fades settle; preserve the completion modal during coordinated Gameplay navigation and add two focused EditMode regression tests (Unity execution pending).
-- [ ] Review process-death recovery and persistence edge cases with explicit Unity tests.
+- [x] Source-review process-death recovery and persistence boundaries; add focused regression coverage for save rollback, schema downgrade protection, stale Normal/Hard/Daily writes, Daily UTC rollover, drag cancellation, and durable restoration.
+- [ ] Execute the persistence/lifecycle regression suite in Unity and verify process-death recovery in Play Mode.
 - [ ] Defer frame pacing, memory, thermal, and startup measurements to representative Android devices.
 
 ### 3.5 Diagnostics, privacy, and release operations
@@ -125,3 +126,25 @@ The owner reports a Unity Play Mode audit of **48 buttons, 137 text labels, 0 fi
 - [ ] Device-only performance, lifecycle, audio, and vibration checks remain explicitly open until Android testing resumes.
 
 **Completion rule:** Phase 3 source work can be completed independently of Android testing, but the overall production release remains blocked by the outstanding Phase 1, Phase 2, Google Play Games, and Phase I release gates.
+
+## 2026-12-05 source-audit follow-ups
+
+The latest Phase 3 source pass closed additional mode-boundary and lifecycle gaps:
+
+- Daily placement writes, resets, and completion rewards now all reject expired UTC date keys. An expired run is paused and cannot clear its durable snapshot through Restart.
+- The presentation feedback event hub, audio singleton references, and reduced-motion session state reset at Unity subsystem registration to avoid stale static state across Play Mode sessions.
+- `SoundDirector` now stops playback and destroys its generated SFX/music clips on teardown.
+- Regression tests cover expired Daily writes, expired Daily reset, expired-run placement rollback/pause, and expired-run restart preservation.
+
+Relevant runtime/test commits are recorded in `Phase-3-Source-Audit.md` and `Production-Readiness-Audit.md`. These changes have not yet been compiled or executed in Unity.
+
+## Current Phase 3 source status
+
+Source-level audit and implementation work is substantially complete. The phase is **not verified complete** until the remaining Unity checks are run:
+
+- Compile in Unity `6000.6.5f1` and run the complete EditMode TestRunner.
+- Run Play Mode checks for Daily UTC rollover/restart, persistence recovery, navigation/back behavior, drag lifecycle, audio startup/teardown, and UI accessibility.
+- Visually inspect portrait layouts and listen to/approve the procedural audio mix.
+- Review the `submitAnalytics: 1` PlayerSettings option in the Unity Editor UI; do not change the serialized value without confirming its meaning in this Editor version.
+
+Android builds, device profiling, signing, and Play Console work remain deferred under the skipped Phase 2 gate.
