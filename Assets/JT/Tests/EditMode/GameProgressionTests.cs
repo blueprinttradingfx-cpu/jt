@@ -177,7 +177,7 @@ namespace JT.Domain.Tests
             _progression.Changed += () => laterListenerCalls++;
 
             LogAssert.Expect(LogType.Exception,
-                new Regex("^InvalidOperationException: progression listener failed"));
+                new Regex("^(System\\.)?InvalidOperationException: progression listener failed"));
 
             Assert.DoesNotThrow(() => _progression.GrantCoins(1));
 
