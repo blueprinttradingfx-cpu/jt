@@ -1,6 +1,9 @@
 using JT.Runtime.Flow;
 using NUnit.Framework;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace JT.Domain.Tests
 {
@@ -18,6 +21,27 @@ namespace JT.Domain.Tests
         public void TearDown()
         {
             if (_host != null) Object.DestroyImmediate(_host);
+        }
+
+        [Test]
+        public void LogReport_FindsUndersizedButtonWithinCanvasHierarchy()
+        {
+            var canvasObject = new GameObject("AuditCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(_host.transform, false);
+
+            var buttonObject = new GameObject("UndersizedButton", typeof(RectTransform),
+                typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(canvasObject.transform, false);
+            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+            buttonRect.sizeDelta = new Vector2(40f, 40f);
+
+            Button button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+
+            LogAssert.Expect(LogType.Warning, new Regex(
+                @"\\[UI Accessibility\\] Button 'AuditCanvas/UndersizedButton'.*40 x 40"));
+            Assert.AreEqual(1, UiAccessibilityAudit.LogReport(canvasObject.transform));
         }
 
         [Test]
