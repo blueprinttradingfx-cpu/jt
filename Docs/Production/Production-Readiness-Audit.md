@@ -322,3 +322,13 @@ Unity execution is pending; no new test pass is claimed.
 - Source audit: `89d5b1bb8c73667091c000539d735415b2859765`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — secondary screen event isolation
+
+`SecondaryScreenLayout` now isolates subscribers for navigation, leaderboard, shop, purchase confirmation, and audio-settings events. Exceptions are logged and remaining listeners continue. Regression test: `SecondaryScreenLayout_EventListenerExceptionsDoNotBlockOtherSubscribers`.
+
+- Runtime: `66b7b2b75e6dbf272d50a643367af86a1bef3cd2`
+- Test: `8f9144b1ea09894e5bf5a760dcfb5f9e4f031bf1`
+- Source audit: `b249e16b82ed994ad66c9fa1b4a0685dd6ed9632`
+
+Unity execution is pending; no new test pass is claimed.
