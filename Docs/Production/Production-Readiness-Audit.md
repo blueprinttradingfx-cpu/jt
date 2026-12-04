@@ -35,18 +35,19 @@ The following values were explicitly confirmed by the project owner and should b
 
 ### Repository configuration check
 
-At audited commit `d152b5d`, `ProjectSettings/ProjectVersion.txt` specifies `6000.6.5f1`, matching the confirmed Editor version.
-
-However, the checked-in `ProjectSettings/ProjectSettings.asset` still contained:
-- `companyName: DefaultCompany`
-- `productName: jt`
+The current `main` snapshot confirms the intended values in `ProjectSettings/ProjectSettings.asset`:
+- `companyName: RaileyGames`
+- `productName: Railey's Jiga Cats Puzzle`
 - `bundleVersion: 1.0`
-- `applicationIdentifier: {}`
+- `applicationIdentifier.Android: com.raileygames.jigacatspuzzle`
 - `AndroidBundleVersionCode: 1`
+- `AndroidMinSdkVersion: 26`
+- `AndroidTargetSdkVersion: 0` (Unity default; actual resolved target SDK must be checked in the eventual Android build)
+- Portrait orientation enabled; upside-down and both landscape autorotation options disabled.
 
-Therefore, the intended company and product names are confirmed, but the repository snapshot inspected for this audit did **not yet reflect** those two values. Verify whether the local Unity project has those changes and commit the Unity-generated settings. Do not hand-edit serialized Unity settings.
+The earlier discrepancy recorded against `d152b5d` is historical and resolved in the current repository. This source inspection does not establish that Unity has reopened the current project or produced an Android build.
 
-The same asset allowed portrait and landscape autorotation. The product is designed for portrait; confirm the intended orientation policy and configure it deliberately.
+`ProjectSettings/ProjectSettings.asset` also contains `submitAnalytics: 1`, while `ProjectSettings/UnityConnectSettings.asset` has Unity Connect and its Analytics, Ads, Purchasing, Insights, and Cloud Diagnostics services disabled. Treat the serialized flag as a legacy PlayerSettings option distinct from those service toggles. Inspect its label/help in Unity 6000.6.5f1 before deciding whether to disable it; do not edit the serialized YAML blindly.
 
 ### Documentation drift
 
@@ -77,7 +78,7 @@ Run window: **2026-12-04 11:19:50Z–11:19:53Z**
 | `DailyCard_UsesUtcDateAndReflectsPersistedCompletionProgress` | Expected object not found at `HomeScreenLayoutDesignTests.cs:41` | Home screen hierarchy/design assertion or fixture drift |
 | `Ranks_ExposesNativeTodayAndAllTimeLeaderboardActions` | Expected `RGBA(1.000, 0.984, 0.949, 1.000)`, received white | Ranks screen presentation assertion / expected design color mismatch |
 
-These are the four failures in the uploaded report. Do not assume they are all production-code defects: determine whether each assertion is stale, the scene hierarchy changed, a fixture is incomplete, or the implementation is incorrect. Do not weaken tests merely to obtain a green result; align tests and implementation with approved UI specifications.
+These four failures belong to the historical uploaded report, not a current run. The project owner subsequently reported that the full TestRunner passed after the accessibility-audit updates. Two additional EditMode tests for primary-screen transition locking and completion-modal sequencing were added afterward and still require execution. Do not treat the historical report as the current test status. Do not assume those four historical failures were all production-code defects: determine whether each assertion is stale, the scene hierarchy changed, a fixture is incomplete, or the implementation is incorrect. Do not weaken tests merely to obtain a green result; align tests and implementation with approved UI specifications.
 
 **Gate:** Re-run the complete EditMode suite after fixes. Require zero unexpected failures. Then run PlayMode tests and smoke tests.
 
@@ -191,14 +192,14 @@ The following changes were committed to `main` after reviewing the four failures
 ### Required verification
 
 - [ ] Open with Unity `6000.6.5f1` and confirm the project imports and compiles without errors.
-- [ ] Re-run all EditMode tests and upload the fresh XML report. The owner reports the full TestRunner passed after the accessibility audit updates; the newly added primary-screen transition regression test still needs execution.
+- [ ] Re-run all EditMode tests and upload the fresh XML report after the two latest navigation regression tests. The owner reports the full TestRunner passed before those two tests were added.
 - [ ] Specifically verify the Home grid overlay, AUTO button label hierarchy, Daily future-date tile color, and selected leaderboard tab color.
 - [ ] Confirm Player Settings show RaileyGames, Railey's Jiga Cats Puzzle, version 1.0, version code 1, `com.raileygames.jigacatspuzzle`, and portrait-only orientation.
 - [ ] Complete Android build, signing, and device QA only if/when Phase 2 is explicitly resumed.
 
 ## 8. Audit evidence and limitations
 
-This baseline was prepared from repository source inspection at commit `d152b5d756184d431ce3f7999f3a1d856eefdf36`, the uploaded test report `TestResults_20261204_191956.xml`, and explicit project-owner configuration decisions recorded on 2026-12-04.
+This audit began from source inspection at commit `d152b5d756184d431ce3f7999f3a1d856eefdf36` and the uploaded historical test report `TestResults_20261204_191956.xml`. Follow-up repository configuration and navigation changes are documented in the current `main` history. The owner-reported latest accessibility audit and TestRunner result are recorded separately; no current test XML has yet been uploaded for the newest navigation tests.
 
 The audit did not execute Unity, compile C# in the Editor, run PlayMode tests, build an APK/AAB, profile a device, or verify Play Console configuration. Those items remain unverified until performed and evidenced.
 
@@ -210,3 +211,13 @@ For each subsequent audit:
 3. Update each finding to **Open**, **In progress**, **Fixed — unverified**, or **Verified**.
 4. Link the fixing commit and test evidence.
 5. Keep release blockers separate from recommendations and maintainability improvements.
+
+
+## Follow-up — 2026-12-04
+
+- Current `main` confirms the approved Android application ID and portrait-only orientation; the earlier configuration discrepancy is resolved.
+- Owner-reported accessibility audit: 48 buttons, 137 labels, 0 findings.
+- Owner-reported full TestRunner passed after accessibility-audit precision changes.
+- Two later EditMode regression tests cover primary-screen navigation locking and the Level Complete modal during coordinated Gameplay navigation. Unity execution is pending.
+- `submitAnalytics: 1` remains an Editor confirmation item; Unity Connect service toggles are disabled. No blind YAML edit was made.
+- Phase 2 remains skipped; no Android build, signing, or device verification is claimed.
