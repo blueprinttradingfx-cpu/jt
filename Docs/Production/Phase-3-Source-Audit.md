@@ -338,3 +338,15 @@ A second normal-progression entry point had the same ownership gap: `SetActiveLe
 - Regression test: `0c176f377b201db682cc278468a35ae83ff85165`
 
 **Verification:** committed to `main`; Unity compilation and TestRunner execution pending. The test verifies that the normal transition is rejected and both placement snapshots plus active Hard identity remain unchanged.
+
+
+### Follow-up correction — preserve the completed-Hard transition
+
+The initial `SetActiveLevel` guard was narrowed after tracing the normal post-Hard transition. A completed Hard level must be allowed to advance into the next Normal level; only an **incomplete active Hard session** blocks a normal transition. The guard now rejects when `currentLevelIsHard && !currentLevelCompleted`, while retaining the catch-up/suspended metadata protections.
+
+Added `SetActiveLevel_AllowsNextNormalLevelAfterHardCompletion` to verify that a completed Hard level can transition to the next Normal level and its dedicated Hard snapshot is cleared as part of that successful transition.
+
+- Corrected runtime guard: `bb8e9ea257833df05215073b98028a78f8efa69c`
+- Regression test: `8da7968e7f4b3e0b216ecdd7c51e03816959d8f3`
+
+Unity compilation and TestRunner execution pending.
