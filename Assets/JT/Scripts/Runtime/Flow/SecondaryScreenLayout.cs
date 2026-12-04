@@ -512,7 +512,7 @@ namespace JT.Runtime.Flow
 
             RectTransform allTime = Panel("AllTimeButton", tabs, 135f, 4f, 131f, 36f,
                 Hex("FFEFD6"), Hex("D9A877"));
-            Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, Muted,
+            Label("Label", allTime, "ALL TIME", 0f, 0f, 131f, 36f, 14, PanelSurface,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Button allTimeButton = allTime.gameObject.AddComponent<Button>();
             allTimeButton.targetGraphic = allTime.GetComponent<Image>();
