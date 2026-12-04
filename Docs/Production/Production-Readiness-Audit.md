@@ -441,3 +441,10 @@ Added a shared presentation event dispatcher and replaced direct public event in
 Added tests for the dispatcher itself and representative real UI callbacks in all seven components. Runtime commits range from `6a89220` through `748aaed`; test commits: `16daeee`, `d75529e`, `8b1d0de`, `4337b10`.
 
 **Verification status:** source and tests are committed; Unity compilation and TestRunner execution are pending.
+
+
+### EditMode internal runtime API access
+
+Added `InternalsVisibleTo("JT.Domain.Tests")` so the EditMode assembly can exercise deterministic internal seams without making them public. Required by the new Daily UTC boundary and UI dispatcher regression tests. Assembly declaration commit: `769e561`; metadata commit: `0fcefa4`.
+
+Unity compilation remains pending.
