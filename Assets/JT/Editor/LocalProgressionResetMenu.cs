@@ -10,7 +10,7 @@ namespace JT.Editor
         private const string ProfileFileName = "jt-profile-v1.json";
         private const string BackupFileName = "jt-profile-v1.backup.json";
 
-        [MenuItem("Tools/Railey's Jigsaw Blocks/Reset Local Progression Save", false, 1000)]
+        [MenuItem("Tools/Railey's Jiga Cats/Reset Local Progression Save", false, 1000)]
         private static void ResetLocalProgressionSave()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -48,7 +48,7 @@ namespace JT.Editor
                 "OK");
         }
 
-        [MenuItem("Tools/Railey's Jigsaw Blocks/Reset Local Progression Save", true)]
+        [MenuItem("Tools/Railey's Jiga Cats/Reset Local Progression Save", true)]
         private static bool ValidateResetLocalProgressionSave()
         {
             return !EditorApplication.isPlayingOrWillChangePlaymode;
