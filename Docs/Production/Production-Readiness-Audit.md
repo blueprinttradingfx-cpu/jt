@@ -448,3 +448,10 @@ Added tests for the dispatcher itself and representative real UI callbacks in al
 Added `InternalsVisibleTo("JT.Domain.Tests")` so the EditMode assembly can exercise deterministic internal seams without making them public. Required by the new Daily UTC boundary and UI dispatcher regression tests. Assembly declaration commit: `769e561`; metadata commit: `0fcefa4`.
 
 Unity compilation remains pending.
+
+
+### Daily completion test clock stability
+
+Daily completion tests now capture one UTC instant and pass it through the internal deterministic overload. This prevents a flaky date mismatch if a test crosses UTC midnight between setup and assertion. The active-run mismatch regression now supplies today's date to reach the intended predicate.
+
+Test commits: `8a48b0d`, `fa125ce`. Unity execution remains pending.
