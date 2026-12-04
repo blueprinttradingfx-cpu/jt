@@ -401,3 +401,12 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Unity compilation, EditMode execution, batch autoplay, PlayMode, visual review, and device validation have not been run for this change. Run Window > JT > Level Auto Play Validator after opening the project in Unity; inspect both normal and Hard milestones.
 - Existing unfinished normal/Hard placement snapshots may be incompatible with the new generated boards. If the restore path rejects an old placement, it resets the in-memory board; start a fresh level or clear local progression before evaluating the new profiles.
 - Follow-up: PieceTrayLayout now arranges 1-6 pieces in one row and 7-12 in two balanced rows (up to six per row). PieceView adds a transparent root raycast target so compact tray pieces remain draggable across their full bounds. This needs portrait visual/touch QA in Unity.
+
+## Reposition placed pieces — 2026-12-04
+
+- Placed pieces remain raycastable and can be picked up from the board.
+- Picking up a placed piece temporarily removes its domain placement so normal occupancy or Hard numbered-hit counts and coin collection can be recalculated during preview.
+- A valid drop commits the new translation. An invalid drop or cancelled drag restores the exact previous placement.
+- Normal and Hard domain sessions expose placement lookup/removal; Hard removal recalculates hit counts and coin collection.
+- The runtime Undo button is no longer built in the gameplay HUD. The underlying rollback methods remain unused for now.
+- Added EditMode regression coverage for normal cell release and Hard hit/coin recalculation. Unity compilation and EditMode execution remain pending.
