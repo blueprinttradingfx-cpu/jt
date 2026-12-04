@@ -25,7 +25,7 @@ Unity-facing presentation and input adapters live here. Keep `JT.Domain` free of
 - `Flow/SecondaryScreenLayout`: builds Daily, Ranks, and Shop screens plus the Settings modal. Daily uses a UTC 7-column calendar/streak layout and refreshes across day/month boundaries. Ranks exposes native GPGS Daily (UTC−7 year-round) and All Time leaderboard actions for the highest normal progression level completed. `GooglePlayGamesLeaderboardService` submits only after a durable normal completion; Daily Challenge and Hard are excluded. The bridge uses one Play Console leaderboard ID and native timeframe UI. It must be added/configured on GameRoot after the GPGS Unity plugin and Play Console resource are set up; no mockup sample names or scores are shown. Shop contains only Hints ×5 and Remove Ads (Swap/Bomb are removed). Settings is a modal over the current screen with persisted Sound/Music/Vibration and display-only English until locale selection is approved. Real-money purchases remain provider-gated. `GameAudioService` applies Sound only to `SoundEffect` channels and Music only to `Music` channels.
 - `Flow/HardDialogLayout`: builds the Hard introduction modal and starts the separate Hard session through `ScreenFlowController`.
 - `Flow/GameOverLayout`: builds the future-mode Game Over screen; it is not triggered by the current untimed puzzle rules, and score/best-score rows are omitted until a score system exists.
-- `Flow/RemoveAdsLayout`: builds a blocking Remove Ads modal. Purchase and restore controls are intentionally unavailable until a platform billing integration and verified product configuration exist. `ModalScreenLayoutDesignTests` covers the result, Hard introduction, Game Over, Remove Ads, and inferred Pause modal structures and actions; The owner reports the full TestRunner passed after the accessibility-audit updates; the two latest screen-transition regression tests still require execution.
+- `Flow/RemoveAdsLayout`: builds a blocking Remove Ads modal. Purchase and restore controls are intentionally unavailable until a platform billing integration and verified product configuration exist. `ModalScreenLayoutDesignTests` covers the result, Hard introduction, Game Over, Remove Ads, and inferred Pause modal structures and actions.
 - `Flow/AndroidBackNavigationRelay`: receives the Input System PlayerInput Back action through an Inspector UnityEvent and forwards it to `ScreenFlowController.HandleBackNavigation()` without adding a compile-time Input System dependency.
 - `Flow/CanvasGroupTransition`: adds a short unscaled-time fade for CanvasGroup visibility. Input ownership changes immediately; reduced-motion mode makes transitions immediate.
 - `Flow/UiButtonFeedback`: installs after all `Start()`-built layouts in the first `LateUpdate`, includes inactive buttons, and is applied immediately to dynamically created Shop confirmation controls.
@@ -42,6 +42,8 @@ The runtime uses UnityEngine, uGUI, and the installed Input System package for t
 
 See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md) for the full scene hierarchy, component assignment map, Input System Back action hookup, and Editor acceptance checklist.
 
+
+The owner reports the full TestRunner passed after the accessibility-audit updates; the two latest screen-transition regression tests still require execution.
 
 ## UI localization
 
