@@ -554,3 +554,15 @@ The Daily snapshot reset API now enforces the same current-UTC-date boundary as 
 - Regression tests: `2fcbbf909c58893b31694557f8ea6338ebbd4ae4`
 
 Unity compilation and TestRunner execution remain pending.
+
+### Runtime static-state and generated-audio lifecycle
+
+Added `SubsystemRegistration` resets for the presentation feedback event hub, audio-service/director singleton references, and the reduced-motion session flag. This prevents stale static state from leaking across Unity Play Mode sessions when domain reload is disabled. `SoundDirector` now stops its sources and explicitly destroys generated SFX/music clips during teardown instead of leaving runtime-created native audio objects referenced after scene destruction.
+
+- `GameplayFeedback` static event reset: `78a92be`
+- `GameAudioService` singleton reset: `5d71d9f`
+- `SoundDirector` singleton reset: `fd1e95f`
+- Reduced-motion reset: `190c4d5`
+- Generated clip cleanup: `bd7f093`
+
+Unity Play Mode lifecycle and audio playback/teardown verification remain pending.
