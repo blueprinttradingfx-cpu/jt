@@ -350,3 +350,18 @@ Added `SetActiveLevel_AllowsNextNormalLevelAfterHardCompletion` to verify that a
 - Regression test: `8da7968e7f4b3e0b216ecdd7c51e03816959d8f3`
 
 Unity compilation and TestRunner execution pending.
+
+## 2026-12-05 follow-up — retry after durable Hard catch-up restoration
+
+A failure window remained after the existing pre-generation check: `TryRestoreSuspendedNormalProgression` commits the profile back to Normal before `GenerateAndPresent` finishes restoring the in-memory session. If the latter fails while repairing an invalid Normal placement snapshot, the profile is Normal but the live flow remains on the completed Hard board. A naïve retry would derive a seed from the old Hard seed and risk replacing the suspended Normal identity.
+
+Added `_hardCatchUpNormalRestorePending`. It is set only after the durable catch-up restore succeeds, remains set if presentation or snapshot repair fails, and makes the next-level retry rebuild from the profile's exact current Normal level and seed. It clears only when a new Hard or Normal session successfully commits to the presenter.
+
+Added EditMode cases for the retry gate: retry only when a catch-up restore is pending and the durable profile has already transitioned out of Hard.
+
+- Runtime retry handling: `06a43b446201aa930e28fe30823f1f8cc21cbfc1`
+- Internal retry gate: `4fea938a9cc48b34b9c60efa5ccb802c8930fe64`
+- EditMode regression cases: `74de82aac59b1754f16317ea1efc71379c2069f8`
+- Test reflection adjustment: `2426b1e724e1c289f93189b6ccdaf283aa961dc8`
+
+**Verification:** source and regression cases are pushed to `main`; Unity compilation and TestRunner execution pending. The tests cover the retry gate; the full Hard 30 transition and induced save-failure recovery still require Play Mode verification.
