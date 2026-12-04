@@ -27,7 +27,7 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 - Canvas, CanvasScaler (390 × 844), GraphicRaycaster, primary-screen CanvasGroups, modal CanvasGroups, and EventSystem.
 - Gameplay background, safe area, board viewport, BoardView, BoardViewportFitter, piece tray, PieceTrayLayout, progress markers, basic HUD controls, and the PieceView prefab.
 - Serialized references between presenter, game flow, screen flow, and HUD. At runtime, `MockupHudController` replaces the scaffold controls with the current `GameplayHudLayout`.
-- Runtime layouts build the complete approved screen set: Home; normal gameplay (Main/Progress); Hard gameplay and Hard introduction; Level Complete; Daily; Ranks; Shop; Settings; Remove Ads; Game Over; and the inferred Pause overlay.
+- Runtime layouts build the complete approved screen set: Home; normal gameplay (Main/Progress); Hard gameplay and Hard introduction; Level Complete; Daily; Ranks; Shop; Settings; Game Over; and the inferred Pause overlay.
 - Shared mascot and block-character presentation is built by the original `RaileyAvatarView`, `BlockFaceView`, and `PieceView` components. Gameplay uses the fused target silhouette and the current light aqua Jigsaw theme.
 
 ## Deliberate integration boundaries
@@ -37,8 +37,8 @@ The scene builder creates a reproducible Unity hierarchy using Unity's own scene
 - Character expressions, block faces, board cells, and HUD ornaments are generated from original runtime sprite helpers. No additional approved production art pack is currently present.
 - Procedural SFX/music playback is implemented through `ProceduralSynth` and `SoundDirector`; runtime AudioSources use independent Sound/Music preference routing. Unity listening, final mix approval, and device audio QA remain open.
 - Local progression, Daily Challenge, Hint inventory/economy, and Sound/Music/Vibration settings are implemented. Their Unity regression tests remain pending.
-- Ranks has GPGS source integration: one leaderboard ID, native Daily/All Time timeframes, and submissions after durable normal completion. Play Console resource creation, plugin import, GameRoot component configuration, and Android verification remain pending. Client scores are not cheat-proof and offline completions are not backfilled. Remove Ads purchase/restore and banner delivery remain unavailable until compliant ad/billing providers and verified product configuration exist.
-- The Shop contains only Hints ×5 and Remove Ads. Removed Swap/Bomb offers are not recreated from illustrative mockup content.
+- Ranks has GPGS source integration: one leaderboard ID, native Daily/All Time timeframes, and submissions after durable normal completion. Play Console resource creation, plugin import, GameRoot component configuration, and Android verification remain pending. Client scores are not cheat-proof and offline completions are not backfilled. The ad-free launch has no Remove Ads UI, billing integration, or banner delivery.
+- The Shop contains only Hints ×5. Remove Ads, Swap, and Bomb are not launch offers.
 - The official Home design has no mode selector. Hard mode is reachable through `ScreenFlowController.OpenHardDialog()`; do not add an unapproved Home control.
 - No user-facing locale selector or reduced-motion setting is added until its UX is approved.
 
