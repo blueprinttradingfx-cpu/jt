@@ -71,23 +71,21 @@ The Daily screen's `StreakMessage` container increased from 26 to 40 reference u
 - Compare layouts against the approved 390 × 844 mockups and narrow/short portrait reference dimensions when Unity Editor verification resumes.
 
 ### 3.2 Localization and text resilience
-- Audit all generated UI copy for hard-coded dynamic strings that bypass `UiTextCatalog`.
-- Verify formatted values, dates, numbers, plural-like copy, and fallback behavior.
-- Do not add a language selector or claim localization support until supported languages and UX are approved.
-- Keep English as the source-copy fallback.
+- [x] Source audit of generated dynamic labels, format bindings, fallback behavior, and change notifications.
+- [x] Confirm English remains the approved source language and Settings remains display-only English.
+- [ ] When additional languages are approved, define a culture-selection policy and verify month/date/number formatting against each translation.
 
 ### 3.3 Audio and sensory feedback
-- Keep Sound and Music routing independent.
-- Inventory required production SFX/music and identify missing approved assets.
-- Import or generate assets only after the owner approves the source, license, and final direction.
-- Verify AudioSource routing, interruption, background/foreground behavior, and vibration on device during the later QA pass.
-- Do not treat missing clips or unassigned AudioSources as completed audio integration.
+- [x] Source inventory confirms the active procedural synth, 11 SFX cue slots, looping music, runtime AudioSource creation, and independent persisted Sound/Music routing.
+- [x] Reconcile the older external-audio draft specification with the active procedural runtime; optional generated assets are not treated as production assets.
+- [ ] Listen to and approve the actual Unity mix, loop seam, loudness, and cue balance.
+- [ ] Verify playback, interruptions, background/foreground behavior, and vibration on representative devices when device QA resumes.
 
 ### 3.4 Runtime performance and stability
-- Review allocations and avoid unnecessary per-frame work in gameplay, drag handling, generated UI, and transitions.
-- Inspect startup and screen initialization paths for duplicate subscriptions/components and avoidable repeated construction.
-- Add targeted regression tests for any source-level changes.
-- Defer frame pacing, memory, thermal, and startup measurements to representative Android devices.
+- [x] Source-review hot paths, per-frame layout checks, animation updates, scene searches, and event subscription lifecycles.
+- [x] Fix primary-screen transition lock being cleared before CanvasGroup fades settle; add a focused EditMode regression test (Unity execution pending).
+- [ ] Review process-death recovery and persistence edge cases with explicit Unity tests.
+- [ ] Defer frame pacing, memory, thermal, and startup measurements to representative Android devices.
 
 ### 3.5 Diagnostics, privacy, and release operations
 - Decide whether crash reporting/analytics are needed; do not add an SDK without explicit provider, privacy, and licensing review.
@@ -99,8 +97,8 @@ The Daily screen's `StreakMessage` container increased from 26 to 40 reference u
 
 1. Review the Phase 3 source audit and capture the full runtime accessibility report after layouts initialize.
 2. Complete source-only fixes that have clear acceptance criteria; add regression tests where appropriate.
-3. Review localization/text resilience and runtime initialization for correctness and maintainability.
-4. Finalize the production audio asset list and import only approved assets.
+3. Localization source audit and procedural audio inventory are documented; retain English-only and current procedural audio decisions.
+4. Review persistence recovery and lifecycle edge cases; add targeted regression coverage only where a concrete gap is found.
 5. Update the production-readiness audit with each change and its evidence level.
 6. When the owner resumes Unity testing, run Editor verification first, then later complete Android/device profiling and lifecycle QA under Phase 2 / release gate.
 
