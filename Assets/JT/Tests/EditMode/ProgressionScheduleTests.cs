@@ -1,3 +1,4 @@
+using System;
 using System.Reflection;
 using NUnit.Framework;
 using JT.Runtime.Flow;
@@ -6,6 +7,21 @@ namespace JT.Domain.Tests
 {
     public sealed class ProgressionScheduleTests
     {
+        [Test]
+        public void DailyChallenge_OnlyCompletesForItsCurrentUtcDate()
+        {
+            DateTime utcNow = new DateTime(2026, 12, 5, 0, 1, 0, DateTimeKind.Utc);
+
+            Assert.IsTrue(PuzzleGameFlow.IsDailyChallengeCurrentUtcDate(
+                true, "2026-12-05", utcNow));
+            Assert.IsFalse(PuzzleGameFlow.IsDailyChallengeCurrentUtcDate(
+                true, "2026-12-04", utcNow));
+            Assert.IsFalse(PuzzleGameFlow.IsDailyChallengeCurrentUtcDate(
+                false, "2026-12-05", utcNow));
+            Assert.IsFalse(PuzzleGameFlow.IsDailyChallengeCurrentUtcDate(
+                true, string.Empty, utcNow));
+        }
+
         [TestCase(false, false, false)]
         [TestCase(false, true, false)]
         [TestCase(true, true, false)]
