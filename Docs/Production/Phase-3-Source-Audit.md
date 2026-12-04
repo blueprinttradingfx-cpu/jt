@@ -1,5 +1,7 @@
 # Phase 3 — Source Quality Audit
 
+> **Historical snapshot:** This audit predates the 2026-12-05 ad-free launch cleanup. Its Remove Ads layout and route references describe the earlier source state; the class, route, and scene objects have since been deleted.
+
 **Audit date:** 2026-12-05  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
