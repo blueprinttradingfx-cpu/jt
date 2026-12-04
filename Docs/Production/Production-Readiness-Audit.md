@@ -292,3 +292,13 @@ Unity execution is pending; no new test pass is claimed.
 - Source audit: `fcd9db23f95adf4b660ba2a1a65726e4cc5edec2`
 
 Unity execution is pending; no new test pass is claimed.
+
+## 2026-12-05 follow-up — piece drag event isolation
+
+`PieceDragController` now isolates subscribers for `Committed`, `PlacementCommitted`, and `PlacementRemoved`. A presentation/undo observer exception is logged and does not stop remaining observers after the session mutation has completed. This covers both pointer placement and `TryAutoPlace`. Regression test: `PieceDragController_EventListenerExceptionsDoNotBlockOtherSubscribers`.
+
+- Runtime: `451d15607633ae10b73822570276af8008938b05`
+- Test: `de2c95b536f39baf5a88cc070990ac802fe1b0f9`
+- Source audit: `95c54b32697b9479cc6dd5f3f4cf7da931577cb5`
+
+Unity execution is pending; no new test pass is claimed.
