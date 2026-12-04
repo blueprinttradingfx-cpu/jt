@@ -89,6 +89,7 @@ namespace JT.Runtime.Flow
                     : null;
                 if (drag != null) drag.CaptureTrayOrigin();
             }
+            RestoreSavedPieceViews(session.Placements);
             boardView.RefreshOccupiedCells(session.OccupiedCells);
             GameplayFeedback.RaiseLevelPresented();
         }
@@ -136,8 +137,29 @@ namespace JT.Runtime.Flow
                     : null;
                 if (drag != null) drag.CaptureTrayOrigin();
             }
+            RestoreSavedPieceViews(session.Placements);
             boardView.RefreshHardState(session);
             GameplayFeedback.RaiseLevelPresented();
+        }
+
+        private void RestoreSavedPieceViews(IReadOnlyList<PiecePlacement> placements)
+        {
+            if (placements == null || placements.Count == 0) return;
+
+            for (int placementIndex = 0; placementIndex < placements.Count; placementIndex++)
+            {
+                PiecePlacement placement = placements[placementIndex];
+                for (int pieceIndex = 0; pieceIndex < _activePieces.Count; pieceIndex++)
+                {
+                    PieceView piece = _activePieces[pieceIndex];
+                    if (piece == null || piece.PieceId != placement.PieceId) continue;
+
+                    PieceDragController drag = piece.GetComponent<PieceDragController>();
+                    if (drag != null && drag.RestoreExistingPlacement(placement))
+                        _placementOrder.Add(drag);
+                    break;
+                }
+            }
         }
 
         /// <summary>Auto-places one validated witness placement using its live PieceDragController.</summary>
