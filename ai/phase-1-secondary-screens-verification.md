@@ -6,7 +6,7 @@ The canonical visual references are the 390 × 844 designs in `ai/design/level-m
 
 ## Scene setup
 
-Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and Shop primary screens, plus Settings and Remove Ads modal groups in `ScreenFlowController`. The controller attaches the corresponding layout components automatically.
+Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and Shop primary screens, plus the Settings modal group in `ScreenFlowController`. The controller attaches the corresponding layout components automatically.
 
 ## Daily
 
@@ -32,12 +32,11 @@ Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and
 ## Shop
 
 - [ ] Shop opens from Home and the bottom navigation; Back returns to Home.
-- [ ] Only Hints ×5 and Remove Ads are shown. Swap and Bomb are absent.
+- [x] Current Shop shows Hints ×5 only. Remove Ads, Swap, and Bomb are absent.
 - [ ] Hints ×5 costs 150 coins and grants five hints only after confirmation and a successful persisted purchase.
 - [ ] Insufficient balance and save failures do not grant hints or mutate the balance.
 - [ ] Hint inventory displays the current persisted count.
-- [ ] Remove Ads opens the Remove Ads modal.
-- [ ] Remove Ads purchase and Restore remain unavailable until billing/product configuration and entitlement verification exist.
+- [x] No Remove Ads modal route exists in the current launch UI.
 
 ## Settings
 
@@ -52,10 +51,9 @@ Assign full-screen CanvasGroups under the persistent Canvas to Daily, Ranks, and
 
 - [ ] Opening any secondary screen preserves the active puzzle session.
 - [ ] Modal dimmers block input beneath the modal and use the approved 45% teal treatment.
-- [ ] Remove Ads opened over another modal restores the underlying modal when closed.
 - [ ] All screens remain legible at 390 × 844 and narrow/short portrait sizes.
 - [ ] Accessibility audit reports are reviewed in Unity; no critical touch-target, clipping, or contrast issues remain.
 
 ## Verification rule
 
-Do not mark a check complete based only on source inspection. Run the relevant Unity compile, EditMode/PlayMode tests, and visual comparison. Current design regression tests include `SecondaryScreenLayoutDesignTests`, `HomeScreenLayoutDesignTests`, `GameplayHudLayoutDesignTests`, and `ModalScreenLayoutDesignTests` (Level Complete, Hard Dialog, Game Over, Remove Ads, and inferred Pause); execution remains pending.
+Do not mark a check complete based only on source inspection. Run the relevant Unity compile, EditMode/PlayMode tests, and visual comparison. Current design regression tests include `SecondaryScreenLayoutDesignTests`, `HomeScreenLayoutDesignTests`, `GameplayHudLayoutDesignTests`, and `ModalScreenLayoutDesignTests` (Level Complete, Hard Dialog, Game Over, retired Remove Ads route, and inferred Pause); execution remains pending.
