@@ -432,3 +432,12 @@ The Daily completion API now independently rejects date keys other than the curr
 - Tests: `97e777e56d3c02e0e9dce7f04cacd745b0505a51`
 
 **Verification status:** source and tests are committed; Unity compilation and TestRunner execution remain pending.
+
+
+## 2026-12-05 follow-up — remaining UI event isolation
+
+Added a shared presentation event dispatcher and replaced direct public event invocation in Pause, Game Over, Hard dialog, Home, Remove Ads, Level Complete, and Railey avatar tap flows. A failing observer is logged but cannot prevent later observers from receiving the action.
+
+Added tests for the dispatcher itself and representative real UI callbacks in all seven components. Runtime commits range from `6a89220` through `748aaed`; test commits: `16daeee`, `d75529e`, `8b1d0de`, `4337b10`.
+
+**Verification status:** source and tests are committed; Unity compilation and TestRunner execution are pending.
