@@ -34,7 +34,7 @@ Unity must open the project to generate `.meta` files and verify actual font imp
 
 Before Phase H font acceptance:
 
-1. Open the project in Unity 6000.5.1f1 and allow the three TTF files to import; commit the generated `.meta` files.
+1. Open the project in Unity 6000.6.5f1 and allow the three TTF files to import; commit the generated `.meta` files.
 2. Verify that `Resources.Load<Font>` resolves all three static faces in the Editor and Android runtime.
 3. Test punctuation, numerals, Latin extended glyphs, fallback behavior, font metrics, line height, and truncation in all screens.
 4. Compare the Home, HUD, modal, Shop, Daily, and Settings screens with the official 390 × 844 mockups; assign the 600 face to labels that match the approved hierarchy.
