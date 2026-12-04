@@ -345,13 +345,32 @@ namespace JT.Runtime.Flow
             if (gameFlow != null) gameFlow.SetPaused(false);
         }
 
-        private void HandleProfile() => ProfileRequested?.Invoke();
+        private void Raise(Action listeners)
+        {
+            if (listeners == null) return;
+            foreach (Action listener in listeners.GetInvocationList())
+            {
+                try { listener(); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+
+        private void Raise(Action<PowerUpKind> listeners, PowerUpKind kind)
+        {
+            if (listeners == null) return;
+            foreach (Action<PowerUpKind> listener in listeners.GetInvocationList())
+            {
+                try { listener(kind); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
+        }
+        private void HandleProfile() => Raise(ProfileRequested);
         private void HandleNoAds()
         {
             if (screenFlow != null) screenFlow.OpenRemoveAds();
-            NoAdsRequested?.Invoke();
+            Raise(NoAdsRequested);
         }
-        private void HandleRewardChest() => RewardChestRequested?.Invoke();
+        private void HandleRewardChest() => Raise(RewardChestRequested);
 
         /// <summary>Persists the Hint charge before presenting a prevalidated move.</summary>
         public bool TryActivateHint()
@@ -360,14 +379,14 @@ namespace JT.Runtime.Flow
             if (_progression != null && !_progression.CanUseHint(GameProgression.DefaultHintCost))
             {
                 // Out of hints: send the player to the Shop, where a hint pack can be bought.
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                Raise(PowerUpActivationFailed, PowerUpKind.Hint);
                 if (screenFlow != null) screenFlow.ShowShop();
                 return false;
             }
 
             if (_progression == null || gameFlow == null)
             {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                Raise(PowerUpActivationFailed, PowerUpKind.Hint);
                 return false;
             }
 
@@ -379,31 +398,31 @@ namespace JT.Runtime.Flow
                 {
                     if (gameFlow.PresentMisplacedHint(misplaced))
                     {
-                        HintRequested?.Invoke();
-                        PowerUpActivated?.Invoke(PowerUpKind.Hint);
+                        Raise(HintRequested);
+                        Raise(PowerUpActivated, PowerUpKind.Hint);
                         return true;
                     }
                 }
 
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                Raise(PowerUpActivationFailed, PowerUpKind.Hint);
                 return false;
             }
 
             // TryGetHint verifies the active session, witness placement, and matching presenter piece.
             if (!ConsumeHint())
             {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                Raise(PowerUpActivationFailed, PowerUpKind.Hint);
                 return false;
             }
 
             if (!gameFlow.PresentHint(hint))
             {
-                PowerUpActivationFailed?.Invoke(PowerUpKind.Hint);
+                Raise(PowerUpActivationFailed, PowerUpKind.Hint);
                 return false;
             }
 
-            HintRequested?.Invoke();
-            PowerUpActivated?.Invoke(PowerUpKind.Hint);
+            Raise(HintRequested);
+            Raise(PowerUpActivated, PowerUpKind.Hint);
             return true;
         }
 
