@@ -436,3 +436,15 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Updated Docs/Release/Phase-4-Release-Integration.md and Docs/Release/Privacy-and-Data-Inventory.md with the findings and follow-ups.
 - No project settings, scene, build target, signing, or asset assignments were changed. No Unity Editor/build/device verification was performed.
 - Phase 1 passed; Phase 2 remains skipped; Phase 3 still awaits Editor compile, full EditMode TestRunner, PlayMode, visual, and audio verification. GPGS plugin installation remains deferred until the owner installs it.
+
+
+
+## Phase 4 branding and store asset audit — 2026-12-05
+
+- Audited the repository raster/vector/font asset inventory and serialized Unity splash/icon settings.
+- Existing assets: runtime Railey blank-face mascot source image; Fredoka Medium/SemiBold/Bold TTFs with OFL notice; current and earlier UI mockup screenshots; third-party/reference screenshots. Mockups and reference captures are not final store screenshots.
+- Missing release assets: production launcher icon, adaptive icon artwork/layers, branded splash logo (or explicit approval of default splash), Play Store listing icon/feature graphic, and approved final in-game screenshots.
+- ProjectSettings confirms Android platform icon texture assignments are empty; Unity splash is enabled with no custom splash logos; androidSplashScreen is null.
+- Created Docs/Release/Branding-and-Store-Asset-Checklist.md and linked it from Docs/Release/Phase-4-Release-Integration.md.
+- No artwork generated or changed; no Unity settings or asset assignments changed. Unity import/build/device verification not performed.
+- Phase 1 passed; Phase 2 remains skipped; Phase 3 Editor verification remains pending. GPGS plugin installation and Android build/signing/device QA remain deferred.
