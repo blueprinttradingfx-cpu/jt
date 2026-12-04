@@ -320,7 +320,7 @@ namespace JT.Domain
                 return HardGenerationResult.Failed("Could not select six connected numbered target cells.");
 
             var numberedSet = new HashSet<CellCoord>(numberedCells);
-            int threeHitCount = 2;
+            int threeHitCount = 2 + random.NextInt(2);
             List<CellCoord> threeHitCells = GrowConnectedSubset(numberedSet,
                 new[] { numberedCells[0] }, threeHitCount, ref random);
             int twoOrMoreCount = 4;
