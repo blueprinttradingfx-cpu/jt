@@ -43,7 +43,7 @@ The runtime uses UnityEngine, uGUI, and the installed Input System package for t
 See [`ai/unity-scene-integration.md`](../../../../ai/unity-scene-integration.md) for the full scene hierarchy, component assignment map, Input System Back action hookup, and Editor acceptance checklist.
 
 
-The owner reports the full TestRunner passed after the accessibility-audit updates; the two latest screen-transition regression tests still require execution.
+The owner reports the full TestRunner passed after the accessibility-audit updates. Subsequent transition-lock and progression-event-isolation regression tests have been added since that run; execute a fresh full TestRunner before treating the current source head as verified.
 
 ## UI localization
 
