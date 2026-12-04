@@ -1,7 +1,7 @@
 # Privacy and Data Inventory — Source Preflight
 
 **Status:** Source inventory only; not a completed Google Play Data safety assessment or legal privacy-policy review.  
-**Reviewed against:** `main` at `0e0abf9aa882105c184d0e83c81caec7a797b926`  
+**Reviewed against:** `main` through release configuration preflight commit `6affb3647927373c150451083fa34eb1a476b721`  
 **Unity Editor:** `6000.6.5f1`
 
 ## 1. Executive finding
@@ -101,3 +101,19 @@ This inventory is based on repository source and serialized project settings. It
 - legal sufficiency of a privacy policy.
 
 **Release status:** Privacy and Data safety declarations remain blocked pending exact SDK/plugin selection, Editor review, and Android package inspection.
+
+## 8. Release configuration and diagnostic inventory
+
+The source-side release configuration audit found:
+
+- The approved company, product name, Android application ID, bundle version, and Android version code match the serialized PlayerSettings values.
+- The build scene list contains one enabled scene, Assets/JT/Scenes/JT_FirstPlayable.unity. This is not a successful Unity build or startup test.
+- AndroidTargetArchitectures is serialized as 2; the enum/bitmask meaning was not inferred. The effective ABI selection must be checked in Android Player Settings.
+- scriptingBackend and managedStrippingLevel contain empty per-platform maps in the inspected snapshot. The effective Android backend and stripping level remain unresolved and must be confirmed in the Editor.
+- Player log output is enabled (usePlayerLog: 1). The serialized crash-report API flag is disabled (enableCrashReportAPI: 0); Unity Connect Cloud Diagnostics is also disabled. These settings do not establish Android OS or future SDK crash-reporting behavior.
+- Runtime code intentionally logs save failures/recovery, invalid placement attempts, generation failures, subscriber exceptions, and optional GPGS authentication failures. No app-owned Application.logMessageReceived handler was found in the bounded source search. Actual release-player log volume and content have not been tested.
+- Android icon texture assignments are empty. The Unity splash screen is enabled, but no custom splash logo or Android splash image is assigned. The runtime mascot source image is not a substitute for approved app/store artwork.
+- No approved Play Store icon, feature graphic, or final store screenshot set was established by this repository settings audit.
+
+Before release, confirm ABI/backend/stripping/target API in Unity, review runtime logs in a non-development player, assign approved app/adaptive icon and splash artwork, and prepare store listing art. No PlayerSettings or asset assignment was changed during this source-only audit.
+
