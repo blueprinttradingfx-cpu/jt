@@ -136,6 +136,14 @@ Regression test: `PlacementHover_ListenerExceptionDoesNotBlockOtherPresentationL
 
 Commits: `430b110` (runtime), `9a98013` (test). Unity execution is pending.
 
+### LIFE-006 — Cancelled drag must restore a previously committed placement
+
+**Status:** Lifecycle cancellation exists in source; regression coverage added; Unity execution pending.
+
+`PieceDragController` already cancels an active drag on application focus loss, application pause, and component disable. Review confirmed that cancellation must restore both the visual board position and the authoritative normal/Hard session placement when the player was dragging a piece that had already been committed. Added focused EditMode regression tests for the focus-loss and application-pause callbacks. Each test starts from a committed placement, emulates the temporary session removal performed by `OnBeginDrag`, invokes the lifecycle callback, and asserts that the drag settles, the original placement returns to the session, and the view returns to the board.
+
+These tests exercise the lifecycle callback and restoration path with a real `PuzzleSession` and generated uGUI board/piece objects. They do not simulate OS-level focus transitions, multitouch interruption, or Android process suspension; those remain runtime/device checks.
+
 ### LIFE-005 — Returning a placed piece to the tray did not persist the removal
 
 **Status:** Fixed in source; Unity verification pending.
