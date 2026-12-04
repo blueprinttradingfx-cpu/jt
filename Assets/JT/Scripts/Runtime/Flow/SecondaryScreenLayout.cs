@@ -23,7 +23,6 @@ namespace JT.Runtime.Flow
         [SerializeField] private Font displayFont;
 
         public event Action BackPressed;
-        public event Action RemoveAdsPressed;
         public event Action HomePressed;
         public event Action DailyPressed;
         public event Action PlayDailyPressed;
@@ -562,18 +561,17 @@ namespace JT.Runtime.Flow
         {
             // Swap and Bomb were explicitly removed from the product. Reflow the two
             // retained offers into the first row instead of leaving their old lower-row slots.
-            BuildShopCard(root, "Hints ×5", "Show a good move", 20f, 110f, Hex("FFE08A"),
+            // Hint inventory is the only supported Shop offer for this ad-free launch.
+            BuildShopCard(root, "Hints ×5", "Show a good move", 112f, 110f, Hex("FFE08A"),
                 ShopGlyph.Bulb, GameProgression.HintPackCost.ToString("N0"),
                 () => Raise(ShopPurchasePressed, PowerUpKind.Hint));
-            BuildShopCard(root, "Remove ads", "One-time purchase", 205f, 110f, Hex("FFB3C6"),
-                ShopGlyph.NoAds, "VIEW", () => Raise(RemoveAdsPressed));
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
                 Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             SetShopState(_shopHints);
         }
 
-        private enum ShopGlyph { Bulb, NoAds }
+        private enum ShopGlyph { Bulb }
 
         // Rounded icon tile with a brown glyph, like the design's Shop cards.
         private void BuildShopIcon(RectTransform card, float x, float y, float size, Color face, ShopGlyph glyph)
@@ -585,26 +583,12 @@ namespace JT.Runtime.Flow
                 CozySprites.Slice(16, Color.Lerp(face, brown, 0.28f), Color.clear, 0));
             Image body = MakeShopImage(tile, "Face", 0f, 0f, size, size, CozySprites.Slice(16, face, Color.clear, 0));
             lip.type = body.type = Image.Type.Sliced;
-            if (glyph == ShopGlyph.Bulb)
-            {
-                MakeShopImage(tile, "Glass", size * 0.31f, size * 0.2f, size * 0.38f, size * 0.38f,
-                    FaceSprites.Ellipse(size * 0.38f, size * 0.38f, brown));
-                MakeShopImage(tile, "Neck", size * 0.4f, size * 0.5f, size * 0.2f, size * 0.12f,
-                    FaceSprites.Box(size * 0.2f, size * 0.12f, 3f, brown));
-                MakeShopImage(tile, "Base", size * 0.41f, size * 0.66f, size * 0.18f, size * 0.07f,
-                    FaceSprites.Box(size * 0.18f, size * 0.07f, 2f, brown));
-            }
-            else
-            {
-                float d = size * 0.56f;
-                MakeShopImage(tile, "Ring", (size - d) * 0.5f, (size - d) * 0.5f, d, d, FaceSprites.Ring(d, 3.5f, brown));
-                Image slash = MakeShopImage(tile, "Slash", (size - 3.5f) * 0.5f, (size - d) * 0.5f, 3.5f, d,
-                    FaceSprites.Box(3.5f, d, 1.75f, brown));
-                RectTransform rt = slash.rectTransform;
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(size * 0.5f, -size * 0.5f);
-                rt.localRotation = Quaternion.Euler(0f, 0f, -45f);
-            }
+            MakeShopImage(tile, "Glass", size * 0.31f, size * 0.2f, size * 0.38f, size * 0.38f,
+                FaceSprites.Ellipse(size * 0.38f, size * 0.38f, brown));
+            MakeShopImage(tile, "Neck", size * 0.4f, size * 0.5f, size * 0.2f, size * 0.12f,
+                FaceSprites.Box(size * 0.2f, size * 0.12f, 3f, brown));
+            MakeShopImage(tile, "Base", size * 0.41f, size * 0.66f, size * 0.18f, size * 0.07f,
+                FaceSprites.Box(size * 0.18f, size * 0.07f, 2f, brown));
         }
 
         private static Image MakeShopImage(RectTransform parent, string name, float x, float y, float w, float h, Sprite sprite)
