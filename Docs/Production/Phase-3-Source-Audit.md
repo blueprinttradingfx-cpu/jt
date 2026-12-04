@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-04  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
-**Audited source head:** `65407617dc9df671b6bfb2cf62f7ba5e5e1902dc` (source reviewed in this pass)  
+**Audited source head:** `de96f9bf1d5a5f63b0bf783c80cda7dc669a7d53` (latest source commit reviewed in this pass)  
 **Unity Editor:** `6000.6.5f1`  
 **Evidence level:** Source inspection plus owner-reported Unity Play Mode accessibility audit (48 buttons, 137 labels, 0 findings) and owner-reported passing full TestRunner after the latest audit changes. No Android/device certification.
 
