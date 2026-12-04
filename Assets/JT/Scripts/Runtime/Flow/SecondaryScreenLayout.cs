@@ -559,11 +559,9 @@ namespace JT.Runtime.Flow
 
         private void BuildShop(RectTransform root)
         {
-            // Swap and Bomb were explicitly removed from the product. Reflow the two
-            // retained offers into the first row instead of leaving their old lower-row slots.
             // Hint inventory is the only supported Shop offer for this ad-free launch.
             BuildShopCard(root, "Hints ×5", "Show a good move", 112f, 110f, Hex("FFE08A"),
-                ShopGlyph.Bulb, GameProgression.HintPackCost.ToString("N0"),
+                GameProgression.HintPackCost.ToString("N0"),
                 () => Raise(ShopPurchasePressed, PowerUpKind.Hint));
 
             Label("ShopNotice", root, _shopStatus, 28f, 590f, 334f, 54f, 12,
@@ -571,10 +569,8 @@ namespace JT.Runtime.Flow
             SetShopState(_shopHints);
         }
 
-        private enum ShopGlyph { Bulb }
-
         // Rounded icon tile with a brown glyph, like the design's Shop cards.
-        private void BuildShopIcon(RectTransform card, float x, float y, float size, Color face, ShopGlyph glyph)
+        private void BuildShopIcon(RectTransform card, float x, float y, float size, Color face)
         {
             Color brown = Hex("4A2A1A");
             RectTransform tile = CreateRect("Icon", card);
@@ -602,11 +598,11 @@ namespace JT.Runtime.Flow
         }
 
         private void BuildShopCard(RectTransform root, string title, string description, float x, float y,
-            Color face, ShopGlyph glyph, string actionLabel, Action open)
+            Color face, string actionLabel, Action open)
         {
             RectTransform card = Panel(title.Replace(" ", "").Replace("×", "x") + "Card", root, x, y, 165f, 210f,
                 PanelSurface, Hex("D9A877"));
-            BuildShopIcon(card, 50f, 22f, 64f, face, glyph);
+            BuildShopIcon(card, 50f, 22f, 64f, face);
             Label("Name", card, title, 0f, 98f, 165f, 30f, 19, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Description", card, description, 0f, 126f, 165f, 24f, 12, Muted,
                 FontStyle.Normal, TextAnchor.MiddleCenter);
