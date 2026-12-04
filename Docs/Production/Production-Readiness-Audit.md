@@ -220,4 +220,5 @@ For each subsequent audit:
 - Owner-reported full TestRunner passed after accessibility-audit precision changes.
 - Two later EditMode regression tests cover primary-screen navigation locking and the Level Complete modal during coordinated Gameplay navigation. Unity execution is pending.
 - `submitAnalytics: 1` remains an Editor confirmation item; Unity Connect service toggles are disabled. No blind YAML edit was made.
+- The first-playable scene contains `InputSystemUIInputModule` and `AndroidBackNavigationRelay` but no `PlayerInput` Back action. Both input backends are enabled, so the scene validator now warns about the missing Input System action instead of failing; physical Android Back behavior remains unverified.
 - Phase 2 remains skipped; no Android build, signing, or device verification is claimed.
