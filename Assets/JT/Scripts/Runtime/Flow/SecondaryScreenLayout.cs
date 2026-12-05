@@ -43,6 +43,7 @@ namespace JT.Runtime.Flow
         private string[] _completedDailyDates = new string[0];
         private bool _todayDailyCompleted;
         private string _shopStatus = "Select an item to add it to your inventory.";
+        private string _settingsStatus = string.Empty;
         private int _shopHints;
         private RectTransform _shopConfirmation;
         private PowerUpKind _pendingShopKind;
@@ -178,6 +179,14 @@ namespace JT.Runtime.Flow
             RefreshSettingToggle("Sound", _soundEnabled);
             RefreshSettingToggle("Music", _musicEnabled);
             RefreshSettingToggle("Vibration", _vibrationEnabled);
+        }
+
+        public void SetAudioSettingsStatus(string status)
+        {
+            _settingsStatus = status ?? string.Empty;
+            Text label = transform.Find("SafeAreaRoot/Content/SettingsCard/SettingsStatus")
+                ?.GetComponent<Text>();
+            if (label != null) LocalizedUiText.Bind(label, _settingsStatus);
         }
 
         private void ToggleSound()
@@ -634,6 +643,8 @@ namespace JT.Runtime.Flow
             BuildSettingToggle(card, "Sound", 82f, _soundEnabled, ToggleSound);
             BuildSettingToggle(card, "Music", 136f, _musicEnabled, ToggleMusic);
             BuildSettingToggle(card, "Vibration", 190f, _vibrationEnabled, ToggleVibration);
+            Label("SettingsStatus", card, _settingsStatus, 12f, 310f, 306f, 34f,
+                12, Hex("9A3F2B"), FontStyle.Bold, TextAnchor.MiddleCenter);
 
             // Language is intentionally display-only until a supported locale set and
             // selection/persistence behavior are approved.
