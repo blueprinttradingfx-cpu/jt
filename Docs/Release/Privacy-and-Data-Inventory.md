@@ -117,3 +117,14 @@ The source-side release configuration audit found:
 
 Before release, confirm ABI/backend/stripping/target API in Unity, review runtime logs in a non-development player, assign approved app/adaptive icon and splash artwork, and prepare store listing art. No PlayerSettings or asset assignment was changed during this source-only audit.
 
+
+
+## 9. Customer-facing privacy, legal, and support surface audit — 2026-12-05
+
+Source inspection of the active Settings composition in Assets/JT/Scripts/Runtime/Flow/SecondaryScreenLayout.cs found only Sound, Music, Vibration, display-only Language: English, and Close controls. No privacy policy, terms of service, support/contact action, or legal-information route is built by this Settings screen.
+
+A bounded repository code search for Application.OpenURL, mailto, privacy-policy/support URL strings, and related link patterns returned no active app-owned URL-opening implementation or verified public legal/support destination. The active runtime copy audit likewise contains no approved policy URL or support contact.
+
+**Assessment:** the current source does not provide an in-app privacy/legal/support destination. This is a release-readiness gap, not a reason to invent a URL or email address. Keep the public privacy-policy URL and developer support contact as owner-supplied inputs. Before release, verify that the policy is publicly reachable, identifies the correct app/developer, matches the actual shipped data flows and enabled SDKs, and is linked in the Play listing as required. Decide explicitly whether an in-app Settings link is part of the product requirement; do not add a nonfunctional placeholder.
+
+This source-only check does not constitute legal advice, policy sufficiency review, Play Console validation, or a final package inspection.
