@@ -63,13 +63,13 @@ namespace JT.Runtime.Flow
         {
             if (string.IsNullOrWhiteSpace(leaderboardId))
             {
-                UiEventDispatcher.Raise(statusCallback, "Leaderboard ID is not configured in the Inspector.", this);
+                UiEventDispatcher.Raise(statusCallback, "Leaderboards are not available yet. Please try again later.", this);
                 return;
             }
 
             if (!_providerActivated)
             {
-                UiEventDispatcher.Raise(statusCallback, "Google Play Games is not installed or configured.", this);
+                UiEventDispatcher.Raise(statusCallback, "Google Play Games is unavailable right now. Please try again later.", this);
                 return;
             }
 
@@ -84,7 +84,7 @@ namespace JT.Runtime.Flow
             {
                 if (!success)
                 {
-                    UiEventDispatcher.Raise(statusCallback, "Sign-in failed. Check Google Play Games and try again.", this);
+                    UiEventDispatcher.Raise(statusCallback, "Sign-in was unsuccessful. Check your Google Play Games account and try again.", this);
                     return;
                 }
                 OpenLeaderboard(period, statusCallback);
@@ -120,7 +120,7 @@ namespace JT.Runtime.Flow
                     "GooglePlayGames.BasicApi.UIStatus");
                 if (platformType == null || timeSpanType == null || uiStatusType == null)
                 {
-                    UiEventDispatcher.Raise(statusCallback, "Google Play Games leaderboard UI is unavailable.", this);
+                    UiEventDispatcher.Raise(statusCallback, "The leaderboard view is unavailable right now. Please try again later.", this);
                     return;
                 }
 
@@ -132,7 +132,7 @@ namespace JT.Runtime.Flow
                     new[] { typeof(string), timeSpanType, callbackType });
                 if (platformInstance == null || show == null)
                 {
-                    UiEventDispatcher.Raise(statusCallback, "Google Play Games leaderboard API is unavailable.", this);
+                    UiEventDispatcher.Raise(statusCallback, "The leaderboard view is unavailable right now. Please try again later.", this);
                     return;
                 }
 
@@ -144,7 +144,7 @@ namespace JT.Runtime.Flow
             catch (Exception exception)
             {
                 Debug.LogException(exception, this);
-                UiEventDispatcher.Raise(statusCallback, "Could not open the leaderboard. Try again later.", this);
+                UiEventDispatcher.Raise(statusCallback, "Could not open the leaderboard. Please try again later.", this);
             }
         }
 
