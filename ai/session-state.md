@@ -513,3 +513,13 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - No URL, email address, legal copy, placeholder link, or Settings control was invented or added. Owner must provide the public privacy-policy URL and developer support contact, decide whether Terms apply, and decide whether in-app links are required.
 - Policy review and Play Data safety declarations remain blocked on the exact final SDK/plugin set and actual package data flow. This was source inspection only; no Unity execution or legal review.
 - Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin integration remains deferred until owner installation.
+
+
+## Phase 4 Settings and leaderboard UX audit — 2026-12-05
+
+- Confirmed Settings loads persisted Sound/Music/Vibration values and attempts to save the full preference snapshot after each toggle. On write failure, model values are restored and visible toggles revert. Current rollback has no player-facing explanation; recorded as a UX limitation.
+- Updated leaderboard player-facing errors to avoid exposing Unity Inspector/GameRoot setup instructions. Missing service/ID, provider unavailable, sign-in failure, and native UI/API failure now use neutral retry-oriented copy. Developer diagnostics remain in logs.
+- Score submission failure remains non-blocking and is logged; it does not undo durable local completion. Startup auth failure is logged; status is surfaced when the player requests the leaderboard.
+- Removed one stale source comment referring to the retired Remove Ads layout.
+- Updated Docs/Release/Copy-and-Localization-Audit.md and Docs/Release/Phase-4-Release-Integration.md.
+- Changes are source-only. Unity compile, EditMode/PlayMode, visual QA, and plugin callback/device verification remain pending. Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin integration remains deferred until owner installation.
