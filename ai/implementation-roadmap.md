@@ -120,22 +120,24 @@ Acceptance:
 
 ## Phase 5 — Launch, live operations, and post-release optimization
 
-Status: **Operational foundation and launch plan established; production activation is gated on Phase 4 release acceptance.** See `Docs/Operations/Phase-5-Live-Operations.md`.
+Status: **All repository-side, offline operational preparation currently possible has been completed. Live activation remains gated on Phase 4 release acceptance and explicit owner decisions.** See `Docs/Operations/Phase-5-Live-Operations.md`.
 
-- [x] Define stability-first incident severity and response workflow.
-- [x] Define privacy-minimized analytics event allowlist as a proposal only; no SDK or event transmission approved.
-- [x] Define progression/economy review dimensions without changing game rules.
-- [x] Define Android performance/compatibility test matrix.
-- [x] Define player feedback intake and triage requirements.
-- [x] Define content-batch solvability and regression requirements.
-- [x] Define release record, staged rollout, artifact retention, and rollback workflow.
+- [x] Define stability-first incident severity, response, pause criteria, forward-fix, and post-incident review.
+- [x] Define privacy-minimized analytics event allowlist and metric dictionary as specifications only; no SDK or transmission approved.
+- [x] Define progression/economy review dimensions and a reusable evidence worksheet without changing game rules.
+- [x] Define Android performance/compatibility matrix and measurement protocol.
+- [x] Define player feedback intake, privacy boundaries, and triage template.
+- [x] Define deterministic content-batch acceptance and regression checklist.
+- [x] Define release record, artifact custody, staged rollout, release notes, and rollback workflow.
+- [x] Add weekly quality review template and operational runbooks.
 - [ ] Complete Phase 4 release candidate and required Unity/device verification.
-- [ ] Approve support destination and operational owner.
-- [ ] Establish target-device performance baselines.
-- [ ] Approve any telemetry provider, data purpose, retention, disclosure, and kill switch before implementation.
-- [ ] Activate production monitoring/analytics only after explicit approval and privacy review.
+- [ ] Approve public support destination and operational owner.
+- [ ] Establish target-device performance baselines using actual Android hardware.
+- [ ] Resolve final package/SDK/privacy declarations and confirm telemetry remains disabled unless explicitly approved.
+- [ ] Activate production monitoring/analytics only after explicit approval, privacy review, and tested disable behavior.
+- [ ] Conduct internal/staged rollout and post-release reviews after release authorization.
 
-Phase 5 does not add ads, billing, tracking, cloud save, accounts, push notifications, or live-service SDKs. Phase 2 remains skipped. See the Phase 5 document for the activation boundary and acceptance gates.
+Phase 5 preparation is complete for work that can safely be performed without a verified release or external service. No ads, billing, tracking, cloud save, accounts, push notifications, or live-service SDKs are introduced. Phase 2 remains skipped.
 
 
 ## Phase E — Monetization
