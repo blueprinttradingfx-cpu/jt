@@ -312,14 +312,7 @@ namespace JT.Runtime.Presentation
                     pixels[ty * tw + tx] = sample((tx + 0.5f) * sx, y);
             }
 
-            var tex = new Texture2D(tw, th, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave,
-            };
-            tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            Texture2D tex = BakedTexture.Create(tw, th, pixels, TextureWrapMode.Clamp);
 
             Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tw, th), new Vector2(0.5f, 0.5f), Scale);
             sprite.hideFlags = HideFlags.HideAndDontSave;

@@ -16,15 +16,7 @@ namespace JT.Runtime.Presentation
         {
             if (_sprite != null) return _sprite;
 
-            var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false)
-            {
-                name = "JT_ProceduralRoundedCell",
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-
-            var pixels = new Color32[TextureSize * TextureSize];
+                        var pixels = new Color32[TextureSize * TextureSize];
             float half = TextureSize * 0.5f;
             float radius = 23f;
             float cornerHalf = half - radius;
@@ -59,8 +51,7 @@ namespace JT.Runtime.Presentation
                 }
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
+            Texture2D texture = BakedTexture.Create(TextureSize, TextureSize, pixels, TextureWrapMode.Clamp, "JT_ProceduralRoundedCell");
             _sprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize),
                 new Vector2(0.5f, 0.5f), TextureSize, 0, SpriteMeshType.FullRect,
                 new Vector4(30f, 30f, 30f, 30f));

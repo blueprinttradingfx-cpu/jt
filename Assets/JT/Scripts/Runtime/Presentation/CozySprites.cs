@@ -107,14 +107,7 @@ namespace JT.Runtime.Presentation
                 }
             }
 
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
+            Texture2D texture = BakedTexture.Create(size, size, pixels, TextureWrapMode.Clamp);
             float border = (radius + 2f) * Scale;
             Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
                 SliceUnitsPerPixel, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
@@ -154,14 +147,7 @@ namespace JT.Runtime.Presentation
                 }
             }
 
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Repeat,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
+            Texture2D texture = BakedTexture.Create(size, size, pixels, TextureWrapMode.Repeat);
             Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
                 SliceUnitsPerPixel, 0, SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -186,14 +172,7 @@ namespace JT.Runtime.Presentation
                     pixels[(ty * tw) + tx] = sample((tx + 0.5f) * sx, y);
             }
 
-            var tex = new Texture2D(tw, th, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            Texture2D tex = BakedTexture.Create(tw, th, pixels, TextureWrapMode.Clamp);
             Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tw, th), new Vector2(0.5f, 0.5f), Scale);
             sprite.hideFlags = HideFlags.HideAndDontSave;
             Cache[key] = sprite;

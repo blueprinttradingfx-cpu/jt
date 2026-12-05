@@ -551,3 +551,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Phase 5 tasks blocked on external readiness remain open: Phase 4 Unity/device/plugin/store/privacy acceptance, owner-approved public support destination and operations owner, device performance baselines, any telemetry decision, and authorized rollout.
 - Phase 3 Unity verification remains pending. Phase 4 release integration is not release-complete. Phase 2 remains explicitly skipped.
 - Repository-side Phase 5 preparation is complete to the safe extent possible before a verified release candidate and owner-supplied external inputs.
+
+## Mipmaps and trilinear for baked UI textures
+- New `Presentation/BakedTexture.Create`: colour-bleeds transparent pixels, builds a mip chain, Trilinear. Used by `FaceSprites.Bake`, `CozySprites` (Bake, Slice, WoodFloor) and `RoundedCellSpriteFactory`.
+- Why: the Editor Game view (and low-res phones) shows the 4x art at about a third of its size; plain bilinear without mips samples too few texels and looks jagged and shimmery.
+- Not compiled or checked. Check the Editor Game view and the device. Text (legacy Text) is untouched.
