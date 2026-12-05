@@ -1,6 +1,6 @@
 # Phase 4 — Release Integration
 
-**Status:** In progress — release integration planning and source preflight.  
+**Status:** Source preflight complete; external integration and verification gates remain open.  
 **Repository:** `blueprinttradingfx-cpu/jt`  
 **Branch:** `main`  
 **Unity Editor:** `6000.6.5f1`
@@ -237,3 +237,25 @@ No placeholder URL, email address, legal text, or nonfunctional Settings control
 - Leaderboard player-facing failures no longer expose Unity Inspector or GameRoot setup instructions. Missing service/configuration, provider unavailability, sign-in failure, and native UI/API failure now use concise retry-oriented messages.
 - Developer diagnostics remain in logs. Failed score submission does not block local progression or undo a durable level completion. Startup authentication failure is logged; the player-facing status is shown when they request the leaderboard.
 - These are source-copy changes only. Verify actual plugin callback semantics and all status paths after GPGS installation. No plugin was installed and no Unity tests or device checks were run.
+
+
+## 12. Audio, haptics, and application lifecycle audit — 2026-12-05
+
+### Source paths confirmed
+
+- `GameProgression.Awake` creates the `GameAudioService` and `SoundDirector` at runtime when they are not already attached to the progression host. This avoids relying on a manually serialized audio-service component in the first-playable scene.
+- The progression service loads the persisted Sound/Music/Vibration values before applying Sound and Music preferences to `GameAudioService`. `SetAudioSettings` updates the audio service only after the profile write succeeds; on failure, the previous preference values are restored and reapplied.
+- `SoundDirector` creates separate runtime AudioSources for SoundEffect and Music, registers each through `AudioChannelSource`, and routes generated SFX and the looping music clip through those channels. The Sound and Music toggles therefore have independent source-level mute paths.
+- Procedural synthesis is performed on a worker task using pure sample-generation code. Unity AudioClip creation and AudioSource playback occur later on the main-thread `Update` path. A render exception is logged once and does not alter puzzle/progression state.
+- Successful placement haptics are requested by `PuzzleGameFlow` only after the progression snapshot has been persisted. `HapticFeedback.TryVibrate` additionally checks the saved Vibration preference, `Application.isMobilePlatform`, and `SystemInfo.supportsVibration`. Unsupported platforms/devices skip haptics; placement remains independent of the hardware.
+- `GameProgression.OnApplicationPause(true)` persists the current profile. `PieceDragController` cancels an active drag on application pause and focus loss, restoring the previously committed placement rather than leaving a transient drag state.
+
+### Release limitations / verification
+
+- No explicit app-owned `OnApplicationPause` / `OnApplicationFocus` handler was found in `SoundDirector`; interruption and background/foreground playback behavior is left to Unity/platform audio lifecycle behavior. Verify music stops/resumes correctly and no duplicate playback occurs on target Android devices.
+- No explicit vibration pattern/intensity API is used; the current implementation calls Unity's basic `Handheld.Vibrate()`. Validate actual behavior and user expectations on supported devices.
+- No final listening approval can be inferred from source or sample-generation tests. Listen to all 11 SFX cues and the music loop; assess loop seam, mix balance, overlap, rapid events, and mute independence.
+- The audio renderer's asynchronous startup and runtime AudioClip creation still require Unity Play Mode validation, including render failure behavior and teardown.
+- The Settings persistence-failure rollback remains silent. It correctly restores the durable toggle state but does not explain the failed save to the player; this is recorded as a known UX limitation rather than silently changing the approved Settings layout.
+
+**Result:** source wiring is present and internally connected. No audio/haptics code change was justified by this audit. Unity compilation, EditMode/PlayMode execution, listening QA, interruption testing, and Android haptics verification remain pending.
