@@ -176,6 +176,7 @@ namespace JT.Domain.Tests
                 session.TryPlace("piece-a", new CellCoord(0, 0)));
 
             PuzzleGameFlow flow = _host.AddComponent<PuzzleGameFlow>();
+            SetPrivateField(flow, "_progression", _progression);
             SetPrivateField(flow, "_session", session);
             SetPrivateField(flow, "_currentLevelNumber", 1);
             SetPrivateField(flow, "_currentSeed", 11011);
@@ -238,7 +239,7 @@ namespace JT.Domain.Tests
                 CreateSavedPlacements("durable-daily-piece", 1, 2));
 
             var piece = new PieceDefinition("expired-daily-piece",
-                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+                new PolyominoShape(new[] { new CellCoord(0, 0), new CellCoord(1, 0) }));
             var level = new PuzzleLevel(expiredSeed, 1,
                 new[] { new CellCoord(0, 0), new CellCoord(1, 0) }, new[] { piece });
             var session = new PuzzleSession(level);
@@ -277,7 +278,7 @@ namespace JT.Domain.Tests
                 CreateSavedPlacements("durable-daily-piece", 1, 2));
 
             var piece = new PieceDefinition("expired-daily-piece",
-                new PolyominoShape(new[] { new CellCoord(0, 0) }));
+                new PolyominoShape(new[] { new CellCoord(0, 0), new CellCoord(1, 0) }));
             var level = new PuzzleLevel(expiredSeed, 1,
                 new[] { new CellCoord(0, 0), new CellCoord(1, 0) }, new[] { piece });
             var session = new PuzzleSession(level);
