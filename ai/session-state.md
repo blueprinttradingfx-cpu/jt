@@ -595,3 +595,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - The latest Settings feedback regression test is therefore covered by the owner-confirmed passing suite.
 - Phase 3 Editor verification remains passed. This confirmation does not imply Android build/signing/device QA, GPGS integration, Play Console configuration, or final release acceptance.
 - Phase 2 remains explicitly skipped. Plugin-specific work remains deferred until the owner installs the plugins.
+
+## Home screen ported from the new design (artifact version 25)
+- `HomeScreenLayout`: cocoa coin chip moved right (x 262); Block Pals style title ("Jiga" cream, "Cats" teal, stacked 7px extrusion via Shadow components, which `TmpMirror` renders as TMP copies); cocoa PUZZLE tab; hero is now Railey (`RaileyAvatarView`, centre) plus five separate cats (`MascotCatView`: cream, brown, orange, gray, black) peeking over a wooden platform; no rug, grid pieces, yarn or flower. The 44px grid overlay stays (a test expects 29 children).
+- Daily card: cocoa face, cream date tile with coral band, gold pill. PLAY: teal. Nav buttons: 68px rounded squares (gold, pink, lavender) with new `CozyIcons` vector icons (trophy, bag with heart, 8-tooth gear), baked at 6 texels per unit.
+- Removed the old CreatePal/BuildCap block characters and the old box-built nav icons.
+- Not compiled or checked on device. Positions of Railey and the cats are from the artifact and need a look: Railey's picture is cut at the bottom of its square, so check his chest sits behind the platform.
