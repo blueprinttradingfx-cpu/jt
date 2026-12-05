@@ -709,6 +709,11 @@ namespace JT.Runtime.Flow
                 // visible toggles so they continue to represent durable preferences.
                 _settingsLayout.SetAudioSettings(_progression.SoundEnabled,
                     _progression.MusicEnabled, _progression.VibrationEnabled);
+                _settingsLayout.SetAudioSettingsStatus("Couldn't save settings. Try again.");
+            }
+            else if (_settingsLayout != null)
+            {
+                _settingsLayout.SetAudioSettingsStatus(string.Empty);
             }
         }
 
