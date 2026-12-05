@@ -83,3 +83,28 @@ When additional languages are approved:
 This audit began as a source inspection. The follow-up implementation removed the obsolete Remove Ads UI and route, retained the Hint purchase flow, and updated regression tests and active documentation. Unity compilation, EditMode/PlayMode execution, runtime screenshots, and device rendering remain unverified after these changes. The existing test suite includes Shop, leaderboard, modal, and localization coverage, but its latest execution must be performed in the agreed Unity Editor.
 
 Phase 2 remains skipped. Phase 3 Editor verification remains pending. GPGS plugin installation/configuration remains deferred until the owner installs the plugin. Android build/signing/device QA remains deferred.
+
+
+## 7. Settings persistence and leaderboard failure messaging — 2026-12-05
+
+### Settings behavior
+
+The Settings modal loads Sound, Music, and Vibration from the persisted GameProgression profile. Each toggle immediately attempts to save the complete preference snapshot. If persistence fails, the progression model retains/restores its prior values and ScreenFlowController resets the visible toggles to those values.
+
+**Known UX limitation:** the rollback is currently silent. The player sees the toggle return to its prior state but receives no explicit explanation that the preference could not be saved. This is truthful state behavior, but the failure feedback could be clearer. Do not claim a preference was saved unless the write succeeds. A future UI change may add a concise, accessible status message; no new Settings control was introduced in this audit.
+
+### Leaderboard failure states
+
+The player-facing status messages were revised to avoid exposing Inspector/component setup instructions:
+- Missing service component: “Leaderboards are unavailable right now. Please try again later.”
+- Missing leaderboard ID: “Leaderboards are not available yet. Please try again later.”
+- Provider unavailable: “Google Play Games is unavailable right now. Please try again later.”
+- Sign-in failure: asks the player to check their Google Play Games account and retry.
+- Native leaderboard UI/API unavailable: gives a neutral retry message.
+- Open failure: gives a neutral retry message.
+
+The provider still logs diagnostic detail for developers. Score submission failure remains a developer warning only; it does not block or reverse locally persisted completion. Automatic authentication failure at startup is also logged, while a player receives a status message when they request the leaderboard. No provider API behavior or plugin dependency was changed.
+
+### Verification boundary
+
+These are source-level copy changes. Verify the messages against actual plugin failure callbacks and device behavior after GPGS installation. Settings persistence failure feedback remains a documented UX limitation. Unity compile, EditMode/PlayMode execution, and visual QA remain pending.
