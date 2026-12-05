@@ -569,3 +569,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `UiAccessibilityAudit` still audits mirrored (disabled) Text.
 - Texts not created through `UiFont.Apply` (old scene objects) are untouched.
 - Not compiled or checked on device. Look at text size, vertical position and the outline/shadow look on Home title, hard-mode numbers and the "-50" float.
+
+## Block Pals style buttons and panels
+- New `CozySprites.Face(w,h,radius,top,bottom,highlightPx,highlightAlpha)` (exact-size baked gradient face with a light top band) and `CozySprites.Soft(...)` (blurred ambient shadow).
+- `HomeScreenLayout.Panel` now draws a flat darker lip 5px below plus a `Face` (was the shared tinted rounded cell). PLAY has an ambient shadow; Ranks/Shop/Settings are round `Face` buttons with a lip and ambient shadow.
+- `RoundedCellSpriteFactory` is now flat white (no 0.76-to-1 grey fade), so every screen that tints it (modals, shop, pause, game over, HUD) loses the grey bottom.
+- Other screens still use the tinted sprite, flat. Next, if wanted: move their buttons to `Face` too.
+- Not compiled or checked on device.

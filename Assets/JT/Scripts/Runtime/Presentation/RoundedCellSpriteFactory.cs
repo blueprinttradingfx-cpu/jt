@@ -40,10 +40,8 @@ namespace JT.Runtime.Presentation
                         continue;
                     }
 
-                    float shade = Mathf.Lerp(0.76f, 1f, normalizedY);
-                    float upperSheen = SmoothStep(0.68f, 0.96f, normalizedY) * 0.07f;
-                    float lowerShade = (1f - SmoothStep(0.02f, 0.24f, normalizedY)) * 0.12f;
-                    shade = Mathf.Clamp01(shade + upperSheen - lowerShade);
+                    // Flat white: tint supplies the whole colour, so light panels no longer fade to grey.
+                    float shade = 1f;
 
                     byte channel = (byte)Mathf.RoundToInt(shade * 255f);
                     byte opacity = (byte)Mathf.RoundToInt(alpha * 255f);

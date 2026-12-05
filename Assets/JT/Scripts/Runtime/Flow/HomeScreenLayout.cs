@@ -347,6 +347,10 @@ namespace JT.Runtime.Flow
 
         private void BuildPlayButton(RectTransform root)
         {
+            float ambientPad;
+            Sprite ambient = CozySprites.Soft(350f, 78f, 28f, 20f, new Color(0.3f, 0.15f, 0.05f, 0.35f), out ambientPad);
+            AddSprite(root, "PlayAmbient", 20f - ambientPad, 604f + 14f - ambientPad,
+                350f + (2f * ambientPad), 78f + (2f * ambientPad), ambient).raycastTarget = false;
             RectTransform play = Panel("PlayButton", root, 20f, 604f, 350f, 78f,
                 Hex("FF8E3A"), Hex("A84A10"), 28f);
             Label("Text", play, "PLAY", 0f, 0f, 350f, 78f, 37,
@@ -371,8 +375,14 @@ namespace JT.Runtime.Flow
             Action<RectTransform, Color> drawIcon, Action clicked)
         {
             const float size = 64f, top = 730f;
-            AddSprite(root, title + "Shadow", x, top + 5f, size, size, FaceSprites.Ellipse(size, size, shadow));
-            Image tile = AddSprite(root, title + "Tile", x, top, size, size, FaceSprites.Ellipse(size, size, face));
+            float ambientPad;
+            Sprite ambient = CozySprites.Soft(size, size, size / 2f, 10f, new Color(0.3f, 0.15f, 0.05f, 0.3f), out ambientPad);
+            Image ambientImage = AddSprite(root, title + "Ambient", x - ambientPad, top + 8f - ambientPad,
+                size + (2f * ambientPad), size + (2f * ambientPad), ambient);
+            ambientImage.raycastTarget = false;
+            AddSprite(root, title + "Shadow", x, top + 5f, size, size, CozySprites.Face(size, size, size / 2f, shadow, shadow, 0f, 0f));
+            Image tile = AddSprite(root, title + "Tile", x, top, size, size,
+                CozySprites.Face(size, size, size / 2f, Color.Lerp(face, Color.white, 0.18f), face, 3f, 0.4f));
             tile.raycastTarget = true;
             RectTransform icon = CreateRect("Icon", tile.rectTransform);
             Place(icon, 12f, 12f, 40f, 40f);
@@ -418,20 +428,21 @@ namespace JT.Runtime.Flow
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
             float width, float height, Color face, Color shadow, float radius)
         {
+            // Block Pals layering: a flat darker copy 5px below (the lip), then the face with a
+            // light band along its top edge. Both are baked at their exact size.
             RectTransform shadowRt = CreateRect(name + "Shadow", parent);
             Place(shadowRt, x, y + 5f, width, height);
             Image shadowImage = shadowRt.gameObject.AddComponent<Image>();
-            shadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            shadowImage.type = Image.Type.Sliced;
-            shadowImage.color = shadow;
+            shadowImage.sprite = CozySprites.Face(width, height, radius, shadow, shadow, 0f, 0f);
+            shadowImage.type = Image.Type.Simple;
             shadowImage.raycastTarget = false;
 
             RectTransform rt = CreateRect(name, parent);
             Place(rt, x, y, width, height);
             Image image = rt.gameObject.AddComponent<Image>();
-            image.sprite = RoundedCellSpriteFactory.GetSprite();
-            image.type = Image.Type.Sliced;
-            image.color = face;
+            image.sprite = CozySprites.Face(width, height, radius, Color.Lerp(face, Color.white, 0.14f), face, 3f, 0.4f);
+            image.type = Image.Type.Simple;
+            image.color = Color.white;
             return rt;
         }
 

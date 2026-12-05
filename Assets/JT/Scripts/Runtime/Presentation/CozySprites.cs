@@ -241,6 +241,61 @@ namespace JT.Runtime.Presentation
             return sprite;
         }
 
+        /// <summary>
+        /// A button/panel face baked at its exact size (Block Pals style): top-to-bottom two-colour
+        /// gradient and a light band along the top edge. Colours are baked in; use Image.Type.Simple
+        /// and a white tint. Put a darker flat copy a few px below it for the raised lip.
+        /// </summary>
+        public static Sprite Face(float w, float h, float radius, Color top, Color bottom,
+            float highlightPx, float highlightAlpha)
+        {
+            string key = "face|" + K(w) + "|" + K(h) + "|" + K(radius) + "|" + ColorUtility.ToHtmlStringRGBA(top) + "|" +
+                         ColorUtility.ToHtmlStringRGBA(bottom) + "|" + K(highlightPx) + "|" + K(highlightAlpha);
+            return Bake(key, w, h, (x, y) =>
+            {
+                float cover = Cov(RoundBoxSdf(x, y, w, h, radius));
+                if (cover <= 0f) return Color.clear;
+                Color c = Color.Lerp(top, bottom, y / h);
+                if (highlightPx > 0f)
+                {
+                    float band = 1f - Cov(RoundBoxSdf(x, y - highlightPx, w, h, radius));
+                    float a = highlightAlpha * band;
+                    c = Color.Lerp(c, Color.white, a);
+                }
+                c.a = cover;
+                return c;
+            });
+        }
+
+        /// <summary>
+        /// A blurred rounded-box shadow. The sprite is bigger than the box by pad on every side;
+        /// place it at (x - pad, y - pad) with size (w + 2 pad, h + 2 pad). Image.Type.Simple.
+        /// </summary>
+        public static Sprite Soft(float w, float h, float radius, float blur, Color color, out float pad)
+        {
+            pad = Mathf.Ceil(blur * 1.2f);
+            float p = pad;
+            string key = "soft|" + K(w) + "|" + K(h) + "|" + K(radius) + "|" + K(blur) + "|" + ColorUtility.ToHtmlStringRGBA(color);
+            return Bake(key, w + (2f * p), h + (2f * p), (x, y) =>
+            {
+                float sdf = RoundBoxSdf(x - p, y - p, w, h, radius);
+                float a = Mathf.Clamp01(0.5f - (sdf / blur));
+                a = a * a * (3f - (2f * a));
+                Color c = color;
+                c.a *= a;
+                return c;
+            });
+        }
+
+        private static float RoundBoxSdf(float x, float y, float w, float h, float radius)
+        {
+            radius = Mathf.Min(radius, Mathf.Min(w, h) * 0.5f);
+            float px = Mathf.Abs(x - (w * 0.5f)) - ((w * 0.5f) - radius);
+            float py = Mathf.Abs(y - (h * 0.5f)) - ((h * 0.5f) - radius);
+            float ox = Mathf.Max(px, 0f), oy = Mathf.Max(py, 0f);
+            return Mathf.Min(Mathf.Max(px, py), 0f) + Mathf.Sqrt((ox * ox) + (oy * oy)) - radius;
+        }
+
         // ---- helpers -----------------------------------------------------------
 
         private static Sprite Bake(string key, float w, float h, System.Func<float, float, Color> sample)
