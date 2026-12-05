@@ -113,9 +113,29 @@ namespace JT.Runtime.Board
                 {
                     bool up = HasTarget(targetCells, cell.X, cell.Y + 1), down = HasTarget(targetCells, cell.X, cell.Y - 1);
                     bool left = HasTarget(targetCells, cell.X - 1, cell.Y), right = HasTarget(targetCells, cell.X + 1, cell.Y);
-                    image.sprite = FaceSprites.CornerBox(!up && !left, !up && !right, !down && !right, !down && !left);
-                    image.type = Image.Type.Simple;
-                    cellRect.sizeDelta = new Vector2(pitch, pitch);
+                    if (cozyRug)
+                    {
+                        // Design slot: a separate rounded square with a crisp white ring.
+                        image.sprite = CozySprites.Slice(8, Color.white, Color.clear, 0);
+                        image.type = Image.Type.Sliced;
+                        cellRect.sizeDelta = new Vector2(pitch - 4f, pitch - 4f);
+                        var ringGo = new GameObject("SlotRing", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                        ringGo.transform.SetParent(cellRect, false);
+                        var ringRect = (RectTransform)ringGo.transform;
+                        ringRect.anchorMin = Vector2.zero;
+                        ringRect.anchorMax = Vector2.one;
+                        ringRect.offsetMin = ringRect.offsetMax = Vector2.zero;
+                        Image ring = ringGo.GetComponent<Image>();
+                        ring.sprite = CozySprites.Outlined(8, Color.clear, Color.white, 2.5f);
+                        ring.type = Image.Type.Sliced;
+                        ring.raycastTarget = false;
+                    }
+                    else
+                    {
+                        image.sprite = FaceSprites.CornerBox(!up && !left, !up && !right, !down && !right, !down && !left);
+                        image.type = Image.Type.Simple;
+                        cellRect.sizeDelta = new Vector2(pitch, pitch);
+                    }
                 }
                 image.color = targetCellColor;
                 image.raycastTarget = false;
@@ -305,7 +325,7 @@ namespace JT.Runtime.Board
             if (cozyRug)
             {
                 // Cozy look: pale cells set into the pink rug, with soft candy preview colours.
-                targetCellColor = new Color(1f, 1f, 1f, 0.3f);
+                targetCellColor = new Color(1f, 1f, 1f, 0.14f);
                 occupiedCellColor = new Color(0.94f, 0.62f, 0.43f, 0.92f);
                 validPreviewColor = new Color(0.55f, 0.93f, 0.62f, 0.85f);
                 invalidPreviewColor = new Color(1f, 0.45f, 0.45f, 0.85f);
@@ -319,15 +339,38 @@ namespace JT.Runtime.Board
         // A rounded pink rug (shadow, body and inner trim) sized to the target's bounding box.
         private void BuildRug(float width, float height, float pitch)
         {
-            float pad = pitch * 0.55f;
+            // Mat design: pink body with an 8px darker base, a zigzag, a 5px darker rim and a 3px
+            // translucent white ring just inside it.
+            float pad = pitch * 0.45f;
             var size = new Vector2(width + (pad * 2f), height + (pad * 2f));
-            SetRugLayer("RugShadow", 0, new Vector2(0f, -10f), size,
-                CozySprites.Slice(26, CozyPalette.Hex("C45C82"), Color.clear, 0));
+            SetRugLayer("RugShadow", 0, new Vector2(0f, -8f), size,
+                CozySprites.Slice(26, CozyPalette.Hex("B85A74"), Color.clear, 0));
             SetRugLayer("Rug", 1, Vector2.zero, size,
-                CozySprites.Slice(26, CozyPalette.RugPink, new Color(CozyPalette.RugLight.r,
-                    CozyPalette.RugLight.g, CozyPalette.RugLight.b, 0.9f), 4));
-            SetRugLayer("RugTrim", 2, Vector2.zero, size - new Vector2(pad * 0.9f, pad * 0.9f),
-                CozySprites.Slice(20, new Color(1f, 1f, 1f, 0.1f), new Color(1f, 1f, 1f, 0.35f), 2));
+                CozySprites.Slice(26, CozyPalette.Hex("F6A9BC"), CozyPalette.Hex("EE86A0"), 5));
+            Transform rug = _rectTransform.Find("Rug");
+            if (rug != null)
+            {
+                if (rug.GetComponent<Mask>() == null) rug.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                Transform pattern = rug.Find("RugPattern");
+                Image patternImage;
+                if (pattern == null)
+                {
+                    var go = new GameObject("RugPattern", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    go.transform.SetParent(rug, false);
+                    var prt = (RectTransform)go.transform;
+                    prt.anchorMin = Vector2.zero;
+                    prt.anchorMax = Vector2.one;
+                    prt.offsetMin = prt.offsetMax = Vector2.zero;
+                    patternImage = go.GetComponent<Image>();
+                }
+                else patternImage = pattern.GetComponent<Image>();
+                patternImage.sprite = CozySprites.Chevron(0.2f);
+                patternImage.type = Image.Type.Tiled;
+                patternImage.color = Color.white;
+                patternImage.raycastTarget = false;
+            }
+            SetRugLayer("RugTrim", 2, Vector2.zero, size - new Vector2(10f, 10f),
+                CozySprites.Outlined(21, Color.clear, new Color(1f, 1f, 1f, 0.5f), 3f));
         }
 
         private void SetRugLayer(string layerName, int siblingIndex, Vector2 offset, Vector2 size, Sprite sprite)

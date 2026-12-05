@@ -116,6 +116,92 @@ namespace JT.Runtime.Presentation
             return sprite;
         }
 
+        /// <summary>
+        /// A 9-slice rounded outline: a flat fill and a crisp ring of the given thickness just inside
+        /// the edge (the design's rug slots: white 2.5px ring over a faint white fill). Tint white.
+        /// </summary>
+        public static Sprite Outlined(int radius, Color fill, Color ring, float thickness)
+        {
+            string key = "outl|" + radius + "|" + ColorUtility.ToHtmlStringRGBA(fill) + "|" +
+                         ColorUtility.ToHtmlStringRGBA(ring) + "|" + K(thickness);
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            int designSize = (radius * 2) + 6;
+            int size = designSize * Scale;
+            var pixels = new Color32[size * size];
+            float half = designSize * 0.5f;
+            float corner = half - radius;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float px = Mathf.Abs(((x + 0.5f) / Scale) - half) - corner;
+                    float py = Mathf.Abs(((y + 0.5f) / Scale) - half) - corner;
+                    float outside = Mathf.Sqrt((Mathf.Max(px, 0f) * Mathf.Max(px, 0f)) +
+                                               (Mathf.Max(py, 0f) * Mathf.Max(py, 0f)));
+                    float d = Mathf.Min(Mathf.Max(px, py), 0f) + outside - radius;
+                    float inside = Mathf.Clamp01(0.5f - (d * Scale));
+                    if (inside <= 0f)
+                    {
+                        pixels[(y * size) + x] = new Color32(255, 255, 255, 0);
+                        continue;
+                    }
+
+                    float band = Mathf.Clamp01(0.5f + ((d + thickness) * Scale));
+                    Color c = Color.Lerp(fill, ring, band);
+                    c.a = Mathf.Lerp(fill.a, ring.a, band) * inside;
+                    pixels[(y * size) + x] = c;
+                }
+            }
+
+            Texture2D texture = BakedTexture.Create(size, size, pixels, TextureWrapMode.Clamp);
+            float border = (radius + 2f) * Scale;
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
+                SliceUnitsPerPixel, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            Cache[key] = sprite;
+            return sprite;
+        }
+
+        /// <summary>
+        /// Tileable 48 design px zigzag (the design rug's chevron): faint white V stripes.
+        /// Use Image.Type.Tiled, tint white, and mask it to the rug.
+        /// </summary>
+        public static Sprite Chevron(float alpha)
+        {
+            string key = "chev|" + K(alpha);
+            if (Cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            const int designSize = 48;
+            int size = designSize * Scale;
+            var pixels = new Color32[size * size];
+            const int sub = 2;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int hit = 0;
+                    for (int sy = 0; sy < sub; sy++)
+                        for (int sx = 0; sx < sub; sx++)
+                        {
+                            float dx = (x + ((sx + 0.5f) / sub)) / Scale;
+                            float dy = (y + ((sy + 0.5f) / sub)) / Scale;
+                            float tri = Mathf.Abs(dx - 24f);
+                            float v = Mathf.Repeat(dy + tri, 48f);
+                            if (v < 24f) hit++;
+                        }
+                    pixels[(y * size) + x] = new Color(1f, 1f, 1f, alpha * hit / (sub * sub));
+                }
+            }
+
+            Texture2D texture = BakedTexture.Create(size, size, pixels, TextureWrapMode.Repeat);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
+                SliceUnitsPerPixel, 0, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            Cache[key] = sprite;
+            return sprite;
+        }
+
         /// <summary>Tileable warm wood planks (use Image.Type.Tiled, tint white).</summary>
         public static Sprite WoodFloor()
         {

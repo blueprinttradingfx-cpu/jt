@@ -556,3 +556,9 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - New `Presentation/BakedTexture.Create`: colour-bleeds transparent pixels, builds a mip chain, Trilinear. Used by `FaceSprites.Bake`, `CozySprites` (Bake, Slice, WoodFloor) and `RoundedCellSpriteFactory`.
 - Why: the Editor Game view (and low-res phones) shows the 4x art at about a third of its size; plain bilinear without mips samples too few texels and looks jagged and shimmery.
 - Not compiled or checked. Check the Editor Game view and the device. Text (legacy Text) is untouched.
+
+## Board rug and grid matched to the Mat design
+- Rug: body F6A9BC with 5px EE86A0 rim, masked 48px zigzag (`CozySprites.Chevron`, white 20%), 3px white-50% inset ring (`RugTrim`, `CozySprites.Outlined`), 8px B85A74 base. Pad is now 0.45 pitch.
+- Target cells in the cozy look: separate rounded squares (pitch-4, white 14%) with a `SlotRing` child (white 2.5px ring), like the design.
+- TextMeshPro: not started. The project has no TMP Essential Resources imported (`Assets/TextMesh Pro` missing), which TMP needs; human step in Unity: Window > TextMeshPro > Import TMP Essential Resources.
+- Not compiled or checked on device.
