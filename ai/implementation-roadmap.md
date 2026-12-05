@@ -117,6 +117,27 @@ Acceptance:
 - [x] No Bomb or Swap runtime feature, Shop item, inventory, purchase path, or gameplay action remains.
 - [x] All actions preserve exact-completion rules; Hint only previews a solver witness placement.
 
+
+## Phase 5 — Launch, live operations, and post-release optimization
+
+Status: **Operational foundation and launch plan established; production activation is gated on Phase 4 release acceptance.** See `Docs/Operations/Phase-5-Live-Operations.md`.
+
+- [x] Define stability-first incident severity and response workflow.
+- [x] Define privacy-minimized analytics event allowlist as a proposal only; no SDK or event transmission approved.
+- [x] Define progression/economy review dimensions without changing game rules.
+- [x] Define Android performance/compatibility test matrix.
+- [x] Define player feedback intake and triage requirements.
+- [x] Define content-batch solvability and regression requirements.
+- [x] Define release record, staged rollout, artifact retention, and rollback workflow.
+- [ ] Complete Phase 4 release candidate and required Unity/device verification.
+- [ ] Approve support destination and operational owner.
+- [ ] Establish target-device performance baselines.
+- [ ] Approve any telemetry provider, data purpose, retention, disclosure, and kill switch before implementation.
+- [ ] Activate production monitoring/analytics only after explicit approval and privacy review.
+
+Phase 5 does not add ads, billing, tracking, cloud save, accounts, push notifications, or live-service SDKs. Phase 2 remains skipped. See the Phase 5 document for the activation boundary and acceptance gates.
+
+
 ## Phase E — Monetization
 
 Status: **skipped by product decision.** No ad SDK, ad placements, billing SDK, purchase flow, or monetization integration will be implemented in this phase. Reopen only if the product decision changes.
