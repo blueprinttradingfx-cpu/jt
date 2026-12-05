@@ -161,3 +161,26 @@ Use these dimensions for each release review. Establish numeric targets only aft
 - Phase 3: production polish — Unity verification remains pending.
 - Phase 4: release integration — source preflight complete; external and Unity verification gates remain open.
 - Phase 5: operational foundation — plan and templates can be prepared now; live activation remains gated.
+
+
+## 7. Ready-to-use operating templates
+
+The following repository templates are now available:
+
+- [Release record](Templates/Release-Record.md) — source/build identity, artifact checksum, test evidence, rollout, and sign-off.
+- [Incident record](Templates/Incident-Record.md) — severity, impact, reproduction, response timeline, mitigation, and closure.
+- [Player feedback intake](Templates/Player-Feedback-Intake.md) — privacy-minimized report intake and triage.
+- [Android device test matrix](Templates/Android-Device-Test-Matrix.md) — repeatable device/scenario measurements, lifecycle, audio, haptics, and save checks.
+- [Economy and progression review](Templates/Economy-and-Progression-Review.md) — Normal, Hard, Daily, Hint, and coin observations without unauthorized balancing changes.
+- [Content batch acceptance](Templates/Content-Batch-Checklist.md) — deterministic reproduction, witness validation, independent solver checks, and regression gates.
+- [Release notes](Templates/Release-Notes.md) — public-facing update communication with internal-only evidence fields clearly marked.
+- [Telemetry approval record](Templates/Telemetry-Approval-Record.md) — mandatory decision record before any analytics/crash SDK or endpoint.
+- [Operational metrics dictionary](Operational-Metrics-Dictionary.md) — metric definitions, denominators, caveats, and guardrails.
+- [Release and incident runbook](Release-and-Incident-Runbook.md) — pre-rollout, pause, response, forward-fix, and post-incident procedure.
+- [Weekly quality review](Weekly-Quality-Review.md) — repeatable operational review and decision log.
+
+## 8. Phase 5 preparation completed in repository
+
+The documentation foundation is complete. These deliverables are usable immediately for internal development and QA records. They do not constitute live monitoring, player support, telemetry, or a production rollout.
+
+**Not performed:** no Unity source/runtime changes, package or SDK additions, network endpoints, analytics collection, crash-reporting activation, Play Console changes, public support destination, Android build, signing, or device test. Those actions require Phase 4 acceptance and the relevant owner approvals.
