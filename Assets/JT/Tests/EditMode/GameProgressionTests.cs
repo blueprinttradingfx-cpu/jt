@@ -439,15 +439,15 @@ namespace JT.Domain.Tests
 
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: profile listener failed"));
-            raiseAction.Invoke(hud, new object[] { hud.ProfileRequested });
+            raiseAction.Invoke(hud, new object[] { GetEventDelegate(hud, nameof(MockupHudController.ProfileRequested)) });
 
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: hint listener failed"));
-            raiseAction.Invoke(hud, new object[] { hud.HintRequested });
+            raiseAction.Invoke(hud, new object[] { GetEventDelegate(hud, nameof(MockupHudController.HintRequested)) });
 
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: power-up failure listener failed"));
-            raisePowerUp.Invoke(hud, new object[] { hud.PowerUpActivationFailed, PowerUpKind.Hint });
+            raisePowerUp.Invoke(hud, new object[] { GetEventDelegate(hud, nameof(MockupHudController.PowerUpActivationFailed)), PowerUpKind.Hint });
 
             Assert.AreEqual(1, profileCalls);
             Assert.AreEqual(1, hintCalls);
@@ -512,13 +512,13 @@ namespace JT.Domain.Tests
 
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: secondary back listener failed"));
-            raiseAction.Invoke(screen, new object[] { screen.BackPressed });
+            raiseAction.Invoke(screen, new object[] { GetEventDelegate(screen, nameof(SecondaryScreenLayout.BackPressed)) });
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: secondary purchase listener failed"));
-            raisePowerUp.Invoke(screen, new object[] { screen.ShopPurchasePressed, PowerUpKind.Hint });
+            raisePowerUp.Invoke(screen, new object[] { GetEventDelegate(screen, nameof(SecondaryScreenLayout.ShopPurchasePressed)), PowerUpKind.Hint });
             LogAssert.Expect(LogType.Exception,
                 new Regex("^(System\\.)?InvalidOperationException: secondary audio listener failed"));
-            raiseAudio.Invoke(screen, new object[] { screen.AudioSettingsChanged, true, false, true });
+            raiseAudio.Invoke(screen, new object[] { GetEventDelegate(screen, nameof(SecondaryScreenLayout.AudioSettingsChanged)), true, false, true });
 
             Assert.AreEqual(1, backCalls);
             Assert.AreEqual(1, purchaseCalls);
@@ -3046,6 +3046,14 @@ namespace JT.Domain.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(read, "TryRead method must remain available to the service.");
             return read.Invoke(_progression, new object[] { path });
+        }
+
+        private static Delegate GetEventDelegate(object target, string eventName)
+        {
+            FieldInfo backingField = target.GetType().GetField(eventName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(backingField, "Missing event backing field: " + eventName);
+            return backingField.GetValue(target) as Delegate;
         }
 
         private static void SetPrivateField(object target, string name, object value)
