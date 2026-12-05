@@ -229,3 +229,11 @@ A source audit of the active Settings screen found only Sound, Music, Vibration,
 - Verify links resolve publicly and remain valid before store submission.
 
 No placeholder URL, email address, legal text, or nonfunctional Settings control was added. This is a source audit only; it is not legal review or Play Console verification. Detailed evidence and limitations are in [Privacy and Data Inventory](Privacy-and-Data-Inventory.md).
+
+
+## 11. Settings and leaderboard failure-state UX
+
+- Settings toggles load the persisted Sound/Music/Vibration values and immediately attempt to save each updated preference snapshot. If the write fails, the model's previous values are restored and the visible toggles are reset to match. The current failure rollback is silent; this remains a UX improvement candidate, not a persistence correctness claim beyond the source path.
+- Leaderboard player-facing failures no longer expose Unity Inspector or GameRoot setup instructions. Missing service/configuration, provider unavailability, sign-in failure, and native UI/API failure now use concise retry-oriented messages.
+- Developer diagnostics remain in logs. Failed score submission does not block local progression or undo a durable level completion. Startup authentication failure is logged; the player-facing status is shown when they request the leaderboard.
+- These are source-copy changes only. Verify actual plugin callback semantics and all status paths after GPGS installation. No plugin was installed and no Unity tests or device checks were run.
