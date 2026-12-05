@@ -123,7 +123,7 @@ These checks require Unity execution and/or listening; source inspection is not 
 
 - Phase 2 remains skipped by owner decision; this document does not mark its Android build-hardening work complete.
 - No Android build, signing, keystore creation, Play Console mutation, or device test is performed by this source-only pass.
-- Phase 3 remains awaiting Unity compilation, complete TestRunner execution, and PlayMode verification.
+- Phase 3 Editor verification is owner-confirmed passed: Unity compilation and the complete EditMode TestRunner pass; the owner also confirmed scene opening, navigation, core gameplay, Daily/Hard, Hint purchase, Settings persistence, and ad-free UI behavior. PlayMode/device-specific release QA remains separate.
 - Phase 4 is in progress. A release candidate must not be called ready until every blocking gate above has evidence.
 
 ## 7. Official platform references
@@ -175,7 +175,7 @@ Recheck these official documents when selecting/importing the plugin release and
 - [ ] Review runtime log volume and sensitive-data exposure in a release player; confirm Player.log and platform crash behavior.
 - [ ] Recheck scene inclusion and first-scene startup in the actual Android build.
 
-This audit is repository-source-only. No serialized PlayerSettings, scene, build target, signing, or asset assignments were changed. Phase 2 remains skipped; Phase 3 Editor verification and all Android build/device work remain pending.
+This audit is repository-source-only. No serialized PlayerSettings, scene, build target, signing, or asset assignments were changed. Phase 2 remains skipped; Android build/device work remains pending.
 
 
 
@@ -279,3 +279,12 @@ The owner reports the following checks passed in Unity Editor `6000.6.5f1`:
 **Phase 3 Editor verification is owner-confirmed passed.** This report does not establish Android build, signing, physical-device, GPGS, store listing, privacy/legal, or Play Console verification. Phase 2 remains explicitly skipped. GPGS plugin work remains deferred until the owner installs the plugin.
 
 A subsequent source-only improvement added visible Settings preference-save failure feedback and a focused EditMode test. That new change still requires a fresh Unity compile and EditMode TestRunner run before it can be marked verified.
+
+
+## 14. Latest Settings feedback verification — owner-confirmed, 2026-12-05
+
+- Owner confirms that Unity compilation and the complete EditMode TestRunner pass after the Settings preference-save feedback changes.
+- This verifies the added Settings_ShowsAndClearsPreferenceSaveFailureStatus regression test alongside the current EditMode suite.
+- Phase 3 Editor verification remains passed. The earlier note that the Settings feedback change awaited compilation/TestRunner is superseded by this confirmation.
+- This does not constitute Android build/signing, physical-device, GPGS, Play Console, privacy/legal, audio-listening, or final visual release acceptance.
+- Phase 2 remains explicitly skipped. GPGS plugin installation and plugin-specific configuration remain deferred until the owner installs the plugin.
