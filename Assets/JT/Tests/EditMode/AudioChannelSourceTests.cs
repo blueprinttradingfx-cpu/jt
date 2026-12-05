@@ -67,15 +67,23 @@ namespace JT.Domain.Tests
         [Test]
         public void GameAudioService_SubsystemRegistrationClearsSingletonReference()
         {
-            _serviceHost = new GameObject("GameAudioServiceStaticResetTests");
-            _service = _serviceHost.AddComponent<GameAudioService>();
-            Assert.AreSame(_service, GameAudioService.Instance);
-
             MethodInfo reset = typeof(GameAudioService).GetMethod(
                 "ResetInstance", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.IsNotNull(reset);
             reset.Invoke(null, null);
 
+            _serviceHost = new GameObject("GameAudioServiceStaticResetTests");
+            _service = _serviceHost.AddComponent<GameAudioService>();
+            if (GameAudioService.Instance == null)
+            {
+                MethodInfo awake = typeof(GameAudioService).GetMethod(
+                    "Awake", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(awake);
+                awake.Invoke(_service, null);
+            }
+            Assert.AreSame(_service, GameAudioService.Instance);
+
+            reset.Invoke(null, null);
             Assert.IsNull(GameAudioService.Instance);
         }
 
