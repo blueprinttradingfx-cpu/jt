@@ -1,3 +1,4 @@
+using JT.Runtime.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -108,7 +109,8 @@ namespace JT.Runtime.Flow
             for (int i = 0; i < labels.Length; i++)
             {
                 Text label = labels[i];
-                if (label == null || !label.enabled || string.IsNullOrEmpty(label.text))
+                if (label == null || (!label.enabled && label.GetComponent<TmpMirror>() == null) ||
+                    string.IsNullOrEmpty(label.text))
                     continue;
 
                 RectTransform labelRect = label.rectTransform;

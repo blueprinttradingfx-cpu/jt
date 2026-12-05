@@ -32,6 +32,7 @@ namespace JT.Runtime.Presentation
         public static void Apply(Text text, Font overrideFont, FontStyle style)
         {
             if (text == null) return;
+            TmpMirror.Attach(text);
             if (overrideFont != null)
             {
                 text.font = overrideFont;

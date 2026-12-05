@@ -562,3 +562,10 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Target cells in the cozy look: separate rounded squares (pitch-4, white 14%) with a `SlotRing` child (white 2.5px ring), like the design.
 - TextMeshPro: not started. The project has no TMP Essential Resources imported (`Assets/TextMesh Pro` missing), which TMP needs; human step in Unity: Window > TextMeshPro > Import TMP Essential Resources.
 - Not compiled or checked on device.
+
+## TextMeshPro rendering for UI text
+- TMP Essentials are imported (commit "tmp"). `JT.Runtime.asmdef` now references `Unity.TextMeshPro`.
+- New `Presentation/TmpMirror`: attached by `UiFont.Apply`. The legacy `Text` stays on the object as the data holder (all layouts, tests and `LocalizedUiText` unchanged) and is disabled; a TMP child mirrors text, colour, size, alignment, wrap, italic/bold, rich text, best fit, and each Outline/Shadow effect becomes offset TMP copies (no shader keywords, so build stripping can't remove them). Fredoka SDF font assets are created at runtime from the Resources TTFs with TMP's default font as fallback. Play mode only; EditMode tests see plain `Text`.
+- `UiAccessibilityAudit` still audits mirrored (disabled) Text.
+- Texts not created through `UiFont.Apply` (old scene objects) are untouched.
+- Not compiled or checked on device. Look at text size, vertical position and the outline/shadow look on Home title, hard-mode numbers and the "-50" float.

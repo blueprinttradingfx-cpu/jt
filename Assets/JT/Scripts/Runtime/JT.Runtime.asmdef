@@ -3,7 +3,8 @@
   "rootNamespace": "JT.Runtime",
   "references": [
     "JT.Domain",
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
