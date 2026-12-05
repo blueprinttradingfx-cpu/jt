@@ -523,3 +523,13 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Removed one stale source comment referring to the retired Remove Ads layout.
 - Updated Docs/Release/Copy-and-Localization-Audit.md and Docs/Release/Phase-4-Release-Integration.md.
 - Changes are source-only. Unity compile, EditMode/PlayMode, visual QA, and plugin callback/device verification remain pending. Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin integration remains deferred until owner installation.
+
+
+## Phase 4 audio/haptics audit — 2026-12-05
+
+- Traced runtime bootstrap: GameProgression creates GameAudioService and SoundDirector when absent, applies persisted Sound/Music preferences, and routes separate SoundEffect/Music AudioSources through AudioChannelSource.
+- Confirmed successful placement haptics are called only after durable placement persistence and are gated by the saved Vibration preference, mobile platform, and SystemInfo.supportsVibration.
+- Confirmed profile persistence on app pause and active-drag cancellation on pause/focus loss.
+- No source defect requiring a safe change was found. Audio interruption behavior is not explicitly controlled in SoundDirector and requires Android device QA. Listening approval, all cue/mix checks, independent mute behavior, and actual vibration behavior remain unverified.
+- Settings persistence failure currently rolls the toggle back silently; this remains a known UX limitation.
+- Phase 4 repository source preflight is complete. Phase 4 is **not release-complete**: GPGS plugin/resource setup, owner privacy/support inputs, Unity Editor verification, resolved Android target SDK review, final store assets/listing, Data safety review, signing, and Android device QA remain open. Phase 2 stays skipped; no Android build/signing/device work has been performed.
