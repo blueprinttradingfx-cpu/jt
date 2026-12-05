@@ -80,7 +80,9 @@ namespace JT.Domain.Tests
             Assert.That(content.Find("Heading").GetComponent<Text>().text,
                 Is.EqualTo("Global Leaderboards"));
             Assert.That(content.Find("Message").GetComponent<Text>().text,
-                Does.Contain("UTC−7 year-round"));
+                Does.Contain("highest normal level completed"));
+            Assert.That(content.Find("Message").GetComponent<Text>().text,
+                Does.Contain("Google Play Games rankings"));
             Assert.That(content.Find("NoFakeScores").GetComponent<Text>().text,
                 Does.Contain("Google Play Games"));
 
