@@ -221,7 +221,7 @@ namespace JT.Runtime.Flow
                     RefreshDailyChallenge();
             }
 
-            // Start-built layouts (including Remove Ads) are complete before the first LateUpdate.
+            // Start-built layouts are complete before the first LateUpdate.
             // Install once here so every generated Button receives feedback in all build types.
             if (!_buttonFeedbackInstalled)
             {
@@ -405,7 +405,7 @@ namespace JT.Runtime.Flow
             if (leaderboardService == null)
             {
                 _ranksLayout.SetLeaderboardStatus(
-                    "Add GooglePlayGamesLeaderboardService to GameRoot and configure the leaderboard ID.");
+                    "Leaderboards are unavailable right now. Please try again later.");
                 return;
             }
 
