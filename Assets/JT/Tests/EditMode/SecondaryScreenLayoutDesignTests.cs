@@ -52,6 +52,25 @@ namespace JT.Domain.Tests
         }
 
         [Test]
+        public void Settings_ShowsAndClearsPreferenceSaveFailureStatus()
+        {
+            Build(SecondaryScreenLayout.ScreenKind.Settings);
+
+            Transform status = _host.transform.Find(
+                "SafeAreaRoot/Content/SettingsCard/SettingsStatus");
+            Assert.That(status, Is.Not.Null);
+            Text label = status.GetComponent<Text>();
+            Assert.That(label, Is.Not.Null);
+            Assert.That(label.text, Is.Empty);
+
+            _layout.SetAudioSettingsStatus("Couldn't save settings. Try again.");
+            Assert.That(label.text, Is.EqualTo("Couldn't save settings. Try again."));
+
+            _layout.SetAudioSettingsStatus(string.Empty);
+            Assert.That(label.text, Is.Empty);
+        }
+
+        [Test]
         public void ShopConfirmation_UsesFullScreenDimmerAndCanBeDismissed()
         {
             Build(SecondaryScreenLayout.ScreenKind.Shop);
