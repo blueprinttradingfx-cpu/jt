@@ -503,3 +503,13 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Updated the copy/localization audit, Phase 4 tracker, and runtime README. The internal Phase F contract still selects native GPGS Daily; provider timeframe semantics must be confirmed after plugin/resource setup and Android verification.
 - No plugin, leaderboard resource, scene component, gameplay rule, save schema, or Android setting was changed. No Unity compilation, EditMode/PlayMode execution, or visual verification was performed.
 - Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin work remains deferred until owner installation.
+
+
+## Phase 4 privacy/legal/support surface audit — 2026-12-05
+
+- Inspected the active Settings builder in SecondaryScreenLayout.cs: it currently exposes Sound, Music, Vibration, display-only Language: English, and Close; no privacy policy, terms, support/contact, or legal-information route is present.
+- Bounded repository source searches found no app-owned Application.OpenURL/mailto link action and no verified public privacy-policy or support destination.
+- Recorded the gap and owner inputs in Docs/Release/Privacy-and-Data-Inventory.md and Docs/Release/Phase-4-Release-Integration.md.
+- No URL, email address, legal copy, placeholder link, or Settings control was invented or added. Owner must provide the public privacy-policy URL and developer support contact, decide whether Terms apply, and decide whether in-app links are required.
+- Policy review and Play Data safety declarations remain blocked on the exact final SDK/plugin set and actual package data flow. This was source inspection only; no Unity execution or legal review.
+- Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin integration remains deferred until owner installation.
