@@ -495,3 +495,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - No ads SDK, billing SDK, ad placement, purchase flow, save schema, progression rule, or puzzle gameplay behavior was added or changed.
 - Unity compilation, full EditMode TestRunner, PlayMode checks, scene opening, and visual verification have not been run after these changes. The source changes are committed on `main`; verify them in Unity 6000.6.5f1.
 - Phase 2 remains skipped. Phase 3 Editor verification remains pending. GPGS plugin installation/configuration remains deferred until owner installation.
+
+## Phase 4 leaderboard copy correction — 2026-12-05
+
+- Removed the player-facing claim that the Today leaderboard resets at midnight UTC−7 year-round. Ranks now describes the highest-normal-level metric and the provider's Today / All Time views without asserting a client-visible reset timezone.
+- Replaced the premature “Sign in with Google Play Games” instruction with neutral provider attribution. Missing service component, leaderboard ID, plugin, and authentication states remain surfaced by the existing status callback when a player selects a timeframe.
+- Updated the copy/localization audit, Phase 4 tracker, and runtime README. The internal Phase F contract still selects native GPGS Daily; provider timeframe semantics must be confirmed after plugin/resource setup and Android verification.
+- No plugin, leaderboard resource, scene component, gameplay rule, save schema, or Android setting was changed. No Unity compilation, EditMode/PlayMode execution, or visual verification was performed.
+- Phase 2 remains skipped; Phase 3 Editor verification remains pending; GPGS plugin work remains deferred until owner installation.
