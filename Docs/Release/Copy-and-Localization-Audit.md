@@ -39,11 +39,11 @@ The disabled store controls avoid granting a fake purchase, but the surrounding 
 
 **Implementation result:** removed the No Ads HUD tab, Shop card, modal route/layout, purchase/restore copy, Editor scene-builder references, and obsolete scene GameObjects/CanvasGroup. The Hint purchase flow is preserved. No ad or billing SDK was added.
 
-### P1 — Leaderboard reset explanation is overly technical and provider-dependent
+### P1 — Leaderboard copy and provider readiness
 
-`SecondaryScreenLayout.BuildRanks` currently tells players: `Today resets at midnight UTC−7 year-round`. This is implementation detail, not useful player-facing copy, and its exact reset semantics should be confirmed against the configured Google Play Games leaderboard resource and selected plugin. The native Today/All Time controls can remain; avoid promising a reset timezone in the UI unless it has been verified end to end.
+**Resolved in source:** `SecondaryScreenLayout.BuildRanks` now describes the ranking metric and the Today / All Time views without asserting a player-facing reset timezone. The static helper copy says rankings are provided by Google Play Games; it no longer tells players to sign in before the provider is configured. The existing status callback remains responsible for reporting missing component, missing leaderboard ID, unavailable plugin, and authentication failures.
 
-The Ranks screen also says players must sign in with Google Play Games. This is acceptable only after the plugin and leaderboard resource are configured; until then, the status must remain an honest unavailable/setup message and must not imply that the service is live.
+The internal Phase F contract still selects the provider's native Daily timeframe; the app does not calculate or promise a local reset boundary. Confirm the configured resource and actual native timeframe behavior after plugin installation and Android verification.
 
 ### P2 — English source copy and localization readiness
 
@@ -63,8 +63,8 @@ The Ranks screen also says players must sign in with Google Play Games. This is 
 - [x] Dynamic generated UI text uses the localization binding layer in the inspected screens.
 - [x] Settings identifies English as the current display language without implying a working selector.
 - [x] Removed the active Remove Ads HUD tab, Shop card, modal route, purchase/restore copy, and layout class. The ad-free launch does not advertise banners or a paid ad-removal product.
-- [ ] Verify Google Play Games Today reset semantics against the actual configured resource; simplify or remove the timezone claim.
-- [ ] Verify all leaderboard authentication/error statuses are understandable and accurately describe setup state.
+- [x] Removed the unverified reset-timezone promise from player-facing Ranks copy; the native provider timeframe remains the source of truth.
+- [ ] Verify all leaderboard authentication/error statuses are understandable and accurately describe setup state after the plugin and leaderboard resource are configured.
 - [ ] Run text clipping, wrapping, and contrast checks in Unity at 390 × 844 and narrow/short portrait sizes.
 - [ ] Review final store title, short description, full description, and screenshots after store assets and owner-provided listing inputs exist.
 
