@@ -131,7 +131,7 @@ namespace JT.Domain.Tests
             RectTransform rect = labelObject.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(200f, 50f);
             Text label = labelObject.GetComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.text = "Hidden";
             label.color = Color.white;
 
@@ -157,7 +157,7 @@ namespace JT.Domain.Tests
             labelObject.transform.SetParent(background.transform, false);
             labelObject.GetComponent<RectTransform>().sizeDelta = new Vector2(200f, 50f);
             Text label = labelObject.GetComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.text = "Sprite";
             label.color = Color.white;
 
