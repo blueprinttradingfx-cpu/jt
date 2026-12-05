@@ -388,7 +388,7 @@ namespace JT.Runtime.Flow
                 Hex("3A2A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
             Button playButton = play.gameObject.AddComponent<Button>();
             playButton.targetGraphic = play.GetComponent<Image>();
-            playButton.onClick.AddListener(() => PlayRaise(DailyPressed));
+            playButton.onClick.AddListener(() => Raise(PlayDailyPressed));
 
             RefreshDailyChallengeUi();
         }
