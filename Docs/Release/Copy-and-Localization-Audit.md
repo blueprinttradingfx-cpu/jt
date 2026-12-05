@@ -108,3 +108,18 @@ The provider still logs diagnostic detail for developers. Score submission failu
 ### Verification boundary
 
 These are source-level copy changes. Verify the messages against actual plugin failure callbacks and device behavior after GPGS installation. Settings persistence failure feedback remains a documented UX limitation. Unity compile, EditMode/PlayMode execution, and visual QA remain pending.
+
+
+## 8. Audio and haptics behavior — 2026-12-05
+
+The source path was traced from persisted preferences to runtime playback and successful placement feedback:
+
+- `GameProgression.Awake` ensures a `GameAudioService` and `SoundDirector` exist at runtime, then applies the loaded Sound/Music preferences.
+- Separate SoundEffect and Music AudioSources are registered through `AudioChannelSource`; the two persisted toggles independently mute their respective channels.
+- Procedural SFX/music sample generation runs on a worker task; Unity AudioClip creation and playback occur on the main thread. Render failure is logged and does not own or mutate gameplay state.
+- Haptics are requested only after a successful placement save and are gated by the persisted Vibration preference, mobile platform status, and `SystemInfo.supportsVibration`. Unsupported devices skip the request.
+- Application pause persists progression and cancels an active drag; focus loss also cancels an active drag and restores its last committed placement.
+
+**Remaining QA:** listen to every cue and the loop, test loop seam/levels/overlap/repeated cues, independently toggle Sound and Music, and verify interruption/background/foreground behavior and haptics on physical Android devices. The audio director does not implement an explicit app-focus/pause audio policy; confirm Unity/platform behavior on-device. The haptic implementation uses basic `Handheld.Vibrate()`, not custom intensity/pattern controls.
+
+This is a source-path audit only. It does not establish audible quality, Android device support, or successful Unity execution. The Settings save-failure rollback remains silent and is documented as a known UX limitation.
