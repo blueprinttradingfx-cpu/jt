@@ -256,6 +256,26 @@ No placeholder URL, email address, legal text, or nonfunctional Settings control
 - No explicit vibration pattern/intensity API is used; the current implementation calls Unity's basic `Handheld.Vibrate()`. Validate actual behavior and user expectations on supported devices.
 - No final listening approval can be inferred from source or sample-generation tests. Listen to all 11 SFX cues and the music loop; assess loop seam, mix balance, overlap, rapid events, and mute independence.
 - The audio renderer's asynchronous startup and runtime AudioClip creation still require Unity Play Mode validation, including render failure behavior and teardown.
-- The Settings persistence-failure rollback remains silent. It correctly restores the durable toggle state but does not explain the failed save to the player; this is recorded as a known UX limitation rather than silently changing the approved Settings layout.
+- Settings persistence-failure feedback is now implemented in source: a failed preference write restores the durable toggle state and shows a concise retry message in the Settings card; a subsequent successful write clears the message. A focused EditMode regression test was added. Unity verification of this latest change is pending.
 
 **Result:** source wiring is present and internally connected. No audio/haptics code change was justified by this audit. Unity compilation, EditMode/PlayMode execution, listening QA, interruption testing, and Android haptics verification remain pending.
+
+
+## 13. Owner-reported Unity Editor verification — 2026-12-05
+
+The owner reports the following checks passed in Unity Editor `6000.6.5f1`:
+
+- [x] Unity compilation succeeds.
+- [x] Complete EditMode TestRunner passes.
+- [x] First playable scene opens without missing references.
+- [x] Home screen and navigation work.
+- [x] Normal gameplay works.
+- [x] Pause, level completion, and Game Over flows work.
+- [x] Daily and Hard flows work.
+- [x] Shop Hint purchase works.
+- [x] Settings toggles persist.
+- [x] Ad-free UI cleanup is correct.
+
+**Phase 3 Editor verification is owner-confirmed passed.** This report does not establish Android build, signing, physical-device, GPGS, store listing, privacy/legal, or Play Console verification. Phase 2 remains explicitly skipped. GPGS plugin work remains deferred until the owner installs the plugin.
+
+A subsequent source-only improvement added visible Settings preference-save failure feedback and a focused EditMode test. That new change still requires a fresh Unity compile and EditMode TestRunner run before it can be marked verified.
