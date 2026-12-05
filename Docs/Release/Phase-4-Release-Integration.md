@@ -215,3 +215,17 @@ The source inventory and release copy findings are documented in [Copy and Local
 - Unity text clipping/wrapping, narrow portrait, and visual copy QA remain pending.
 
 This is a source inspection and documentation pass. Runtime UI/flow source, regression tests, and active documentation were updated; no puzzle rules, progression, save schema, ad SDK, or billing SDK were changed. Unity compile/tests and visual verification were not performed. Phase 2 remains skipped, Phase 3 Editor verification remains pending, and GPGS plugin work remains deferred until installation.
+
+
+## 10. Customer-facing privacy, legal, and support surfaces
+
+A source audit of the active Settings screen found only Sound, Music, Vibration, display-only English language, and Close controls. No in-app privacy policy, terms, support/contact action, or legal-information route is currently implemented. A bounded source search also found no app-owned URL-opening action or verified privacy/support destination.
+
+**Open owner decisions and inputs:**
+- Supply the public privacy-policy URL and developer support contact.
+- Confirm whether Terms of Service are applicable to this product; do not add a terms link without an approved document.
+- Decide whether Settings should expose a Privacy Policy and/or Support link, or whether the Play Store listing links are the intended user-facing route.
+- Review the published policy against the exact shipped local data handling, GPGS plugin/version and behavior once enabled, and all final transitive SDKs.
+- Verify links resolve publicly and remain valid before store submission.
+
+No placeholder URL, email address, legal text, or nonfunctional Settings control was added. This is a source audit only; it is not legal review or Play Console verification. Detailed evidence and limitations are in [Privacy and Data Inventory](Privacy-and-Data-Inventory.md).
