@@ -523,10 +523,10 @@ namespace JT.Runtime.Flow
             Label("Heading", root, "Global Leaderboards", 42f, 282f, 306f, 42f,
                 21, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", root,
-                "Ranked by highest normal level completed. Today resets at midnight UTC−7 year-round; All Time keeps your lifetime best.",
+                "Ranked by highest normal level completed. Today and All Time use Google Play Games rankings.",
                 52f, 330f, 286f, 82f, 14, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             Label("NoFakeScores", root,
-                "Sign in with Google Play Games to view global rankings.",
+                "Global rankings are provided by Google Play Games.",
                 30f, 420f, 330f, 44f, 13, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
             Label("LeaderboardStatus", root, string.Empty, 24f, 520f, 342f, 42f,
                 12, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
