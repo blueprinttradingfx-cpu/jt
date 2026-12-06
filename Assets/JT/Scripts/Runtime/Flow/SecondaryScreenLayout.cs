@@ -57,6 +57,8 @@ namespace JT.Runtime.Flow
         private static readonly Color Muted = Hex("7A5238");
         private static readonly Color Gold = Hex("FFD43B");
         private static readonly Color Orange = Hex("FF8E3A");
+        private static readonly Color Teal = Hex("1FB8A6");
+        private static readonly Color TealDark = Hex("0E6F66");
         private static readonly Color Ink = Hex("4A2A1A");
         private static readonly Color Edge = Hex("D9A877");
 
@@ -116,9 +118,9 @@ namespace JT.Runtime.Flow
             cancelButton.onClick.AddListener(CloseShopConfirmation);
 
             RectTransform confirm = Panel("Confirm", dialog, 175f, 148f, 125f, 42f,
-                Orange, Hex("A84A10"));
+                Teal, TealDark);
             Label("Label", confirm, "BUY", 0f, 0f, 125f, 42f, 15,
-                Hex("2A2200"), FontStyle.Bold, TextAnchor.MiddleCenter);
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button confirmButton = confirm.gameObject.AddComponent<Button>();
             confirmButton.targetGraphic = confirm.GetComponent<Image>();
             confirmButton.onClick.AddListener(() =>
@@ -329,14 +331,19 @@ namespace JT.Runtime.Flow
 
             // Balance chip, top right as in the design; ScreenFlowController supplies the saved coin balance.
             RectTransform currency = Panel("CurrencyChip", root, dailyHeader ? 258f : 248f, 33f,
-                dailyHeader ? 112f : 122f, 38f, Hex("FFFBF2"), Hex("D9A877"));
+                dailyHeader ? 112f : 122f, 38f, Hex("5E3A28"), Hex("3F2417"));
             RectTransform coin = CreateRect("Coin", currency);
-            Place(coin, 12f, 10f, 18f, 18f);
+            Place(coin, 10f, 7f, 24f, 24f);
             Image ring = coin.gameObject.AddComponent<Image>();
-            ring.sprite = FaceSprites.Ellipse(18f, 18f, Gold);
+            ring.sprite = FaceSprites.Ellipse(24f, 24f, Hex("C98A12"));
             ring.raycastTarget = false;
+            RectTransform coinFace = CreateRect("CoinFace", coin);
+            Place(coinFace, 2f, 2f, 20f, 20f);
+            Image coinImage = coinFace.gameObject.AddComponent<Image>();
+            coinImage.sprite = FaceSprites.Ellipse(20f, 20f, Gold);
+            coinImage.raycastTarget = false;
             Label("Amount", currency, _currency >= 0 ? _currency.ToString("N0") : "—",
-                38f, 0f, 74f, 38f, 17, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
+                38f, 0f, 74f, 38f, 17, Hex("FFF1D6"), FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
         // HOME / DAILY / RANKS / SHOP bar from the design; the current screen is highlighted
@@ -392,9 +399,9 @@ namespace JT.Runtime.Flow
             }
 
             RectTransform play = Panel("PlayDailyButton", root, 45f, 640f, 300f, 56f,
-                Orange, Hex("A84A10"));
+                Teal, TealDark);
             Label("Label", play, "PLAY TODAY", 0f, 0f, 300f, 56f, 23,
-                Hex("3A2A00"), FontStyle.Bold, TextAnchor.MiddleCenter);
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
             Button playButton = play.gameObject.AddComponent<Button>();
             playButton.targetGraphic = play.GetComponent<Image>();
             playButton.onClick.AddListener(() => Raise(PlayDailyPressed));
@@ -491,7 +498,7 @@ namespace JT.Runtime.Flow
                 Image image = play.GetComponent<Image>();
                 Button button = play.GetComponent<Button>();
                 if (label != null) LocalizedUiText.Bind(label, _todayDailyCompleted ? "COMPLETED" : "PLAY TODAY");
-                if (image != null) image.color = _todayDailyCompleted ? Hex("D9A877") : Orange;
+                if (image != null) image.color = _todayDailyCompleted ? Hex("D9A877") : Teal;
                 if (button != null) button.interactable = !_todayDailyCompleted;
             }
         }
@@ -527,8 +534,12 @@ namespace JT.Runtime.Flow
             allTimeButton.onClick.AddListener(() => SelectLeaderboard(LeaderboardPeriod.AllTime));
 
             Panel("EmptyState", root, 24f, 160f, 342f, 340f, Card, Hex("D9A877"));
-            Label("Trophy", root, "★", 40f, 198f, 310f, 76f, 58, Gold,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
+            RectTransform trophy = CreateRect("Trophy", root);
+            Place(trophy, 135f, 186f, 120f, 92f);
+            Image trophyImage = trophy.gameObject.AddComponent<Image>();
+            trophyImage.sprite = CozyIcons.Trophy(Gold);
+            trophyImage.preserveAspect = true;
+            trophyImage.raycastTarget = false;
             Label("Heading", root, "Global Leaderboards", 42f, 282f, 306f, 42f,
                 21, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label("Message", root,
@@ -585,15 +596,11 @@ namespace JT.Runtime.Flow
             RectTransform tile = CreateRect("Icon", card);
             Place(tile, x, y, size, size + 6f);
             Image lip = MakeShopImage(tile, "Lip", 0f, 6f, size, size,
-                CozySprites.Slice(16, Color.Lerp(face, brown, 0.28f), Color.clear, 0));
-            Image body = MakeShopImage(tile, "Face", 0f, 0f, size, size, CozySprites.Slice(16, face, Color.clear, 0));
-            lip.type = body.type = Image.Type.Sliced;
-            MakeShopImage(tile, "Glass", size * 0.31f, size * 0.2f, size * 0.38f, size * 0.38f,
-                FaceSprites.Ellipse(size * 0.38f, size * 0.38f, brown));
-            MakeShopImage(tile, "Neck", size * 0.4f, size * 0.5f, size * 0.2f, size * 0.12f,
-                FaceSprites.Box(size * 0.2f, size * 0.12f, 3f, brown));
-            MakeShopImage(tile, "Base", size * 0.41f, size * 0.66f, size * 0.18f, size * 0.07f,
-                FaceSprites.Box(size * 0.18f, size * 0.07f, 2f, brown));
+                CozySprites.Face(size, size, 16f, Color.Lerp(face, brown, 0.28f), Color.Lerp(face, brown, 0.28f), 0f, 0f));
+            Image body = MakeShopImage(tile, "Face", 0f, 0f, size, size,
+                CozySprites.Face(size, size, 16f, Color.Lerp(face, Color.white, 0.25f), face, 3f, 0.4f));
+            MakeShopImage(tile, "Bulb", size * 0.14f, size * 0.12f, size * 0.72f, size * 0.72f,
+                CozyIcons.Bulb(brown, Hex("8A5A36")));
         }
 
         private static Image MakeShopImage(RectTransform parent, string name, float x, float y, float w, float h, Sprite sprite)
@@ -620,9 +627,9 @@ namespace JT.Runtime.Flow
                 Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             bool tappable = open != null;
             RectTransform pill = Panel("Action", card, 18f, 172f, 129f, 30f,
-                tappable ? Orange : Hex("FFEFD6"), tappable ? Hex("A84A10") : Hex("D9A877"));
+                tappable ? Teal : Hex("FFEFD6"), tappable ? TealDark : Hex("D9A877"));
             Label("Text", pill, actionLabel, 0f, 0f, 129f, 30f, 14,
-                tappable ? Hex("2A2200") : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
+                tappable ? Color.white : Muted, FontStyle.Bold, TextAnchor.MiddleCenter);
             if (tappable)
             {
                 Button button = pill.gameObject.AddComponent<Button>();
@@ -694,19 +701,23 @@ namespace JT.Runtime.Flow
         private RectTransform Panel(string name, RectTransform parent, float x, float y,
             float width, float height, Color face, Color shadow)
         {
+            // Block Pals layering: flat darker lip 5px below, then a face baked at its exact size.
+            // The face sprite is a white-to-light-grey gradient tinted by Image.color, so state code
+            // (tabs, calendar days, play button) can still recolour panels through the Image.
+            float radius = Mathf.Min(16f, Mathf.Min(width, height) * 0.5f);
             RectTransform shadowRect = CreateRect(name + "Shadow", parent);
             Place(shadowRect, x, y + 5f, width, height);
             Image shadowImage = shadowRect.gameObject.AddComponent<Image>();
-            shadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            shadowImage.type = Image.Type.Sliced;
+            shadowImage.sprite = CozySprites.Face(width, height, radius, Color.white, Color.white, 0f, 0f);
+            shadowImage.type = Image.Type.Simple;
             shadowImage.color = shadow;
             shadowImage.raycastTarget = false;
 
             RectTransform rect = CreateRect(name, parent);
             Place(rect, x, y, width, height);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = RoundedCellSpriteFactory.GetSprite();
-            image.type = Image.Type.Sliced;
+            image.sprite = CozySprites.Face(width, height, radius, Color.white, new Color(0.86f, 0.86f, 0.86f, 1f), 0f, 0f);
+            image.type = Image.Type.Simple;
             image.color = face;
             return rect;
         }

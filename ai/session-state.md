@@ -622,3 +622,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `MascotCatView`: head larger (0.80 x 0.68), body smaller (0.50 x 0.30), smaller paws, so the head dominates like the mock. Affects Home cats too.
 - Hint button: 72px, centred on the screen, drawn `CozyIcons.Bulb`; badge sits on its top-right corner. Undo button: drawn `CozyIcons.Undo` arrow, same centre line, 14px gap.
 - Not compiled or checked on device.
+
+## Shop / Ranks / Daily / Settings restyle (SecondaryScreenLayout)
+- `Panel` now uses crisp baked `CozySprites.Face` (white-to-grey gradient) tinted by `Image.color`, with a flat lip; tests and state code that read/set `Image.color` still work.
+- Primary buttons (Play Today, Buy, shop pill) are teal with white text. Currency chip is cocoa with a two-ring gold coin. Shop card icon uses `CozyIcons.Bulb`; Ranks empty state uses `CozyIcons.Trophy` instead of a star glyph.
+- Not compiled, not run through TestRunner, not checked on device. Look at: tab/calendar tints (tint multiplies the grey gradient, so colours read slightly darker at the bottom), contrast of white text on teal.
