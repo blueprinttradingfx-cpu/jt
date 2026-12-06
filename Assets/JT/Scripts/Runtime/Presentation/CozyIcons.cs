@@ -24,6 +24,9 @@ namespace JT.Runtime.Presentation
         public static Sprite Speaker(Color color) => Get("speaker", color, Color.clear, BuildSpeaker);
         public static Sprite SpeakerWaves(Color color) => Get("speakerwaves", color, Color.clear, BuildSpeakerWaves);
 
+        public static Sprite Bulb(Color color, Color base_) => Get("bulb", color, base_, BuildBulb);
+        public static Sprite Undo(Color color) => Get("undo", color, Color.clear, BuildUndo);
+
         private static Sprite Get(string name, Color color, Color accent,
             Func<List<Sdf>, List<Sdf>> build)
         {
@@ -123,6 +126,42 @@ namespace JT.Runtime.Presentation
             var outer = new List<Vector2> { new Vector2(25.5f, 9f) };
             Arc(outer, 19f, 17f, 11f, -50f, 50f, false);
             main.Add(Stroke(outer, 2.6f));
+            return null;
+        }
+
+        private static List<Sdf> BuildBulb(List<Sdf> main)
+        {
+            // Glass globe and tapered neck in the main colour; the screw base in the accent colour.
+            main.Add((x, y) => Mathf.Sqrt(((x - 17f) * (x - 17f)) + ((y - 13f) * (y - 13f))) - 9f);
+            var neck = new List<Vector2>
+            {
+                new Vector2(11.5f, 17f), new Vector2(22.5f, 17f), new Vector2(20.5f, 24f), new Vector2(13.5f, 24f)
+            };
+            main.Add(Polygon(neck));
+            var over = new List<Sdf>
+            {
+                RoundRect(12.5f, 24.5f, 9f, 3f, 1.5f),
+                RoundRect(14f, 28.5f, 6f, 2.6f, 1.3f)
+            };
+            return over;
+        }
+
+        private static List<Sdf> BuildUndo(List<Sdf> main)
+        {
+            const float cx = 17f, cy = 18.5f, r = 8f;
+            const float a0 = 215f;
+            var arc = new List<Vector2> { new Vector2(cx + (Mathf.Cos(a0 * Mathf.Deg2Rad) * r), cy + (Mathf.Sin(a0 * Mathf.Deg2Rad) * r)) };
+            Arc(arc, cx, cy, r, a0, 505f, false);
+            main.Add(Stroke(arc, 3.4f));
+            float a = a0 * Mathf.Deg2Rad;
+            Vector2 p = new Vector2(cx + (Mathf.Cos(a) * r), cy + (Mathf.Sin(a) * r));
+            Vector2 dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a)); // heading of decreasing angle
+            Vector2 perp = new Vector2(-dir.y, dir.x);
+            var head = new List<Vector2>
+            {
+                p + (dir * 5.2f), p + (perp * 5f) - (dir * 1.2f), p - (perp * 5f) - (dir * 1.2f)
+            };
+            main.Add(Inflate(Polygon(head), 0.5f));
             return null;
         }
 

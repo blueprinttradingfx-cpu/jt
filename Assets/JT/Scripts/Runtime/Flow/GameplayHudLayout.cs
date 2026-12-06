@@ -243,21 +243,18 @@ namespace JT.Runtime.Flow
         private void BuildHintAndBanner(RectTransform c)
         {
             BuildUndoButton(c);
-            Img(c, "HintShadow", 157f, 23f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, PlankDark));
-            Image hint = Img(c, "HintButton", 157f, 18f, 76f, 76f, FaceSprites.Ellipse(76f, 76f, Plank));
+            // Hint: a 72px round button centred on the screen, drawn bulb, red count badge on its corner.
+            const float hd = 72f, hx = 195f - (hd * 0.5f), hy = 20f;
+            Img(c, "HintShadow", hx, hy + 5f, hd, hd, FaceSprites.Ellipse(hd, hd, PlankDark));
+            Image hint = Img(c, "HintButton", hx, hy, hd, hd, FaceSprites.Ellipse(hd, hd, Plank));
             hint.raycastTarget = true;
             HintButton = hint.gameObject.AddComponent<Button>();
             HintButton.targetGraphic = hint;
+            Img(c, "HintBulb", hx + 12f, hy + 10f, 48f, 48f, CozyIcons.Bulb(Gold, Hex("F6E3B4")));
 
-            // Light bulb: glass, neck and base
-            Img(c, "BulbGlass", 182f, 32f, 26f, 26f, FaceSprites.Ellipse(26f, 26f, Gold));
-            Img(c, "BulbNeck", 189f, 50f, 12f, 8f, FaceSprites.Box(12f, 8f, 3f, Gold));
-            Img(c, "BulbBase", 188f, 60f, 14f, 6f, FaceSprites.Box(14f, 6f, 3f, Hex("E8D2AA")));
-
-            HintBadge = Img(c, "HintBadge", 211f, 8f, 32f, 28f, FaceSprites.Box(32f, 28f, 14f, Color.white));
+            HintBadge = Img(c, "HintBadge", hx + hd - 20f, hy - 8f, 30f, 26f, FaceSprites.Box(30f, 26f, 13f, Color.white));
             HintBadge.color = Hex("FF5A5F");
-            HintCountLabel = Txt(c, "HintCount", "1", 211f, 8f, 32f, 28f, 14, Color.white, TextAnchor.MiddleCenter);
-
+            HintCountLabel = Txt(c, "HintCount", "1", hx + hd - 20f, hy - 8f, 30f, 26f, 14, Color.white, TextAnchor.MiddleCenter);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Image autoPlay = Img(c, "AutoPlayButton", 14f, 100f, 78f, 28f,
@@ -283,22 +280,16 @@ namespace JT.Runtime.Flow
         // A round "take back" button left of the hint bulb: an open ring with an arrowhead.
         private void BuildUndoButton(RectTransform c)
         {
-            const float x = 84f, y = 26f, d = 60f;
-            float cx = x + (d * 0.5f), cy = y + (d * 0.5f);
+            const float d = 60f, x = 195f - 36f - 14f - d, y = 26f; // same centre line as the hint button
             Img(c, "UndoShadow", x, y + 5f, d, d, FaceSprites.Ellipse(d, d, PlankDark));
             Image face = Img(c, "UndoButton", x, y, d, d, FaceSprites.Ellipse(d, d, Plank));
             face.raycastTarget = true;
             UndoButton = face.gameObject.AddComponent<Button>();
             UndoButton.targetGraphic = face;
 
-            const float ring = 28f;
             var icon = NewRect("UndoIcon", c);
             Place(icon, 0f, 0f, 1f, 1f);
-            Img(icon, "UndoRing", cx - (ring * 0.5f), cy - (ring * 0.5f), ring, ring, FaceSprites.Ring(ring, 4.5f, Cream));
-            // Gap in the ring at the upper left, closed off by a plank-coloured patch, then the arrowhead.
-            Img(icon, "UndoGap", cx - 15f, cy - 15f, 11f, 11f, FaceSprites.Box(11f, 11f, 0f, Plank));
-            Image head = Img(icon, "UndoHead", cx - 15f, cy - 10f, 11f, 11f, FaceSprites.Box(11f, 11f, 2.5f, Cream));
-            Rotate(head, 45f);
+            Img(icon, "UndoArrow", x + 11f, y + 11f, 38f, 38f, CozyIcons.Undo(Cream));
             UndoIcon = icon.gameObject;
         }
 

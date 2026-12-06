@@ -89,11 +89,11 @@ namespace JT.Runtime.Presentation
 
             // Proportions follow the design's cat: a round head about three quarters of the width,
             // narrow shoulders, small cream paws and ears that sit on top of the head.
-            Part(_rig, "Body", 0.5f, 0.13f, 0.6f, 0.46f, FaceSprites.Ellipse(size * 0.6f, size * 0.46f, fur));
-            Part(_rig, "PawL", 0.37f, 0.07f, 0.16f, 0.12f, FaceSprites.Ellipse(size * 0.16f, size * 0.12f, CozyPalette.Cream));
-            Part(_rig, "PawR", 0.63f, 0.07f, 0.16f, 0.12f, FaceSprites.Ellipse(size * 0.16f, size * 0.12f, CozyPalette.Cream));
+            Part(_rig, "Body", 0.5f, 0.08f, 0.5f, 0.3f, FaceSprites.Ellipse(size * 0.5f, size * 0.3f, fur));
+            Part(_rig, "PawL", 0.38f, 0.06f, 0.15f, 0.1f, FaceSprites.Ellipse(size * 0.15f, size * 0.1f, CozyPalette.Cream));
+            Part(_rig, "PawR", 0.62f, 0.06f, 0.15f, 0.1f, FaceSprites.Ellipse(size * 0.15f, size * 0.1f, CozyPalette.Cream));
 
-            _head = Part(_rig, "Head", 0.5f, 0.45f, 0.76f, 0.66f, FaceSprites.Ellipse(size * 0.76f, size * 0.66f, fur));
+            _head = Part(_rig, "Head", 0.5f, 0.47f, 0.8f, 0.68f, FaceSprites.Ellipse(size * 0.8f, size * 0.68f, fur));
             _earL = EarPart(_rig, "EarL", 0.29f, 0.79f, fur, CozyPalette.Fur(furIndex).InnerEar, 8f);
             _earR = EarPart(_rig, "EarR", 0.71f, 0.79f, fur, CozyPalette.Fur(furIndex).InnerEar, -8f);
 

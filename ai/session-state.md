@@ -617,3 +617,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Progress track is dashed connectors with a soft glow behind the current node.
 - Board slot rings thicker (3px), target cell alpha 0.2.
 - Not compiled or checked on device. Open: header mascot, hint button and undo button annotations need clarification.
+
+## Gameplay: header cat proportions, hint/undo buttons
+- `MascotCatView`: head larger (0.80 x 0.68), body smaller (0.50 x 0.30), smaller paws, so the head dominates like the mock. Affects Home cats too.
+- Hint button: 72px, centred on the screen, drawn `CozyIcons.Bulb`; badge sits on its top-right corner. Undo button: drawn `CozyIcons.Undo` arrow, same centre line, 14px gap.
+- Not compiled or checked on device.
