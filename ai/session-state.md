@@ -627,3 +627,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `Panel` now uses crisp baked `CozySprites.Face` (white-to-grey gradient) tinted by `Image.color`, with a flat lip; tests and state code that read/set `Image.color` still work.
 - Primary buttons (Play Today, Buy, shop pill) are teal with white text. Currency chip is cocoa with a two-ring gold coin. Shop card icon uses `CozyIcons.Bulb`; Ranks empty state uses `CozyIcons.Trophy` instead of a star glyph.
 - Not compiled, not run through TestRunner, not checked on device. Look at: tab/calendar tints (tint multiplies the grey gradient, so colours read slightly darker at the bottom), contrast of white text on teal.
+
+## Dialogs restyle (Complete, Game Over, Hard, Pause)
+- New `CozySprites.Tintable(w, h, radius, gradient)`: crisp exact-size face in white, tinted via `Image.color`. The four dialogs' panels and buttons use it with a flat lip, instead of the 9-slice rounded cell.
+- Primary buttons (Next level, Play again, Let's go, Resume) are teal with white text.
+- Not compiled, not run through TestRunner, not checked on device.

@@ -115,16 +115,16 @@ namespace JT.Runtime.Flow
             RectTransform panelShadow = RectObject("ResultPanelShadow", host);
             Place(panelShadow, 30f, 238f, 330f, 380f);
             Image shadow = panelShadow.gameObject.AddComponent<Image>();
-            shadow.sprite = RoundedCellSpriteFactory.GetSprite();
-            shadow.type = Image.Type.Sliced;
+            shadow.sprite = CozySprites.Tintable(330f, 380f, 26f, false);
+            shadow.type = Image.Type.Simple;
             shadow.color = Hex("D9A877");
             shadow.raycastTarget = false;
 
             RectTransform panel = RectObject("ResultPanel", host);
             Place(panel, 30f, 230f, 330f, 380f);
             Image panelImage = panel.gameObject.AddComponent<Image>();
-            panelImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            panelImage.type = Image.Type.Sliced;
+            panelImage.sprite = CozySprites.Tintable(330f, 380f, 26f, true);
+            panelImage.type = Image.Type.Simple;
             panelImage.color = Hex("FFFBF2");
 
             // Railey sits on the top edge of the panel; his lower body is cut 20 px inside it
@@ -160,22 +160,22 @@ namespace JT.Runtime.Flow
             RectTransform nextShadow = RectObject("NextLevelShadow", panel);
             Place(nextShadow, 55f, 263f, 220f, 54f);
             Image nextShadowImage = nextShadow.gameObject.AddComponent<Image>();
-            nextShadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            nextShadowImage.type = Image.Type.Sliced;
-            nextShadowImage.color = Hex("A84A10");
+            nextShadowImage.sprite = CozySprites.Tintable(220f, 54f, 22f, false);
+            nextShadowImage.type = Image.Type.Simple;
+            nextShadowImage.color = Hex("0E6F66");
             nextShadowImage.raycastTarget = false;
 
             RectTransform next = RectObject("NextLevelButton", panel);
             Place(next, 55f, 258f, 220f, 54f);
             Image nextImage = next.gameObject.AddComponent<Image>();
-            nextImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            nextImage.type = Image.Type.Sliced;
-            nextImage.color = Hex("FF8E3A");
+            nextImage.sprite = CozySprites.Tintable(220f, 54f, 22f, true);
+            nextImage.type = Image.Type.Simple;
+            nextImage.color = Hex("1FB8A6");
             Button button = next.gameObject.AddComponent<Button>();
             button.targetGraphic = nextImage;
             button.onClick.AddListener(() => UiEventDispatcher.Raise(NextLevelPressed, this));
             Label("NextLevelText", next, "Next level", 0f, 0f, 220f, 54f,
-                20, Hex("2A2200"), TextAnchor.MiddleCenter, FontStyle.Bold);
+                20, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         private Text Label(string name, RectTransform parent, string value, float x, float y,

@@ -81,7 +81,7 @@ namespace JT.Runtime.Flow
                 30f, 98f, 270f, 70f, 17, Muted, FontStyle.Normal);
 
             AddButton(panel, "ConfirmButton", "Let's go!", 55f, 200f, 220f, 54f,
-                Hex("6FE9A0"), Hex("1C7A42"), Hex("14532D"), () => UiEventDispatcher.Raise(ConfirmPressed, this));
+                Hex("1FB8A6"), Hex("0E6F66"), Color.white, () => UiEventDispatcher.Raise(ConfirmPressed, this));
         }
 
         private void AddButton(RectTransform parent, string name, string caption, float x, float y,
@@ -100,16 +100,16 @@ namespace JT.Runtime.Flow
             RectTransform shadowRect = CreateRect(name + "Shadow", parent);
             Place(shadowRect, x, y + 6f, width, height);
             Image shadowImage = shadowRect.gameObject.AddComponent<Image>();
-            shadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            shadowImage.type = Image.Type.Sliced;
+            shadowImage.sprite = CozySprites.Tintable(width, height, 22f, false);
+            shadowImage.type = Image.Type.Simple;
             shadowImage.color = shadow;
             shadowImage.raycastTarget = false;
 
             RectTransform rect = CreateRect(name, parent);
             Place(rect, x, y, width, height);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = RoundedCellSpriteFactory.GetSprite();
-            image.type = Image.Type.Sliced;
+            image.sprite = CozySprites.Tintable(width, height, 22f, true);
+            image.type = Image.Type.Simple;
             image.color = face;
             return rect;
         }

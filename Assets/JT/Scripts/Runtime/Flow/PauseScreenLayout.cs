@@ -30,8 +30,8 @@ namespace JT.Runtime.Flow
 
         private static readonly Color PanelFace = Hex("FFFBF2");
         private static readonly Color PanelShadow = Hex("D9A877");
-        private static readonly Color Gold = Hex("FF8E3A");
-        private static readonly Color GoldShadow = Hex("A84A10");
+        private static readonly Color Gold = Hex("1FB8A6");
+        private static readonly Color GoldShadow = Hex("0E6F66");
         private static readonly Color Blue = Hex("98592C");
         private static readonly Color BlueShadow = Hex("4A2A1A");
         private static readonly Color Muted = Hex("7A5238");
@@ -87,7 +87,7 @@ namespace JT.Runtime.Flow
                 15, Muted, FontStyle.Normal, TextAnchor.MiddleCenter);
 
             BuildAction("ResumeButton", "RESUME", 64f, 450f, 262f, 66f,
-                Gold, GoldShadow, Hex("2A2200"), () => UiEventDispatcher.Raise(ResumePressed, this));
+                Gold, GoldShadow, Color.white, () => UiEventDispatcher.Raise(ResumePressed, this));
             BuildAction("RestartButton", "RESTART LEVEL", 64f, 532f, 262f, 58f,
                 Blue, BlueShadow, Color.white, () => UiEventDispatcher.Raise(RestartPressed, this));
             BuildAction("HomeButton", "HOME", 64f, 606f, 262f, 54f,
@@ -114,16 +114,16 @@ namespace JT.Runtime.Flow
             RectTransform shadowRect = CreateRect(name + "Shadow", parent);
             Place(shadowRect, x, y + 6f, width, height);
             Image shadowImage = shadowRect.gameObject.AddComponent<Image>();
-            shadowImage.sprite = RoundedCellSpriteFactory.GetSprite();
-            shadowImage.type = Image.Type.Sliced;
+            shadowImage.sprite = CozySprites.Tintable(width, height, 22f, false);
+            shadowImage.type = Image.Type.Simple;
             shadowImage.color = shadow;
             shadowImage.raycastTarget = false;
 
             RectTransform rect = CreateRect(name, parent);
             Place(rect, x, y, width, height);
             Image image = rect.gameObject.AddComponent<Image>();
-            image.sprite = RoundedCellSpriteFactory.GetSprite();
-            image.type = Image.Type.Sliced;
+            image.sprite = CozySprites.Tintable(width, height, 22f, true);
+            image.type = Image.Type.Simple;
             image.color = face;
             return rect;
         }

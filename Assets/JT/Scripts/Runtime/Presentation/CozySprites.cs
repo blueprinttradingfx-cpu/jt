@@ -246,6 +246,18 @@ namespace JT.Runtime.Presentation
         /// gradient and a light band along the top edge. Colours are baked in; use Image.Type.Simple
         /// and a white tint. Put a darker flat copy a few px below it for the raised lip.
         /// </summary>
+        /// <summary>
+        /// A crisp rounded face baked at its exact size in white (flat) or white-to-light-grey (gradient),
+        /// meant to be tinted through Image.color so state code can still recolour the Image.
+        /// </summary>
+        public static Sprite Tintable(float w, float h, float radius, bool gradient)
+        {
+            float r = Mathf.Min(radius, Mathf.Min(w, h) * 0.5f);
+            return gradient
+                ? Face(w, h, r, Color.white, new Color(0.86f, 0.86f, 0.86f, 1f), 0f, 0f)
+                : Face(w, h, r, Color.white, Color.white, 0f, 0f);
+        }
+
         public static Sprite Face(float w, float h, float radius, Color top, Color bottom,
             float highlightPx, float highlightAlpha)
         {
