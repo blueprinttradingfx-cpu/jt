@@ -632,3 +632,6 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - New `CozySprites.Tintable(w, h, radius, gradient)`: crisp exact-size face in white, tinted via `Image.color`. The four dialogs' panels and buttons use it with a flat lip, instead of the 9-slice rounded cell.
 - Primary buttons (Next level, Play again, Let's go, Resume) are teal with white text.
 - Not compiled, not run through TestRunner, not checked on device.
+
+## Settings toggles
+- Pill switches (66x34): teal when on, brown when off, white knob with shadow, ON/OFF word on the empty side. Refresh moves knob, text and lip. Not compiled or checked on device.

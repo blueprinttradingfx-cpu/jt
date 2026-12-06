@@ -217,9 +217,22 @@ namespace JT.Runtime.Flow
             Transform toggle = transform.Find("SafeAreaRoot/Content/SettingsCard/" + setting + "Toggle");
             if (toggle == null) return;
             Image track = toggle.GetComponent<Image>();
-            if (track != null) track.color = enabled ? Hex("2FC46C") : Hex("D9A877");
+            if (track != null) track.color = enabled ? Teal : Hex("C9A27C");
+            Transform trackShadow = toggle.parent.Find(setting + "ToggleShadow");
+            if (trackShadow != null)
+            {
+                Image lip = trackShadow.GetComponent<Image>();
+                if (lip != null) lip.color = enabled ? TealDark : Hex("9C7650");
+            }
             RectTransform knob = toggle.Find("Knob") as RectTransform;
-            if (knob != null) knob.anchoredPosition = new Vector2(enabled ? 28f : 2f, -2f);
+            if (knob != null) knob.anchoredPosition = new Vector2(enabled ? 66f - 26f - 4f : 4f, -4f);
+            RectTransform state = toggle.Find("State") as RectTransform;
+            if (state != null)
+            {
+                state.anchoredPosition = new Vector2(enabled ? 8f : 28f, 0f);
+                Text stateText = state.GetComponent<Text>();
+                if (stateText != null) LocalizedUiText.Bind(stateText, enabled ? "ON" : "OFF");
+            }
         }
 
         public void Configure(ScreenKind kind)
@@ -675,14 +688,18 @@ namespace JT.Runtime.Flow
             Label(setting, root, setting == "Music" ? "Purrs & music" : setting, 24f, y, 210f, 48f, 19,
                 Ink, FontStyle.Bold, TextAnchor.MiddleLeft);
 
-            RectTransform track = Panel(setting + "Toggle", root, 250f, y + 9f, 56f, 30f,
-                enabled ? Hex("2FC46C") : Hex("D9A877"),
-                Hex("D9A877"));
+            // Pill switch: teal when on, soft brown when off, white knob with a small shadow, and an
+            // ON/OFF word on the empty side so the state reads without relying on colour alone.
+            const float tw = 66f, th = 34f, kd = 26f, pad = 4f;
+            RectTransform track = Panel(setting + "Toggle", root, 240f, y + 7f, tw, th,
+                enabled ? Teal : Hex("C9A27C"), enabled ? TealDark : Hex("9C7650"));
+            Text state = Label("State", track, enabled ? "ON" : "OFF", enabled ? 8f : 28f, 0f, 30f, th, 11,
+                Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+            state.raycastTarget = false;
             RectTransform knob = CreateRect("Knob", track);
-            Place(knob, enabled ? 28f : 2f, 2f, 26f, 26f);
-            Image knobImage = knob.gameObject.AddComponent<Image>();
-            knobImage.sprite = FaceSprites.Ellipse(26f, 26f, Color.white);
-            knobImage.raycastTarget = false;
+            Place(knob, enabled ? tw - kd - pad : pad, ((th - kd) * 0.5f), kd, kd);
+            MakeShopImage(knob, "KnobShadow", 0f, 2f, kd, kd, FaceSprites.Ellipse(kd, kd, new Color(0f, 0f, 0f, 0.22f)));
+            MakeShopImage(knob, "KnobFace", 0f, 0f, kd, kd, FaceSprites.Ellipse(kd, kd, Color.white));
 
             Button button = track.gameObject.AddComponent<Button>();
             button.targetGraphic = track.GetComponent<Image>();
