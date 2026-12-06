@@ -61,6 +61,27 @@ namespace JT.Runtime.Flow
         /// <summary>A UI button was pressed.</summary>
         public static event Action UiTapped;
 
+        /// <summary>A rating star popped in on the result panel (zero-based index).</summary>
+        public static event Action<int> StarAwarded;
+
+        /// <summary>The result panel's coin reward was shown.</summary>
+        public static event Action CoinsGained;
+
+        /// <summary>A shop purchase was confirmed.</summary>
+        public static event Action PurchaseConfirmed;
+
+        /// <summary>A Settings switch changed; the argument is its new state.</summary>
+        public static event Action<bool> SettingToggled;
+
+        /// <summary>The Hard level warning dialog appeared.</summary>
+        public static event Action HardWarned;
+
+        public static void RaiseStarAwarded(int index) => InvokeSafely(StarAwarded, index);
+        public static void RaiseCoinsGained() => InvokeSafely(CoinsGained);
+        public static void RaisePurchaseConfirmed() => InvokeSafely(PurchaseConfirmed);
+        public static void RaiseSettingToggled(bool on) => InvokeSafely(SettingToggled, on);
+        public static void RaiseHardWarned() => InvokeSafely(HardWarned);
+
         public static void RaisePiecePicked() => InvokeSafely(PiecePicked);
         public static void RaisePlacementHover(bool valid) => InvokeSafely(PlacementHover, valid);
         public static void RaisePiecePlotted(Vector3 worldPosition, bool completesLevel) =>

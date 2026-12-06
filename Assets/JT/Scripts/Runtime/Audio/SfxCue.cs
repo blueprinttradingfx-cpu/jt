@@ -13,6 +13,16 @@ namespace JT.Runtime.Audio
         Nope,
         Hint,
         Swish,
-        Win
+        Win,
+        Star1,
+        Star2,
+        Star3,
+        Coin,
+        Purchase,
+        ToggleOn,
+        ToggleOff,
+        Undo,
+        Aww,
+        HardWarn
     }
 }

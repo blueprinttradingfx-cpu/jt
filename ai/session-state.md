@@ -640,3 +640,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `UiFxLayer`: pool 160; added `Ring` (placement pop), `Burst` (win star burst with glow and ring), `Cannons` (two confetti cannons), `Coins`; sparkles now twinkle (grow then shrink); particles support drag. `PieceDragController.AnnouncePlacement` calls Ring on every placement and Burst + Cannons + Confetti on completion. `Coins` is not wired yet.
 - `ai/sfx-plan.md`: gap list, mix rules and implementation order for new cues. Nothing implemented for SFX.
 - Not compiled or checked on device.
+
+## SFX: new procedural cues
+- Added `SfxCue` Star1-3, Coin, Purchase, ToggleOn/Off, Undo, Aww, HardWarn (synth in `ProceduralSynth`); new `GameplayFeedback` events raised from LevelCompleteLayout (stars, coins), SecondaryScreenLayout (purchase, toggles) and ScreenFlowController (Hard dialog). Game over now plays `Aww` instead of `Nope`; undo plays `Undo`.
+- `SoundDirector.CueCount` now derives from the enum; a small guard skips quiet cues fired in a burst.
+- EditMode `ProceduralSynthTests` loop all cues, so the new ones are covered once run. Not compiled, not run, not listened to.

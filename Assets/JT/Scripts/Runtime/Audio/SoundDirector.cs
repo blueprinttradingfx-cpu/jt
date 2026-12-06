@@ -17,14 +17,17 @@ namespace JT.Runtime.Audio
     {
         private const float MusicVolume = 0.5f;
         private const float SfxVolume = 1f;
-        private const int CueCount = 11;
+        private static readonly int CueCount = Enum.GetValues(typeof(SfxCue)).Length;
+        private const int MaxOneShots = 6;
 
         private static SoundDirector _instance;
 
         private AudioSource _sfxSource;
         private AudioSource _musicSource;
         private AudioClip _musicClip;
-        private readonly AudioClip[] _clips = new AudioClip[CueCount];
+        private readonly AudioClip[] _clips = new AudioClip[Enum.GetValues(typeof(SfxCue)).Length];
+        private readonly float[] _recentPlayTimes = new float[MaxOneShots];
+        private int _recentCursor;
         private float[][] _pendingCues;
         private float[] _pendingMusic;
         private volatile bool _rendered;
@@ -88,6 +91,11 @@ namespace JT.Runtime.Audio
             GameplayFeedback.ScreenChanged += HandleScreenChanged;
             GameplayFeedback.GameOverShown += HandleGameOver;
             GameplayFeedback.UiTapped += HandleTap;
+            GameplayFeedback.StarAwarded += HandleStar;
+            GameplayFeedback.CoinsGained += HandleCoins;
+            GameplayFeedback.PurchaseConfirmed += HandlePurchase;
+            GameplayFeedback.SettingToggled += HandleToggle;
+            GameplayFeedback.HardWarned += HandleHardWarn;
         }
 
         private void OnDisable()
@@ -104,6 +112,11 @@ namespace JT.Runtime.Audio
             GameplayFeedback.ScreenChanged -= HandleScreenChanged;
             GameplayFeedback.GameOverShown -= HandleGameOver;
             GameplayFeedback.UiTapped -= HandleTap;
+            GameplayFeedback.StarAwarded -= HandleStar;
+            GameplayFeedback.CoinsGained -= HandleCoins;
+            GameplayFeedback.PurchaseConfirmed -= HandlePurchase;
+            GameplayFeedback.SettingToggled -= HandleToggle;
+            GameplayFeedback.HardWarned -= HandleHardWarn;
         }
 
         private void OnDestroy()
@@ -148,7 +161,15 @@ namespace JT.Runtime.Audio
         {
             if (!_clipsBuilt || _sfxSource == null) return;
             AudioClip clip = _clips[(int)cue];
-            if (clip != null) _sfxSource.PlayOneShot(clip, volume);
+            if (clip == null) return;
+
+            // Cap overlapping one-shots: if the oldest of the last six plays began under 0.12 s ago, skip a
+            // quiet cue rather than stacking a seventh on top.
+            float now = Time.unscaledTime;
+            if (volume < 0.7f && now - _recentPlayTimes[_recentCursor] < 0.12f) return;
+            _recentPlayTimes[_recentCursor] = now;
+            _recentCursor = (_recentCursor + 1) % MaxOneShots;
+            _sfxSource.PlayOneShot(clip, volume);
         }
 
         // ---- event handlers ----------------------------------------------------
@@ -159,9 +180,14 @@ namespace JT.Runtime.Audio
         private void HandleHint() => Play(SfxCue.Hint);
         private void HandleRestarted() => Play(SfxCue.Swish);
         private void HandleScreenChanged() => Play(SfxCue.Swish, 0.45f);
-        private void HandleGameOver() => Play(SfxCue.Nope);
-        private void HandleUndone() => Play(SfxCue.Swish, 0.6f);
+        private void HandleGameOver() => Play(SfxCue.Aww);
+        private void HandleUndone() => Play(SfxCue.Undo);
         private void HandleTap() => Play(SfxCue.Tap);
+        private void HandleStar(int index) => Play(index <= 0 ? SfxCue.Star1 : index == 1 ? SfxCue.Star2 : SfxCue.Star3);
+        private void HandleCoins() => Play(SfxCue.Coin);
+        private void HandlePurchase() => Play(SfxCue.Purchase);
+        private void HandleToggle(bool on) => Play(on ? SfxCue.ToggleOn : SfxCue.ToggleOff);
+        private void HandleHardWarn() => Play(SfxCue.HardWarn);
 
         private void HandlePlotted(Vector3 worldPosition, bool completesLevel)
         {

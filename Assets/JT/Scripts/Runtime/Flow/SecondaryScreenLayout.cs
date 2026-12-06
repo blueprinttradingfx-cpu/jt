@@ -127,6 +127,7 @@ namespace JT.Runtime.Flow
             {
                 PowerUpKind selected = _pendingShopKind;
                 CloseShopConfirmation();
+                GameplayFeedback.RaisePurchaseConfirmed();
                 Raise(ShopPurchaseConfirmed, selected);
             });
 
@@ -179,8 +180,11 @@ namespace JT.Runtime.Flow
             _musicEnabled = music;
             _vibrationEnabled = vibration;
             RefreshSettingToggle("Sound", _soundEnabled);
+            GameplayFeedback.RaiseSettingToggled(_soundEnabled);
             RefreshSettingToggle("Music", _musicEnabled);
+            GameplayFeedback.RaiseSettingToggled(_musicEnabled);
             RefreshSettingToggle("Vibration", _vibrationEnabled);
+            GameplayFeedback.RaiseSettingToggled(_vibrationEnabled);
         }
 
         public void SetAudioSettingsStatus(string status)

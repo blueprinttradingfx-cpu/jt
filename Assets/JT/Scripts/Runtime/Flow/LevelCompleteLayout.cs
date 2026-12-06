@@ -53,6 +53,7 @@ namespace JT.Runtime.Flow
             if (!_built) Build();
             if (_celebrationRoutine != null)
                 StopCoroutine(_celebrationRoutine);
+            GameplayFeedback.RaiseCoinsGained();
             _celebrationRoutine = null;
 
             if (UiMotionPreferences.ReduceMotion)
@@ -91,6 +92,7 @@ namespace JT.Runtime.Flow
                 }
 
                 if (star != null) star.localScale = resting;
+                GameplayFeedback.RaiseStarAwarded(i);
                 float pause = 0.055f;
                 while (pause > 0f)
                 {

@@ -69,6 +69,16 @@ namespace JT.Runtime.Audio
                 case SfxCue.Hint: return 1.9f;
                 case SfxCue.Swish: return 0.4f;
                 case SfxCue.Win: return 3.6f;
+                case SfxCue.Star1:
+                case SfxCue.Star2:
+                case SfxCue.Star3: return 0.8f;
+                case SfxCue.Coin: return 0.55f;
+                case SfxCue.Purchase: return 0.9f;
+                case SfxCue.ToggleOn:
+                case SfxCue.ToggleOff: return 0.22f;
+                case SfxCue.Undo: return 0.45f;
+                case SfxCue.Aww: return 1.1f;
+                case SfxCue.HardWarn: return 0.8f;
                 default: return 0.3f;
             }
         }
@@ -85,6 +95,11 @@ namespace JT.Runtime.Audio
                 case SfxCue.Purr: return 0.5f;
                 case SfxCue.Swish: return 0.45f;
                 case SfxCue.Hint: return 0.55f;
+                case SfxCue.ToggleOn:
+                case SfxCue.ToggleOff: return 0.4f;
+                case SfxCue.Undo: return 0.4f;
+                case SfxCue.Aww: return 0.55f;
+                case SfxCue.HardWarn: return 0.6f;
                 default: return 0.75f;
             }
         }
@@ -127,6 +142,43 @@ namespace JT.Runtime.Audio
                     break;
                 case SfxCue.Swish:
                     Noise(m, 0f, 0.26f, 400f, 2600f, 1.2f, 0.14f, NoiseFilter.Bandpass);
+                    break;
+                case SfxCue.Star1:
+                    StarChime(m, 79); // G5
+                    break;
+                case SfxCue.Star2:
+                    StarChime(m, 83); // B5
+                    break;
+                case SfxCue.Star3:
+                    StarChime(m, 86); // D6
+                    Tone(m, 0.05f, 0.5f, Hz(98), 0f, 0.05f, Wave.Sine, 0.01f, 0f, false, true);
+                    break;
+                case SfxCue.Coin:
+                    Tone(m, 0f, 0.07f, 1568f, 0f, 0.14f, Wave.Sine, 0.003f, 0f, false, true);
+                    Tone(m, 0.06f, 0.3f, 2093f, 0f, 0.14f, Wave.Sine, 0.003f, 0f, false, true);
+                    break;
+                case SfxCue.Purchase:
+                    Tone(m, 0f, 0.07f, 1568f, 0f, 0.12f, Wave.Sine, 0.003f, 0f, false, true);
+                    Tone(m, 0.06f, 0.3f, 2093f, 0f, 0.12f, Wave.Sine, 0.003f, 0f, false, true);
+                    ChordArp(m, 0.2f, 0.07f, 0.4f, 0.1f, 76, 79, 84);
+                    break;
+                case SfxCue.ToggleOn:
+                    Tone(m, 0f, 0.09f, 520f, 780f, 0.16f, Wave.Triangle);
+                    break;
+                case SfxCue.ToggleOff:
+                    Tone(m, 0f, 0.09f, 520f, 340f, 0.16f, Wave.Triangle);
+                    break;
+                case SfxCue.Undo:
+                    Noise(m, 0f, 0.24f, 2600f, 450f, 1.2f, 0.14f, NoiseFilter.Bandpass);
+                    break;
+                case SfxCue.Aww:
+                    // Soft, sympathetic two-note sigh: never harsh or punishing.
+                    Tone(m, 0f, 0.4f, 392f, 330f, 0.12f, Wave.Triangle, 0.02f, 900f);
+                    Tone(m, 0.22f, 0.5f, 330f, 247f, 0.12f, Wave.Triangle, 0.02f, 800f);
+                    break;
+                case SfxCue.HardWarn:
+                    Tone(m, 0f, 0.2f, 196f, 0f, 0.14f, Wave.Saw, 0.01f, 600f);
+                    Tone(m, 0.16f, 0.34f, 165f, 0f, 0.14f, Wave.Saw, 0.01f, 520f);
                     break;
                 case SfxCue.Win:
                     ChordArp(m, 0.12f, 0.09f, 0.7f, 0.17f, 72, 76, 79, 84, 88);
@@ -187,6 +239,13 @@ namespace JT.Runtime.Audio
             float[] result = Finish(m, 0.36f, 0.3f, 0.35f);
             Normalize(result, 0.6f);
             return result;
+        }
+
+        // A bell-like star chime: a bright fundamental plus a quiet octave shimmer, both through the reverb send.
+        private static void StarChime(Mix m, int midi)
+        {
+            Tone(m, 0f, 0.5f, Hz(midi), 0f, 0.16f, Wave.Sine, 0.004f, 0f, false, true);
+            Tone(m, 0f, 0.35f, Hz(midi + 12), 0f, 0.06f, Wave.Sine, 0.004f, 0f, false, true);
         }
 
         private static float Hz(int midi)

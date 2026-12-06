@@ -1,4 +1,7 @@
-# SFX plan (planning only, nothing implemented)
+# SFX plan
+
+**Implemented (procedural, uncompiled):** `Star1-3`, `Coin`, `Purchase`, `ToggleOn/Off`, `Undo`, `Aww` (game over, replaces `Nope`), `HardWarn`; new `GameplayFeedback` events (`StarAwarded`, `CoinsGained`, `PurchaseConfirmed`, `SettingToggled`, `HardWarned`); a one-shot overlap guard in `SoundDirector.Play`. **Still planned:** voice layer, cat/Railey clips, music ducking, daily/streak cues, pitch jitter.
+
 
 ## What Block Pals does (reference: `tetra-blocks/unity-starter-pack/Assets/_Main/Scripts/AudioManager.cs`, `ai/phases/GAME-07-audio-asset-brief.md`)
 - **Two layers of sound.** Core effects (place, destroy, invalid drop, combo tiers, game over, fanfare) are short clips or code-built clips. On top sit **character voices**: 10 avatar lines ("Nice!", "Great!", "Amazing!", "Fantastic!", "Let's go!", "That's okay!", a giggle, a greeting) and 5 non-verbal creature sounds (idle chirp, tap squeak, placement coo, connection trill, combo trill). All 15 are AI-generated MP3s from ElevenLabs, from one voice-identity prompt each, cue-named files, mono, Vorbis at import.

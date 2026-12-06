@@ -623,6 +623,7 @@ namespace JT.Runtime.Flow
             BringToFront(GetModalGroup(modal));
             GameplayFeedback.RaiseScreenChanged();
             if (modal == ModalScreen.GameOver) GameplayFeedback.RaiseGameOverShown();
+            if (modal == ModalScreen.HardDialog) GameplayFeedback.RaiseHardWarned();
 
             if ((modal == ModalScreen.Pause || modal == ModalScreen.LevelComplete ||
                  modal == ModalScreen.GameOver || modal == ModalScreen.HardDialog ||
