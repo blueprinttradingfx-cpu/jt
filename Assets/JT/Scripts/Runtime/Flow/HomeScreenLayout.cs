@@ -163,27 +163,30 @@ namespace JT.Runtime.Flow
             // Cocoa pill, pushed right to the screen margin (design: right 10px).
             RectTransform chip = Panel("CurrencyChip", root, 262f, 24f, 118f, 40f,
                 Hex("5E3A28"), Hex("3F2417"), 20f);
-            AddSprite(chip, "PieceIcon", 6f, 5f, 28f, 28f, FaceSprites.Jigsaw(20f, 1, 1, -1, 0, Gold));
+            AddSprite(chip, "CoinRim", 9f, 9f, 22f, 22f, FaceSprites.Ellipse(22f, 22f, Hex("C58E00")));
+            AddSprite(chip, "CoinFace", 10.5f, 10.5f, 19f, 19f, FaceSprites.Ellipse(19f, 19f, Gold));
+            AddSprite(chip, "CoinInnerRim", 14f, 14f, 12f, 12f, FaceSprites.Ellipse(12f, 12f, Hex("C58E00")));
+            AddSprite(chip, "CoinInner", 15.2f, 15.2f, 9.6f, 9.6f, FaceSprites.Ellipse(9.6f, 9.6f, Hex("FFE066")));
             Label("Amount", chip, "—", 40f, 0f, 72f, 40f,
                 17, Hex("FFF1DC"), FontStyle.Bold, TextAnchor.MiddleLeft);
         }
 
         private void BuildLogo(RectTransform root)
         {
-            Text brand = Label("Brand", root, "Railey's", 20f, 58f, 350f, 28f, 22,
+            Text brand = Label("Brand", root, "Railey's", 20f, 52f, 350f, 28f, 24,
                 Hex("FFF3DE"), FontStyle.Bold, TextAnchor.MiddleCenter);
             AddShadow(brand, Hex("7A3A0C"), 2f);
 
             // Block Pals style title: chunky letters with a stacked, hard-edged extrusion.
-            Text jiga = Label("Title", root, "Jiga", 14f, 84f, 176f, 66f, 56,
+            Text jiga = Label("Title", root, "Jiga", 4f, 76f, 186f, 82f, 66,
                 Hex("FFF3DE"), FontStyle.Bold, TextAnchor.MiddleRight);
-            AddExtrusion(jiga, Hex("5B2E14"), 7);
-            Text cats = Label("TitleCats", root, "Cats", 202f, 84f, 176f, 66f, 56,
+            AddExtrusion(jiga, Hex("5B2E14"), 8);
+            Text cats = Label("TitleCats", root, "Cats", 206f, 76f, 186f, 82f, 66,
                 Hex("2FD3BE"), FontStyle.Bold, TextAnchor.MiddleLeft);
-            AddExtrusion(cats, Hex("0B6E64"), 7);
+            AddExtrusion(cats, Hex("0B6E64"), 8);
 
             // PUZZLE as a cocoa tab
-            RectTransform tab = Panel("PuzzleTab", root, 125f, 156f, 140f, 26f, Hex("5E3A28"), Hex("3F2417"), 8f);
+            RectTransform tab = Panel("PuzzleTab", root, 125f, 164f, 140f, 26f, Hex("5E3A28"), Hex("3F2417"), 8f);
             Label("Text", tab, "P U Z Z L E", 0f, 0f, 140f, 26f, 13,
                 Hex("FFE9C9"), FontStyle.Bold, TextAnchor.MiddleCenter);
         }
@@ -221,15 +224,15 @@ namespace JT.Runtime.Flow
             Place(stage, 0f, 0f, DesignWidth, DesignHeight);
 
             // Back to front: cream behind Railey's head, Railey, side cats, then the platform on top.
-            AddCat(stage, "CreamCat", 155f, 250f, 76f, 5);
+            AddCat(stage, "CreamCat", 153f, 210f, 84f, 5);
             RectTransform avatarRt = CreateRect("Railey", stage);
-            Place(avatarRt, 120f, 318f, 150f, 150f);
+            Place(avatarRt, 100f, 266f, 190f, 190f);
             RaileyAvatarView railey = avatarRt.gameObject.AddComponent<RaileyAvatarView>();
-            railey.Build(150f);
-            AddCat(stage, "BrownCat", 12f, 268f, 84f, 1);
-            AddCat(stage, "OrangeCat", 294f, 268f, 84f, 0);
-            AddCat(stage, "GrayCat", 18f, 358f, 92f, 2);
-            AddCat(stage, "BlackCat", 280f, 358f, 92f, 3);
+            railey.Build(190f);
+            AddCat(stage, "BrownCat", 8f, 270f, 94f, 1);
+            AddCat(stage, "OrangeCat", 288f, 270f, 94f, 0);
+            AddCat(stage, "GrayCat", 12f, 360f, 102f, 2);
+            AddCat(stage, "BlackCat", 276f, 360f, 102f, 3);
 
             // Wooden platform they peek over: brown face with a light top edge and a dark lip.
             AddSprite(stage, "PlatformShadow", 20f, 449f, 350f, 60f,
@@ -237,7 +240,7 @@ namespace JT.Runtime.Flow
             AddSprite(stage, "Platform", 20f, 442f, 350f, 60f,
                 CozySprites.Face(350f, 60f, 28f, Hex("B8683A"), Hex("8F4A27"), 4f, 0.28f));
 
-            AddSparkle(stage, "s", 52f, 196f, 18f, Gold);
+            AddSparkle(stage, "s", 52f, 214f, 18f, Gold);
             AddSparkle(stage, "s", 322f, 206f, 14f, Hex("FFF3DE"));
             AddSparkle(stage, "s", 30f, 286f, 12f, Hex("FFF3DE"));
             AddSparkle(stage, "s", 340f, 288f, 18f, Gold);
@@ -247,7 +250,9 @@ namespace JT.Runtime.Flow
         {
             RectTransform rt = CreateRect(name, stage);
             Place(rt, x, y, size, size);
-            rt.gameObject.AddComponent<MascotCatView>().Build(size, furIndex);
+            MascotCatView cat = rt.gameObject.AddComponent<MascotCatView>();
+            cat.Build(size, furIndex);
+            cat.EnableTouch();
         }
 
         private static void AddSparkle(RectTransform stage, string unused, float x, float y, float size, Color color)

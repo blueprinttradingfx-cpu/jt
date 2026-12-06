@@ -601,3 +601,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Daily card: cocoa face, cream date tile with coral band, gold pill. PLAY: teal. Nav buttons: 68px rounded squares (gold, pink, lavender) with new `CozyIcons` vector icons (trophy, bag with heart, 8-tooth gear), baked at 6 texels per unit.
 - Removed the old CreatePal/BuildCap block characters and the old box-built nav icons.
 - Not compiled or checked on device. Positions of Railey and the cats are from the artifact and need a look: Railey's picture is cut at the bottom of its square, so check his chest sits behind the platform.
+
+## Home fixes after first device look
+- Coin chip icon is now a gold coin (rim and inner ring) instead of the jigsaw piece.
+- Title is bigger (66) with a wider gap; extrusion depth 8; PUZZLE tab moved down.
+- `MascotCatView` proportions now follow the design (head 0.76 x 0.66, body 0.6 x 0.46, ears at 0.29/0.71, paws 0.37/0.63, face 0.64). This also changes the gameplay HUD cat.
+- `MascotCatView.EnableTouch()` adds a tap area: each tap plays a mood and motion (cheer/jump, surprised/pop, wink/nod, happy/jump) and a soft UI tap sound. Home cats use it; Railey already hops on tap.
+- Railey is bigger (190) so the shirt and shoulders show above the platform.
+- Not compiled or checked on device.

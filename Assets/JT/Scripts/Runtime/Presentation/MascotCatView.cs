@@ -1,5 +1,6 @@
 using JT.Runtime.Flow;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace JT.Runtime.Presentation
@@ -13,7 +14,7 @@ namespace JT.Runtime.Presentation
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
-    public sealed class MascotCatView : MonoBehaviour
+    public sealed class MascotCatView : MonoBehaviour, IPointerClickHandler
     {
         public enum Motion { None, Jump, Shake, Pop, Nod }
 
@@ -86,20 +87,22 @@ namespace JT.Runtime.Presentation
             Color fur = CozyPalette.Fur(furIndex).Body;
             Color shade = CozyPalette.Fur(furIndex).Shade;
 
-            Part(_rig, "Body", 0.5f, 0.12f, 0.86f, 0.7f, FaceSprites.Ellipse(size * 0.86f, size * 0.7f, fur));
-            Part(_rig, "PawL", 0.3f, 0.06f, 0.2f, 0.14f, FaceSprites.Ellipse(size * 0.2f, size * 0.14f, CozyPalette.Cream));
-            Part(_rig, "PawR", 0.7f, 0.06f, 0.2f, 0.14f, FaceSprites.Ellipse(size * 0.2f, size * 0.14f, CozyPalette.Cream));
+            // Proportions follow the design's cat: a round head about three quarters of the width,
+            // narrow shoulders, small cream paws and ears that sit on top of the head.
+            Part(_rig, "Body", 0.5f, 0.13f, 0.6f, 0.46f, FaceSprites.Ellipse(size * 0.6f, size * 0.46f, fur));
+            Part(_rig, "PawL", 0.37f, 0.07f, 0.16f, 0.12f, FaceSprites.Ellipse(size * 0.16f, size * 0.12f, CozyPalette.Cream));
+            Part(_rig, "PawR", 0.63f, 0.07f, 0.16f, 0.12f, FaceSprites.Ellipse(size * 0.16f, size * 0.12f, CozyPalette.Cream));
 
-            _head = Part(_rig, "Head", 0.5f, 0.5f, 0.92f, 0.74f, FaceSprites.Ellipse(size * 0.92f, size * 0.74f, fur));
-            _earL = EarPart(_rig, "EarL", 0.25f, 0.86f, fur, CozyPalette.Fur(furIndex).InnerEar, 8f);
-            _earR = EarPart(_rig, "EarR", 0.75f, 0.86f, fur, CozyPalette.Fur(furIndex).InnerEar, -8f);
+            _head = Part(_rig, "Head", 0.5f, 0.45f, 0.76f, 0.66f, FaceSprites.Ellipse(size * 0.76f, size * 0.66f, fur));
+            _earL = EarPart(_rig, "EarL", 0.29f, 0.79f, fur, CozyPalette.Fur(furIndex).InnerEar, 8f);
+            _earR = EarPart(_rig, "EarR", 0.71f, 0.79f, fur, CozyPalette.Fur(furIndex).InnerEar, -8f);
 
             Sprite bar = FaceSprites.Box(size * 0.05f, size * 0.13f, size * 0.025f, new Color(shade.r, shade.g, shade.b, 0.7f));
             Part(_head, "Stripe0", 0.4f, 0.9f, 0.05f, 0.13f, bar);
             Part(_head, "Stripe1", 0.5f, 0.93f, 0.05f, 0.13f, bar);
             Part(_head, "Stripe2", 0.6f, 0.9f, 0.05f, 0.13f, bar);
 
-            _face = new CatFaceRig(NewRect("Face", _head), size * 0.78f, CozyPalette.Ink);
+            _face = new CatFaceRig(NewRect("Face", _head), size * 0.64f, CozyPalette.Ink);
             ((RectTransform)_head.Find("Face")).anchoredPosition = new Vector2(0f, -size * 0.02f);
 
             _sparkles = NewRect("Sparkles", _rig).gameObject;
@@ -114,6 +117,36 @@ namespace JT.Runtime.Presentation
             _clock = Random.value * 10f;
             ApplyMood(CatMood.Happy);
             Subscribe();
+        }
+
+        private int _tapIndex;
+
+        private static readonly (CatMood mood, Motion motion)[] TapReactions =
+        {
+            (CatMood.Cheer, Motion.Jump), (CatMood.Surprised, Motion.Pop),
+            (CatMood.Wink, Motion.Nod), (CatMood.Happy, Motion.Jump)
+        };
+
+        /// <summary>Makes the cat tappable: a tap plays a little mood and motion and a soft tap sound.</summary>
+        public void EnableTouch()
+        {
+            if (!_built || transform.Find("TouchHit") != null) return;
+            RectTransform hit = NewRect("TouchHit", (RectTransform)transform);
+            hit.anchorMin = Vector2.zero;
+            hit.anchorMax = Vector2.one;
+            hit.offsetMin = hit.offsetMax = Vector2.zero;
+            Image image = hit.gameObject.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0f);
+            image.raycastTarget = true;
+            _tapIndex = Random.Range(0, TapReactions.Length);
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (transform.Find("TouchHit") == null) return;
+            var reaction = TapReactions[_tapIndex++ % TapReactions.Length];
+            React(reaction.mood, reaction.motion, 1.4f);
+            GameplayFeedback.RaiseUiTapped();
         }
 
         private void OnEnable() => Subscribe();
