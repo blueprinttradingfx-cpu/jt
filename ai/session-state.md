@@ -645,3 +645,6 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - Added `SfxCue` Star1-3, Coin, Purchase, ToggleOn/Off, Undo, Aww, HardWarn (synth in `ProceduralSynth`); new `GameplayFeedback` events raised from LevelCompleteLayout (stars, coins), SecondaryScreenLayout (purchase, toggles) and ScreenFlowController (Hard dialog). Game over now plays `Aww` instead of `Nope`; undo plays `Undo`.
 - `SoundDirector.CueCount` now derives from the enum; a small guard skips quiet cues fired in a burst.
 - EditMode `ProceduralSynthTests` loop all cues, so the new ones are covered once run. Not compiled, not run, not listened to.
+
+## SFX mapping table
+- Added `ai/sfx-mapping.md`: every cue with description, trigger, level and status, plus gaps and listening risks. Keep it in sync when cues are added.
