@@ -21,6 +21,8 @@ namespace JT.Runtime.Presentation
         public static Sprite Trophy(Color color) => Get("trophy", color, Color.clear, BuildTrophy);
         public static Sprite Bag(Color color, Color heart) => Get("bag", color, heart, BuildBag);
         public static Sprite Gear(Color color, Color hole) => Get("gear", color, hole, BuildGear);
+        public static Sprite Speaker(Color color) => Get("speaker", color, Color.clear, BuildSpeaker);
+        public static Sprite SpeakerWaves(Color color) => Get("speakerwaves", color, Color.clear, BuildSpeakerWaves);
 
         private static Sprite Get(string name, Color color, Color accent,
             Func<List<Sdf>, List<Sdf>> build)
@@ -100,6 +102,28 @@ namespace JT.Runtime.Presentation
                 heart.Add(new Vector2(17f + (hx * 0.27f), 21.6f - (hy * 0.27f)));
             }
             return new List<Sdf> { Polygon(heart) };
+        }
+
+        private static List<Sdf> BuildSpeaker(List<Sdf> main)
+        {
+            var cone = new List<Vector2>
+            {
+                new Vector2(7f, 13.5f), new Vector2(12f, 13.5f), new Vector2(19f, 8f),
+                new Vector2(19f, 26f), new Vector2(12f, 20.5f), new Vector2(7f, 20.5f)
+            };
+            main.Add(Inflate(Polygon(cone), 1.2f));
+            return null;
+        }
+
+        private static List<Sdf> BuildSpeakerWaves(List<Sdf> main)
+        {
+            var inner = new List<Vector2> { new Vector2(22.9f, 12.1f) };
+            Arc(inner, 19f, 17f, 6.4f, -50f, 50f, false);
+            main.Add(Stroke(inner, 2.6f));
+            var outer = new List<Vector2> { new Vector2(25.5f, 9f) };
+            Arc(outer, 19f, 17f, 11f, -50f, 50f, false);
+            main.Add(Stroke(outer, 2.6f));
+            return null;
         }
 
         private static List<Sdf> BuildGear(List<Sdf> main)

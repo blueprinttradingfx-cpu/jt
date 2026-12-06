@@ -126,7 +126,7 @@ namespace JT.Runtime.Board
                         ringRect.anchorMax = Vector2.one;
                         ringRect.offsetMin = ringRect.offsetMax = Vector2.zero;
                         Image ring = ringGo.GetComponent<Image>();
-                        ring.sprite = CozySprites.Outlined(8, Color.clear, Color.white, 2.5f);
+                        ring.sprite = CozySprites.Outlined(8, Color.clear, Color.white, 3f);
                         ring.type = Image.Type.Sliced;
                         ring.raycastTarget = false;
                     }
@@ -325,7 +325,7 @@ namespace JT.Runtime.Board
             if (cozyRug)
             {
                 // Cozy look: pale cells set into the pink rug, with soft candy preview colours.
-                targetCellColor = new Color(1f, 1f, 1f, 0.14f);
+                targetCellColor = new Color(1f, 1f, 1f, 0.2f);
                 occupiedCellColor = new Color(0.94f, 0.62f, 0.43f, 0.92f);
                 validPreviewColor = new Color(0.55f, 0.93f, 0.62f, 0.85f);
                 invalidPreviewColor = new Color(1f, 0.45f, 0.45f, 0.85f);

@@ -609,3 +609,11 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 - `MascotCatView.EnableTouch()` adds a tap area: each tap plays a mood and motion (cheer/jump, surprised/pop, wink/nod, happy/jump) and a soft UI tap sound. Home cats use it; Railey already hops on tap.
 - Railey is bigger (190) so the shirt and shoulders show above the platform.
 - Not compiled or checked on device.
+
+## Gameplay screen polish
+- HARD badge word is now a child of the badge, so it hides with it on non-Hard stages.
+- Removed yarn and flower floor props (`BuildFloorProps`).
+- Sound button uses drawn `CozyIcons.Speaker`/`SpeakerWaves` (waves hide when muted; slash kept).
+- Progress track is dashed connectors with a soft glow behind the current node.
+- Board slot rings thicker (3px), target cell alpha 0.2.
+- Not compiled or checked on device. Open: header mascot, hint button and undo button annotations need clarification.

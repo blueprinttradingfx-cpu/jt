@@ -150,7 +150,8 @@ namespace JT.Runtime.Flow
                 FaceSprites.Box(76f, 22f, 11f, Hex("E5484D")));
             hardBadge.color = Color.white;
             HardBadge = hardBadge.gameObject;
-            Txt(c, "HardBadgeText", "HARD", 161f, 18f, 76f, 22f, 12, Color.white,
+            // The label is a child of the badge, so hiding the badge hides the word too.
+            Txt(hardBadge.rectTransform, "HardBadgeText", "HARD", 0f, 0f, 76f, 22f, 12, Color.white,
                 TextAnchor.MiddleCenter);
             HardBadge.SetActive(false);
         }
@@ -159,7 +160,16 @@ namespace JT.Runtime.Flow
 
         private void BuildProgress(RectTransform c)
         {
-            Img(c, "ProgressTrack", 52f, 149f, 286f, 6f, FaceSprites.Box(286f, 6f, 3f, CozyPalette.TrackWood));
+            // Dashed connectors between the level nodes (design), in dark plank brown.
+            var track = NewRect("ProgressTrack", c);
+            Place(track, 0f, 0f, 1f, 1f);
+            Sprite dash = FaceSprites.Box(10f, 6f, 2f, PlankDark);
+            for (float dx = 52f; dx < 338f; dx += 17f) Img(track, "Dash", dx, 149f, 10f, 6f, dash);
+
+            // Soft glow behind the current level node
+            float glowPad;
+            Sprite glow = CozySprites.Soft(36f, 36f, 18f, 8f, new Color(1f, 0.55f, 0.15f, 0.7f), out glowPad);
+            Img(c, "NodeGlow", 34f - glowPad, 134f - glowPad, 36f + (2f * glowPad), 36f + (2f * glowPad), glow);
 
             float[] xs = { 34f, 104f, 174f, 244f };
             ProgressLabels = new Text[4];
@@ -198,16 +208,11 @@ namespace JT.Runtime.Flow
             SoundButton = face.gameObject.AddComponent<Button>();
             SoundButton.targetGraphic = face;
 
-            // Speaker sits left of centre so the larger sound waves have room on the right.
-            Img(c, "SpeakerBody", 19f, 217f, 9f, 16f, FaceSprites.Box(9f, 16f, 2f, Cream));
-            Img(c, "SpeakerCone", 26f, 212f, 13f, 26f, FaceSprites.Box(13f, 26f, 4f, Cream));
-
+            // Drawn speaker cone with two sound waves (separate image so mute can hide them).
+            Img(c, "SpeakerBody", 23f, 208f, 34f, 34f, CozyIcons.Speaker(Cream));
             var waves = NewRect("SpeakerWaves", c);
             Place(waves, 0f, 0f, 1f, 1f);
-            Image wave1 = Img(waves, "Wave1", 42f, 218f, 14f, 14f, FaceSprites.Arch(14f, 14f, 3f, Cream));
-            Rotate(wave1, -90f);
-            Image wave2 = Img(waves, "Wave2", 45f, 215f, 20f, 20f, FaceSprites.Arch(20f, 20f, 3f, Cream));
-            Rotate(wave2, -90f);
+            Img(waves, "Waves", 23f, 208f, 34f, 34f, CozyIcons.SpeakerWaves(Cream));
             _soundWaves = waves.gameObject;
 
             Image slash = Img(c, "SpeakerSlash", 38f, 205f, 4f, 40f, FaceSprites.Box(4f, 40f, 2f, Cream));
@@ -253,7 +258,6 @@ namespace JT.Runtime.Flow
             HintBadge.color = Hex("FF5A5F");
             HintCountLabel = Txt(c, "HintCount", "1", 211f, 8f, 32f, 28f, 14, Color.white, TextAnchor.MiddleCenter);
 
-            BuildFloorProps(c);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Image autoPlay = Img(c, "AutoPlayButton", 14f, 100f, 78f, 28f,
@@ -275,12 +279,6 @@ namespace JT.Runtime.Flow
             BannerReservation.SetActive(false);
         }
 
-        // Yarn ball bottom-left and a potted flower bottom-right, like the design's floor props.
-        private static void BuildFloorProps(RectTransform c)
-        {
-            CozyProps.Yarn(c, 16f, 24f, 60f);
-            CozyProps.Flower(c, 306f, 10f);
-        }
 
         // A round "take back" button left of the hint bulb: an open ring with an arrowhead.
         private void BuildUndoButton(RectTransform c)
