@@ -396,8 +396,14 @@ namespace JT.Runtime.Pieces
             if (fx != null)
             {
                 fx.Puff(center);
+                fx.Ring(center, completesLevel ? CozyPalette.Gold : Color.white);
                 fx.Delight(center);
-                if (completesLevel) fx.Confetti();
+                if (completesLevel)
+                {
+                    fx.Burst(center);
+                    fx.Cannons();
+                    fx.Confetti();
+                }
             }
             GameplayFeedback.RaisePiecePlotted(center, completesLevel);
         }

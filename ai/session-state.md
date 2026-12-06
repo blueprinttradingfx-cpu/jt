@@ -635,3 +635,8 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 
 ## Settings toggles
 - Pill switches (66x34): teal when on, brown when off, white knob with shadow, ON/OFF word on the empty side. Refresh moves knob, text and lip. Not compiled or checked on device.
+
+## VFX upgrade and SFX plan
+- `UiFxLayer`: pool 160; added `Ring` (placement pop), `Burst` (win star burst with glow and ring), `Cannons` (two confetti cannons), `Coins`; sparkles now twinkle (grow then shrink); particles support drag. `PieceDragController.AnnouncePlacement` calls Ring on every placement and Burst + Cannons + Confetti on completion. `Coins` is not wired yet.
+- `ai/sfx-plan.md`: gap list, mix rules and implementation order for new cues. Nothing implemented for SFX.
+- Not compiled or checked on device.
