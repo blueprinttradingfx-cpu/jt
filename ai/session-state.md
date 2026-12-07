@@ -648,3 +648,6 @@ Phase H source-level work now includes the Fredoka static assets and runtime res
 
 ## SFX mapping table
 - Added `ai/sfx-mapping.md`: every cue with description, trigger, level and status, plus gaps and listening risks. Keep it in sync when cues are added.
+
+## Production audit 2026-12-07
+- Added `Docs/Production/Production-Audit-2026-12-07.md` (source and config inspection only; nothing compiled or run). Key findings: tests stale (7 failing in the last report, about 18 commits since), no Android build, defaults in player settings, no icon or store setup, Ranks blocked on GPGS, performance and frame rate unmeasured.
